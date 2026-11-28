@@ -2191,14 +2191,21 @@ if (progressBar) {
 /* LOAD WEBSITE SECTIONS */
 observeReveals();
 
-loadPackages();
-loadItineraries();
+const mobileCatalogue = matchMedia("(max-width:760px)").matches;
+if (!mobileCatalogue || !("IntersectionObserver" in window)) {
+  loadPackages();
+  loadItineraries();
+}
 if ("IntersectionObserver" in window) {
   // Keep bookings ready; defer heavy lower-page catalogue requests on both viewports.
   const deferredSections = new Map([
     [document.getElementById("cabs"), loadCabs],
     [document.getElementById("gallery"), loadHotels]
   ]);
+  if (mobileCatalogue) {
+    deferredSections.set(document.getElementById("packages"), loadPackages);
+    deferredSections.set(document.getElementById("itineraries"), loadItineraries);
+  }
   const catalogueObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -2207,7 +2214,7 @@ if ("IntersectionObserver" in window) {
       deferredSections.delete(entry.target);
       if (load) load();
     }
-  }, {rootMargin:matchMedia("(max-width:760px)").matches?"800px 0px":"1000px 0px"});
+  }, {rootMargin:mobileCatalogue?"400px 0px":"1000px 0px"});
   for (const [section, load] of deferredSections) {
     if (section) catalogueObserver.observe(section);
     else load();
@@ -3233,7 +3240,7 @@ if ("IntersectionObserver" in window) {
 
 
 
-<script src="/featured-travel-photography.js?v=14-lazy20261128" defer onerror="document.documentElement.classList.remove('hoe-gallery-pending')"></script>
+<script src="/featured-travel-photography.js?v=15-viewport20261128" defer onerror="document.documentElement.classList.remove('hoe-gallery-pending')"></script>
 
 
 
