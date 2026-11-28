@@ -76,7 +76,7 @@ jobs:
                           except ValueError:
                               return ""
                       diag = {}
-                      for name in ("lcp-breakdown-insight","lcp-discovery-insight","largest-contentful-paint-element","render-blocking-insight","render-blocking-resources","image-delivery-insight","uses-optimized-images","unused-css-rules","unused-javascript","font-display","server-response-time","document-latency-insight","network-dependency-tree-insight"):
+                      for name in ("cls-culprits-insight","layout-shifts","lcp-breakdown-insight","lcp-discovery-insight","largest-contentful-paint-element","render-blocking-insight","render-blocking-resources","image-delivery-insight","uses-optimized-images","unused-css-rules","unused-javascript","font-display","server-response-time","document-latency-insight","network-dependency-tree-insight"):
                           a = audits.get(name, {})
                           if not a:
                               continue
@@ -102,6 +102,11 @@ jobs:
                           info["items"] = entries
                           diag[name] = info
                       row["diagnostics"] = diag
+                  # For the homepage, ensure the new CSS was actually observed on the live site.
+                  if url == base and strategy == "mobile":
+                      request_items = audits.get("network-requests", {}).get("details", {}).get("items", [])
+                      expected_assets = ("homepage-mobile-cascade-20261129.css", "homepage-layout-bundle-mobile-20261129.css", "homepage-ui-bundle-mobile-20261129.css")
+                      row["new_css_verified"] = all(any(asset in str(item.get("url","")) for item in request_items) for asset in expected_assets)
                   field = data.get("loadingExperience", {}).get("metrics", {})
                   row["field_inp_ms"] = field.get("INTERACTION_TO_NEXT_PAINT", {}).get("percentile")
                   row["field_lcp_ms"] = field.get("LARGEST_CONTENTFUL_PAINT_MS", {}).get("percentile")
@@ -123,6 +128,7 @@ jobs:
                   if row.get("lab_pass") is False:
                       print(json.dumps({"diagnostic_url":row["url"],"strategy":row["strategy"],"diagnostics":row.get("diagnostics",{})},ensure_ascii=False),flush=True)
           errors = sum("error" in r for r in rows)
+          stale = sum(r.get("new_css_verified") is False for r in rows)
           passes = sum(r.get("lab_pass") is True for r in rows)
           def fmt(v):
               return "N/A" if v is None else str(round(v, 3)) if isinstance(v, float) else str(v)
@@ -135,8 +141,8 @@ jobs:
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
               summary.write("\n".join(lines) + "\n")
           Path("pagespeed-results.json").write_text(json.dumps({"scope":scope,"rows":rows},ensure_ascii=False),encoding="utf-8")
-          if errors or passes != len(rows):
-              raise SystemExit(f"Performance gate: {passes}/{len(rows)} tests passed; {errors} API errors")
+          if errors or stale or passes != len(rows):
+              raise SystemExit(f"Performance gate: {passes}/{len(rows)} tests passed; {errors} API errors; {stale} stale homepage tests")
           
           PY
       - name: Preserve audit report
