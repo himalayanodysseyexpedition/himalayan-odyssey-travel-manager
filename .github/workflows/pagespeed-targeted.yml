@@ -1,0 +1,158 @@
+name: PageSpeed targeted verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pagespeed-targeted.yml'
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Audit homepage or all published sitemap URLs
+        type: choice
+        options:
+          - home
+          - all
+          - sample
+        default: sample
+permissions:
+  contents: read
+concurrency:
+  group: pagespeed-targeted-verification
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
+      AUDIT_SCOPE: ${{ inputs.scope || 'sample' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Google PageSpeed Insights and report metrics
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error, xml.etree.ElementTree as ET
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          
+          key = os.environ.get("PAGESPEED_API_KEY", "")
+          if not key:
+              raise SystemExit("Missing repository secret PAGESPEED_API_KEY")
+          base = "https://himalayanexpedition.co.in/"
+          scope = os.environ.get("AUDIT_SCOPE", "home")
+          urls = [base]
+          if scope == "sample":
+              urls += [base + "spiti-valley-taxi-service/", base + "blog/winter-spiti-tour-2027/"]
+          if scope == "all":
+              root = ET.parse("sitemap.xml").getroot()
+              urls = list(dict.fromkeys(n.text.strip() for n in root.findall("{*}url/{*}loc")
+                           if n.text and urllib.parse.urlsplit(n.text.strip()).hostname == "himalayanexpedition.co.in"))
+              if not urls:
+                  raise SystemExit("No first-party URLs in sitemap")
+              if len(urls) > 100:
+                  raise SystemExit("Sitemap exceeds 100 URL safety limit")
+          
+          def audit(item):
+              url, strategy = item
+              row = {"url": url, "strategy": strategy}
+              query = urllib.parse.urlencode({"url":url,"key":key,"strategy":strategy,"category":"performance"})
+              try:
+                  with urllib.request.urlopen("https://www.googleapis.com/pagespeedonline/v5/runPagespeed?" + query, timeout=150) as response:
+                      data = json.load(response)
+                  lh = data["lighthouseResult"]
+                  if lh.get("runtimeError"):
+                      raise ValueError("Lighthouse runtime error")
+                  audits = lh["audits"]
+                  score = lh["categories"]["performance"]["score"]
+                  def metric(name):
+                      return audits.get(name, {}).get("numericValue")
+                  row.update(score=round(score*100,1), lcp_ms=metric("largest-contentful-paint"),
+                             cls=metric("cumulative-layout-shift"), tbt_ms=metric("total-blocking-time"),
+                             fcp_ms=metric("first-contentful-paint"), speed_index_ms=metric("speed-index"))
+                  # Record diagnostic data without query strings or potentially sensitive headers.
+                  if row["lcp_ms"] is not None:
+                      def clean_url(value):
+                          try:
+                              p = urllib.parse.urlsplit(str(value))
+                              return urllib.parse.urlunsplit((p.scheme,p.netloc,p.path,"",""))[:350]
+                          except ValueError:
+                              return ""
+                      diag = {}
+                      for name in ("cls-culprits-insight","layout-shifts","lcp-breakdown-insight","lcp-discovery-insight","largest-contentful-paint-element","render-blocking-insight","render-blocking-resources","image-delivery-insight","uses-optimized-images","unused-css-rules","unused-javascript","font-display","server-response-time","document-latency-insight","network-dependency-tree-insight"):
+                          a = audits.get(name, {})
+                          if not a:
+                              continue
+                          info = {"score": a.get("score"), "value": a.get("numericValue"), "display": a.get("displayValue")}
+                          details = a.get("details", {})
+                          entries = []
+                          def inspect(value, depth=0):
+                              if depth > 8 or len(entries) >= 8:
+                                  return
+                              if isinstance(value, list):
+                                  for item in value:
+                                      inspect(item,depth+1)
+                              elif isinstance(value, dict):
+                                  selected = {k:v for k,v in value.items() if k in ("phase","label","duration","timing","wastedMs","wastedBytes","totalBytes","selector","nodeLabel","startTime","endTime","transferSize","resourceSize","name","metricSavings") and isinstance(v,(str,int,float))}
+                                  if isinstance(value.get("url"),str):
+                                      selected["url"] = clean_url(value["url"])
+                                  if selected:
+                                      entries.append(selected)
+                                  for k,v in value.items():
+                                      if isinstance(v,(list,dict)):
+                                          inspect(v,depth+1)
+                          inspect(details.get("items", []))
+                          info["items"] = entries
+                          diag[name] = info
+                      row["diagnostics"] = diag
+                  # For the homepage, ensure the new CSS was actually observed on the live site.
+                  if url == base and strategy == "mobile":
+                      request_items = audits.get("network-requests", {}).get("details", {}).get("items", [])
+                      expected_assets = ("homepage-mobile-cascade-20261129.css", "homepage-layout-bundle-mobile-20261129.css", "homepage-ui-bundle-mobile-20261129.css")
+                      row["new_css_verified"] = all(any(asset in str(item.get("url","")) for item in request_items) for asset in expected_assets)
+                  field = data.get("loadingExperience", {}).get("metrics", {})
+                  row["field_inp_ms"] = field.get("INTERACTION_TO_NEXT_PAINT", {}).get("percentile")
+                  row["field_lcp_ms"] = field.get("LARGEST_CONTENTFUL_PAINT_MS", {}).get("percentile")
+                  row["field_cls"] = field.get("CUMULATIVE_LAYOUT_SHIFT_SCORE", {}).get("percentile")
+                  row["lab_pass"] = all(row[k] is not None for k in ("lcp_ms","cls","tbt_ms")) and row["score"] >= 90 and row["lcp_ms"] <= 2500 and row["cls"] <= 0.1 and row["tbt_ms"] <= 200
+              except urllib.error.HTTPError as exc:
+                  row["error"] = "HTTP " + str(exc.code)
+              except Exception as exc:
+                  row["error"] = type(exc).__name__
+              return row
+          
+          items = [(u,s) for u in urls for s in ("mobile","desktop")]
+          rows = []
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              for row in pool.map(audit, items):
+                  rows.append(row)
+                  metrics = {k:v for k,v in row.items() if k != "diagnostics"}
+                  print(json.dumps(metrics, ensure_ascii=False), flush=True)
+                  if row.get("lab_pass") is False:
+                      print(json.dumps({"diagnostic_url":row["url"],"strategy":row["strategy"],"diagnostics":row.get("diagnostics",{})},ensure_ascii=False),flush=True)
+          errors = sum("error" in r for r in rows)
+          stale = sum(r.get("new_css_verified") is False for r in rows)
+          passes = sum(r.get("lab_pass") is True for r in rows)
+          def fmt(v):
+              return "N/A" if v is None else str(round(v, 3)) if isinstance(v, float) else str(v)
+          lines = ["# PageSpeed Insights audit", "", f"Scope: {scope}; URLs: {len(urls)}; tests: {len(rows)}; lab target passed: {passes}; errors: {errors}.", "",
+                   "| URL | Device | Score | LCP ms | CLS | TBT ms | Field INP ms | Result |",
+                   "|---|---|---:|---:|---:|---:|---:|---|"]
+          for r in rows:
+              lines.append("| " + " | ".join([r["url"].replace("|","%7C"), r["strategy"], fmt(r.get("score")), fmt(r.get("lcp_ms")), fmt(r.get("cls")), fmt(r.get("tbt_ms")), fmt(r.get("field_inp_ms")), r.get("error") or ("PASS" if r.get("lab_pass") else "BELOW TARGET")]) + " |")
+          lines += ["", "Lab results are individual Lighthouse runs, not a guarantee of real-user performance. Field INP can be unavailable; TBT is not INP. No credentials are included in results."]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("\n".join(lines) + "\n")
+          Path("pagespeed-results.json").write_text(json.dumps({"scope":scope,"rows":rows},ensure_ascii=False),encoding="utf-8")
+          if errors or stale or passes != len(rows):
+              raise SystemExit(f"Performance gate: {passes}/{len(rows)} tests passed; {errors} API errors; {stale} stale homepage tests")
+          
+          PY
+      - name: Preserve audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pagespeed-results
+          path: pagespeed-results.json
+          retention-days: 7
+          if-no-files-found: warn
