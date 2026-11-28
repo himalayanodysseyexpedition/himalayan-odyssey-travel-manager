@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 60
     env:
       PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
-      AUDIT_SCOPE: ${{ inputs.scope || 'home' }}
+      AUDIT_SCOPE: ${{ inputs.scope || 'all' }}
     steps:
       - name: Run Google PageSpeed Insights and report metrics
         shell: bash
@@ -118,7 +118,10 @@ jobs:
           with ThreadPoolExecutor(max_workers=3) as pool:
               for row in pool.map(audit, items):
                   rows.append(row)
-                  print(json.dumps(row, ensure_ascii=False), flush=True)
+                  metrics = {k:v for k,v in row.items() if k != "diagnostics"}
+                  print(json.dumps(metrics, ensure_ascii=False), flush=True)
+                  if row.get("lab_pass") is False:
+                      print(json.dumps({"diagnostic_url":row["url"],"strategy":row["strategy"],"diagnostics":row.get("diagnostics",{})},ensure_ascii=False),flush=True)
           errors = sum("error" in r for r in rows)
           passes = sum(r.get("lab_pass") is True for r in rows)
           def fmt(v):
@@ -131,7 +134,16 @@ jobs:
           lines += ["", "Lab results are individual Lighthouse runs, not a guarantee of real-user performance. Field INP can be unavailable; TBT is not INP. No credentials are included in results."]
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
               summary.write("\n".join(lines) + "\n")
-          if errors:
-              raise SystemExit(f"{errors} API audit requests failed")
+          Path("pagespeed-results.json").write_text(json.dumps({"scope":scope,"rows":rows},ensure_ascii=False),encoding="utf-8")
+          if errors or passes != len(rows):
+              raise SystemExit(f"Performance gate: {passes}/{len(rows)} tests passed; {errors} API errors")
           
           PY
+      - name: Preserve audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pagespeed-results
+          path: pagespeed-results.json
+          retention-days: 7
+          if-no-files-found: warn
