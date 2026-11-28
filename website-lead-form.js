@@ -201,6 +201,10 @@
   let enquiryClick = null;
   if (guardHomeTouch) {
     window.addEventListener("pointerdown", event => {
+      if (event.pointerType === "touch" && !event.isPrimary) {
+        if (touchGesture) touchGesture.moved = true;
+        return;
+      }
       touchGesture = event.pointerType === "touch" && event.isPrimary
         ? { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, active: true }
         : null;
@@ -234,7 +238,7 @@
     let url;
     try{url=new URL(rawUrl,location.href)}catch(_){return false}
     if(!((url.hostname==="wa.me"&&url.pathname.replace(/\D/g,"")===PHONE)|| (url.hostname==="api.whatsapp.com"&&url.searchParams.get("phone")?.replace(/\D/g,"")===PHONE)))return false;
-    if (guardHomeTouch && !enquiryClick) return true; // handled without redirect
+    if (guardHomeTouch && (!enquiryClick || enquiryClick.eventPhase === 0)) return true; // handled without redirect
     addStyles();
     let dialog=document.getElementById("hoeWhatsAppLeadDialog");
     if(!dialog){dialog=document.createElement("dialog");dialog.id="hoeWhatsAppLeadDialog";dialog.className="hoe-lead-dialog";dialog.setAttribute("aria-labelledby","hoeLeadModalTitle");dialog.innerHTML='<button type="button" class="hoe-lead-close" aria-label="Close enquiry">Close</button>'+formMarkup(true);document.body.appendChild(dialog);dialog.querySelector(".hoe-lead-close").onclick=()=>dialog.close();bind(dialog.querySelector("form"));}
@@ -266,6 +270,7 @@
   window.addEventListener("click",event=>{
     const a=event.target instanceof Element?event.target.closest("a[href]"):null;
     if (guardHomeTouch) {
+      enquiryClick = null;
       if (!intentionalEnquiryClick(event)) {
         if (a && !a.dataset.hoeDirect && (/^https:\/\/(?:wa\.me|api\.whatsapp\.com)\//i.test(a.href) || /enquire about this (?:package|itinerary)|^enquire now$/i.test(a.textContent.trim()))) {
           event.preventDefault();
@@ -275,7 +280,7 @@
       }
       enquiryClick = event;
       // Synchronous direct card handlers also use this same trusted click.
-      queueMicrotask(() => { if (enquiryClick === event) enquiryClick = null; });
+      // eventPhase becomes zero after dispatch, so asynchronous calls cannot reuse it.
     }
     if(!a||a.dataset.hoeDirect||event.defaultPrevented)return;
     if(openEnquiry(a.href,{context:a.textContent||"",homeCity:a.dataset.hoeHomeCity,persons:a.dataset.hoePersons,service:a.dataset.hoeService,startCity:a.dataset.hoePickup})){event.preventDefault();event.stopImmediatePropagation();}
