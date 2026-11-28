@@ -25,7 +25,9 @@
     const price = Number(row.price_per_person);
     if (!name || !start || start<current || !Number.isFinite(price) || price<=0) return null;
     const facts = Array.isArray(row.facts)?row.facts.filter(x=>typeof x==="string"&&x.trim()).slice(0,4):[];
-    return {name,dates,start,price,facts};
+    const booked=row.booked_count, total=row.total_seats;
+    const remaining=Number.isInteger(booked)&&Number.isInteger(total)&&booked>=0&&total>0?Math.max(0,total-booked):null;
+    return {name,dates,start,price,facts,remaining};
   }
   function el(tag,cls,text) {
     const node = document.createElement(tag);
@@ -35,6 +37,7 @@
   }
   const currency = new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2,minimumFractionDigits:0});
   const priceLabel = n=>currency.format(n);
+  const seatLabel = item=>item.remaining===null?"Confirm seat availability":item.remaining===0?"Fully booked — enquire for another departure":item.remaining+" seat"+(item.remaining===1?"":"s")+" available (confirm before booking)";
   function whatsapp(item) {
     return "https://wa.me/919816929669?text="+encodeURIComponent("Hello Himalayan Odyssey Expedition, please share current availability, itinerary, inclusions and final price for "+item.name+" ("+item.dates+").");
   }
@@ -45,9 +48,9 @@
     img.width=kinnaur?1200:1350;img.height=kinnaur?1600:1800;img.loading="lazy";img.decoding="async";
     node.append(img,el("h3","",item.name));
     const info=el("p");info.append(el("strong","",item.dates));item.facts.forEach(f=>info.append(el("br"),document.createTextNode(f)));node.append(info);
-    const price=el("p","spiti-book-price");price.append(el("strong","",priceLabel(item.price)),document.createTextNode(" per person (advertised)"));node.append(price);
+    const price=el("p","spiti-book-price");price.append(el("strong","",priceLabel(item.price)),document.createTextNode(" per person (advertised)"));node.append(price,el("p","",seatLabel(item)));
     const sample=el("p"), itinerary=el("a","","View sample itinerary");itinerary.href="#eight-day-itinerary";sample.append(itinerary);node.append(sample);
-    const a=el("a","spiti-book-link","Enquire on WhatsApp");a.href=whatsapp(item);node.append(a);return node;
+    const a=el("a","spiti-book-link",item.remaining===0?"Enquire for another departure":"Enquire on WhatsApp");a.href=whatsapp(item);node.append(a);return node;
   }
   function syncSchema(items) {
     if (!main) return;
@@ -56,14 +59,14 @@
       const data=JSON.parse(script.textContent), service=data["@graph"].find(n=>n["@type"]==="Service");
       if(!service)return;
       if(!items.length)delete service.hasOfferCatalog;
-      else service.hasOfferCatalog={"@type":"OfferCatalog",name:"Upcoming advertised Spiti group tours",itemListElement:items.map((item,i)=>({"@type":"Offer","@id":location.origin+"/spiti-valley-tours/#departure-"+(i+1),name:item.name+" — "+item.dates,price:String(item.price),priceCurrency:"INR",priceValidUntil:item.start,url:location.origin+"/spiti-valley-tours/#fixed-departures",description:"Advertised per-person price; confirm availability and final inclusions.",itemOffered:{"@type":"TouristTrip",name:item.name,description:[item.dates,...item.facts].join(". "),provider:{"@id":location.origin+"/#travelagency"}}}))};
+      else service.hasOfferCatalog={"@type":"OfferCatalog",name:"Upcoming advertised Spiti group tours",itemListElement:items.map((item,i)=>({"@type":"Offer","@id":location.origin+"/spiti-valley-tours/#departure-"+(i+1),name:item.name+" — "+item.dates,price:String(item.price),priceCurrency:"INR",...(item.remaining===null?{}:{availability:item.remaining===0?"https://schema.org/SoldOut":"https://schema.org/InStock"}),priceValidUntil:item.start,url:location.origin+"/spiti-valley-tours/#fixed-departures",description:"Advertised per-person price; confirm availability and final inclusions.",itemOffered:{"@type":"TouristTrip",name:item.name,description:[item.dates,...item.facts].join(". "),provider:{"@id":location.origin+"/#travelagency"}}}))};
       script.textContent=JSON.stringify(data);
     } catch(_) { /* Keep valid static structured data on unexpected markup. */ }
   }
   async function sync() {
     const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),5000);
     try {
-      const params=new URLSearchParams({select:"title_line1,title_emphasis,title_line2,date_label,price_per_person,facts",is_active:"eq.true",order:"sort_order.asc,created_at.asc"});
+      const params=new URLSearchParams({select:"title_line1,title_emphasis,title_line2,date_label,price_per_person,facts,booked_count,total_seats",is_active:"eq.true",order:"sort_order.asc,created_at.asc"});
       const response=await fetch(api+"?"+params,{headers:{apikey:key},signal:controller.signal,cache:"no-store"});
       if(!response.ok)throw Error("Departure feed unavailable");
       const data=await response.json();
@@ -85,7 +88,7 @@
         if(heading&&notice&&list){
           heading.textContent="Upcoming Winter Spiti group departure prices and dates";
           notice.textContent=matches.length?"Current advertised winter group rates. Confirm availability, pickup, return, inclusions and final quotation.":"No dated upcoming winter group departures are currently listed. Ask for a fresh quotation.";
-          list.replaceChildren(...matches.map(item=>{const li=el("li");li.append(el("strong","",item.name+" — "+item.dates+": "),document.createTextNode(priceLabel(item.price)+" per person. "+item.facts.join("; ")));return li;}));
+          list.replaceChildren(...matches.map(item=>{const li=el("li");li.append(el("strong","",item.name+" — "+item.dates+": "),document.createTextNode(priceLabel(item.price)+" per person. "+item.facts.join("; ")+" · "+seatLabel(item)));return li;}));
           const note=winter.querySelector("[data-spiti-winter-note]");if(note){const link=el("a","","request a fresh quotation");link.href="#booking-quote";note.replaceChildren(document.createTextNode("For other dates, "),link,document.createTextNode(". Road and weather conditions may change the itinerary."));}
         }
       }
