@@ -88,9 +88,18 @@ const visibleRange=2;
 const stop=()=>{clearInterval(timer);timer=null;};
 const play=()=>{stop();if(galleryVisible&&photos.length>1&&!reduced&&!document.hidden)timer=setInterval(()=>{if(!dragging&&!carousel.matches(":hover"))go(active+1);},2000);};
 const render=()=>{
-  track.innerHTML=photos.map((p,i)=>'<article class="featured-travel-slide" role="group" aria-roledescription="slide" aria-label="'+(i+1)+' of '+photos.length+'" data-title="'+safe(p.title||"")+'"><img src="'+safe(window.hoePublicMedia?window.hoePublicMedia(p.image_url):p.image_url)+'" alt="'+safe(p.alt_text||p.title||"Himalayan travel photograph")+'" loading="lazy" decoding="async" fetchpriority="low"><div class="featured-travel-caption"><strong>'+safe(p.title||"")+'</strong>'+(p.caption?'<span>'+safe(p.caption)+'</span>':'')+'</div></article>').join("");
+  track.innerHTML=photos.map((p,i)=>'<article class="featured-travel-slide" role="group" aria-roledescription="slide" aria-label="'+(i+1)+' of '+photos.length+'" data-title="'+safe(p.title||"")+'"><img data-photo-src="'+safe(window.hoePublicMedia?window.hoePublicMedia(p.image_url):p.image_url)+'" alt="'+safe(p.alt_text||p.title||"Himalayan travel photograph")+'" loading="lazy" decoding="async" fetchpriority="low"><div class="featured-travel-caption"><strong>'+safe(p.title||"")+'</strong>'+(p.caption?'<span>'+safe(p.caption)+'</span>':'')+'</div></article>').join("");
   dots.innerHTML=photos.map((p,i)=>'<button class="featured-travel-dot" type="button" data-index="'+i+'" aria-label="Show photo '+(i+1)+' of '+photos.length+'" aria-current="'+(i===active?'true':'false')+'"></button>').join("");
   renderPositions();
+};
+let mobileGalleryNear=!("IntersectionObserver" in window);
+const loadNearbyPhotos=()=>{
+ if(!mobileGalleryNear)return;
+ [...track.children].forEach((item,i)=>{
+  const distance=Math.min(Math.abs(i-active),photos.length-Math.abs(i-active));
+  const img=item.querySelector("img[data-photo-src]");
+  if(distance<=visibleRange+1&&img){img.src=img.dataset.photoSrc;img.removeAttribute("data-photo-src");}
+ });
 };
 const renderPositions=()=>{
   [...track.children].forEach((item,i)=>{
@@ -106,6 +115,7 @@ const renderPositions=()=>{
     if(offset===0)item.removeAttribute("aria-hidden");else item.setAttribute("aria-hidden","true");
   });
   [...dots.children].forEach((dot,i)=>dot.setAttribute("aria-current",i===active?"true":"false"));
+  loadNearbyPhotos();
 };
 const go=index=>{if(!photos.length)return;active=(index+photos.length)%photos.length;renderPositions();};
 dots.addEventListener("click",e=>{const button=e.target.closest("[data-index]");if(button)go(Number(button.dataset.index));});
@@ -119,5 +129,5 @@ const finish=()=>{if(!dragging)return;const delta=lastX-startX;dragging=false;ca
 // Preserve the 2-second cadence while the gallery is visible; pause offscreen.
 document.addEventListener("visibilitychange",()=>document.hidden?stop():play());
 carousel.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();go(active+1);play();}else if(e.key==="ArrowLeft"){e.preventDefault();go(active-1);play();}else if(e.key==="Home"){e.preventDefault();go(0);play();}else if(e.key==="End"){e.preventDefault();go(photos.length-1);play();}});
-(async()=>{try{const client=window.supabase.createClient("https://ynkoiuyjevclypumnyes.supabase.co","sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-");const {data,error}=await client.from("featured_travel_photos").select("title,caption,alt_text,image_url,sort_order").eq("is_active",true).order("sort_order",{ascending:true});if(error)throw error;photos=(data||[]).filter(p=>p.image_url);if(!photos.length)return;active=Math.min(3,photos.length-1);render();section.hidden=false;watchGallery(play,stop);}catch(e){console.info("Featured photography is not configured yet.",e.message);}finally{document.documentElement.classList.remove("hoe-gallery-pending");}})();
+(async()=>{try{const client=window.supabase.createClient("https://ynkoiuyjevclypumnyes.supabase.co","sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-");const {data,error}=await client.from("featured_travel_photos").select("title,caption,alt_text,image_url,sort_order").eq("is_active",true).order("sort_order",{ascending:true});if(error)throw error;photos=(data||[]).filter(p=>p.image_url);if(!photos.length)return;active=Math.min(3,photos.length-1);render();section.hidden=false;if("IntersectionObserver" in window){const nearObserver=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){mobileGalleryNear=true;nearObserver.disconnect();loadNearbyPhotos();}},{rootMargin:"500px 0px"});nearObserver.observe(carousel);}else loadNearbyPhotos();watchGallery(play,stop);}catch(e){console.info("Featured photography is not configured yet.",e.message);}finally{document.documentElement.classList.remove("hoe-gallery-pending");}})();
 })();
