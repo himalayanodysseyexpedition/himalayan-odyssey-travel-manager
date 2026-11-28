@@ -25,7 +25,18 @@ for name in filter(None, tracked):
         raise SystemExit(f"Asset exceeds Pages limit: {name}")
     target = dist / path
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, target)
+    if path.suffix.lower() == ".html":
+        html = source.read_text(encoding="utf-8")
+        # The existing desktop theme must be present before first paint, not
+        # injected by the deferred shared-header script after layout.
+        if 'data-hoe-theme="page"' in html and not re.search(r'<link\b[^>]*href=["\']/hoe-desktop-theme\.css\b', html, re.I):
+            link = '<link rel="stylesheet" href="/hoe-desktop-theme.css?v=1" media="(min-width: 761px)" data-hoe-desktop-theme="true">\n'
+            html, changed = re.subn(r'</head>', lambda m: link + m.group(0), html, count=1, flags=re.I)
+            if changed != 1:
+                raise SystemExit(f"Missing head on themed page: {name}")
+        target.write_text(html, encoding="utf-8")
+    else:
+        shutil.copyfile(source, target)
     count += 1
 for required in ["index.html", "404.html", "robots.txt", "sitemap.xml", "admin.html", "analytics-config.json", "website-lead-form.js"]:
     if not (dist / required).is_file():
