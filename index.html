@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preload" as="style" href="/homepage-mobile-render-20261129.css" media="(max-width: 760px)">
+<link rel="preload" as="style" href="/homepage-mobile-critical-20261129.css" media="(max-width: 760px)" fetchpriority="high">
 <link rel="preload" as="style" href="/homepage-desktop-render-part1-20261129.css" media="(min-width: 761px)">
 <link rel="preload" as="style" href="/homepage-desktop-render-part2-20261129.css?v=2" media="(min-width: 761px)">
 
@@ -137,7 +137,9 @@
 }
 </script>
 
-<link rel="stylesheet" href="/homepage-mobile-render-20261129.css" media="(max-width: 760px)">
+<link rel="stylesheet" href="/homepage-mobile-critical-20261129.css" media="(max-width: 760px)">
+<link rel="preload" as="style" href="/homepage-mobile-render-20261129.css" media="(max-width: 760px)" fetchpriority="low" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="/homepage-mobile-render-20261129.css" media="(max-width: 760px)"></noscript>
 <link rel="stylesheet" href="/homepage-desktop-render-part1-20261129.css" media="(min-width: 761px)">
 <link rel="stylesheet" href="/homepage-desktop-render-part2-20261129.css?v=2" media="(min-width: 761px)">
 

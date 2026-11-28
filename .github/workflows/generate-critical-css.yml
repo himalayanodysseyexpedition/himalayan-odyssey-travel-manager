@@ -1,0 +1,44 @@
+name: Generate and verify homepage critical CSS
+on:
+  push:
+    branches: [performance/mobile-critical-css-20261129]
+    paths:
+      - '.github/workflows/generate-critical-css.yml'
+      - 'scripts/generate-mobile-critical.mjs'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser and CSS parser
+        run: |
+          npm install --no-save --package-lock=false playwright postcss
+          npx playwright install --with-deps chromium
+      - name: Extract and compare first-render geometry
+        run: |
+          mkdir -p critical-verification
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/hoe-http.log 2>&1 &
+          node scripts/generate-mobile-critical.mjs
+      - name: Preserve comparison screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: critical-css-visual-comparison
+          path: critical-verification/
+          if-no-files-found: ignore
+      - name: Commit only verified critical CSS
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add homepage-mobile-critical-20261129.css
+          if ! git diff --cached --quiet; then
+            git commit -m "Generate mobile critical CSS with browser geometry checks"
+            git push origin HEAD:performance/mobile-critical-css-20261129
+          fi
