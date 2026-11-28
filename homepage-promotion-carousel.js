@@ -16,6 +16,12 @@
   let heightFrame=0;
   const queueHeight=()=>{if(!heightFrame)heightFrame=requestAnimationFrame(()=>{heightFrame=0;updateHeight();});};
   const updateHeight = () => {
+    if (desktop.matches) {
+      if (track.style.height) track.style.removeProperty("height");
+      slides.forEach(slide => { if(slide.style.height)slide.style.removeProperty("height"); });
+      measuredHeight = 0;
+      return;
+    }
     const heights = slides
       .map(slide => slide.querySelector('.mobile-next-departure'))
       .filter(Boolean)

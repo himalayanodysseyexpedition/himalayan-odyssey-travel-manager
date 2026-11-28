@@ -16,9 +16,9 @@ window.heroPromotionsReady=(async()=>{
   const seatsArea=seats?'price seats':'price price';
   return '<div class="hero-promo-slide" role="group" aria-roledescription="slide" aria-label="'+(i+1)+' of '+cards.length+'"><section class="mobile-next-departure'+(i>0?' mobile-departure-secondary':'')+'" aria-label="'+esc(c.title_line1+' '+c.title_emphasis+' '+c.title_line2)+'" data-promo-id="'+esc(c.id)+'"><div class="mobile-departure-topline"><span class="mobile-departure-live-dot" aria-hidden="true"></span> '+esc(c.top_label)+' <span class="mobile-departure-season">'+esc(c.season_label)+'</span></div><p class="mobile-departure-kicker">'+esc(c.kicker)+'</p><h2>'+esc(c.title_line1)+' '+(c.title_emphasis?'<em>'+esc(c.title_emphasis)+'</em>':'')+(c.title_line2?'<br>'+esc(c.title_line2):'')+'</h2><div class="mobile-departure-date">'+esc(c.date_label)+'</div><div class="mobile-departure-facts">'+facts+'</div><div class="mobile-departure-price">₹'+Number(c.price_per_person).toLocaleString("en-IN")+' <small>/ person</small></div>'+seats+progress+itinerary+'<a class="mobile-departure-cta" href="'+esc(c.cta_url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.cta_label)+' <span aria-hidden="true">↗</span></a></section></div>';
  }).join("");
- // Mobile: preserve the already-painted poster photo while live data refreshes.
+ // Preserve the already-painted poster photo while live data refreshes.
  // Build the replacement off-DOM, then publish the complete cards together.
- if (window.matchMedia("(max-width:760px)").matches) {
+ {
    const key = card => (card.querySelector("h2")?.textContent || "").toLowerCase().replace(/\s+/g,"").replace(/&/g,"and");
    const existing = Array.from(track.querySelectorAll(".hero-promo-slide > .mobile-next-departure"));
    const template = document.createElement("template");
@@ -35,7 +35,7 @@ window.heroPromotionsReady=(async()=>{
        img.className = "hoe-promo-thumb";
        img.alt = "Himalayan mountain landscape";
        img.loading = card.parentElement === template.content.firstElementChild ? "eager" : "lazy";
-       img.fetchPriority = card.parentElement === template.content.firstElementChild ? "auto" : "low";
+       img.fetchPriority = "low";
        img.decoding = "async";
        const spiti = title.includes("spiti") && !title.includes("kinnaur");
        img.src = spiti ? "/spiti.jpg" : "/kinnaur.jpg";
@@ -74,8 +74,6 @@ window.heroPromotionsReady=(async()=>{
    } else {
      track.replaceChildren(template.content);
    }
- } else {
-   track.innerHTML = markup;
  }
  const dots=cards.map((c,i)=>'<button type="button" '+(i===0?'class="is-active" aria-current="true"':'')+' aria-label="Show '+esc(c.title_line1+' '+c.title_emphasis+' '+c.title_line2)+'"></button>').join("");
  let pagination=carousel.querySelector(".hero-promo-pagination");if(!pagination){pagination=document.createElement("div");pagination.className="hero-promo-pagination";pagination.setAttribute("aria-label","Choose a group departure");carousel.appendChild(pagination);}pagination.innerHTML=dots;

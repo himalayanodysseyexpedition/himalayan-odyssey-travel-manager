@@ -10,7 +10,7 @@
   const pick = title => {
     const name = title.toLowerCase();
     // Kaza winter photograph by Sayan Nath, CC0 1.0 (Wikimedia Commons).
-    if (name.includes("new year") && name.includes("spiti")) return ["https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Buddha_In_Mountains_%28Unsplash%29.jpg/960px-Buddha_In_Mountains_%28Unsplash%29.jpg","Buddha statue and snow-covered Himalayan mountains in Spiti Valley, Kaza",960,640];
+    if (name.includes("new year") && name.includes("spiti")) return ["https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Buddha_In_Mountains_%28Unsplash%29.jpg/480px-Buddha_In_Mountains_%28Unsplash%29.jpg","Buddha statue and snow-covered Himalayan mountains in Spiti Valley, Kaza",960,640];
     // Real Sangla snowfall photograph by UnpetitproleX, CC0 1.0 (Wikimedia Commons).
     if (name.includes("kinnaur") && name.includes("spiti")) return ["https://upload.wikimedia.org/wikipedia/commons/0/02/Apple_and_walnut_orchards_after_a_night_of_snowfall_in_Sangla_in_the_Kinnaur_district_of_the_northern_Indian_state_of_Himachal_Pradesh.webp","Snow-covered orchards and Himalayan mountains in Sangla, Kinnaur",960,640];
     if (name.includes("kinnaur") || name.includes("kalpa") || name.includes("sangla")) return ["/kinnaur.jpg","Kinnaur village and Himalayan mountains",1200,1600];
@@ -32,7 +32,7 @@
         card.prepend(img);
       }
       img.loading = mobile.matches && index > 0 ? "lazy" : "eager";
-      img.fetchPriority = mobile.matches && index>0 ? "low" : "auto";
+      img.fetchPriority = "low";
       if (img.dataset.hoePhotoSource !== src) {
         img.dataset.hoePhotoSource = src;
         const local = /^\/(?:spiti|kinnaur|narkanda|manali)\.jpg$/.test(src);
@@ -45,7 +45,7 @@
           img.width = isNewYearSpiti ? 1350 : 1200;
           img.height = isNewYearSpiti ? 1800 : 1600;
         } : local ? () => {img.onerror=null;img.removeAttribute("srcset");} : null;
-        if(local){const responsive=[480,720,960].map(w=>"/cdn-cgi/image/width="+w+",quality=80,format=auto,onerror=redirect"+src+" "+w+"w").join(", ");if(img.sizes!=="(max-width:760px) 92vw, 380px")img.sizes="(max-width:760px) 92vw, 380px";if(img.srcset!==responsive)img.srcset=responsive;}
+        if(local){const responsive=[480,720,960].map(w=>"/cdn-cgi/image/width="+w+",quality=65,format=auto,onerror=redirect"+src+" "+w+"w").join(", ");if(img.sizes!=="(max-width:760px) 92vw, 380px")img.sizes="(max-width:760px) 92vw, 380px";if(img.srcset!==responsive)img.srcset=responsive;}
         img.alt = alt;
         img.width = width;
         img.height = height;
