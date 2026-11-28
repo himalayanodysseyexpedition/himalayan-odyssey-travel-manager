@@ -195,10 +195,46 @@
       location.href=whatsappUrl;
     });
   }
+  // Homepage: a swipe, cancelled touch, or synthetic click is not an enquiry.
+  const guardHomeTouch = location.pathname === "/" || location.pathname === "/index.html";
+  let touchGesture = null;
+  let enquiryClick = null;
+  if (guardHomeTouch) {
+    window.addEventListener("pointerdown", event => {
+      touchGesture = event.pointerType === "touch" && event.isPrimary
+        ? { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, active: true }
+        : null;
+    }, {capture:true, passive:true});
+    window.addEventListener("pointermove", event => {
+      const g = touchGesture;
+      if (g && g.active && event.pointerId === g.id &&
+          Math.hypot(event.clientX - g.x, event.clientY - g.y) > 10) g.moved = true;
+    }, {capture:true, passive:true});
+    window.addEventListener("pointercancel", event => {
+      if (touchGesture && event.pointerId === touchGesture.id) {
+        touchGesture.moved = true;
+        touchGesture.active = false;
+      }
+    }, {capture:true, passive:true});
+    window.addEventListener("pointerup", event => {
+      const g = touchGesture;
+      if (g && event.pointerId === g.id) {
+        if (Math.hypot(event.clientX - g.x, event.clientY - g.y) > 10) g.moved = true;
+        g.active = false;
+      }
+    }, {capture:true, passive:true});
+    window.addEventListener("scroll", () => {
+      if (touchGesture && touchGesture.active) touchGesture.moved = true;
+    }, {capture:true, passive:true});
+  }
+  function intentionalEnquiryClick(event) {
+    return event.isTrusted && (event.detail === 0 || !touchGesture || !touchGesture.moved);
+  }
   function openEnquiry(rawUrl, options = {}) {
     let url;
     try{url=new URL(rawUrl,location.href)}catch(_){return false}
     if(!((url.hostname==="wa.me"&&url.pathname.replace(/\D/g,"")===PHONE)|| (url.hostname==="api.whatsapp.com"&&url.searchParams.get("phone")?.replace(/\D/g,"")===PHONE)))return false;
+    if (guardHomeTouch && !enquiryClick) return true; // handled without redirect
     addStyles();
     let dialog=document.getElementById("hoeWhatsAppLeadDialog");
     if(!dialog){dialog=document.createElement("dialog");dialog.id="hoeWhatsAppLeadDialog";dialog.className="hoe-lead-dialog";dialog.setAttribute("aria-labelledby","hoeLeadModalTitle");dialog.innerHTML='<button type="button" class="hoe-lead-close" aria-label="Close enquiry">Close</button>'+formMarkup(true);document.body.appendChild(dialog);dialog.querySelector(".hoe-lead-close").onclick=()=>dialog.close();bind(dialog.querySelector("form"));}
@@ -229,6 +265,18 @@
   window.HOELeadCapture={open:openEnquiry};
   window.addEventListener("click",event=>{
     const a=event.target instanceof Element?event.target.closest("a[href]"):null;
+    if (guardHomeTouch) {
+      if (!intentionalEnquiryClick(event)) {
+        if (a && !a.dataset.hoeDirect && (/^https:\/\/(?:wa\.me|api\.whatsapp\.com)\//i.test(a.href) || /enquire about this (?:package|itinerary)|^enquire now$/i.test(a.textContent.trim()))) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+        return;
+      }
+      enquiryClick = event;
+      // Synchronous direct card handlers also use this same trusted click.
+      queueMicrotask(() => { if (enquiryClick === event) enquiryClick = null; });
+    }
     if(!a||a.dataset.hoeDirect||event.defaultPrevented)return;
     if(openEnquiry(a.href,{context:a.textContent||"",homeCity:a.dataset.hoeHomeCity,persons:a.dataset.hoePersons,service:a.dataset.hoeService,startCity:a.dataset.hoePickup})){event.preventDefault();event.stopImmediatePropagation();}
   },true);
