@@ -43,7 +43,7 @@ jobs:
           scope = os.environ.get("AUDIT_SCOPE", "home")
           urls = [base]
           if scope == "sample":
-              urls += [base + "spiti-valley-taxi-service/", base + "blog/winter-spiti-tour-2027/"]
+              urls += [base + p for p in ("privacy-policy/", "spiti-valley-tours/", "winter-spiti-tours/", "kinnaur-tours/", "spiti-tour-from-chandigarh/", "narkanda-tours/", "himachal-b2b-tour-operator/", "about-us/", "spiti-tour-from-across-india/")]
           if scope == "all":
               root = ET.parse("sitemap.xml").getroot()
               urls = list(dict.fromkeys(n.text.strip() for n in root.findall("{*}url/{*}loc")
@@ -108,7 +108,7 @@ jobs:
                   # For the homepage, ensure the new CSS was actually observed on the live site.
                   if url == base and strategy == "mobile":
                       request_items = audits.get("network-requests", {}).get("details", {}).get("items", [])
-                      expected_assets = ("homepage-mobile-render-20261129.css",)
+                      expected_assets = ("homepage-mobile-render-20261129.css", "responsive-media/kinnaur-", "hero-promotions.js?v=5-stable20261129")
                       row["new_css_verified"] = all(any(asset in str(item.get("url","")) for item in request_items) for asset in expected_assets)
                   field = data.get("loadingExperience", {}).get("metrics", {})
                   row["field_inp_ms"] = field.get("INTERACTION_TO_NEXT_PAINT", {}).get("percentile")

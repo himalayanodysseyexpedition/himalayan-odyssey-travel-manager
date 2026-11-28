@@ -105,7 +105,7 @@ jobs:
                   # For the homepage, ensure the new CSS was actually observed on the live site.
                   if url == base and strategy == "mobile":
                       request_items = audits.get("network-requests", {}).get("details", {}).get("items", [])
-                      expected_assets = ("homepage-mobile-render-20261129.css",)
+                      expected_assets = ("homepage-mobile-render-20261129.css", "responsive-media/kinnaur-", "hero-promotions.js?v=5-stable20261129")
                       row["new_css_verified"] = all(any(asset in str(item.get("url","")) for item in request_items) for asset in expected_assets)
                   field = data.get("loadingExperience", {}).get("metrics", {})
                   row["field_inp_ms"] = field.get("INTERACTION_TO_NEXT_PAINT", {}).get("percentile")
