@@ -32,9 +32,11 @@
         card.prepend(img);
       }
       img.loading = mobile.matches && index > 0 ? "lazy" : "eager";
-      img.fetchPriority = mobile.matches && index > 0 ? "low" : "auto";
+      img.fetchPriority = mobile.matches ? (index===0?"high":"low") : "auto";
       if (img.dataset.hoePhotoSource !== src) {
         img.dataset.hoePhotoSource = src;
+        const local = /^\/(?:spiti|kinnaur|narkanda|manali)\.jpg$/.test(src);
+        if(!local)img.removeAttribute("srcset");
         img.onerror = src.startsWith("https://upload.wikimedia.org/") ? () => {
           img.onerror = null;
           const isNewYearSpiti = title.toLowerCase().includes("new year") && title.toLowerCase().includes("spiti");
@@ -42,7 +44,8 @@
           img.alt = isNewYearSpiti ? "Snow-covered Key Monastery in Spiti Valley" : "Kinnaur village and Himalayan mountains";
           img.width = isNewYearSpiti ? 1350 : 1200;
           img.height = isNewYearSpiti ? 1800 : 1600;
-        } : null;
+        } : local ? () => {img.onerror=null;img.removeAttribute("srcset");} : null;
+        if(local){const responsive=[480,720,960].map(w=>"/cdn-cgi/image/width="+w+",quality=80,format=auto,onerror=redirect"+src+" "+w+"w").join(", ");if(img.sizes!=="(max-width:760px) 92vw, 380px")img.sizes="(max-width:760px) 92vw, 380px";if(img.srcset!==responsive)img.srcset=responsive;}
         img.alt = alt;
         img.width = width;
         img.height = height;

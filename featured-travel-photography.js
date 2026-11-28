@@ -98,7 +98,7 @@ const loadNearbyPhotos=()=>{
  [...track.children].forEach((item,i)=>{
   const distance=Math.min(Math.abs(i-active),photos.length-Math.abs(i-active));
   const img=item.querySelector("img[data-photo-src]");
-  if(distance<=visibleRange+1&&img){img.src=img.dataset.photoSrc;img.removeAttribute("data-photo-src");}
+  if(distance<=visibleRange+1&&img){const src=img.dataset.photoSrc;if(/^\/public-media\/[a-f0-9]+\.(?:jpg|jpeg|png|webp)$/i.test(src)){img.sizes="(max-width:480px) 80vw, 360px";img.onerror=()=>{img.onerror=null;img.removeAttribute("srcset");};img.srcset=[480,720,960].map(w=>"/cdn-cgi/image/width="+w+",quality=80,format=auto,onerror=redirect"+src+" "+w+"w").join(", ");}img.src=src;img.removeAttribute("data-photo-src");}
  });
 };
 const renderPositions=()=>{

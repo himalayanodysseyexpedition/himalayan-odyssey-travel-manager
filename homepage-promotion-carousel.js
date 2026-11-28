@@ -13,6 +13,8 @@
   let activeIndex = 0, ticking = false, measuredHeight = 0;
   // Keep the viewport tall enough for whichever departure has the tallest content.
   // This prevents the longer card from being clipped when it is swiped into view.
+  let heightFrame=0;
+  const queueHeight=()=>{if(!heightFrame)heightFrame=requestAnimationFrame(()=>{heightFrame=0;updateHeight();});};
   const updateHeight = () => {
     const heights = slides
       .map(slide => slide.querySelector('.mobile-next-departure'))
@@ -131,7 +133,7 @@
   track.addEventListener('lostpointercapture',stopDrag);
   slides.forEach(slide => {
     const details = slide.querySelector('.mobile-departure-itinerary-details');
-    if (details) details.addEventListener('toggle', () => updateHeight());
+    if (details) details.addEventListener('toggle', queueHeight);
   });
   window.addEventListener('resize',()=>{setActive(activeIndex);},{passive:true});
   desktop.addEventListener('change',()=>{
@@ -141,7 +143,7 @@
     scheduleAutoAdvance();
   });
   if('ResizeObserver'in window){
-    const observer=new ResizeObserver(()=>updateHeight());
+    const observer=new ResizeObserver(queueHeight);
     slides.forEach(slide=>{const card=slide.querySelector('.mobile-next-departure');if(card)observer.observe(card);});
   }
   setActive(0);
