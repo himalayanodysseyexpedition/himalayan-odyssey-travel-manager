@@ -50,6 +50,7 @@
               </select></label>
               <label>Travel date <span class="hoe-lead-optional">(if decided)</span><input name="travelDate" type="date"></label>
               <label>Number of travellers<input name="persons" type="number" min="1" max="100" value="2" required></label>
+              <label>Home city <span class="hoe-lead-optional">(optional)</span><input name="homeCity" type="text" maxlength="80" autocomplete="address-level2" placeholder="e.g. Mumbai, Bengaluru"></label>
               <label>Starting city / pickup<input name="startCity" type="text" maxlength="100" required placeholder="e.g. Delhi, Chandigarh, Shimla"></label>
               <label>Tour duration (days)<input name="tourDays" type="number" min="1" max="60" placeholder="If decided"></label>
               <label>Service required<select name="service" required><option>Not decided</option><option>Group tour</option><option>Private / custom tour</option><option>Cab / sightseeing</option><option>Hotel / homestay</option></select></label>
@@ -124,6 +125,7 @@
       const persons = Number(values.get("persons"));
       const travelDate = String(values.get("travelDate") || "");
       const startCity = String(values.get("startCity") || "").trim();
+      const homeCity = String(values.get("homeCity") || "").replace(/[\r\n]+/g," ").trim().slice(0,80);
       const tourDays = String(values.get("tourDays") || "").trim();
       const service = String(values.get("service") || "Not decided");
       const dropCity = String(values.get("dropCity") || "").trim();
@@ -132,7 +134,7 @@
       const acquisition = window.HOEAnalytics?.getAcquisition?.() || { channel: "unknown", landing: "/" };
       const enquiryPath = /^\/[a-z0-9/_.-]{0,99}$/i.test(location.pathname) && !/\d{7,}/.test(location.pathname) ? location.pathname : "/";
       const sourceDetails = "Website lead form · Channel: " + acquisition.channel + " · Landing: " + acquisition.landing + " · Enquiry: " + enquiryPath;
-      const notes = ["Starting city: "+startCity, "Tour days: "+(tourDays||"Flexible"),"Service: "+service,"Drop: "+(dropCity||"Not decided"),"Requirements: "+(requirements||"Not specified"),"Enquiry page: "+enquiryPath,"Selected enquiry: "+(context||"General website enquiry")].join("\n");
+      const notes = ["Home city: "+(homeCity||"Not provided"),"Starting city: "+startCity, "Tour days: "+(tourDays||"Flexible"),"Service: "+service,"Drop: "+(dropCity||"Not decided"),"Requirements: "+(requirements||"Not specified"),"Enquiry page: "+enquiryPath,"Selected enquiry: "+(context||"General website enquiry")].join("\n");
       const message = [
         "Hello Himalayan Odyssey Expedition,",
         "I have submitted a trip enquiry through your website.",
@@ -141,6 +143,7 @@
         "Destination / package: " + destination,
         "Travel date: " + (travelDate || "Flexible"),
         "Travellers: " + persons,
+        "Home city: " + (homeCity || "Not provided"),
         "Starting city: " + startCity,
         "Tour duration: " + (tourDays ? tourDays + " days" : "Flexible"),
         "Service: " + service,
@@ -206,25 +209,28 @@
     f.dataset.enquiryContext=message.slice(0,1500);
     const d=options.destination||[...destinations].sort((a,b)=>b.length-a.length).find(x=>x!=="Other / flexible destination"&&text.includes(x.toLowerCase()))||(text.includes("spiti")?"Spiti Valley":selectedDestination());
     if(d&&destinations.includes(d))f.elements.destination.value=d;
-    if(text.includes("cab")||text.includes("taxi")||text.includes("sightseeing"))f.elements.service.value="Cab / sightseeing";
+    if(options.service==="Group tour")f.elements.service.value="Group tour";
+    else if(options.service==="Private / custom tour")f.elements.service.value="Private / custom tour";
+    else if(text.includes("cab")||text.includes("taxi")||text.includes("sightseeing"))f.elements.service.value="Cab / sightseeing";
     else if(text.includes("hotel")||text.includes("homestay")||text.includes("room"))f.elements.service.value="Hotel / homestay";
     else if(text.includes("private")||text.includes("custom")||options.service==="Private / custom tour")f.elements.service.value="Private / custom tour";
     else if(text.includes("group")||text.includes("winter spiti expedition"))f.elements.service.value="Group tour";
     else f.elements.service.value="Not decided";
     const days=options.days||message.match(/(?:Duration:\s*)?(\d{1,2})\s*(?:days?\b|D\b)/i)?.[1];
     if(days&&Number(days)<=60)f.elements.tourDays.value=days;
-    const guests=options.persons||message.match(/(?:travellers|guests|persons|passengers):\s*(\d{1,3})/i)?.[1];
-    if(guests&&Number(guests)<=100)f.elements.persons.value=guests;
+    const guests=options.persons||message.match(/(?:travellers|guests|persons|passengers):\s*(\d{1,3})/i)?.[1]||(/\b(?:one group seat|one seat|solo traveller)\b/i.test(message)?"1":/\b(?:two group seats|two seats|two travellers)\b/i.test(message)?"2":null);
+    if(guests&&Number.isInteger(Number(guests))&&Number(guests)>=1&&Number(guests)<=100)f.elements.persons.value=guests;
     const date=options.travelDate||message.match(/(?:Dates?|Travel date):\s*(\d{4}-\d{2}-\d{2})/i)?.[1];
     if(date)f.elements.travelDate.value=date;
     if(options.startCity)f.elements.startCity.value=options.startCity;
+    if(options.homeCity)f.elements.homeCity.value=String(options.homeCity).slice(0,80);
     if(!dialog.open)dialog.showModal();return true;
   }
   window.HOELeadCapture={open:openEnquiry};
   window.addEventListener("click",event=>{
     const a=event.target instanceof Element?event.target.closest("a[href]"):null;
     if(!a||a.dataset.hoeDirect||event.defaultPrevented)return;
-    if(openEnquiry(a.href,{context:a.textContent||""})){event.preventDefault();event.stopImmediatePropagation();}
+    if(openEnquiry(a.href,{context:a.textContent||"",homeCity:a.dataset.hoeHomeCity,persons:a.dataset.hoePersons,service:a.dataset.hoeService,startCity:a.dataset.hoePickup})){event.preventDefault();event.stopImmediatePropagation();}
   },true);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once:true });
   else mount();
