@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Inter:wght@400;
+@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Inter:wght@400;500;600;700;800&display=swap");
 /* source: homepage-cascade-1.css */
 /* Original homepage style: hero-centered-fixed-phrases */
 .hero .hero-animated-heading{ display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,6.4em) minmax(0,1fr) auto!important; align-items:baseline!important; justify-content:center!important; gap:0!important; width:min(100%,1000px)!important; max-width:100%!important; margin-inline:auto!important; text-align:center!important; white-space:nowrap!important; }.hero .hero-heading-prefix{grid-column:1;text-align:right!important}.hero .hero-word-slot{ grid-column:2;display:flex!important;align-items:baseline!important; justify-content:center!important;width:100%!important;min-width:0!important; text-align:center!important;white-space:nowrap!important; }.hero #heroRotatingWord{display:inline-block!important;width:100%!important;text-align:center!important}.hero .hero-heading-suffix{grid-column:3;text-align:left!important}.hero .hero-heading-period{grid-column:4} @media(max-width:700px){.hero .hero-animated-heading{ grid-template-columns:minmax(0,.72fr) minmax(0,2.35fr) minmax(0,1.12fr) auto!important; font-size:clamp(28px,7.8vw,48px)!important; letter-spacing:-.8px!important; } } 
@@ -1221,7 +1221,7 @@ html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack section.hoe-cin
 
 
 /* source: hoe-desktop-theme.css */
-500;600;700;800&display=swap");
+
 @media screen and (min-width:761px){
 html[data-hoe-theme]{--hoe-bg:#0b0b0b;--hoe-fg:#f5f5f5;--hoe-muted:#c7c7c7;--hoe-accent:#bd83ff;--hoe-glass:linear-gradient(135deg,#242424,#101010 82%);--hoe-glow:0 0 13px #9855ed39,inset 0 1px 0 #ffffff12;--hoe-serif:"Bodoni Moda",Georgia,serif;--hoe-sans:Inter,Arial,sans-serif;background:var(--hoe-bg)!important;color-scheme:dark}
 html[data-hoe-theme] body{background:var(--hoe-bg)!important;color:#fff!important;font-family:var(--hoe-sans)!important;font-size:15px!important;line-height:1.65}
