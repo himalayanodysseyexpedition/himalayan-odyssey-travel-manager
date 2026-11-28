@@ -11,3 +11,135 @@
 /favicon.svg
   Content-Type: image/svg+xml
   Cache-Control: public, max-age=3600, must-revalidate
+
+/homepage-cascade-1.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/homepage-cascade-2.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/homepage-cascade-3.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/homepage-cascade-4.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/site-motion.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/homepage-cinematic-bundle.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/travel-theme.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/homepage-editorial-refresh.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/homepage-layout-bundle.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/homepage-ui-bundle.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/premium-design-system.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/spiti-package-mask.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/desktop-promo-heading-typography.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/hero-motion-repair.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/featured-travel-photography.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/desktop-hero-image-promo-layout.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/featured-travel-photography-desktop-bg.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/featured-travel-photography-images-only-desktop.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/hoe-mobile-hero-theme.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/desktop-floating-bar-monochrome.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/mobile-expedition-journey.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/hoe-desktop-theme.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/hoe-desktop-home-theme.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/homepage-mobile-package-itinerary-popup.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/spiti-package-mask.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/hero-atmosphere.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/header-scroll.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/mobile-app-experience-v18.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/site-navigation.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/homepage-trip-planner.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/featured-travel-photography.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/hero-promotions.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/hero-promo-itinerary-modal.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/homepage-promotion-carousel.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/mobile-expedition-journey.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/mobile-scroll-indicators.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/website-lead-form.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/mobile-hero-parallax-photos.js
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/kinnaur.jpg
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/spiti.jpg
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/narkanda.jpg
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/manali.jpg
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/logo.webp
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/hoe-home-header-3d.webp
+  Cache-Control: public, max-age=86400, must-revalidate
