@@ -143,3 +143,9 @@
 
 /hoe-home-header-3d.webp
   Cache-Control: public, max-age=86400, must-revalidate
+
+/homepage-motion-critical-20261128.css
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/homepage-design-critical-20261128.css
+  Cache-Control: public, max-age=86400, must-revalidate
