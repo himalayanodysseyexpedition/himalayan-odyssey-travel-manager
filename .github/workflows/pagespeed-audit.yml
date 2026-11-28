@@ -67,6 +67,41 @@ jobs:
                   row.update(score=round(score*100,1), lcp_ms=metric("largest-contentful-paint"),
                              cls=metric("cumulative-layout-shift"), tbt_ms=metric("total-blocking-time"),
                              fcp_ms=metric("first-contentful-paint"), speed_index_ms=metric("speed-index"))
+                  # Record diagnostic data without query strings or potentially sensitive headers.
+                  if row["lcp_ms"] is not None:
+                      def clean_url(value):
+                          try:
+                              p = urllib.parse.urlsplit(str(value))
+                              return urllib.parse.urlunsplit((p.scheme,p.netloc,p.path,"",""))[:350]
+                          except ValueError:
+                              return ""
+                      diag = {}
+                      for name in ("lcp-breakdown-insight","lcp-discovery-insight","largest-contentful-paint-element","render-blocking-insight","render-blocking-resources","image-delivery-insight","uses-optimized-images","unused-css-rules","unused-javascript","font-display","server-response-time","document-latency-insight","network-dependency-tree-insight"):
+                          a = audits.get(name, {})
+                          if not a:
+                              continue
+                          info = {"score": a.get("score"), "value": a.get("numericValue"), "display": a.get("displayValue")}
+                          details = a.get("details", {})
+                          entries = []
+                          def inspect(value, depth=0):
+                              if depth > 8 or len(entries) >= 8:
+                                  return
+                              if isinstance(value, list):
+                                  for item in value:
+                                      inspect(item,depth+1)
+                              elif isinstance(value, dict):
+                                  selected = {k:v for k,v in value.items() if k in ("phase","label","duration","timing","wastedMs","wastedBytes","totalBytes","selector","nodeLabel","startTime","endTime","transferSize","resourceSize","name","metricSavings") and isinstance(v,(str,int,float))}
+                                  if isinstance(value.get("url"),str):
+                                      selected["url"] = clean_url(value["url"])
+                                  if selected:
+                                      entries.append(selected)
+                                  for k,v in value.items():
+                                      if isinstance(v,(list,dict)):
+                                          inspect(v,depth+1)
+                          inspect(details.get("items", []))
+                          info["items"] = entries
+                          diag[name] = info
+                      row["diagnostics"] = diag
                   field = data.get("loadingExperience", {}).get("metrics", {})
                   row["field_inp_ms"] = field.get("INTERACTION_TO_NEXT_PAINT", {}).get("percentile")
                   row["field_lcp_ms"] = field.get("LARGEST_CONTENTFUL_PAINT_MS", {}).get("percentile")
