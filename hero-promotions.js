@@ -34,7 +34,8 @@ window.heroPromotionsReady=(async()=>{
        const img = document.createElement("img");
        img.className = "hoe-promo-thumb";
        img.alt = "Himalayan mountain landscape";
-       img.loading = "eager";
+       img.loading = card.parentElement === template.content.firstElementChild ? "eager" : "lazy";
+       img.fetchPriority = card.parentElement === template.content.firstElementChild ? "auto" : "low";
        img.decoding = "async";
        const spiti = title.includes("spiti") && !title.includes("kinnaur");
        img.src = spiti ? "/spiti.jpg" : "/kinnaur.jpg";

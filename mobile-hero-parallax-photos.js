@@ -20,7 +20,7 @@
     return ["/kinnaur.jpg","Himalayan mountains in Kinnaur",1200,1600];
   };
   function refreshCards() {
-    for (const card of track.querySelectorAll("section.mobile-next-departure")) {
+    for (const [index, card] of Array.from(track.querySelectorAll("section.mobile-next-departure")).entries()) {
       const title = card.querySelector("h2")?.textContent || card.getAttribute("aria-label") || "";
       const [src,alt,width,height] = pick(title);
       let img = card.querySelector("img.hoe-promo-thumb");
@@ -28,9 +28,11 @@
         img = document.createElement("img");
         img.className = "hoe-promo-thumb";
         img.decoding = "async";
-        img.loading = "eager";
+        img.loading = mobile.matches && index > 0 ? "lazy" : "eager";
         card.prepend(img);
       }
+      img.loading = mobile.matches && index > 0 ? "lazy" : "eager";
+      img.fetchPriority = mobile.matches && index > 0 ? "low" : "auto";
       if (img.dataset.hoePhotoSource !== src) {
         img.dataset.hoePhotoSource = src;
         img.onerror = src.startsWith("https://upload.wikimedia.org/") ? () => {
