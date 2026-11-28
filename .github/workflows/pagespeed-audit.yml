@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: Audit homepage or all live sitemap URLs
+        description: Audit homepage or all published sitemap URLs
         type: choice
         options:
           - home
@@ -26,6 +26,7 @@ jobs:
       PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
       AUDIT_SCOPE: ${{ inputs.scope || 'all' }}
     steps:
+      - uses: actions/checkout@v4
       - name: Run Google PageSpeed Insights and report metrics
         shell: bash
         run: |
@@ -41,8 +42,7 @@ jobs:
           scope = os.environ.get("AUDIT_SCOPE", "home")
           urls = [base]
           if scope == "all":
-              with urllib.request.urlopen(base + "sitemap.xml", timeout=30) as response:
-                  root = ET.fromstring(response.read())
+              root = ET.parse("sitemap.xml").getroot()
               urls = list(dict.fromkeys(n.text.strip() for n in root.findall("{*}url/{*}loc")
                            if n.text and urllib.parse.urlsplit(n.text.strip()).hostname == "himalayanexpedition.co.in"))
               if not urls:
