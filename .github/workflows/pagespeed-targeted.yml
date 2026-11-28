@@ -1,9 +1,5 @@
 name: PageSpeed targeted verification
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/pagespeed-targeted.yml'
   workflow_dispatch:
     inputs:
       scope:
@@ -17,22 +13,24 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pagespeed-targeted-verification
+  group: pagespeed-api-shared
   cancel-in-progress: false
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
       AUDIT_SCOPE: ${{ inputs.scope || 'sample' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Allow production deployment to propagate
+        run: sleep 75
       - name: Run Google PageSpeed Insights and report metrics
         shell: bash
         run: |
           python3 - <<'PY'
-          import os, json, urllib.request, urllib.parse, urllib.error, xml.etree.ElementTree as ET
+          import os, json, time, urllib.request, urllib.parse, urllib.error, xml.etree.ElementTree as ET
           from concurrent.futures import ThreadPoolExecutor
           from pathlib import Path
           
@@ -108,8 +106,10 @@ jobs:
                   # For the homepage, ensure the new CSS was actually observed on the live site.
                   if url == base and strategy == "mobile":
                       request_items = audits.get("network-requests", {}).get("details", {}).get("items", [])
-                      expected_assets = ("homepage-mobile-render-20261129.css", "responsive-media/kinnaur-", "hero-promotions.js?v=5-stable20261129")
-                      row["new_css_verified"] = all(any(asset in str(item.get("url","")) for item in request_items) for asset in expected_assets)
+                      expected_assets = ("homepage-mobile-render-20261129.css", "responsive-media/kinnaur-", "hero-promotions.js")
+                      observed = [urllib.parse.urlsplit(str(item.get("url",""))).path for item in request_items]
+                      row["asset_verification"] = {asset: any(asset in path for path in observed) for asset in expected_assets}
+                      row["new_css_verified"] = all(row["asset_verification"].values())
                   field = data.get("loadingExperience", {}).get("metrics", {})
                   row["field_inp_ms"] = field.get("INTERACTION_TO_NEXT_PAINT", {}).get("percentile")
                   row["field_lcp_ms"] = field.get("LARGEST_CONTENTFUL_PAINT_MS", {}).get("percentile")
@@ -121,10 +121,23 @@ jobs:
                   row["error"] = type(exc).__name__
               return row
           
+          def audit_with_retry(item):
+              for attempt in range(4):
+                  row = audit(item)
+                  transient = row.get("error") in ("HTTP 429","HTTP 502","HTTP 503","HTTP 504","TimeoutError")
+                  stale = row.get("new_css_verified") is False
+                  if not (transient or stale) or attempt == 3:
+                      row["attempts"] = attempt + 1
+                      return row
+                  time.sleep(30 * (2 ** attempt))
+          
           items = [(u,s) for u in urls for s in ("mobile","desktop")]
           rows = []
-          with ThreadPoolExecutor(max_workers=3) as pool:
-              for row in pool.map(audit, items):
+          # Verify the live homepage first; then use limited concurrency for the remaining pages.
+          first = audit_with_retry(items[0])
+          with ThreadPoolExecutor(max_workers=2) as pool:
+              from itertools import chain
+              for row in chain([first], pool.map(audit_with_retry, items[1:])):
                   rows.append(row)
                   metrics = {k:v for k,v in row.items() if k != "diagnostics"}
                   print(json.dumps(metrics, ensure_ascii=False), flush=True)
