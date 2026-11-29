@@ -1,0 +1,79 @@
+// REVIEW ONLY: replacement block for app.js between CONFIRM LEAD AS BOOKING and ADD PAYMENT.
+// Not loaded by production; requires approved migration, backup and coordinated cutover.
+    /* CONFIRM LEAD AS BOOKING */
+
+    button = target.closest("[data-confirm]");
+
+    if (button) {
+      const lead = (D.leads || []).find(
+        item => String(item.id) === String(button.dataset.confirm)
+      );
+
+      if (!lead || button.disabled) return;
+
+      const quantityInput = prompt("How many packages has this customer booked?", "1");
+      if (quantityInput === null) return;
+      const quantity = Number(quantityInput);
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 2147483647) {
+        alert("Package quantity must be a whole number of at least 1.");
+        return;
+      }
+
+      const unitPriceInput = prompt("Selling price for ONE package ₹", lead.budget || "0");
+      if (unitPriceInput === null) return;
+      const unitPrice = Number(unitPriceInput);
+      if (!Number.isFinite(unitPrice) || unitPrice < 0 || !Number.isFinite(unitPrice * quantity)) {
+        alert("Please enter a valid package selling price.");
+        return;
+      }
+
+      const supplierCostInput = prompt("Supplier/service cost for ONE package ₹ (leave blank if not known yet)", "");
+      if (supplierCostInput === null) return;
+      const supplierCost = supplierCostInput.trim() === "" ? null : Number(supplierCostInput);
+      if (supplierCost !== null && (!Number.isFinite(supplierCost) || supplierCost < 0)) {
+        alert("Please enter a valid supplier cost, or leave it blank.");
+        return;
+      }
+
+      const supplierDetails = prompt("Supplier/service cost breakdown (hotel, cab, food etc.)", "") ;
+      if (supplierDetails === null) return;
+
+      const paid = prompt("Advance received ₹ (this reduces only the balance due, not profit)", "0");
+      if (paid === null) return;
+      const advance = Number(paid);
+      if (!Number.isFinite(advance) || advance < 0) {
+        alert("Please enter a valid advance amount.");
+        return;
+      }
+
+      if (button.disabled) return;
+      button.disabled = true;
+      try {
+        const { data, error } = await db.rpc("convert_lead_once", {
+          p_lead_id: lead.id,
+          p_quantity: quantity,
+          p_unit_price: unitPrice,
+          p_supplier_cost: supplierCost,
+          p_supplier_details: supplierDetails.trim() || null,
+          p_advance: advance
+        });
+        if (error || typeof data !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data)) {
+          alert("Booking confirmation unavailable. Refresh and reconcile before retrying; do not create a separate booking.");
+          return;
+        }
+        try { await load(); }
+        catch (_) {
+          alert("Booking confirmed. Dashboard refresh failed; reload before further changes.");
+          return;
+        }
+        alert("Lead converted into booking successfully.");
+      } catch (_) {
+        alert("Booking confirmation unavailable. Refresh and reconcile before retrying; do not create a separate booking.");
+      } finally {
+        button.disabled = false;
+      }
+
+      return;
+    }
+
+
