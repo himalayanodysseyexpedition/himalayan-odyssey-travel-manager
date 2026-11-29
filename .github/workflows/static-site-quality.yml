@@ -67,6 +67,15 @@ jobs:
           sudo service postgresql start
           sudo -u postgres createdb hoe_conversion_fixture
           python3 tests/verify_booking_transaction.py
+      - name: Rehearse booking backup and restore on isolated PostgreSQL
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'booking-backup-rehearsal-')
+        env:
+          HOE_DISPOSABLE_PG: '1'
+        run: |
+          sudo service postgresql start
+          sudo -u postgres createdb hoe_backup_fixture
+          sudo -u postgres createdb hoe_restore_fixture
+          python3 tests/verify_booking_backup_restore.py
       - name: Validate site metadata and offline shell
         shell: bash
         run: |
