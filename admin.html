@@ -563,6 +563,14 @@ html body:has(>main>#app:not([hidden])) #app[hidden],html body:has(>main>#app:no
 <div id="aiSearchResults"></div>
 <p class="ai-note">Private stored Google Search Console snapshots; dates are Pacific Time. Average position is impression-weighted, not a fixed search ranking. AEO/GEO citation coverage is not yet connected. Reports are not live queries.</p>
 </div>
+<div class="ai-box">
+<h3>AI execution history</h3>
+<p>Review saved run records from the two existing growth automations, including scheduler outcome, start/end time and recorded duration.</p>
+<button type="button" id="aiRunHistoryRefresh">Refresh execution history</button>
+<p id="aiRunHistoryStatus" role="status" aria-live="polite"></p>
+<ul id="aiRunHistoryResults"></ul>
+<p class="ai-note">Private saved observations, not a live scheduler connection or exhaustive run log. A completed scheduler run is not proof that all requested work succeeded. Open Scheduled in ChatGPT for current controls and individual results.</p>
+</div>
 <div class="ai-module-grid" id="aiModuleGrid"></div>
 <div class="ai-box">
 <h3>Public website health check</h3>
@@ -1056,7 +1064,7 @@ Publish this cab on the guest website
 
 <script src="app.js?v=20261128-calling-crm"></script>
 <script src="admin-room-management.js?v=2"></script>
-<script src="admin-ai-control-centre.js?v=7"></script>
+<script src="admin-ai-control-centre.js?v=8"></script>
 <script>if(location.hash==="#calling-leads"){const target=document.getElementById("app");const openLead=()=>{if(!target.hidden&&getComputedStyle(target).display!=="none"){document.querySelector('[data-tab="leads"]')?.click();document.querySelector('[data-open="leadDialog"]')?.click();history.replaceState(null,"",location.pathname);return true}return false};if(!openLead()){const observer=new MutationObserver(()=>{if(openLead())observer.disconnect()});observer.observe(target,{attributes:true,attributeFilter:["hidden","style","class"]})}}</script>
 <script src="whatsapp-automation.js?v=4"></script>
 <script src="/mobile-scroll-indicators.js?v=2" defer></script>
