@@ -221,3 +221,13 @@ html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#hero
   width:100%!important; height:100%!important; min-height:0!important; max-height:none!important; object-fit:cover!important; object-position:center!important; display:block!important;
  }
 }
+
+/* Mobile upcoming departures: match the photo to its full card media frame. */
+@media (max-width:760px) {
+ html[data-hoe-theme="home"][data-hoe-theme] body #upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel .group-departure-photo {
+  display:block!important;position:relative;width:100%!important;aspect-ratio:1.45!important;height:auto!important;min-height:0!important;max-height:none!important;flex:none!important;overflow:hidden!important;margin:0!important;padding:0!important;
+ }
+ html[data-hoe-theme="home"][data-hoe-theme] body #upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel .group-departure-photo>img {
+  display:block!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;min-height:0!important;max-height:none!important;object-fit:cover!important;object-position:center!important;margin:0!important;
+ }
+}
