@@ -13,12 +13,12 @@ class Node {
  focus(){}
  select(){}
 }
-function harness(){
+function harness(initialOwner = 'owner-a'){
  const nodes=new Map();const el=id=>{if(!nodes.has(id))nodes.set(id,new Node());return nodes.get(id);};
  let auth,observe,invoke=async()=>({data:{scope:'authenticated owner rows only',from:'2026-11-22T00:00:00Z',to:'2026-11-29T00:00:00Z',counts:{leads:0,bookings:2,transactions:null}}}),calls=0,fetches=0,failed=false;
  const context={document:{getElementById:el,createElement:()=>new Node(),querySelector:()=>null},db:{auth:{onAuthStateChange:fn=>{auth=fn;}},functions:{invoke:(...args)=>{calls++;return invoke(...args);}}},MutationObserver:class{constructor(fn){observe=fn;}observe(){}},AbortController,URL,location:{href:base+'admin.html',origin:new URL(base).origin},setTimeout,clearTimeout,navigator:{clipboard:{writeText:async()=>{}}},fetch:async path=>{fetches++;return {ok:!failed,status:failed?503:200,url:new URL(path,base).href,headers:{get:()=>path==='/'?'text/html':'text/plain'},text:async()=>path==='/robots.txt'?'Sitemap: '+base+'sitemap.xml':'fixture'};},DOMParser:class{parseFromString(body,type){return type==='text/html'?{title:'Travel',querySelector:sel=>sel.includes('canonical')?{getAttribute:()=>base}:{content:'Travel description'},querySelectorAll:sel=>sel==='h1'?[{}]:[]}:{querySelector:()=>null,documentElement:{localName:'urlset',namespaceURI:'http://www.sitemaps.org/schemas/sitemap/0.9'},getElementsByTagNameNS:()=>[{}]};}}};
  vm.runInNewContext(source,context);
- auth('INITIAL_SESSION',{user:{id:'owner-a'}});
+ if(initialOwner) auth('INITIAL_SESSION',{user:{id:initialOwner}});
  return {el,auth,observe,setInvoke:fn=>{invoke=fn;},calls:()=>calls,fetches:()=>fetches,fail:()=>{failed=true;}};
 }
 test('12 capabilities and hidden dashboard does not call API',async()=>{const h=harness();assert.equal(h.el('aiModuleGrid').children.length,12);h.el('app').hidden=true;await h.el('aiPrivateSummary').handlers.click();await h.el('aiRunHealth').handlers.click();assert.equal(h.calls(),0);assert.equal(h.fetches(),0);});
@@ -26,3 +26,17 @@ test('summary distinguishes zero, real counts, missing values',async()=>{const h
 test('wrong summary scope is rejected',async()=>{const h=harness();h.setInvoke(async()=>({data:{scope:'all rows',counts:{leads:5}}}));await h.el('aiPrivateSummary').handlers.click();assert.equal(h.el('aiSummaryResults').children.length,0);assert.match(h.el('aiSummaryStatus').textContent,/unavailable/i);});
 test('logout or account switch suppresses pending private data',async()=>{const h=harness();let resolve;h.setInvoke(()=>new Promise(r=>{resolve=r;}));const pending=h.el('aiPrivateSummary').handlers.click();h.auth('SIGNED_IN',{user:{id:'owner-b'}});resolve({data:{scope:'authenticated owner rows only',from:'2026-11-22T00:00:00Z',to:'2026-11-29T00:00:00Z',counts:{leads:99}}});await pending;assert.equal(h.el('aiSummaryResults').children.length,0);assert.equal(h.el('aiPrivateSummary').disabled,false);h.auth('SIGNED_OUT',null);assert.equal(h.el('aiSummaryStatus').textContent,'');});
 test('public checks detect healthy and unavailable responses',async()=>{const h=harness();await h.el('aiRunHealth').handlers.click();assert.equal(h.fetches(),3);assert.ok(h.el('aiHealthResults').children.some(x=>x.textContent.includes('All executed basic checks passed')));h.fail();await h.el('aiRunHealth').handlers.click();assert.ok(h.el('aiHealthResults').children.some(x=>x.textContent.includes('3 item(s) need review')));assert.equal(h.el('aiHealthHistory').children.length,2);});
+
+test('summary waits for an identified session and stays closed after sign-out',async()=>{
+ const h=harness(null);
+ const request=()=>h.el('aiPrivateSummary').handlers.click();
+ await request();
+ assert.equal(h.calls(),0);
+ h.auth('SIGNED_IN',{user:{id:'owner-a'}});
+ await request();
+ assert.equal(h.calls(),1);
+ h.auth('SIGNED_OUT',null);
+ await request();
+ assert.equal(h.calls(),1);
+ assert.equal(h.el('aiSummaryResults').children.length,0);
+});

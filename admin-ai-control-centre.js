@@ -62,7 +62,7 @@ function bounded(promise,ms){
  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Request timed out")),ms);})]).finally(()=>clearTimeout(timer));
 }
 el("aiPrivateSummary").addEventListener("click",async()=>{
- if(!usable())return;
+ if(!usable() || !ownerId)return;
  const run=generation, button=el("aiPrivateSummary"), output=el("aiSummaryResults"), note=el("aiSummaryStatus");
  button.disabled=true;output.replaceChildren();note.textContent="Loading owner-scoped counts…";
  try{
