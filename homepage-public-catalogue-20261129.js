@@ -427,11 +427,13 @@ async function loadHotels() {
 }
 
 /* OPEN PROPERTY DETAILS */
-function showHotelDetails(hotelId) {
+let hoePropertyPopupTrigger = null;
+function showHotelDetails(hotelId, trigger) {
 
   const hotel = publicHotels.find(h => String(h.id) === String(hotelId));
 
   if (!hotel) return;
+  hoePropertyPopupTrigger = trigger || document.activeElement;
 
   const photos = photosForHotel(hotel.id);
 
@@ -477,6 +479,7 @@ function showHotelDetails(hotelId) {
   document.getElementById("hoePropertyPopupTitle").textContent = hotel.name || "Property Details";
   document.getElementById("hotelDetailModal").classList.add("is-open");
   document.getElementById("hotelDetailModal").style.display = "block";
+  document.getElementById("hotelDetailModal").setAttribute("aria-hidden","false");
   if (matchMedia("(max-width:760px)").matches) document.getElementById("hotelDetailBody").scrollTop = 0;
 
   document.body.classList.add("modal-open");
@@ -492,9 +495,14 @@ function showHotelDetails(hotelId) {
 }
 
 function closeHotelDetails() {
-  document.getElementById("hotelDetailModal").classList.remove("is-open");
+  const modal = document.getElementById("hotelDetailModal");
+  if (!modal.classList.contains("is-open")) return;
+  modal.classList.remove("is-open");
   document.getElementById("hotelDetailModal").style.display = "none";
   document.body.classList.remove("modal-open");
+  modal.setAttribute("aria-hidden","true");
+  if (hoePropertyPopupTrigger?.isConnected) hoePropertyPopupTrigger.focus({preventScroll:true});
+  hoePropertyPopupTrigger = null;
 }
 
 document.getElementById("closeHotelDetails")
@@ -514,7 +522,7 @@ document.getElementById("galleryList")
     const button = event.target.closest("[data-view-hotel]");
     if (!button) return;
 
-    showHotelDetails(button.getAttribute("data-view-hotel"));
+    showHotelDetails(button.getAttribute("data-view-hotel"),button);
   });
 
 /* SCROLL REVEAL ANIMATIONS */
