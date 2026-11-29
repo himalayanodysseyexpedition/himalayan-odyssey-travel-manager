@@ -40,3 +40,22 @@ test('summary waits for an identified session and stays closed after sign-out',a
  assert.equal(h.calls(),1);
  assert.equal(h.el('aiSummaryResults').children.length,0);
 });
+
+test('priority audit requires owner session, bounds requests and prepares non-executing repair handoff',async()=>{
+ const h=harness(null);
+ await h.el('aiPriorityAudit').handlers.click();
+ assert.equal(h.fetches(),0);
+ h.auth('SIGNED_IN',{user:{id:'owner-a'}});
+ await h.el('aiPriorityAudit').handlers.click();
+ assert.equal(h.fetches(),6);
+ assert.equal(h.el('aiPriorityResults').children.length,6);
+ assert.match(h.el('aiPriorityStatus').textContent,/6 unverified/);
+ assert.equal(h.el('aiPrepareRepair').disabled,false);
+ h.el('aiPrepareRepair').handlers.click();
+ assert.match(h.el('aiCommand').value,/independently recheck/);
+ assert.equal(h.fetches(),6);
+ h.auth('SIGNED_OUT',null);
+ assert.equal(h.el('aiPriorityResults').children.length,0);
+ assert.equal(h.el('aiPrepareRepair').disabled,true);
+ assert.doesNotMatch(h.el('aiCommand').value,/Priority page audit findings/);
+});

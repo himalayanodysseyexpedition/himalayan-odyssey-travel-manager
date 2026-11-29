@@ -43,11 +43,12 @@ el("aiCopyCommand").addEventListener("click",async()=>{
 });
 let generation=0;
 let ownerId;
+let priorityFindings=[];
 function resetPrivateState(){
  generation++;refreshCommand();status.textContent="";
- for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults","aiBusinessResults","aiSearchResults"])el(id)?.replaceChildren();
- el("aiSummaryStatus").textContent="";el("aiBusinessStatus").textContent="";el("aiSearchStatus").textContent="";
- for(const id of ["aiPrivateSummary","aiRunHealth","aiBusinessRefresh","aiSearchRefresh"])el(id).disabled=false;
+ for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults","aiBusinessResults","aiSearchResults","aiPriorityResults"])el(id)?.replaceChildren();
+ el("aiSummaryStatus").textContent="";el("aiBusinessStatus").textContent="";el("aiSearchStatus").textContent="";el("aiPriorityStatus").textContent="";priorityFindings=[];el("aiPrepareRepair").disabled=true;
+ for(const id of ["aiPrivateSummary","aiRunHealth","aiBusinessRefresh","aiSearchRefresh","aiPriorityAudit"])el(id).disabled=false;
 }
 function clearPrivateState(){if(el("app").hidden)resetPrivateState();}
 if(db?.auth?.onAuthStateChange){
@@ -145,6 +146,56 @@ async function loadSearchReport(){
 }
 el("aiSearchRefresh").addEventListener("click",loadSearchReport);
 document.querySelector('nav [data-tab="aiControlCentre"]')?.addEventListener("click",()=>{if(!el("aiSearchResults").children.length)loadSearchReport();});
+
+const priorityPaths=["/spiti-valley-tours/","/winter-spiti-tours/","/spiti-valley-solo-trip/","/spiti-valley-taxi-service/","/spiti-valley-hotels-homestays/","/himachal-b2b-tour-operator/"];
+el("aiPrepareRepair").disabled=true;
+el("aiPriorityAudit").addEventListener("click",async()=>{
+ if(!usable()||!ownerId)return;
+ const run=generation,user=ownerId,button=el("aiPriorityAudit"),out=el("aiPriorityResults"),note=el("aiPriorityStatus");
+ if(button.disabled)return;
+ const active=()=>run===generation&&usable()&&ownerId===user;
+ button.disabled=true;el("aiPrepareRepair").disabled=true;priorityFindings=[];out.replaceChildren();note.textContent="Checking six priority URLs…";
+ let verified=0,review=0,unverified=0;
+ try{
+ for(let i=0;i<priorityPaths.length;i+=2){
+   if(!active())return;
+   const batch=priorityPaths.slice(i,i+2);
+   const responses=await Promise.allSettled(batch.map(path=>get(path)));
+   if(!active())return;
+   for(let k=0;k<batch.length;k++){
+     const path=batch[k],expected=new URL(path,base).href,r=responses[k],issues=[];
+     let state;
+     if(r.status!=="fulfilled"||!r.value.ok||r.value.url!==expected||!/text\/html/i.test(r.value.contentType)){
+       state="UNVERIFIED";unverified++;issues.push(r.status==="fulfilled"?"HTTP "+r.value.status+" / redirect or content-type review":"Request unavailable");
+     }else{
+       const doc=new DOMParser().parseFromString(r.value.body,"text/html");
+       const canonical=doc.querySelector('link[rel="canonical"]')?.getAttribute("href")||"";
+       if(canonical!==expected)issues.push("Canonical does not match expected URL");
+       if(!doc.title.trim())issues.push("Title missing");
+       if(!doc.querySelector('meta[name="description"]')?.content?.trim())issues.push("Meta description missing");
+       if(doc.querySelectorAll("h1").length!==1)issues.push("Expected one H1");
+       if([...doc.querySelectorAll('meta[name="robots"],meta[name="googlebot"]')].some(m=>/\bnoindex\b/i.test(m.content)))issues.push("Noindex meta directive detected");
+       state=issues.length?"REVIEW":"PASS";if(issues.length)review++;else verified++;
+     }
+     const li=document.createElement("li");li.textContent=state+" — "+path+(issues.length?" — "+issues.join("; "):" — basic checks passed");out.append(li);
+     if(issues.length)priorityFindings.push({path,state,issues});
+   }
+ }
+ if(active()){
+   note.textContent=verified+" passed · "+review+" need review · "+unverified+" unverified. Checked "+new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST.";
+   el("aiPrepareRepair").disabled=!priorityFindings.length;
+ }
+ }catch{if(active())note.textContent="Audit incomplete. No website changes were made.";}
+ finally{if(run===generation)button.disabled=false;}
+});
+el("aiPrepareRepair").addEventListener("click",()=>{
+ if(!usable()||!ownerId||!priorityFindings.length)return;
+ select.value="health";refreshCommand();
+ command.value+="\nPriority page audit findings (browser observation, independently recheck before changing anything):\n"+priorityFindings.map(f=>f.state+" "+f.path+": "+f.issues.join("; ")).join("\n")+"\nInvestigate cause, confirm canonical/indexing intent against current main, prepare narrowly scoped PR and run required checks. Do not treat timeouts, redirects or stale caches alone as defects. No changes to public design, bookings, database, hosting or index policy without authorization. Verify live after merge; use documented supervised rollback only for confirmed regression.";
+ status.textContent="Repair request prepared above; copy it into ChatGPT. No repair has run yet.";
+ command.focus();
+});
+
 new MutationObserver(clearPrivateState).observe(el("app"),{attributes:true,attributeFilter:["hidden"]});
 async function get(path){
  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);
