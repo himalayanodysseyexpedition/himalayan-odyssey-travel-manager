@@ -47,6 +47,12 @@ jobs:
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-live-verification-auth-')
         continue-on-error: true
         run: python3 tests/verify_live_summary_auth.py
+      - name: Install browser QA dependency
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-browser-qa-')
+        run: python3 -m pip install --disable-pip-version-check playwright==1.51.0
+      - name: Verify desktop and mobile browser fixture
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-browser-qa-')
+        run: python3 tests/verify_plugin_browser.py
       - name: Validate site metadata and offline shell
         shell: bash
         run: |
