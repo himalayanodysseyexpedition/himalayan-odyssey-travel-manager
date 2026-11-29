@@ -15,3 +15,6 @@
 - Record UTC timestamp, commit, test evidence, failure reason, recovery outcome and remaining blockers. Do not store secrets or private metrics in the repository.
 
 This is a supervised recovery procedure, not an unattended production rollback service. No deployment, infrastructure or database setting is changed by these checks.
+
+## Isolated recovery rehearsal
+Run `python3 -m unittest discover -s tests -p test_plugin_recovery.py -v` in the repository. The tests create disposable Git repositories with no remotes. They exercise a scoped revert, conflict detection and abort, failed validation without changing main, and preserved commit history. These tests do not roll back the production website, Worker, Supabase, or any real release. A failed test blocks the normal quality gate; it does not trigger an automatic production revert.
