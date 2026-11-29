@@ -4,6 +4,7 @@ const readOnly={readOnlyHint:true,destructiveHint:false,idempotentHint:true,open
 const schema=(properties,required=[])=>({type:"object",properties,required,additionalProperties:false});
 const idField={type:"string",pattern:idPattern,description:"Exact identifier returned by the relevant list tool."};
 const tools=[
+ {name:"find_suitable_packages",description:"Find matching public packages or group tours for solo, couple, family or group travellers. Filter by destination, total trip budget in INR, per-person budget, duration and number of guests. Computes indicative total from listed price, excludes fully booked or insufficient-seat group tours, flags missing inclusions and excludes unverified dates. Not a quote or reservation.",inputSchema:schema({destination:{type:"string",maxLength:80},travellers:{type:"integer",minimum:1,maximum:100},max_total_budget:{type:"number",minimum:0,maximum:100000000},max_per_person_budget:{type:"number",minimum:0,maximum:1000000},max_days:{type:"integer",minimum:1,maximum:60},trip_type:{type:"string",enum:["any","group","package"]}},["travellers"]),annotations:readOnly},
  {name:"list_travel_packages",description:"List publicly offered Himalayan Odyssey Expedition packages and INR per-person prices. Filter by destination such as Spiti or Kinnaur. Use returned IDs for details; prices are not confirmed quotes.",inputSchema:schema({destination:{type:"string",maxLength:80,description:"Optional destination keyword"}}),annotations:readOnly},
  {name:"get_travel_package",description:"Get a specific travel package by its exact package ID, including price, duration and enquiry link.",inputSchema:schema({package_id:idField},["package_id"]),annotations:readOnly},
  {name:"get_daywise_itinerary",description:"Get the saved day-by-day itinerary of one exact package. When itinerary_status is on_request, use its enquiry link; never invent days.",inputSchema:schema({package_id:idField},["package_id"]),annotations:readOnly},
@@ -16,11 +17,49 @@ function validArgs(tool,args){
  const p=tool.inputSchema.properties;
  if(Object.keys(args).some(k=>!(k in p)))return false;
  if(tool.inputSchema.required.some(k=>!(k in args)))return false;
- return Object.entries(args).every(([k,v])=>typeof v==="string"&&(!p[k].maxLength||v.length<=p[k].maxLength)&&(!p[k].pattern||new RegExp(p[k].pattern).test(v)));
+ return Object.entries(args).every(([k,v])=>{const f=p[k];if(f.type==="string")return typeof v==="string"&&(!f.maxLength||v.length<=f.maxLength)&&(!f.pattern||new RegExp(f.pattern).test(v))&&(!f.enum||f.enum.includes(v));return typeof v==="number"&&Number.isFinite(v)&&(f.type!=="integer"||Number.isInteger(v))&&v>=f.minimum&&v<=f.maximum;});
 }
+
+// Explicit aliases for confirmed matching promotional and departure records.
+// Never combine capacity or bookings; disagreement requires manual confirmation.
+const departureAliases={
+ "departure-82e4a3e3-bf56-425f-aa70-0695492c2299":"promotion-1d2b887f-e4dd-4216-a38f-e858e5a07201",
+ "departure-dbd70bd1-c625-467c-9ae0-977214d8e762":"promotion-e24fe087-b29a-461a-868a-852c2651ed67"
+};
+const normalizeDateLabel=v=>{const months=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];const a=[...String(v??"").toUpperCase().matchAll(/(\d{1,2})\s+([A-Z]{3})\s+(\d{4})/g)].map(m=>{const mo=months.indexOf(m[2])+1;return mo?m[3]+"-"+String(mo).padStart(2,"0")+"-"+m[1].padStart(2,"0"):null});return a.length===2?a:[];};
+function canonicalGroups(rows){
+ const map=new Map(rows.map(x=>[x.id,x]));const out=[];
+ for(const row of rows){
+  if(departureAliases[row.id]&&map.has(departureAliases[row.id]))continue;
+  const dates=row.start_date&&row.end_date?[row.start_date,row.end_date]:normalizeDateLabel(row.date_label);
+  const span=dates.length===2?(Date.parse(dates[1])-Date.parse(dates[0]))/86400000+1:NaN;
+  const alias=Object.keys(departureAliases).find(k=>departureAliases[k]===row.id&&map.has(k));const other=alias?map.get(alias):null;
+  const conflicting=!!other&&(other.start_date!==dates[0]||other.end_date!==dates[1]||other.price_per_person!==row.price_per_person||other.available_seats!==row.available_seats||other.capacity!==row.capacity||other.status!==row.status);
+  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const valid=Number.isInteger(span)&&span>0&&span<=60&&dates[0]>=today;
+  if(!valid||conflicting){out.push({...row,aliases:alias?[alias]:[],start_date:dates[0]??null,end_date:dates[1]??null,date_validation:valid?"conflict":"unverified",status:"on_request",available_seats:null,enquiry_url:null});continue;}
+  out.push({...row,aliases:alias?[alias]:[],start_date:dates[0],end_date:dates[1],duration_days:span,date_validation:"verified_format"});
+ }return out;
+}
+function packageMatch(p,args,isGroup){
+ const price=p.price_per_person, duration=p.duration_days??Number(String(p.duration??"").match(/(\d+)\s*days?/i)?.[1]||0);
+ const keyword=(args.destination||"").trim().toLowerCase();
+ if(keyword&&![p.name,p.destination].some(v=>String(v??"").toLowerCase().includes(keyword)))return null;
+ if(isGroup&&(p.status!=="available"||p.available_seats<args.travellers||p.date_validation!=="verified_format"))return null;
+ if(typeof price!=="number"||!Number.isFinite(price)||price<0)return null;
+ const total=Math.round(price*args.travellers*100)/100;
+ if(args.max_total_budget!==undefined&&total>args.max_total_budget||args.max_per_person_budget!==undefined&&price>args.max_per_person_budget||args.max_days!==undefined&&(!duration||duration>args.max_days))return null;
+ return {...p,travellers:args.travellers,traveller_type:args.travellers===1?"solo":args.travellers===2?"couple_or_pair":"group",estimated_total_inr:total,pricing_status:"indicative_not_confirmed",duration_days:duration||null,inclusions:p.inclusions??null,exclusions:p.exclusions??null,inclusions_status:p.inclusions?"listed":"confirm_with_operator",exclusions_status:p.exclusions?"listed":"confirm_with_operator",booking_status:isGroup?"availability_informational":"on_request",type:isGroup?"group_tour":"travel_package"};
+}
+async function readApi(path,env){const r=await env.TRAVEL_API.fetch(new Request(baseUrl+path));const data=await r.json();if(!r.ok)throw new Error("Catalogue unavailable");return data;}
+async function searchCatalogue(args,env){const [p,g]=await Promise.all([args.trip_type==="group"?{data:[]}:readApi("/api/v1/packages",env),args.trip_type==="package"?{data:[]}:readApi("/api/v1/group-tours",env)]);const data=[...p.data.map(x=>packageMatch(x,args,false)),...canonicalGroups(g.data).map(x=>packageMatch(x,args,true))].filter(Boolean).sort((a,b)=>a.estimated_total_inr-b.estimated_total_inr);return {count:data.length,data,notice:"Listed per-person price multiplied by traveller count; final quote, room sharing, inclusions and availability must be confirmed. No seats reserved."};}
+const toolResult=(data,isError=false)=>({content:[{type:"text",text:JSON.stringify(data)}],structuredContent:data,...(isError?{isError:true}:{})});
+
 async function callTool(name,args,env){
  const t=tools.find(t=>t.name===name);
  if(!t||!validArgs(t,args))throw new Error("Invalid tool or arguments");
+ if(name==="find_suitable_packages"){try{return toolResult(await searchCatalogue(args,env));}catch{return toolResult({error:"catalogue_temporarily_unavailable"},true);}}
+ if(name==="list_group_tours"||name==="check_group_availability"){try{const groups=canonicalGroups((await readApi("/api/v1/group-tours",env)).data);if(name==="list_group_tours")return toolResult({count:groups.length,data:groups});const g=groups.find(x=>x.id===args.group_tour_id||x.aliases.includes(args.group_tour_id));return g?toolResult({data:g}):toolResult({error:"departure_not_found"},true);}catch{return toolResult({error:"catalogue_temporarily_unavailable"},true);}}
  const enc=encodeURIComponent;
  let path;
  switch(name){
@@ -48,7 +87,7 @@ async function rpc(request,env){
  if(!msg||Array.isArray(msg)||msg.jsonrpc!=="2.0"||typeof msg.method!=="string")return error(-32600,"Invalid Request");
  if(!Object.prototype.hasOwnProperty.call(msg,"id"))return new Response(null,{status:202});
  switch(msg.method){
- case "initialize":return ok({protocolVersion:supported.includes(msg.params?.protocolVersion)?msg.params.protocolVersion:"2025-11-25",capabilities:{tools:{listChanged:false}},serverInfo:{name:"himalayan-odyssey-travel",version:"1.0.0"},instructions:"Use current catalogue results only. Report per-person prices in INR. Availability is informational, not booking confirmation. When itinerary is missing, offer the returned enquiry URL. Group records from different sources may overlap."});
+ case "initialize":return ok({protocolVersion:supported.includes(msg.params?.protocolVersion)?msg.params.protocolVersion:"2025-11-25",capabilities:{tools:{listChanged:false}},serverInfo:{name:"himalayan-odyssey-travel",version:"1.1.0"},instructions:"Use current catalogue results only. Report per-person prices in INR. Availability is informational, not booking confirmation. When itinerary is missing, offer the returned enquiry URL. Group records from different sources may overlap."});
  case "ping":return ok({});
  case "tools/list":return ok({tools});
  case "tools/call":try{return ok(await callTool(msg.params?.name,msg.params?.arguments??{},env));}catch{return error(-32602,"Invalid tool or arguments");}
@@ -68,12 +107,24 @@ async function selfTest(env){
  const av=full?await invoke("tools/call",{name:"check_group_availability",arguments:{group_tour_id:full.id}}):null;
  const invalid=await invoke("tools/call",{name:"get_travel_package",arguments:{package_id:"../bad"}});
  const missing=await invoke("tools/call",{name:"get_travel_package",arguments:{package_id:"00000000-0000-0000-0000-000000000000"}});
- const tests={initialize:init.result?.serverInfo?.name==="himalayan-odyssey-travel",tools_list:list.result?.tools?.length===5,spiti_filter:packages.length>0&&packages.every(p=>/spiti/i.test(p.name+" "+p.destination)),itinerary:!!itin?.result?.structuredContent?.days?.length,group_list:!!g.result?.structuredContent?.data?.length,fully_booked:av?.result?.structuredContent?.data?.available_seats===0,invalid_input:invalid.error?.code===-32602,missing_package:missing.result?.isError===true};
- return json({status:Object.values(tests).every(Boolean)?"pass":"partial",tests,counts:{tools:5,spiti:packages.length,days:itin?.result?.structuredContent?.days?.length??0,groups:g.result?.structuredContent?.count??0}});
+ const smart=await invoke("tools/call",{name:"find_suitable_packages",arguments:{destination:"spiti",travellers:2,max_total_budget:31000,trip_type:"package"}});
+ const solo=await invoke("tools/call",{name:"find_suitable_packages",arguments:{destination:"spiti",travellers:1,trip_type:"group"}});
+ const huge=await invoke("tools/call",{name:"find_suitable_packages",arguments:{travellers:100,trip_type:"group"}});
+ const invalidBudget=await invoke("tools/call",{name:"find_suitable_packages",arguments:{travellers:0}});
+ const tests={budget_filter:smart.result?.structuredContent?.count>0&&smart.result.structuredContent.data.every(x=>x.estimated_total_inr<=31000&&x.estimated_total_inr===2*x.price_per_person),solo_filter:solo.result?.structuredContent?.data?.every(x=>x.traveller_type==="solo"&&x.available_seats>=1&&x.status==="available")===true,capacity_filter:huge.result?.structuredContent?.count===0,invalid_travellers:invalidBudget.error?.code===-32602,canonical_groups:(g.result?.structuredContent?.data||[]).every(x=>!Object.keys(departureAliases).includes(x.id)),initialize:init.result?.serverInfo?.name==="himalayan-odyssey-travel",tools_list:list.result?.tools?.length===6,spiti_filter:packages.length>0&&packages.every(p=>/spiti/i.test(p.name+" "+p.destination)),itinerary:!!itin?.result?.structuredContent?.days?.length,group_list:!!g.result?.structuredContent?.data?.length,fully_booked:av?.result?.structuredContent?.data?.available_seats===0,invalid_input:invalid.error?.code===-32602,missing_package:missing.result?.isError===true};
+ return json({status:Object.values(tests).every(Boolean)?"pass":"partial",tests,counts:{tools:6,spiti:packages.length,days:itin?.result?.structuredContent?.days?.length??0,groups:g.result?.structuredContent?.count??0}});
 }
 export default {async fetch(request,env){
  const path=new URL(request.url).pathname.replace(/\/$/,"");
  if(path==="/mcp/health"&&request.method==="GET")return selfTest(env);
  if(path==="/mcp")return rpc(request,env);
+ if(path==="/api/v1/smart-search"&&request.method==="GET"){
+  const q=new URL(request.url).searchParams;const args={travellers:Number(q.get("travellers")??1)};
+  for(const k of ["destination","trip_type"])if(q.has(k))args[k]=q.get(k);
+  for(const k of ["max_total_budget","max_per_person_budget","max_days"])if(q.has(k))args[k]=Number(q.get(k));
+  if(!validArgs(tools.find(x=>x.name==="find_suitable_packages"),args))return json({error:"invalid_search_parameters"},400);
+  try{return json(await searchCatalogue(args,env));}catch{return json({error:"catalogue_temporarily_unavailable"},503);}
+ }
+ if(path==="/api/v1/group-tours/catalogue"&&request.method==="GET"){try{const data=canonicalGroups((await readApi("/api/v1/group-tours",env)).data);return json({count:data.length,data});}catch{return json({error:"catalogue_temporarily_unavailable"},503);}}
  return json({error:"not_found"},404);
 }};
