@@ -39,6 +39,6 @@
 (()=>{
  if(document.documentElement.dataset.hoeTheme!=='page')return;
  if(document.querySelector('link[href*="hoe-global-card-system.css"]'))return;
- const link=document.createElement('link');link.rel='stylesheet';link.href='/hoe-global-card-system.css?v=2';
+ const link=document.createElement('link');link.rel='stylesheet';link.href='/hoe-global-card-system.css?v=3';
  document.head.appendChild(link);
 })();
