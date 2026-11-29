@@ -543,6 +543,23 @@ html body:has(>main>#app:not([hidden])) #app[hidden],html body:has(>main>#app:no
 <ul id="aiSummaryResults"></ul>
 <p class="ai-note">Requires the authenticated summary endpoint to be deployed. Missing data is not zero.</p>
 </div>
+<div class="ai-box">
+<h3>Business intelligence · live counts</h3>
+<p>Compare existing lead records and confirmed booking records across two seven-day windows, and review the current catalog. No customer details or booking changes.</p>
+<button type="button" id="aiBusinessRefresh">Refresh business intelligence</button>
+<p id="aiBusinessStatus" role="status" aria-live="polite"></p>
+<ul id="aiBusinessResults"></ul>
+<p class="ai-note">Lead counts are surviving records, not acquisition totals: converted leads may be removed from the lead table. Booking dates are record creation dates, not travel dates. Room categories do not guarantee availability. Unavailable is not zero.</p>
+</div>
+<div class="ai-box">
+<h3>Search performance &amp; AI visibility</h3>
+<p>Use authorized first-party Search Console reports for clicks, impressions, CTR, queries and average position. Use ChatGPT growth tasks for competitor research, AEO/GEO citation checks and safe implementation.</p>
+<div class="ai-actions">
+<a class="ai-link" href="https://search.google.com/search-console/performance/search-analytics" target="_blank" rel="noopener noreferrer">Open Search Console</a>
+<a class="ai-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open growth tasks in ChatGPT</a>
+</div>
+<p class="ai-note">Search and AI citation metrics are not synchronized to this page. AEO/GEO citation coverage and rankings require independent evidence; no scores are estimated here.</p>
+</div>
 <div class="ai-module-grid" id="aiModuleGrid"></div>
 <div class="ai-box">
 <h3>Public website health check</h3>
@@ -1030,7 +1047,7 @@ Publish this cab on the guest website
 
 <script src="app.js?v=20261128-calling-crm"></script>
 <script src="admin-room-management.js?v=2"></script>
-<script src="admin-ai-control-centre.js?v=4"></script>
+<script src="admin-ai-control-centre.js?v=5"></script>
 <script>if(location.hash==="#calling-leads"){const target=document.getElementById("app");const openLead=()=>{if(!target.hidden&&getComputedStyle(target).display!=="none"){document.querySelector('[data-tab="leads"]')?.click();document.querySelector('[data-open="leadDialog"]')?.click();history.replaceState(null,"",location.pathname);return true}return false};if(!openLead()){const observer=new MutationObserver(()=>{if(openLead())observer.disconnect()});observer.observe(target,{attributes:true,attributeFilter:["hidden","style","class"]})}}</script>
 <script src="whatsapp-automation.js?v=4"></script>
 <script src="/mobile-scroll-indicators.js?v=2" defer></script>
