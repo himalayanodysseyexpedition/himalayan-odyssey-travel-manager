@@ -59,6 +59,14 @@ jobs:
         run: node --test tests/website-lead-events.test.mjs
       - name: Test booking attribution and conversion safeguards
         run: node --test tests/booking-attribution.test.mjs
+      - name: Rehearse booking transaction in disposable PostgreSQL
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'booking-transaction-proposal-')
+        env:
+          HOE_DISPOSABLE_PG: '1'
+        run: |
+          sudo service postgresql start
+          sudo -u postgres createdb hoe_conversion_fixture
+          python3 tests/verify_booking_transaction.py
       - name: Validate site metadata and offline shell
         shell: bash
         run: |
