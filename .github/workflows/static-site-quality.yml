@@ -53,6 +53,8 @@ jobs:
       - name: Verify desktop and mobile browser fixture
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-browser-qa-')
         run: python3 tests/verify_plugin_browser.py
+      - name: Rehearse safe plugin recovery
+        run: python3 -m unittest discover -s tests -p test_plugin_recovery.py -v
       - name: Validate site metadata and offline shell
         shell: bash
         run: |
