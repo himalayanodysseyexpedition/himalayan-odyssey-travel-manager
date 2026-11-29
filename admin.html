@@ -554,7 +554,25 @@ html body:has(>main>#app:not([hidden])) #app[hidden],html body:has(>main>#app:no
     </div>
     <button id="newHotel">+ Add Hotel</button>
   </div>
-  <div id="hotelList">Loading properties...</div>
+  <div style="margin:16px 0"><button type="button" id="openRoomManagement">Room Management</button></div>
+<div id="roomManagement" hidden style="border:1px solid var(--line);padding:16px;border-radius:12px;margin:16px 0">
+<h3>Room Management</h3><p>Set public room rates, occupancy and manually maintained availability. Nothing is published until the room category is active.</p>
+<label for="roomHotel">Property</label><select id="roomHotel"></select><p id="roomManagementMessage" role="status" aria-live="polite"></p>
+<div id="roomCategories"></div>
+<form id="roomCategoryForm"><h4>Room category</h4>
+<label for="roomName">Category name</label><input id="roomName" maxlength="100" required placeholder="Deluxe double room">
+<label for="roomRate">Nightly price (INR per room)</label><input id="roomRate" required type="number" min="0.01" max="1000000" step="0.01">
+<label for="roomCapacity">Maximum guests per room</label><input id="roomCapacity" required type="number" min="1" max="20" step="1">
+<label for="roomMeal">Meal plan</label><select id="roomMeal"><option value="room_only">Room only</option><option value="breakfast">Breakfast</option><option value="breakfast_dinner">Breakfast + Dinner</option><option value="all_meals">All meals</option><option value="on_request">On request</option></select>
+<label class="form-check"><input id="roomActive" type="checkbox"> Publish room category to guests</label>
+<button id="roomCategorySave" type="submit">Add room category</button> <button id="roomCategoryReset" type="button">Clear</button></form>
+<hr><form id="roomInventoryForm"><h4>Date-wise availability</h4><p>Enter available rooms for each night; use 0 for sold out. End date is the last stay night, not checkout. Saving replaces the selected dates' existing availability.</p>
+<label for="inventoryRoom">Room category</label><select id="inventoryRoom" required></select>
+<label for="inventoryFrom">First stay night</label><input id="inventoryFrom" type="date" required>
+<label for="inventoryTo">Last stay night (inclusive)</label><input id="inventoryTo" type="date" required>
+<label for="inventoryCount">Available rooms per night</label><input id="inventoryCount" type="number" min="0" max="1000" step="1" required>
+<button id="inventorySave" type="submit">Save availability</button></form><h4>Upcoming availability</h4><div id="inventoryEntries"></div></div>
+<div id="hotelList">Loading properties...</div>
 </section>
 
 <section id="cabs" class="panel">
@@ -959,6 +977,7 @@ Publish this cab on the guest website
 </dialog>
 
 <script src="app.js?v=20261128-calling-crm"></script>
+<script src="admin-room-management.js?v=1"></script>
 <script>if(location.hash==="#calling-leads"){const target=document.getElementById("app");const openLead=()=>{if(!target.hidden&&getComputedStyle(target).display!=="none"){document.querySelector('[data-tab="leads"]')?.click();document.querySelector('[data-open="leadDialog"]')?.click();history.replaceState(null,"",location.pathname);return true}return false};if(!openLead()){const observer=new MutationObserver(()=>{if(openLead())observer.disconnect()});observer.observe(target,{attributes:true,attributeFilter:["hidden","style","class"]})}}</script>
 <script src="whatsapp-automation.js?v=4"></script>
 <script src="/mobile-scroll-indicators.js?v=2" defer></script>
