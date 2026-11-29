@@ -45,9 +45,9 @@ let generation=0;
 let ownerId;
 function resetPrivateState(){
  generation++;refreshCommand();status.textContent="";
- for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults","aiBusinessResults"])el(id)?.replaceChildren();
- el("aiSummaryStatus").textContent="";el("aiBusinessStatus").textContent="";
- for(const id of ["aiPrivateSummary","aiRunHealth","aiBusinessRefresh"])el(id).disabled=false;
+ for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults","aiBusinessResults","aiSearchResults"])el(id)?.replaceChildren();
+ el("aiSummaryStatus").textContent="";el("aiBusinessStatus").textContent="";el("aiSearchStatus").textContent="";
+ for(const id of ["aiPrivateSummary","aiRunHealth","aiBusinessRefresh","aiSearchRefresh"])el(id).disabled=false;
 }
 function clearPrivateState(){if(el("app").hidden)resetPrivateState();}
 if(db?.auth?.onAuthStateChange){
@@ -117,6 +117,34 @@ el("aiBusinessRefresh").addEventListener("click",async()=>{
  }catch{if(run===generation&&usable())note.textContent="Unable to complete all counts. Retry after checking the connection.";}
  finally{if(run===generation)button.disabled=false;}
 });
+// Search snapshot is a private report in the existing Research Centre.
+async function loadSearchReport(){
+ if(!usable()||!ownerId)return;
+ const run=generation,user=ownerId,button=el("aiSearchRefresh"),output=el("aiSearchResults"),note=el("aiSearchStatus");
+ if(button.disabled)return;
+ button.disabled=true;output.replaceChildren();note.textContent="Reading saved Search Console report…";
+ const dateValid=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+ const validWindow=w=>w&&dateValid(w.from)&&dateValid(w.to)&&Date.parse(w.to)-Date.parse(w.from)===6*86400000&&Number.isSafeInteger(w.clicks)&&w.clicks>=0&&Number.isSafeInteger(w.impressions)&&w.impressions>=w.clicks&&(w.position===null||(typeof w.position==="number"&&Number.isFinite(w.position)&&w.position>=1));
+ try{
+ const {data,error}=await bounded(db.from("research_projects").select("report,updated_at").eq("owner_id",user).eq("research_type","seo").eq("topic","HOE_GSC_SNAPSHOT_V1").eq("status","ready").order("updated_at",{ascending:false}).limit(1),12000);
+ if(run!==generation||!usable()||ownerId!==user)return;
+ if(error)throw Error("Report unavailable");
+ if(!data?.length){note.textContent="No saved Search Console report yet.";return;}
+ const report=JSON.parse(data[0].report);
+ if(report.version!==1||report.source!=="Google Search Console via OpenSEO"||report.site!==base||report.state!=="final"||!validWindow(report.current)||!validWindow(report.previous)||Date.parse(report.current.from)-Date.parse(report.previous.to)!==86400000||Date.parse(report.current.to)>Date.now())throw Error("Invalid report");
+ const list=document.createElement("ul");
+ const format=(w)=>w.clicks+" clicks · "+w.impressions+" impressions · CTR "+(w.impressions?(100*w.clicks/w.impressions).toFixed(2)+"%":"N/A")+" · Avg position "+(w.position===null?"N/A":w.position.toFixed(1));
+ for(const [label,w] of [["Latest complete period",report.current],["Previous period",report.previous]]){
+ const li=document.createElement("li");li.textContent=label+" ("+w.from+" – "+w.to+"): "+format(w);list.append(li);
+ }
+ output.append(list);
+ const age=(Date.now()-Date.parse(report.current.to))/86400000;
+ note.textContent="Source: Google Search Console via OpenSEO · final data. Saved "+new Date(data[0].updated_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST."+(age>5?" Report may be stale; check the sync task.":"");
+ }catch{if(run===generation&&usable())note.textContent="Saved report unavailable or invalid. Check Search Console and the sync task.";}
+ finally{if(run===generation)button.disabled=false;}
+}
+el("aiSearchRefresh").addEventListener("click",loadSearchReport);
+document.querySelector('nav [data-tab="aiControlCentre"]')?.addEventListener("click",()=>{if(!el("aiSearchResults").children.length)loadSearchReport();});
 new MutationObserver(clearPrivateState).observe(el("app"),{attributes:true,attributeFilter:["hidden"]});
 async function get(path){
  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);
