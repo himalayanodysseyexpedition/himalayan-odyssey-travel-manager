@@ -76,6 +76,8 @@ jobs:
           sudo -u postgres createdb hoe_backup_fixture
           sudo -u postgres createdb hoe_restore_fixture
           python3 tests/verify_booking_backup_restore.py
+      - name: Test review-only booking dashboard RPC integration
+        run: node --test tests/booking-dashboard-candidate.test.mjs
       - name: Validate site metadata and offline shell
         shell: bash
         run: |
