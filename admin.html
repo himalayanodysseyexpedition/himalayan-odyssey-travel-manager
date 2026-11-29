@@ -481,6 +481,7 @@ html body:has(>main>#app:not([hidden])) #app[hidden],html body:has(>main>#app:no
 <section id="app" hidden>
 <nav>
   <button class="active" data-tab="dashboard">Dashboard</button>
+  <button data-tab="aiControlCentre">AI Control Centre</button>
   <button data-tab="packages">Packages</button>
   <button data-tab="itineraries">Itineraries</button>
   <button data-tab="destinations">Destinations</button>
@@ -500,6 +501,48 @@ html body:has(>main>#app:not([hidden])) #app[hidden],html body:has(>main>#app:no
   <a href="/admin-marketplace.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#a9d8f2;color:#244a66;font-weight:700;text-decoration:none;white-space:nowrap">Service Marketplace ↗</a>
   <a href="research.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#a9d8f2;color:#244a66;font-weight:700;text-decoration:none;white-space:nowrap">Research Centre ↗</a>
 </nav>
+
+<section id="aiControlCentre" class="panel" aria-labelledby="aiCentreHeading">
+<style>
+#aiControlCentre {color:#fff;background:#111;padding:clamp(12px,2vw,24px);border:1px solid #6536c7;border-radius:12px}
+#aiControlCentre h2,#aiControlCentre h3,#aiControlCentre p,#aiControlCentre label,#aiControlCentre small,#aiControlCentre li {color:#fff!important}
+#aiControlCentre .ai-module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:18px 0}
+#aiControlCentre .ai-module,#aiControlCentre .ai-box{border:1px solid #74628f;background:#19151f!important;padding:16px;border-radius:9px;min-width:0;margin:12px 0}
+#aiControlCentre .ai-module{margin:0;display:flex;flex-direction:column;gap:8px}
+#aiControlCentre .ai-module h3{font:700 17px var(--sans);margin:0}
+#aiControlCentre p{margin:0 0 6px;font-size:14px}
+#aiControlCentre small{font-size:12px}
+#aiControlCentre .ai-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+#aiControlCentre button,#aiControlCentre .ai-link{background:#6536c7!important;color:#fff!important;border:1px solid #9f80ef!important;border-radius:6px;padding:10px 12px;text-decoration:none;white-space:normal;display:inline-block;font-size:12px;line-height:1.4;margin:0}
+#aiControlCentre button:focus-visible,#aiControlCentre a:focus-visible{outline:2px solid white;outline-offset:3px}
+#aiControlCentre select,#aiControlCentre textarea{background:#fff!important;color:#17121e!important;border:1px solid #a78bfa!important}
+#aiControlCentre .ai-note{color:#e5d9ff!important;font-size:13px}
+#aiControlCentre #aiHealthResults{overflow-wrap:anywhere}
+</style>
+<h2 id="aiCentreHeading">Himalayan AI Control Centre</h2>
+<p>Business management and search growth workspace. Existing admin permissions remain in effect.</p>
+<div class="ai-box">
+<h3>SEO · AEO · GEO automation</h3>
+<p>Deep-analysis workflow: research, diagnose, implement, test, verify and measure. Existing daily intelligence and weekly implementation tasks are managed in ChatGPT.</p>
+<div class="ai-actions"><a class="ai-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT to manage tasks</a></div>
+<p class="ai-note">Live schedule, run status and model reasoning effort are not connected to this dashboard. No task starts, stops or runs from this panel.</p>
+</div>
+<div class="ai-box">
+<h3>Prepare an AI request</h3>
+<label for="aiModuleSelect">Select a capability</label><select id="aiModuleSelect"></select>
+<label for="aiCommand">Request to copy into ChatGPT</label><textarea id="aiCommand" rows="6" readonly></textarea>
+<button type="button" id="aiCopyCommand">Copy request</button>
+<p id="aiControlStatus" role="status" aria-live="polite"></p>
+<p class="ai-note">No private records are sent automatically. Use your authorized ChatGPT workspace to run requests.</p>
+</div>
+<div class="ai-module-grid" id="aiModuleGrid"></div>
+<div class="ai-box">
+<h3>Public website health check</h3>
+<p>Read-only homepage, robots and sitemap checks. No website changes, bookings or database writes.</p>
+<button type="button" id="aiRunHealth">Run basic health check</button>
+<ul id="aiHealthResults" aria-live="polite"></ul>
+</div>
+</section>
 
 <section id="dashboard" class="panel active">
   <div class="topline">
@@ -978,6 +1021,7 @@ Publish this cab on the guest website
 
 <script src="app.js?v=20261128-calling-crm"></script>
 <script src="admin-room-management.js?v=1"></script>
+<script src="admin-ai-control-centre.js?v=1"></script>
 <script>if(location.hash==="#calling-leads"){const target=document.getElementById("app");const openLead=()=>{if(!target.hidden&&getComputedStyle(target).display!=="none"){document.querySelector('[data-tab="leads"]')?.click();document.querySelector('[data-open="leadDialog"]')?.click();history.replaceState(null,"",location.pathname);return true}return false};if(!openLead()){const observer=new MutationObserver(()=>{if(openLead())observer.disconnect()});observer.observe(target,{attributes:true,attributeFilter:["hidden","style","class"]})}}</script>
 <script src="whatsapp-automation.js?v=4"></script>
 <script src="/mobile-scroll-indicators.js?v=2" defer></script>
