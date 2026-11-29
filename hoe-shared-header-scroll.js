@@ -33,7 +33,7 @@
 })();
 
 // All public secondary pages use the same consent-based WhatsApp enquiry capture.
-(()=>{if(!document.querySelector('script[src*="website-lead-form.js"]')){const s=document.createElement('script');s.src='/website-lead-form.js?v=3-r20261128';document.head.appendChild(s)}})();
+(()=>{if(!document.querySelector('script[src*="website-lead-form.js"]')){const s=document.createElement('script');s.src='/website-lead-form.js?v=6-leadqa20261129';document.head.appendChild(s)}})();
 
 // One shared visual layer for public secondary pages on both screen sizes.
 (()=>{
