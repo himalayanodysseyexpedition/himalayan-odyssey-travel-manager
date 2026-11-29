@@ -1,0 +1,73 @@
+(() => {
+"use strict";
+const el = id => document.getElementById(id);
+const root = el("aiControlCentre");
+if (!root) return;
+const base = "https://himalayanexpedition.co.in/";
+const modules = [
+["seo","SEO / AEO / GEO","Search demand, citations, ranking, technical SEO and qualified enquiries.","Run the Himalayan Growth Agent implementation cycle using verified data, deep root-cause analysis, scoped PRs, tests and live verification. Prioritize Spiti commercial intent; preserve free-tier and design constraints.",null],
+["health","Website health","Check crawlability, metadata, performance and enquiry regressions.","Audit live public URLs and current main for website health, Core Web Vitals and enquiry regressions. Fix only verified high-priority issues within authorization, test and verify deployment.",null],
+["competitors","Keyword & competitor intelligence","Commercial intent, CTR, content gaps and evidence.","Analyze actual Search Console data and current competitor results for Spiti, Kinnaur, cabs, stays, solo and group tours. Map intent to canonical URLs and prioritize real leads; report unavailable sources.",null],
+["leads","Lead & conversion intelligence","Source-wise enquiries, assignment and conversion.","Use authorized aggregate CRM and analytics data to diagnose lead source, funnel conversion and follow-up priorities. Separate clicks from saved leads and bookings; never include customer records in public output.","leads"],
+["itinerary","Smart itinerary builder","Draft routes using published packages and confirmed facts.","Prepare a day-wise itinerary using published catalog data, confirmed dates, travelers and route conditions. Ask for missing essentials; do not invent price, availability or bookings.","itineraries"],
+["rooms","Room & hotel management","Existing property and room inventory controls.","Review confirmed property inventory and room categories for the requested dates. Flag gaps and avoid changing stock or creating reservations without explicit approval.","hotels"],
+["cabs","Cab management","Published fleet, rate and availability review.","Find suitable published vehicles for the requested route and dates; flag unconfirmed driver, availability and rate details. Do not reserve a vehicle.","cabs"],
+["bookings","Booking & quotation","Prepare drafts and review booking status.","Prepare a quotation from confirmed catalog rates, inventory, route and guests. Separate costs, assumptions and margin; never create a booking or send a quote without explicit instruction.","bookings"],
+["finance","Finance & profit","Existing finance tools and aggregate reporting.","Review authorized aggregate income, expenses, outstanding payments and margin. Distinguish received cash from booked revenue; do not modify financial records.","finance"],
+["staff","Calling staff","Lead assignment and follow-up performance.","Review authorized aggregate calling staff performance and lead follow-up priorities. Respect individual access and do not disclose customer PII.","leads"],
+["marketing","Marketing intelligence","Organic, referral and existing channel performance.","Compare verified organic, referral, AI and social traffic and confirmed lead outcomes. Recommend evidence-based free improvements; no paid tools, new registration or external publication without approval.",null],
+["business","Business intelligence","Cross-module daily performance and priorities.","Summarize authorized aggregate business KPIs, booking pipeline, revenue and operational risks. Distinguish verified facts from missing data and rank next actions.","dashboard"]
+];
+const select=el("aiModuleSelect"), command=el("aiCommand"), status=el("aiControlStatus"), grid=el("aiModuleGrid");
+function usable(){return !el("app").hidden && !!db;}
+function refreshCommand(){
+ const item=modules.find(m=>m[0]===select.value)||modules[0];
+ command.value="For Himalayan Odyssey Expedition ("+base+"): "+item[3]+" Use only authorized free tools. Report actual evidence, completed actions, tests and blockers in Hinglish. Do not claim unverified completion.";
+}
+for(const m of modules){
+ const option=document.createElement("option");option.value=m[0];option.textContent=m[1];select.append(option);
+ const card=document.createElement("div");card.className="ai-module";
+ const h=document.createElement("h3");h.textContent=m[1];card.append(h);
+ const p=document.createElement("p");p.textContent=m[2];card.append(p);
+ const tag=document.createElement("small");tag.textContent=m[4]?"Existing admin module + AI request":"AI request via ChatGPT";card.append(tag);
+ const row=document.createElement("div");row.className="ai-actions";
+ const b=document.createElement("button");b.type="button";b.textContent="Prepare AI request";b.onclick=()=>{if(!usable())return;select.value=m[0];refreshCommand();command.focus();};row.append(b);
+ if(m[4]){const link=document.createElement("button");link.type="button";link.textContent="Open admin module";link.onclick=()=>{if(usable())document.querySelector('nav [data-tab="'+m[4]+'"]')?.click();};row.append(link);}
+ card.append(row);grid.append(card);
+}
+select.addEventListener("change",refreshCommand);refreshCommand();
+el("aiCopyCommand").addEventListener("click",async()=>{
+ if(!usable())return;
+ try{await navigator.clipboard.writeText(command.value);status.textContent="Request copied. Paste it into ChatGPT to execute.";}
+ catch{command.focus();command.select();status.textContent="Select and copy the request manually.";}
+});
+function clearPrivateState(){if(el("app").hidden){refreshCommand();status.textContent="";el("aiHealthResults").replaceChildren();}}
+new MutationObserver(clearPrivateState).observe(el("app"),{attributes:true,attributeFilter:["hidden"]});
+async function get(path){
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);
+ try{const response=await fetch(path,{signal:controller.signal,cache:"no-store",credentials:"omit"});return {ok:response.ok,status:response.status,body:response.ok?await response.text():"",url:response.url};}
+ finally{clearTimeout(timeout);}
+}
+el("aiRunHealth").addEventListener("click",async()=>{
+ if(!usable())return;
+ const button=el("aiRunHealth"), output=el("aiHealthResults");button.disabled=true;output.replaceChildren();
+ const add=(label,value)=>{if(!usable())return;const li=document.createElement("li");li.textContent=label+": "+value;output.append(li);};
+ try{
+ const checks=await Promise.allSettled([get("/"),get("/robots.txt"),get("/sitemap.xml")]);
+ const [home,robots,sitemap]=checks;
+ for(const [i,label] of ["Homepage","robots.txt","sitemap.xml"].entries()){
+ const r=checks[i];add(label,r.status==="fulfilled"?"HTTP "+r.value.status:"Unavailable / timed out");
+ }
+ if(home.status==="fulfilled"&&home.value.ok){
+ const doc=new DOMParser().parseFromString(home.value.body,"text/html");
+ add("Title",doc.title.trim()||"Missing");add("Meta description",doc.querySelector('meta[name="description"]')?.content?.trim()?"Present":"Missing");
+ add("Canonical",doc.querySelector('link[rel="canonical"]')?.getAttribute("href")||"Missing");
+ add("H1 count",String(doc.querySelectorAll("h1").length));
+ }
+ if(robots.status==="fulfilled"&&robots.value.ok)add("Sitemap declaration",/^\s*Sitemap:/im.test(robots.value.body)?"Present":"Not found");
+ if(sitemap.status==="fulfilled"&&sitemap.value.ok){const doc=new DOMParser().parseFromString(sitemap.value.body,"application/xml");add("Sitemap XML",doc.querySelector("parsererror")?"Invalid XML":(doc.documentElement.localName==="urlset"||doc.documentElement.localName==="sitemapindex")?"Recognized sitemap":"Unexpected document");}
+ add("Checked at",new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST");
+ add("Scope","Basic public URL checks only; not a ranking, PageSpeed, indexing or deployment verification.");
+ }finally{button.disabled=false;}
+});
+})();
