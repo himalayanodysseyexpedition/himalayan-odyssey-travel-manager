@@ -46,9 +46,9 @@ let ownerId;
 let priorityFindings=[];
 function resetPrivateState(){
  generation++;refreshCommand();status.textContent="";
- for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults","aiBusinessResults","aiSearchResults","aiPriorityResults"])el(id)?.replaceChildren();
- el("aiSummaryStatus").textContent="";el("aiBusinessStatus").textContent="";el("aiSearchStatus").textContent="";el("aiPriorityStatus").textContent="";priorityFindings=[];el("aiPrepareRepair").disabled=true;
- for(const id of ["aiPrivateSummary","aiRunHealth","aiBusinessRefresh","aiSearchRefresh","aiPriorityAudit"])el(id).disabled=false;
+ for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults","aiBusinessResults","aiSearchResults","aiPriorityResults","aiRunHistoryResults"])el(id)?.replaceChildren();
+ el("aiSummaryStatus").textContent="";el("aiBusinessStatus").textContent="";el("aiSearchStatus").textContent="";el("aiPriorityStatus").textContent="";el("aiRunHistoryStatus").textContent="";priorityFindings=[];el("aiPrepareRepair").disabled=true;
+ for(const id of ["aiPrivateSummary","aiRunHealth","aiBusinessRefresh","aiSearchRefresh","aiPriorityAudit","aiRunHistoryRefresh"])el(id).disabled=false;
 }
 function clearPrivateState(){if(el("app").hidden)resetPrivateState();}
 if(db?.auth?.onAuthStateChange){
@@ -195,6 +195,33 @@ el("aiPrepareRepair").addEventListener("click",()=>{
  status.textContent="Repair request prepared above; copy it into ChatGPT. No repair has run yet.";
  command.focus();
 });
+
+// Private scheduler observations; never synthesize a result or live task state.
+async function loadRunHistory(){
+ if(!usable()||!ownerId)return;
+ const run=generation,user=ownerId,button=el("aiRunHistoryRefresh"),out=el("aiRunHistoryResults"),note=el("aiRunHistoryStatus");
+ if(button.disabled)return;
+ button.disabled=true;out.replaceChildren();note.textContent="Reading saved execution records…";
+ const labels={daily:"Daily keyword and lead intelligence",implementation:"SEO / AEO / GEO implementation and plugin completion"};
+ const terminal=new Set(["completed","failed","canceled","cancelled","skipped","timed_out"]);
+ const stamp=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(s)&&Number.isFinite(Date.parse(s));
+ const fmt=s=>new Date(s).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST";
+ const valid=r=>r&&r.version===1&&r.source==="ChatGPT scheduled task metadata"&&Object.hasOwn(labels,r.agent)&&typeof r.runId==="string"&&/^[0-9a-f-]{36}$/i.test(r.runId)&&terminal.has(r.status)&&stamp(r.startedAt)&&stamp(r.completedAt)&&stamp(r.observedAt)&&Date.parse(r.startedAt)<=Date.parse(r.completedAt)&&Date.parse(r.completedAt)<=Date.parse(r.observedAt)&&Date.parse(r.observedAt)<=Date.now()+300000;
+ try{
+ const {data,error}=await bounded(db.from("research_projects").select("report,updated_at").eq("owner_id",user).eq("research_type","seo").eq("topic","HOE_AI_RUN_HISTORY_V1").eq("status","ready").order("updated_at",{ascending:false}).limit(20),12000);
+ if(run!==generation||!usable()||ownerId!==user)return;
+ if(error)throw Error("History unavailable");
+ const records=[],seen=new Set();let rejected=0;
+ for(const row of data||[]){try{const r=JSON.parse(row.report);if(!valid(r))throw Error("Invalid record");const key=r.agent+":"+r.runId;if(!seen.has(key)){seen.add(key);records.push(r);}}catch{rejected++;}}
+ records.sort((a,b)=>Date.parse(b.completedAt)-Date.parse(a.completedAt));
+ for(const r of records){const li=document.createElement("li");const duration=Math.floor((Date.parse(r.completedAt)-Date.parse(r.startedAt))/1000);li.textContent=labels[r.agent]+" — scheduler: "+r.status+" · Started "+fmt(r.startedAt)+" · Ended "+fmt(r.completedAt)+" · "+Math.floor(duration/60)+"m "+duration%60+"s";out.append(li);}
+ const latest=records.length?Math.max(...records.map(r=>Date.parse(r.observedAt))):null;
+ note.textContent=records.length?records.length+" saved run(s). Latest observation "+fmt(latest)+"."+(Date.now()-latest>36*3600000?" History may be stale.":"")+(rejected?" "+rejected+" invalid record(s) ignored.":""):(rejected?"No valid saved records.":"No saved run records yet.");
+ }catch{if(run===generation&&usable())note.textContent="Execution history unavailable. Check the saved reports and task access.";}
+ finally{if(run===generation)button.disabled=false;}
+}
+el("aiRunHistoryRefresh").addEventListener("click",loadRunHistory);
+document.querySelector('nav [data-tab="aiControlCentre"]')?.addEventListener("click",()=>{if(!el("aiRunHistoryResults").children.length)loadRunHistory();});
 
 new MutationObserver(clearPrivateState).observe(el("app"),{attributes:true,attributeFilter:["hidden"]});
 async function get(path){
