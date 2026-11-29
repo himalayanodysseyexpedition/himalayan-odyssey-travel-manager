@@ -224,7 +224,13 @@
     head.style.setProperty("--journey-cover", "url("+JSON.stringify(cover)+")");
     rail.hidden = !content.querySelector(".promo-day-card, ol > li");
     footer.replaceChildren(); footer.hidden = true;
-    if (record && record.cta_url) {
+    const full = (Number(record?.total_seats)>0 && Number(record?.booked_count)>=Number(record?.total_seats)) || trigger?.closest(".mobile-next-departure")?.querySelector('[aria-disabled="true"][role="status"]');
+    if (full) {
+      const status = document.createElement("span");
+      status.setAttribute("role","status");
+      status.textContent = "FULLY BOOKED — BOOKINGS CLOSED";
+      footer.appendChild(status); footer.hidden = false;
+    } else if (record && record.cta_url) {
       try {
         const url = new URL(record.cta_url, location.href);
         if (url.protocol === "https:" && ["wa.me","api.whatsapp.com","web.whatsapp.com"].includes(url.hostname)) {
