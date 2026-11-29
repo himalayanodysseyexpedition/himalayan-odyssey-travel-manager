@@ -15,7 +15,7 @@ html[data-hoe-theme="home"][data-hoe-theme] body :is(#packages#packages #package
 html[data-hoe-theme="home"][data-hoe-theme] body :is(#itineraries#itineraries,#odyssey-difference-mobile#odyssey-difference-mobile,#more-than-tours#more-than-tours,#journey-story#journey-story) :is(.odyssey-place-card,.odyssey-experience-card,.odyssey-flex-note,.info-box),
 html[data-hoe-theme="home"][data-hoe-theme] body :is(.destination-card,.journey-strip>.journey-item,.instagram-content,.featured-travel-slide,.hoe-reference-services>a) {
  background-color:var(--hoe-ui-card)!important;color:var(--hoe-ui-text)!important;-webkit-text-fill-color:var(--hoe-ui-text)!important;
- border:1px solid var(--hoe-ui-border)!important;border-radius:var(--hoe-ui-radius)!important;box-shadow:none!important;box-sizing:border-box!important;min-width:0!important;
+ border:1px solid var(--hoe-ui-border)!important;border-radius:var(--hoe-ui-radius)!important;box-shadow:none!important;box-sizing:border-box!important;
 }
 html[data-hoe-theme="home"][data-hoe-theme] body :is(#packages#packages #packageList#packageList,#cabs#cabs #cabList#cabList,#gallery#gallery #galleryList#galleryList,#upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel,#itineraries#itineraries #itineraryList#itineraryList,#travel-journal#travel-journal) :is(.card,.group-departure-card),
 html[data-hoe-theme="home"][data-hoe-theme] body :is(#itineraries#itineraries,#odyssey-difference-mobile#odyssey-difference-mobile,#more-than-tours#more-than-tours) :is(.odyssey-place-card,.odyssey-experience-card,.odyssey-flex-note,.info-box) {
@@ -151,3 +151,13 @@ html[data-hoe-theme="page"][data-hoe-theme] body :is(.wrap,.days,.cta,.journey-h
 }
 html[data-hoe-theme="page"][data-hoe-theme] body :is(.wrap .article,.wrap .side,.wrap .list>.item) a:not(.btn):not(.hoe-inventory-link):not(.hoe-trip-enquire){color:var(--hoe-ui-muted)!important;-webkit-text-fill-color:var(--hoe-ui-muted)!important;}
 html[data-hoe-theme] body :is(.card,.group-departure-card,.hoe-cinematic-ticket,.hoe-lead-card,.hoe-inventory-row,.hotel-detail-content,.promo-itinerary-dialog,.guest-itinerary-dialog,.hoe-package-itinerary-modal) :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid #e5d5ff!important;outline-offset:3px!important;}
+
+/* Preserve responsive enquiry visibility and hero ticket button grid. */
+@media(min-width:761px){html[data-hoe-theme="home"][data-hoe-theme] body #contact#contact a.mobile-whatsapp-enquiry{display:none!important;}}
+@media(max-width:760px){html[data-hoe-theme="home"][data-hoe-theme] body #contact#contact a.desktop-enquiry-link{display:none!important;}}
+html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > :is(a.mobile-departure-cta:not(.mobile-departure-itinerary),span.mobile-departure-cta[aria-disabled=true]){
+ background:#111!important;background-image:none!important;border-color:#a78bfa!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) :is(a.mobile-departure-itinerary,summary.mobile-departure-itinerary){
+ background:#5b21b6!important;background-image:none!important;border-color:#a78bfa!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
