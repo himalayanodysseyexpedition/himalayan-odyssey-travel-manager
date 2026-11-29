@@ -325,6 +325,70 @@ html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack 
   }
 }
 </style>
+<style id="hoe-desktop-promo-card-parity">
+@media screen and (min-width:761px) {
+  /* Stretch each slide to the tallest card, preserving the three-across carousel. */
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack {align-items:stretch!important;height:auto!important;}
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide {
+    display:flex!important;align-items:stretch!important;align-self:stretch!important;
+    height:auto!important;min-height:0!important;box-sizing:border-box!important;
+  }
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) {
+    display:grid!important;flex:1 1 0!important;align-self:stretch!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;
+    box-sizing:border-box!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    grid-template-rows:auto auto auto auto auto auto minmax(auto,1fr) auto 48px!important;
+    align-content:stretch!important;gap:6px!important;padding:11px 10px 12px!important;
+  }
+  /* Set the position of both buttons explicitly, including the non-link sold-out status. */
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > :is(a.mobile-departure-itinerary,details.mobile-departure-itinerary-details) {
+    grid-area:9 / 1 / 10 / 3!important;
+    align-self:stretch!important;justify-self:stretch!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    margin:0!important;padding:0!important;box-sizing:border-box!important;
+  }
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > :is(a.mobile-departure-cta:not(.mobile-departure-itinerary),span.mobile-departure-cta[aria-disabled="true"]) {
+    grid-area:9 / 3 / 10 / 5!important;
+    align-self:stretch!important;justify-self:stretch!important;
+  }
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > :is(a.mobile-departure-cta,span.mobile-departure-cta[aria-disabled="true"]),
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > details.mobile-departure-itinerary-details > summary.mobile-departure-cta {
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    height:48px!important;min-height:48px!important;max-height:48px!important;
+    margin:0!important;padding:4px 5px!important;box-sizing:border-box!important;
+    background:#5b21b6!important;background-image:none!important;
+    border:1px solid #5b21b6!important;border-radius:12px!important;
+    color:#fff!important;-webkit-text-fill-color:#fff!important;
+    font:800 clamp(10px,1.05vw,12px)/1.2 Inter,Arial,sans-serif!important;
+    letter-spacing:0!important;text-align:center!important;text-transform:uppercase!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
+    text-shadow:none!important;text-decoration:none!important;box-shadow:none!important;
+    transform:none!important;list-style:none!important;
+  }
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > :is(a.mobile-departure-cta,span.mobile-departure-cta[aria-disabled="true"])::before,
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > :is(a.mobile-departure-cta,span.mobile-departure-cta[aria-disabled="true"])::after,
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > details.mobile-departure-itinerary-details > summary.mobile-departure-cta::before,
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > details.mobile-departure-itinerary-details > summary.mobile-departure-cta::after,
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > details.mobile-departure-itinerary-details > summary.mobile-departure-cta::-webkit-details-marker,
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > a.mobile-departure-cta > span[aria-hidden="true"],
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > details.mobile-departure-itinerary-details > summary.mobile-departure-cta > span[aria-hidden="true"] {
+    display:none!important;
+  }
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > details.mobile-departure-itinerary-details[open] {
+    grid-area:10 / 1 / 11 / -1!important;height:auto!important;
+  }
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > span.mobile-departure-cta[aria-disabled="true"] {
+    cursor:default!important;pointer-events:none!important;
+  }
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > a.mobile-departure-cta:focus-visible,
+  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) > details.mobile-departure-itinerary-details > summary.mobile-departure-cta:focus-visible {
+    outline:2px solid #fff!important;outline-offset:2px!important;
+  }
+}
+</style>
 </head>
 
 <body>
