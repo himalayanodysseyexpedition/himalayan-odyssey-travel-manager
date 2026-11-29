@@ -161,3 +161,23 @@ html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#hero
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure) :is(a.mobile-departure-itinerary,summary.mobile-departure-itinerary){
  background:#5b21b6!important;background-image:none!important;border-color:#a78bfa!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
 }
+
+/* Inner content of the dynamically created mobile package itinerary. */
+html[data-hoe-theme][data-hoe-theme] body dialog.hoe-package-itinerary-modal .hoe-package-itinerary-body {background:var(--hoe-ui-panel)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;}
+html[data-hoe-theme][data-hoe-theme] body dialog.hoe-package-itinerary-modal .hoe-package-day-card,
+html[data-hoe-theme][data-hoe-theme] body #guest-itinerary-popup#guest-itinerary-popup .package-itinerary-day {
+ background:var(--hoe-ui-card)!important;background-image:none!important;border:1px solid var(--hoe-ui-border)!important;border-radius:12px!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+html[data-hoe-theme][data-hoe-theme] body dialog.hoe-package-itinerary-modal :is(.hoe-package-day-field,.hoe-package-itinerary-meta,.hoe-package-itinerary-intro,.hoe-package-itinerary-empty),
+html[data-hoe-theme][data-hoe-theme] body #guest-itinerary-popup#guest-itinerary-popup :is(.package-itinerary-stay,.package-itinerary-loading) {
+ background-color:var(--hoe-ui-panel)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:var(--hoe-ui-border)!important;
+}
+html[data-hoe-theme][data-hoe-theme] body dialog.hoe-package-itinerary-modal :is(.hoe-package-day-label,.hoe-package-day-field-label) {
+ color:var(--hoe-ui-muted)!important;-webkit-text-fill-color:var(--hoe-ui-muted)!important;
+}
+html[data-hoe-theme][data-hoe-theme] body :is(#promo-itinerary-modal#promo-itinerary-modal,#guest-itinerary-popup#guest-itinerary-popup) :is(.promo-day-stay,.package-itinerary-stay) {background:#111!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:var(--hoe-ui-border)!important;}
+/* Preserve hidden UI states even if a rail uses flex cards. */
+html[data-hoe-theme="home"][data-hoe-theme] body :is(#packages#packages #packageList#packageList,#cabs#cabs #cabList#cabList,#gallery#gallery #galleryList#galleryList,#upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel,#itineraries#itineraries #itineraryList#itineraryList,#travel-journal#travel-journal) :is(.card,.group-departure-card)[hidden]{display:none!important;}
+/* Spiti poster wrapper retains the same uncropped image proportions. */
+html[data-hoe-theme="home"][data-hoe-theme] body #packages#packages #packageList#packageList .spiti-mask-frame {aspect-ratio:4/5!important;height:auto!important;background:#111!important;}
+html[data-hoe-theme="home"][data-hoe-theme] body #packages#packages #packageList#packageList .spiti-mask-frame img {object-fit:contain!important;}
