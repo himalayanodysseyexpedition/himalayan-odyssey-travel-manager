@@ -47,6 +47,10 @@ jobs:
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-live-verification-auth-')
         continue-on-error: true
         run: python3 tests/verify_live_summary_auth.py
+      - name: Compare live enquiry and CRM assets
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-live-verification-auth-final-')
+        continue-on-error: true
+        run: python3 tests/verify_live_lead_assets.py
       - name: Install browser QA dependency
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-browser-qa-')
         run: python3 -m pip install --disable-pip-version-check playwright==1.51.0

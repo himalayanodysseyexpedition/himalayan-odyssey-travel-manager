@@ -1,0 +1,44 @@
+"""Read-only release check for live enquiry tracking and CRM client assets."""
+import re
+import sys
+from verify_plugin_release import ROOT, retrieve, digest
+
+SCRIPTS={
+    "/": ("analytics.js","website-lead-form.js"),
+    "/admin.html": ("app.js",),
+}
+def ref(html,name):
+    match=re.search(rb'<script\s+[^>]*src=["\'](/?'+re.escape(name.encode())+rb'(?:\?[^"\']*)?)["\']',html,re.I)
+    return match.group(1).decode().lstrip("/") if match else None
+def verify(fetch=retrieve,root=ROOT):
+    rows=[]
+    for page,assets in SCRIPTS.items():
+        try:
+            html,kind=fetch(page)
+            if kind!="text/html":raise ValueError("Unexpected HTML")
+        except (OSError,ValueError):
+            rows.extend((name,"BLOCKED") for name in assets)
+            continue
+        expected=(root/("index.html" if page=="/" else "admin.html")).read_bytes()
+        for name in assets:
+            a,b=ref(html,name),ref(expected,name)
+            if not a or not b:rows.append((name,"FAIL"));continue
+            if a!=b:rows.append((name,"MISMATCH"));continue
+            try:
+                body,kind=fetch("/"+a)
+                if kind not in ("text/javascript","application/javascript","application/x-javascript"):state="FAIL"
+                else:state="PASS" if digest(body)==digest((root/name).read_bytes()) else "MISMATCH"
+            except (OSError,ValueError):state="BLOCKED"
+            rows.append((name,state))
+    try:
+        body,kind=fetch("/hoe-shared-header-scroll.js")
+        expected=(root/"hoe-shared-header-scroll.js").read_bytes()
+        state="FAIL" if kind not in ("text/javascript","application/javascript","application/x-javascript") else "PASS" if digest(body)==digest(expected) else "MISMATCH"
+    except (OSError,ValueError):state="BLOCKED"
+    rows.append(("hoe-shared-header-scroll.js",state))
+    return rows
+if __name__=="__main__":
+    rows=verify()
+    for name,state in rows:print(f"{state}: {name} — live source comparison")
+    print("Read-only assets only; no enquiry submitted, no login, no booking.")
+    sys.exit(0 if all(state=="PASS" for _,state in rows) else 1)
