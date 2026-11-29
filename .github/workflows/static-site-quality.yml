@@ -35,6 +35,8 @@ jobs:
           node-version: 22
       - name: Test private summary API authorization
         run: node --experimental-strip-types --test tests/ai-admin-summary.test.mjs
+      - name: Test room management validation
+        run: node --test tests/admin-room-management.test.mjs
       - name: Validate site metadata and offline shell
         shell: bash
         run: |
