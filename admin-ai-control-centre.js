@@ -42,26 +42,44 @@ el("aiCopyCommand").addEventListener("click",async()=>{
  catch{command.focus();command.select();status.textContent="Select and copy the request manually.";}
 });
 let generation=0;
-function clearPrivateState(){if(el("app").hidden){generation++;refreshCommand();status.textContent="";for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults"])el(id)?.replaceChildren();el("aiSummaryStatus").textContent="";}}
+let ownerId;
+function resetPrivateState(){
+ generation++;refreshCommand();status.textContent="";
+ for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults"])el(id)?.replaceChildren();
+ el("aiSummaryStatus").textContent="";
+ for(const id of ["aiPrivateSummary","aiRunHealth"])el(id).disabled=false;
+}
+function clearPrivateState(){if(el("app").hidden)resetPrivateState();}
+if(db?.auth?.onAuthStateChange){
+ db.auth.onAuthStateChange((event,session)=>{
+   const next=session?.user?.id||null;
+   if(event==="SIGNED_OUT"||(ownerId!==undefined&&ownerId!==next))resetPrivateState();
+   ownerId=next;
+ });
+}
+function bounded(promise,ms){
+ let timer;
+ return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Request timed out")),ms);})]).finally(()=>clearTimeout(timer));
+}
 el("aiPrivateSummary").addEventListener("click",async()=>{
  if(!usable())return;
  const run=generation, button=el("aiPrivateSummary"), output=el("aiSummaryResults"), note=el("aiSummaryStatus");
  button.disabled=true;output.replaceChildren();note.textContent="Loading owner-scoped counts…";
  try{
- const {data,error}=await db.functions.invoke("ai-admin-summary",{body:{}});
+ const {data,error}=await bounded(db.functions.invoke("ai-admin-summary",{body:{}}),20000);
  if(run!==generation||!usable())return;
- if(error||!data||data.error||!data.counts)throw Error("Private summary endpoint unavailable");
+ if(error||!data||data.error||!data.counts||data.scope!=="authenticated owner rows only"||!Number.isFinite(Date.parse(data.from))||!Number.isFinite(Date.parse(data.to)))throw Error("Private summary endpoint unavailable");
  for(const [key,label] of [["leads","Lead records"],["bookings","Booking records"],["transactions","Transaction records"]]){
  const li=document.createElement("li");const count=data.counts[key];li.textContent=label+": "+(Number.isSafeInteger(count)&&count>=0?String(count):"Unavailable");output.append(li);
  }
  note.textContent="Rolling seven days through "+new Date(data.to).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST. Booking records are not confirmed bookings.";
  }catch{if(run===generation&&usable())note.textContent="Summary unavailable. Check endpoint deployment and your login; no data was changed.";}
- finally{button.disabled=false;}
+ finally{if(run===generation)button.disabled=false;}
 });
 new MutationObserver(clearPrivateState).observe(el("app"),{attributes:true,attributeFilter:["hidden"]});
 async function get(path){
  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);
- try{const response=await fetch(path,{signal:controller.signal,cache:"no-store",credentials:"omit"});return {ok:response.ok,status:response.status,body:response.ok?await response.text():"",url:response.url};}
+ try{const response=await fetch(path,{signal:controller.signal,cache:"no-store",credentials:"omit"});return {ok:response.ok,status:response.status,body:response.ok?await response.text():"",url:response.url,contentType:response.headers.get("content-type")||""};}
  finally{clearTimeout(timeout);}
 }
 el("aiRunHealth").addEventListener("click",async()=>{
@@ -71,20 +89,27 @@ el("aiRunHealth").addEventListener("click",async()=>{
  try{
  const checks=await Promise.allSettled([get("/"),get("/robots.txt"),get("/sitemap.xml")]);
  const [home,robots,sitemap]=checks;
+ let issues=0;
+ const check=(label,pass,detail)=>{if(!pass)issues++;add(label,(pass?"PASS — ":"CHECK — ")+detail);};
  for(const [i,label] of ["Homepage","robots.txt","sitemap.xml"].entries()){
- const r=checks[i];add(label,r.status==="fulfilled"?"HTTP "+r.value.status:"Unavailable / timed out");
+ const r=checks[i];const ok=r.status==="fulfilled"&&r.value.ok&&new URL(r.value.url,location.href).origin===location.origin;check(label,ok,r.status==="fulfilled"?"HTTP "+r.value.status:"Unavailable / timed out");
  }
  if(home.status==="fulfilled"&&home.value.ok){
  const doc=new DOMParser().parseFromString(home.value.body,"text/html");
- add("Title",doc.title.trim()||"Missing");add("Meta description",doc.querySelector('meta[name="description"]')?.content?.trim()?"Present":"Missing");
- add("Canonical",doc.querySelector('link[rel="canonical"]')?.getAttribute("href")||"Missing");
- add("H1 count",String(doc.querySelectorAll("h1").length));
+ check("Homepage content type",/text\/html/i.test(home.value.contentType),home.value.contentType||"Missing");
+ check("Title",!!doc.title.trim(),doc.title.trim()||"Missing");
+ check("Meta description",!!doc.querySelector('meta[name="description"]')?.content?.trim(),doc.querySelector('meta[name="description"]')?.content?.trim()?"Present":"Missing");
+ const canonical=doc.querySelector('link[rel="canonical"]')?.getAttribute("href")||"";
+ check("Canonical",canonical===base,canonical||"Missing");
+ const h1=doc.querySelectorAll("h1").length;check("H1 count",h1===1,String(h1));
+ const noindex=[...doc.querySelectorAll('meta[name="robots"],meta[name="googlebot"]')].some(m=>/\bnoindex\b/i.test(m.content));check("Homepage indexing directive",!noindex,noindex?"noindex found":"No noindex meta tag");
  }
- if(robots.status==="fulfilled"&&robots.value.ok)add("Sitemap declaration",/^\s*Sitemap:/im.test(robots.value.body)?"Present":"Not found");
- if(sitemap.status==="fulfilled"&&sitemap.value.ok){const doc=new DOMParser().parseFromString(sitemap.value.body,"application/xml");add("Sitemap XML",doc.querySelector("parsererror")?"Invalid XML":(doc.documentElement.localName==="urlset"||doc.documentElement.localName==="sitemapindex")?"Recognized sitemap":"Unexpected document");}
+ if(robots.status==="fulfilled"&&robots.value.ok){const listed=robots.value.body.split(/\r?\n/).some(line=>/^\s*Sitemap:\s*https:\/\/himalayanexpedition\.co\.in\/sitemap\.xml\s*$/i.test(line));check("Sitemap declaration",listed,listed?"Expected sitemap listed":"Expected sitemap not found");}
+ if(sitemap.status==="fulfilled"&&sitemap.value.ok){const doc=new DOMParser().parseFromString(sitemap.value.body,"application/xml");const valid=!doc.querySelector("parsererror")&&["urlset","sitemapindex"].includes(doc.documentElement.localName)&&doc.documentElement.namespaceURI==="http://www.sitemaps.org/schemas/sitemap/0.9";const count=doc.getElementsByTagNameNS("http://www.sitemaps.org/schemas/sitemap/0.9","loc").length;check("Sitemap XML",valid&&count>0,valid?count+" listed URLs or child sitemaps":"Invalid or unexpected XML");}
+ add("Basic check result",issues?issues+" item(s) need review":"All executed basic checks passed");
  add("Checked at",new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST");
  add("Scope","Basic public URL checks only; not a ranking, PageSpeed, indexing or deployment verification.");
  if(run===generation&&usable()){const entry=document.createElement("li");entry.textContent=new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST — "+checks.map((r,i)=>["Homepage","Robots","Sitemap"][i]+": "+(r.status==="fulfilled"?"HTTP "+r.value.status:"unavailable")).join(" | ");const history=el("aiHealthHistory");history.prepend(entry);while(history.children.length>10)history.lastElementChild.remove();}
- }finally{button.disabled=false;}
+ }catch{add("Health check","Unable to complete; retry after checking the connection.");}finally{if(run===generation)button.disabled=false;}
 });
 })();

@@ -546,7 +546,7 @@ html body:has(>main>#app:not([hidden])) #app[hidden],html body:has(>main>#app:no
 <div class="ai-module-grid" id="aiModuleGrid"></div>
 <div class="ai-box">
 <h3>Public website health check</h3>
-<p>Read-only homepage, robots and sitemap checks. No website changes, bookings or database writes.</p>
+<p>Read-only homepage, robots and sitemap checks with explicit pass/review diagnostics. No website changes, bookings or database writes.</p>
 <button type="button" id="aiRunHealth">Run basic health check</button>
 <ul id="aiHealthResults" aria-live="polite"></ul>
 <h3>Health check history (this login only)</h3><ol id="aiHealthHistory"></ol>
@@ -1030,7 +1030,7 @@ Publish this cab on the guest website
 
 <script src="app.js?v=20261128-calling-crm"></script>
 <script src="admin-room-management.js?v=1"></script>
-<script src="admin-ai-control-centre.js?v=2"></script>
+<script src="admin-ai-control-centre.js?v=3"></script>
 <script>if(location.hash==="#calling-leads"){const target=document.getElementById("app");const openLead=()=>{if(!target.hidden&&getComputedStyle(target).display!=="none"){document.querySelector('[data-tab="leads"]')?.click();document.querySelector('[data-open="leadDialog"]')?.click();history.replaceState(null,"",location.pathname);return true}return false};if(!openLead()){const observer=new MutationObserver(()=>{if(openLead())observer.disconnect()});observer.observe(target,{attributes:true,attributeFilter:["hidden","style","class"]})}}</script>
 <script src="whatsapp-automation.js?v=4"></script>
 <script src="/mobile-scroll-indicators.js?v=2" defer></script>

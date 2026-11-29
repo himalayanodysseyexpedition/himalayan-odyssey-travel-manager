@@ -27,6 +27,8 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done < <(find . -type f -name '*.js' -not -path './node_modules/*' -print0)
+      - name: Test AI control centre regressions
+        run: node --test tests/ai-control-centre.test.mjs
       - name: Validate site metadata and offline shell
         shell: bash
         run: |
