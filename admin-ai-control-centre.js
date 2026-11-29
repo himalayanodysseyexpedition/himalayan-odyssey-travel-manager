@@ -43,6 +43,7 @@ el("aiCopyCommand").addEventListener("click",async()=>{
 });
 let generation=0;
 let ownerId;
+let priorityFindings=[];
 function resetPrivateState(){
  generation++;refreshCommand();status.textContent="";
  for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults","aiBusinessResults","aiSearchResults","aiPriorityResults"])el(id)?.replaceChildren();
@@ -147,7 +148,6 @@ el("aiSearchRefresh").addEventListener("click",loadSearchReport);
 document.querySelector('nav [data-tab="aiControlCentre"]')?.addEventListener("click",()=>{if(!el("aiSearchResults").children.length)loadSearchReport();});
 
 const priorityPaths=["/spiti-valley-tours/","/winter-spiti-tours/","/spiti-valley-solo-trip/","/spiti-valley-taxi-service/","/spiti-valley-hotels-homestays/","/himachal-b2b-tour-operator/"];
-let priorityFindings=[];
 el("aiPrepareRepair").disabled=true;
 el("aiPriorityAudit").addEventListener("click",async()=>{
  if(!usable()||!ownerId)return;
