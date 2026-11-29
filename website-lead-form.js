@@ -89,6 +89,19 @@
       .hoe-lead-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
       @media(max-width:720px){.hoe-lead-card{grid-template-columns:1fr;gap:15px;padding:22px 18px}.hoe-lead-grid{grid-template-columns:1fr;gap:0}.hoe-lead-section{margin:22px 0}}
       @media(prefers-reduced-motion:reduce){.hoe-lead-submit{transition:none!important}}
+      /* Mobile homepage enquiry: white typography on the existing royal-purple card. */
+      @media(max-width:760px){
+        html body #contact#contact#contact .hoe-lead-section .hoe-lead-card,
+        html body #contact#contact#contact .hoe-lead-section .hoe-lead-card :is(.hoe-lead-copy h2,.hoe-lead-copy p,.hoe-lead-eyebrow,label,.hoe-lead-optional,.hoe-lead-consent span,.hoe-lead-status,.hoe-lead-submit,.hoe-lead-fallback){
+          color:#fff!important;-webkit-text-fill-color:#fff!important;
+        }
+        html body #contact#contact#contact .hoe-lead-section .hoe-lead-card :is(input:not([type=checkbox]),select,textarea){
+          color:#171717!important;-webkit-text-fill-color:#171717!important;
+        }
+        html body #contact#contact#contact .hoe-lead-section .hoe-lead-card :is(input,textarea)::placeholder{
+          color:#666!important;-webkit-text-fill-color:#666!important;opacity:1!important;
+        }
+      }
     `;
     document.head.appendChild(style);
   }
