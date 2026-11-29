@@ -10,8 +10,8 @@ OWNER='11111111-1111-4111-8111-111111111111'
 OTHER='22222222-2222-4222-8222-222222222222'
 def psql(sql=None,file=None,ok=True):
     cmd=['sudo','-u','postgres','psql','-X','-qAt','-v','ON_ERROR_STOP=1','-d','hoe_conversion_fixture']
-    cmd+=['-f',str(file)] if file else ['-c',sql]
-    r=subprocess.run(cmd,text=True,capture_output=True,timeout=25)
+    cmd+=['-f','-'] if file else ['-c',sql]
+    r=subprocess.run(cmd,input=file.read_text() if file else None,text=True,capture_output=True,timeout=25)
     if ok and r.returncode: raise AssertionError(r.stderr)
     if not ok and not r.returncode: raise AssertionError('Unexpected success')
     return r.stdout.strip()
