@@ -502,6 +502,15 @@ html[data-hoe-theme="home"] body :is(#gallery#gallery,#hotelDetailModal#hotelDet
   }
 }
 </style>
+<style id="hoe-cab-price-contrast-20261129">
+/* Keep the white price badge legible on every cab, including Safari. */
+html:root[data-hoe-theme="home"] body #cabs#cabs#cabs #cabList#cabList#cabList > .card.cab-card[data-price]::after {
+  background-color:#fff!important;
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  text-shadow:none!important;
+}
+</style>
 </head>
 
 <body>
