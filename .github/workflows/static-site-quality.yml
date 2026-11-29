@@ -55,6 +55,8 @@ jobs:
         run: python3 tests/verify_plugin_browser.py
       - name: Rehearse safe plugin recovery
         run: python3 -m unittest discover -s tests -p test_plugin_recovery.py -v
+      - name: Test website lead event semantics
+        run: node --test tests/website-lead-events.test.mjs
       - name: Validate site metadata and offline shell
         shell: bash
         run: |
