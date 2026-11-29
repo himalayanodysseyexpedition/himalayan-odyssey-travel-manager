@@ -177,7 +177,15 @@ function bookingAttributionNotes(lead){
   const details=String(lead.source_details||"").trim().slice(0,300);
   const match=details.match(/^Website lead form · Channel: ([a-z_]+) · Landing: /);
   const channel=src==="website"&&match&&allowed.has(match[1])?match[1]:(Object.prototype.hasOwnProperty.call(manual,src)?manual[src]:"unknown");
-  return [String(lead.notes||"").trim(),details?"Marketing source details: "+details.replace(/[\r\n]+/g," "):"","Marketing channel: "+channel].filter(Boolean).join("\n");
+  // Reuse the database-assigned lead UUID (also used by Calling Desk).
+  const leadId=String(lead.id||"").trim().toLowerCase();
+  const linkedId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(leadId)?leadId:"unknown";
+  const notes=String(lead.notes||"").trim();
+  // Home city is optional and self-reported; never substitute pickup or IP location.
+  const cityMatch=src==="website"&&match?notes.match(/^Home city: ([^\r\n]{1,80})(?:\r?\n|$)/):null;
+  const city=cityMatch?cityMatch[1].trim().replace(/[ \t]+/g," "):"";
+  const origin=city&&city.toLowerCase()!=="not provided"&&city.toLowerCase()!=="unknown"&&/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*$/u.test(city)?city:"unknown";
+  return [notes,details?"Marketing source details: "+details.replace(/[\r\n]+/g," "):"","Marketing lead ID: "+linkedId,"Marketing origin city: "+origin,"Marketing channel: "+channel].filter(Boolean).join("\n");
 }
 
 function getBooking(id) {
