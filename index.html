@@ -463,7 +463,7 @@ html[data-hoe-theme="home"] body :is(#gallery#gallery,#hotelDetailModal#hotelDet
   outline:2px solid #e5d5ff!important;outline-offset:3px!important;
 }
 </style>
-<link rel="stylesheet" href="/hoe-global-card-system.css?v=2&amp;package-fit-1">
+<link rel="stylesheet" href="/hoe-global-card-system.css?v=2&amp;package-fit-1&amp;upcoming-fit-2">
 <style id="hoe-mobile-instagram-contrast-20261129">
 @media (max-width:760px) {
   html[data-hoe-theme="home"] body section#instagram#instagram#instagram .instagram-content {
@@ -509,6 +509,23 @@ html:root[data-hoe-theme="home"] body #cabs#cabs#cabs #cabList#cabList#cabList >
   color:#000!important;
   -webkit-text-fill-color:#000!important;
   text-shadow:none!important;
+}
+</style>
+<style id="hoe-upcoming-photo-fit-20261129-v2">
+@media (max-width:760px) {
+ html:root[data-hoe-theme="home"] body #upcoming-packages#upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel#groupDeparturesCarousel > article.group-departure-card > .group-departure-photo {
+  position:relative!important; display:block!important; box-sizing:border-box!important;
+  width:100%!important; height:auto!important; aspect-ratio:16/10!important;
+  min-height:0!important; max-height:none!important; flex:0 0 auto!important;
+  overflow:hidden!important; padding:0!important; margin:0!important; background:#211039!important;
+ }
+ html:root[data-hoe-theme="home"] body #upcoming-packages#upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel#groupDeparturesCarousel > article.group-departure-card > .group-departure-photo > img {
+  position:absolute!important; inset:0!important; display:block!important; box-sizing:border-box!important;
+  width:100%!important; height:100%!important; min-height:0!important; max-height:none!important;
+  min-width:0!important; max-width:none!important; aspect-ratio:auto!important;
+  object-fit:cover!important; object-position:center!important; padding:0!important; margin:0!important;
+ }
+ html:root[data-hoe-theme="home"] body #upcoming-packages#upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel#groupDeparturesCarousel > article.group-departure-card > .group-departure-photo > .group-departure-status {z-index:2!important;}
 }
 </style>
 </head>
