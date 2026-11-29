@@ -680,3 +680,10 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-11-27 — Cloudflare Pages migration preparation
 - User requested hosting migration while retaining GitHub source and Supabase. Added filtered static build and migration checklist. Existing GitHub Pages workflow, DNS, domain, runtime and database unchanged. Cloudflare preview and route/auth verification required before cutover.
+
+
+## 2026-11-30 — Plugin release readiness and completion gates
+- PRs #958, #960 and #962 prepared atomic booking conversion, synthetic PostgreSQL recovery and dashboard RPC integration review candidates. They are not active production code or migrations. Require a private production backup verified on an isolated restore, explicit migration and coordinated client cutover approval. No fake bookings or customer records.
+- PR #963 verified scoped live admin and enquiry assets and negative API authorization; PR #964 added known-expiry and token-refresh cleanup in the AI Control Centre with controlled-clock tests. Actual desktop owner login and real expired JWT verification remain separate. Verify current versioned live assets before claiming deployed.
+- Google search, analytics and Business Profile reads are available. Bing account requires reauthorization; do not substitute invented data. Room rates/stock require confirmed owner data. Existing scheduler is managed via official ChatGPT Scheduled Tasks; saved run history is not a direct execution API.
+- Keep backups, keys and private data outside repository/CI. Preserve current production booking and hosting settings until approved gates are met.
