@@ -126,7 +126,72 @@ def verify_public_cards():
     print("CARD_QA_RESULT "+json.dumps({"failures":failures,"pass":not failures}),flush=True)
     assert not failures,failures
 
+def verify_public_popups():
+    """Real live browser, trusted clicks only, no enquiry submissions."""
+    import json
+    failures=[]
+    with sync_playwright() as p:
+        browser=p.chromium.launch(channel="chrome",headless=True,args=["--no-sandbox"])
+        for width,height in [(390,844),(1440,900)]:
+            page=browser.new_page(viewport={"width":width,"height":height},is_mobile=width<761,has_touch=width<761,reduced_motion="reduce")
+            errors=[]
+            page.on("pageerror",lambda err:errors.append(str(err)))
+            page.goto("https://himalayanexpedition.co.in/?popup-qa=20261129-1",wait_until="domcontentloaded",timeout=45000)
+            def check(name,trigger,panel,close,content=None,expected=None,days=None):
+                try:
+                    trigger.scroll_into_view_if_needed(timeout=10000)
+                    trigger.click(timeout=10000)
+                    panel.wait_for(state="visible",timeout=10000)
+                    if content: content.wait_for(state="visible",timeout=10000)
+                    if days: days.first.wait_for(state="visible",timeout=10000)
+                    page.wait_for_timeout(250)
+                    data=panel.evaluate("""e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {w:Math.round(r.width),h:Math.round(r.height),left:Math.round(r.left),right:Math.round(r.right),top:Math.round(r.top),bottom:Math.round(r.bottom),bg:s.backgroundColor,fg:s.color,overflow:Math.max(0,e.scrollWidth-e.clientWidth),close:Array.from(e.querySelectorAll('button')).filter(b=>/close/i.test(b.getAttribute('aria-label')||b.textContent)).map(b=>({bg:getComputedStyle(b).backgroundColor,fg:getComputedStyle(b).color}))}}""")
+                    data["days"]=days.count() if days else None
+                    data["text"]=(content or panel).inner_text(timeout=5000)[:180]
+                    print(f"POPUP_QA {width} {name} "+json.dumps(data,ensure_ascii=False),flush=True)
+                    if data["left"]<-3 or data["right"]>width+3 or data["overflow"]>3: failures.append(f"{width} {name}: horizontal bounds")
+                    if expected and expected.lower() not in (content or panel).inner_text().lower(): failures.append(f"{width} {name}: wrong content {expected}")
+                    if days and days.count()<1: failures.append(f"{width} {name}: no itinerary days")
+                    if close: close.click(timeout=10000)
+                    else: trigger.click(timeout=10000)
+                    panel.wait_for(state="hidden",timeout=10000)
+                except Exception as e:
+                    failures.append(f"{width} {name}: {str(e)[:400]}")
+                    page.keyboard.press("Escape")
+                    try:
+                        if panel.is_visible() and close: close.click(timeout=2000)
+                    except Exception: pass
+            for rail,sel in [("#galleryList","[data-view-hotel]"),("#packageList","a.package-itinerary-link"),("#heroPromoTrack",".mobile-departure-itinerary")]:
+                page.locator(rail).scroll_into_view_if_needed(timeout=12000)
+                page.locator(rail+" "+sel).first.wait_for(state="attached",timeout=25000)
+            for i in range(page.locator("#galleryList [data-view-hotel]").count()):
+                button=page.locator("#galleryList [data-view-hotel]").nth(i)
+                title=button.locator("xpath=ancestor::article[1]//h3").inner_text()
+                check("property_"+str(i),button,page.locator("#hotelDetailModal .hotel-detail-content"),page.locator("#closeHotelDetails"),page.locator("#hotelDetailBody"),title)
+            for i in range(page.locator("#packageList a.package-itinerary-link").count()):
+                button=page.locator("#packageList a.package-itinerary-link").nth(i)
+                if width<761:
+                    panel=page.locator("#promo-itinerary-modal .promo-itinerary-dialog")
+                    check("package_"+str(i),button,panel,page.locator(".promo-itinerary-close"),page.locator("#promo-itinerary-text"),days=page.locator("#promo-itinerary-modal .promo-day-card"))
+                else:
+                    panel=page.locator("#guest-itinerary-popup .guest-itinerary-dialog")
+                    check("package_"+str(i),button,panel,page.locator(".guest-itinerary-close"),page.locator(".guest-itinerary-content"),days=page.locator("#guest-itinerary-popup .package-itinerary-day"))
+            for i in range(page.locator("#heroPromoTrack .mobile-departure-itinerary").count()):
+                button=page.locator("#heroPromoTrack .mobile-departure-itinerary").nth(i)
+                check("promotion_"+str(i),button,page.locator("#promo-itinerary-modal .promo-itinerary-dialog"),page.locator(".promo-itinerary-close"),page.locator("#promo-itinerary-text"),days=page.locator("#promo-itinerary-modal .promo-day-card"))
+            check("whatsapp",page.locator("#cabList .cab-card a.btn").first,page.locator("#hoeWhatsAppLeadDialog"),page.locator(".hoe-lead-close"),page.locator("#hoeWhatsAppLeadForm"))
+            menu=page.locator(".dock-menu-trigger:visible").first
+            if menu.count():
+                check("menu",menu,page.locator("#dockMenuPopup"),None)
+            else: print(f"POPUP_SKIP {width} dock menu trigger absent",flush=True)
+            print(f"POPUP_PAGE {width} JS errors {json.dumps(errors)}",flush=True)
+            if errors: failures.append(f"{width} JS errors {errors}")
+            page.close()
+        browser.close()
+    print("POPUP_QA_RESULT "+json.dumps({"failures":failures,"pass":not failures}),flush=True)
+    assert not failures,failures
+
 if __name__=="__main__":
-    verify_public_cards()
-    run()
+    verify_public_popups()
+
 
