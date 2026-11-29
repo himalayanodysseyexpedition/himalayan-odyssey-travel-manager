@@ -25,7 +25,7 @@ with records as (
   from public.bookings where lower(status) = 'confirmed'
 )
 select metric,
-  case when channel in ('google_search','bing_search','instagram','facebook','chatgpt','gemini','perplexity','tripoto','whatsapp','travel_referral','pinterest','quora','paid_campaign','other_campaign','referral','manual') then channel else 'unknown' end as source,
+  case when channel in ('google_business_profile','google_search','bing_search','instagram','facebook','chatgpt','gemini','perplexity','tripoto','whatsapp','travel_referral','pinterest','quora','paid_campaign','other_campaign','referral','manual') then channel else 'unknown' end as source,
   count(*) as records, sum(booked_value) as gross_booked_value, sum(amount_paid) as amount_paid
 from records group by 1,2 order by 1,3 desc;
 ```
