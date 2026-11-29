@@ -66,5 +66,63 @@ def run():
             browser.close()
     finally:
         server.shutdown()
+def verify_public_cards():
+    """Read-only browser test of live catalogue. Never submits a lead or booking."""
+    import json
+    failures=[]
+    with sync_playwright() as p:
+        browser=p.chromium.launch(channel="chrome",headless=True,args=["--no-sandbox"])
+        for width,height in [(390,844),(1440,900)]:
+            page=browser.new_page(viewport={"width":width,"height":height},is_mobile=width<761,has_touch=width<761,reduced_motion="reduce")
+            errors=[]
+            page.on("pageerror",lambda err:errors.append(str(err)))
+            response=page.goto("https://himalayanexpedition.co.in/?ui-card-qa=20261129",wait_until="domcontentloaded",timeout=45000)
+            assert response and response.ok, f"Homepage HTTP failure at {width}"
+            groups=[
+                ("promotions","#heroPromoTrack",".hoe-cinematic-ticket"),
+                ("group_departures","#groupDeparturesCarousel",".group-departure-card"),
+                ("packages","#packageList",".package-slide"),
+                ("cabs","#cabList",".cab-card"),
+                ("properties","#galleryList",".hotel-card"),
+                ("places","#odyssey-difference-mobile" if width<761 else "#itineraries",".odyssey-place-card"),
+                ("experiences","#odyssey-difference-mobile" if width<761 else "#itineraries",".odyssey-experience-card"),
+                ("services","#more-than-tours",".info-box"),
+                ("journal","#travel-journal",".card"),
+            ]
+            for name,rail,card in groups:
+                mount=page.locator(rail).first
+                if not mount.count() or not mount.is_visible():
+                    print(f"SKIP {width} {name}: section hidden or absent",flush=True)
+                    continue
+                mount.scroll_into_view_if_needed(timeout=12000)
+                try:
+                    mount.locator(card).first.wait_for(state="attached",timeout=20000)
+                except Exception:
+                    failures.append(f"{width} {name}: catalogue not rendered")
+                    continue
+                page.wait_for_timeout(350)
+                data=mount.locator(card).evaluate_all("""cards=>cards.filter(c=>c.getBoundingClientRect().width>0&&getComputedStyle(c).display!=='none').map(c=>{
+                  const r=c.getBoundingClientRect(), cs=getComputedStyle(c);
+                  const controls=Array.from(c.querySelectorAll('a.btn,button.btn,a.mobile-departure-cta,summary.mobile-departure-cta,span.mobile-departure-cta[aria-disabled],.group-departure-cta')).filter(x=>x.getBoundingClientRect().width>0&&x.getBoundingClientRect().height>0);
+                  const headings=Array.from(c.querySelectorAll('h2,h3')).filter(x=>x.getBoundingClientRect().width>0&&x.getBoundingClientRect().height>0);
+                  return {heading:headings.map(x=>x.textContent.trim()).join(' / ').slice(0,100),w:Math.round(r.width),h:Math.round(r.height),bg:cs.backgroundColor,fg:cs.color,overflow:Math.max(0,c.scrollWidth-c.clientWidth),buttons:controls.map(x=>{const b=x.getBoundingClientRect(),s=getComputedStyle(x);return {text:x.textContent.trim().slice(0,60),width:Math.round(b.width),height:Math.round(b.height),overflow:Math.max(0,x.scrollWidth-x.clientWidth,x.scrollHeight-x.clientHeight),bg:s.backgroundColor,fg:s.color}}),headingOverflow:headings.some(x=>x.scrollWidth>x.clientWidth+3)};
+                })""")
+                print(f"CARD_QA {width} {name} "+json.dumps(data,ensure_ascii=False),flush=True)
+                if not data:
+                    failures.append(f"{width} {name}: zero measurable cards")
+                for c in data:
+                    if c["overflow"]>4 or c["headingOverflow"]:
+                        failures.append(f"{width} {name}: text/card overflow {c['heading']}")
+                    for b in c["buttons"]:
+                        if b["overflow"]>4 or b["width"]<24 or b["height"]<24:
+                            failures.append(f"{width} {name}: CTA overflow/size {b}")
+            print(f"PAGE_QA {width}: horizontal overflow {page.evaluate('document.documentElement.scrollWidth-document.documentElement.clientWidth')}px, JS errors {json.dumps(errors)}",flush=True)
+            page.close()
+        browser.close()
+    print("CARD_QA_RESULT "+json.dumps({"failures":failures,"pass":not failures}),flush=True)
+    assert not failures,failures
+
 if __name__=="__main__":
+    verify_public_cards()
     run()
+
