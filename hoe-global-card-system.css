@@ -253,3 +253,11 @@ html[data-hoe-theme="home"][data-hoe-theme] body :is(#packages#packages#packages
 html[data-hoe-theme="home"][data-hoe-theme] body :is(#packages#packages#packages #packageList#packageList,#cabs#cabs#cabs #cabList#cabList,#gallery#gallery#gallery #galleryList#galleryList,#upcoming-packages#upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel,#itineraries#itineraries#itineraries #itineraryList#itineraryList,#travel-journal#travel-journal#travel-journal,#more-than-tours#more-than-tours#more-than-tours,#instagram#instagram#instagram,#odyssey-difference-mobile#odyssey-difference-mobile#odyssey-difference-mobile) .hotel-card .card-body>button[data-view-hotel]{
  background:#5b21b6!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#a78bfa!important;
 }
+
+/* Cab cards: purple capacity information, black enquiry CTA, on both layouts. */
+html[data-hoe-theme="home"][data-hoe-theme] body #cabs#cabs#cabs#cabs #cabList#cabList#cabList .card.cab-card > .card-body .cab-capacity {
+ background:#5b21b6!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#a78bfa!important;
+}
+html[data-hoe-theme="home"][data-hoe-theme] body #cabs#cabs#cabs#cabs #cabList#cabList#cabList .card.cab-card > .card-body > a.btn {
+ background:#111111!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#a78bfa!important;
+}
