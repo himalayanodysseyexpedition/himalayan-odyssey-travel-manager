@@ -37,6 +37,12 @@ jobs:
         run: node --experimental-strip-types --test tests/ai-admin-summary.test.mjs
       - name: Test room management validation
         run: node --test tests/admin-room-management.test.mjs
+      - name: Test plugin release verification logic
+        run: python3 -m unittest discover -s tests -p test_verify_plugin_release.py
+      - name: Compare live plugin assets (read-only diagnostic)
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-live-verification-')
+        continue-on-error: true
+        run: python3 tests/verify_plugin_release.py
       - name: Validate site metadata and offline shell
         shell: bash
         run: |
