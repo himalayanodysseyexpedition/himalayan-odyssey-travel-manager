@@ -208,3 +208,16 @@ html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#hero
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure)>h2 em{
  font:inherit!important;color:var(--hoe-ui-muted)!important;-webkit-text-fill-color:var(--hoe-ui-muted)!important;
 }
+
+/* Mobile travel packages: fill the existing photo area without letterboxing. */
+@media (max-width:760px) {
+ html[data-hoe-theme="home"][data-hoe-theme] body #packages#packages #packageList#packageList .package-slide>img.package-photo {
+  display:block!important; width:100%!important; aspect-ratio:4/5!important; height:auto!important; min-height:0!important; max-height:none!important; object-fit:cover!important; object-position:center!important;
+ }
+ html[data-hoe-theme="home"][data-hoe-theme] body #packages#packages #packageList#packageList .package-slide .spiti-mask-frame {
+  display:block!important; width:100%!important; aspect-ratio:4/5!important; height:auto!important; min-height:0!important; max-height:none!important; flex:none!important; overflow:hidden!important;
+ }
+ html[data-hoe-theme="home"][data-hoe-theme] body #packages#packages #packageList#packageList .package-slide .spiti-mask-frame>img {
+  width:100%!important; height:100%!important; min-height:0!important; max-height:none!important; object-fit:cover!important; object-position:center!important; display:block!important;
+ }
+}
