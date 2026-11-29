@@ -45,9 +45,9 @@ let generation=0;
 let ownerId;
 function resetPrivateState(){
  generation++;refreshCommand();status.textContent="";
- for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults"])el(id)?.replaceChildren();
- el("aiSummaryStatus").textContent="";
- for(const id of ["aiPrivateSummary","aiRunHealth"])el(id).disabled=false;
+ for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults","aiBusinessResults"])el(id)?.replaceChildren();
+ el("aiSummaryStatus").textContent="";el("aiBusinessStatus").textContent="";
+ for(const id of ["aiPrivateSummary","aiRunHealth","aiBusinessRefresh"])el(id).disabled=false;
 }
 function clearPrivateState(){if(el("app").hidden)resetPrivateState();}
 if(db?.auth?.onAuthStateChange){
@@ -74,6 +74,46 @@ el("aiPrivateSummary").addEventListener("click",async()=>{
  }
  note.textContent="Rolling seven days through "+new Date(data.to).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST. Booking records are not confirmed bookings.";
  }catch{if(run===generation&&usable())note.textContent="Summary unavailable. Check endpoint deployment and your login; no data was changed.";}
+ finally{if(run===generation)button.disabled=false;}
+});
+// Bounded, read-only counts via the authenticated user's existing RLS.
+el("aiBusinessRefresh").addEventListener("click",async()=>{
+ if(!usable()||!ownerId)return;
+ const run=generation, user=ownerId, button=el("aiBusinessRefresh"), output=el("aiBusinessResults"), note=el("aiBusinessStatus");
+ button.disabled=true;output.replaceChildren();note.textContent="Reading owner-scoped business counts…";
+ const end=new Date(), split=new Date(end.getTime()-7*86400000), begin=new Date(end.getTime()-14*86400000);
+ const iso=d=>d.toISOString();
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(end);
+ const count=async(table,filter)=>{
+   try{const q=filter(db.from(table).select("id",{count:"exact",head:true}));const r=await bounded(q,12000);
+   return !r.error&&Number.isSafeInteger(r.count)&&r.count>=0?r.count:null;}catch{return null;}
+ };
+ const windowFilter=(q,from,to)=>q.eq("owner_id",user).gte("created_at",iso(from)).lt("created_at",iso(to));
+ const jobs=[
+ ["Lead records · latest 7 days",()=>count("leads",q=>windowFilter(q,split,end))],
+ ["Lead records · previous 7 days",()=>count("leads",q=>windowFilter(q,begin,split))],
+ ["Confirmed bookings · latest 7 days",()=>count("bookings",q=>windowFilter(q,split,end).eq("status","confirmed"))],
+ ["Confirmed bookings · previous 7 days",()=>count("bookings",q=>windowFilter(q,begin,split).eq("status","confirmed"))],
+ ["Owned package records",()=>count("packages",q=>q.eq("owner_id",user))],
+ ["Owned published itineraries",()=>count("itineraries",q=>q.eq("owner_id",user).eq("published",true))],
+ ["Published hotels visible to this login",()=>count("hotels",q=>q.eq("published",true))],
+ ["Published cabs visible to this login",()=>count("cabs",q=>q.eq("published",true))],
+ ["Upcoming listed departures (including full)",()=>count("group_departures",q=>q.in("status",["published","full"]).gte("start_date",today))],
+ ["Active room categories visible to this login",()=>count("hotel_room_categories",q=>q.eq("active",true))]
+ ];
+ let unavailable=0;
+ try{
+   for(let i=0;i<jobs.length;i+=3){
+     if(run!==generation||!usable()||ownerId!==user)return;
+     const batch=jobs.slice(i,i+3), counts=await Promise.all(batch.map(job=>job[1]()));
+     if(run!==generation||!usable()||ownerId!==user)return;
+     for(let k=0;k<batch.length;k++){
+       const value=counts[k];if(value===null)unavailable++;
+       const li=document.createElement("li");li.textContent=batch[k][0]+": "+(value===null?"Unavailable":String(value));output.append(li);
+     }
+   }
+   note.textContent="Checked "+end.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST. "+(unavailable?unavailable+" count(s) unavailable.":"All requested counts returned.")+" Read-only; no records modified.";
+ }catch{if(run===generation&&usable())note.textContent="Unable to complete all counts. Retry after checking the connection.";}
  finally{if(run===generation)button.disabled=false;}
 });
 new MutationObserver(clearPrivateState).observe(el("app"),{attributes:true,attributeFilter:["hidden"]});
