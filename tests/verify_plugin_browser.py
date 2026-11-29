@@ -76,7 +76,7 @@ def verify_public_cards():
             page=browser.new_page(viewport={"width":width,"height":height},is_mobile=width<761,has_touch=width<761,reduced_motion="reduce")
             errors=[]
             page.on("pageerror",lambda err:errors.append(str(err)))
-            response=page.goto("https://himalayanexpedition.co.in/?ui-card-qa=20261129",wait_until="domcontentloaded",timeout=45000)
+            response=page.goto("https://himalayanexpedition.co.in/?ui-card-qa=20261129-retest-1",wait_until="domcontentloaded",timeout=45000)
             assert response and response.ok, f"Homepage HTTP failure at {width}"
             groups=[
                 ("promotions","#heroPromoTrack",".hoe-cinematic-ticket"),
@@ -110,6 +110,8 @@ def verify_public_cards():
                 print(f"CARD_QA {width} {name} "+json.dumps(data,ensure_ascii=False),flush=True)
                 if not data:
                     failures.append(f"{width} {name}: zero measurable cards")
+                if name=="promotions" and data and max(c["h"] for c in data)-min(c["h"] for c in data)>2:
+                    failures.append(f"{width} promotional card heights are unequal: {[c['h'] for c in data]}")
                 for c in data:
                     if c["overflow"]>4 or c["headingOverflow"]:
                         failures.append(f"{width} {name}: text/card overflow {c['heading']}")
@@ -117,6 +119,8 @@ def verify_public_cards():
                         if b["overflow"]>4 or b["width"]<24 or b["height"]<24:
                             failures.append(f"{width} {name}: CTA overflow/size {b}")
             print(f"PAGE_QA {width}: horizontal overflow {page.evaluate('document.documentElement.scrollWidth-document.documentElement.clientWidth')}px, JS errors {json.dumps(errors)}",flush=True)
+            if errors: failures.append(f"{width} JavaScript errors: {errors}")
+            if page.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth")>2: failures.append(f"{width} document overflow")
             page.close()
         browser.close()
     print("CARD_QA_RESULT "+json.dumps({"failures":failures,"pass":not failures}),flush=True)
