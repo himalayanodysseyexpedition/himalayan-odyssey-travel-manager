@@ -19,7 +19,7 @@ const modules = [
 ["business","Business intelligence","Cross-module daily performance and priorities.","Summarize authorized aggregate business KPIs, booking pipeline, revenue and operational risks. Distinguish verified facts from missing data and rank next actions.","dashboard"]
 ];
 const select=el("aiModuleSelect"), command=el("aiCommand"), status=el("aiControlStatus"), grid=el("aiModuleGrid");
-function usable(){return !el("app").hidden && !!db;}
+function usable(){return !el("app").hidden && !!db && !!ownerId && (sessionExpiresAt===null||Date.now()<sessionExpiresAt);}
 function refreshCommand(){
  const item=modules.find(m=>m[0]===select.value)||modules[0];
  command.value="For Himalayan Odyssey Expedition ("+base+"): "+item[3]+" Use only authorized free tools. Report actual evidence, completed actions, tests and blockers in Hinglish. Do not claim unverified completion.";
@@ -43,6 +43,8 @@ el("aiCopyCommand").addEventListener("click",async()=>{
 });
 let generation=0;
 let ownerId;
+let sessionExpiresAt=null;
+let sessionExpiryTimer;
 let priorityFindings=[];
 function resetPrivateState(){
  generation++;refreshCommand();status.textContent="";
@@ -51,13 +53,29 @@ function resetPrivateState(){
  for(const id of ["aiPrivateSummary","aiRunHealth","aiBusinessRefresh","aiSearchRefresh","aiPriorityAudit","aiRunHistoryRefresh"])el(id).disabled=false;
 }
 function clearPrivateState(){if(el("app").hidden)resetPrivateState();}
+// Do not retain private results once the last known session expires.
+function checkSessionExpiry(){
+ clearTimeout(sessionExpiryTimer);
+ if(!ownerId||sessionExpiresAt===null)return;
+ const remaining=sessionExpiresAt-Date.now();
+ if(remaining<=0){
+   ownerId=null;sessionExpiresAt=null;resetPrivateState();
+ }else{
+   sessionExpiryTimer=setTimeout(checkSessionExpiry,Math.min(remaining,2147483647));
+ }
+}
 if(db?.auth?.onAuthStateChange){
  db.auth.onAuthStateChange((event,session)=>{
-   const next=session?.user?.id||null;
+   clearTimeout(sessionExpiryTimer);
+   const expiry=typeof session?.expires_at==="number"&&Number.isFinite(session.expires_at)?session.expires_at*1000:null;
+   const next=event==="SIGNED_OUT"||session?.user?.is_anonymous===true||(expiry!==null&&expiry<=Date.now())?null:session?.user?.id||null;
    if(event==="SIGNED_OUT"||(ownerId!==undefined&&ownerId!==next))resetPrivateState();
    ownerId=next;
+   sessionExpiresAt=next?expiry:null;
+   checkSessionExpiry();
  });
 }
+document.addEventListener?.("visibilitychange",checkSessionExpiry);
 function bounded(promise,ms){
  let timer;
  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Request timed out")),ms);})]).finally(()=>clearTimeout(timer));
