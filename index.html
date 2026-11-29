@@ -536,6 +536,22 @@ html:root[data-hoe-theme="home"][data-hoe-theme] body .journey-strip.journey-str
   -webkit-text-fill-color: #5b21b6 !important;
 }
 </style>
+<style id="hoe-mobile-promo-card-stretch-20261129">
+@media(max-width:760px){
+ html[data-hoe-theme="home"] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack{align-items:stretch!important;height:auto!important;}
+ html[data-hoe-theme="home"] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack>.hero-promo-slide{
+  display:flex!important;align-items:stretch!important;align-self:stretch!important;height:auto!important;
+ }
+ html[data-hoe-theme="home"] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack>.hero-promo-slide>section.mobile-next-departure.hoe-cinematic-ticket{
+  flex:1 1 auto!important;align-self:stretch!important;min-height:0!important;height:auto!important;max-height:none!important;
+  box-sizing:border-box!important;margin:0!important;align-content:stretch!important;
+  grid-template-rows:auto auto auto auto auto auto minmax(auto,1fr) auto 52px!important;
+ }
+ html[data-hoe-theme="home"] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack>.hero-promo-slide>section.mobile-next-departure.hoe-cinematic-ticket>details.mobile-departure-itinerary-details[open]{
+  grid-area:10 / 1 / 11 / -1!important;height:auto!important;max-height:none!important;
+ }
+}
+</style>
 </head>
 
 <body>
@@ -1182,6 +1198,8 @@ html:root[data-hoe-theme="home"][data-hoe-theme] body .journey-strip.journey-str
    Existing booking, carousel and Supabase logic is left untouched. */
 (() => {
   const applyResponsiveRotatingFont = () => {
+    const word = document.getElementById("heroRotatingWord");
+    if (!word) return;
     if (window.matchMedia && window.matchMedia("(max-width:760px)").matches) {
       word.style.setProperty("font-family", '"PROGO", sans-serif', "important");
       word.style.setProperty("font-weight", "700", "important");
