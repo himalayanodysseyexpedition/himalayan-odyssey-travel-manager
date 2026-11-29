@@ -83,7 +83,8 @@ el("aiBusinessRefresh").addEventListener("click",async()=>{
  button.disabled=true;output.replaceChildren();note.textContent="Reading owner-scoped business counts…";
  const end=new Date(), split=new Date(end.getTime()-7*86400000), begin=new Date(end.getTime()-14*86400000);
  const iso=d=>d.toISOString();
- const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(end);
+ const dateParts=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(end).map(p=>[p.type,p.value]));
+ const today=dateParts.year+"-"+dateParts.month+"-"+dateParts.day;
  const count=async(table,filter)=>{
    try{const q=filter(db.from(table).select("id",{count:"exact",head:true}));const r=await bounded(q,12000);
    return !r.error&&Number.isSafeInteger(r.count)&&r.count>=0?r.count:null;}catch{return null;}
@@ -92,8 +93,8 @@ el("aiBusinessRefresh").addEventListener("click",async()=>{
  const jobs=[
  ["Lead records · latest 7 days",()=>count("leads",q=>windowFilter(q,split,end))],
  ["Lead records · previous 7 days",()=>count("leads",q=>windowFilter(q,begin,split))],
- ["Confirmed bookings · latest 7 days",()=>count("bookings",q=>windowFilter(q,split,end).eq("status","confirmed"))],
- ["Confirmed bookings · previous 7 days",()=>count("bookings",q=>windowFilter(q,begin,split).eq("status","confirmed"))],
+ ["Confirmed bookings · latest 7 days",()=>count("bookings",q=>windowFilter(q,split,end).ilike("status","confirmed"))],
+ ["Confirmed bookings · previous 7 days",()=>count("bookings",q=>windowFilter(q,begin,split).ilike("status","confirmed"))],
  ["Owned package records",()=>count("packages",q=>q.eq("owner_id",user))],
  ["Owned published itineraries",()=>count("itineraries",q=>q.eq("owner_id",user).eq("published",true))],
  ["Published hotels visible to this login",()=>count("hotels",q=>q.eq("published",true))],
