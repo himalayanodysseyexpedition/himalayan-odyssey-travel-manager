@@ -460,6 +460,8 @@ function showHotelDetails(hotelId) {
 
     ${facilities ? `<h3>Facilities & Amenities</h3><p>${safe(facilities)}</p>` : ""}
 
+    <h3>Rooms & Stay Options</h3>
+    <div id="propertyRoomOptions" role="status" aria-live="polite">Loading room details…</div>
     <h3>Property Photographs</h3>
 
     <div class="hotel-photo-grid">
@@ -480,6 +482,13 @@ function showHotelDetails(hotelId) {
   document.body.classList.add("modal-open");
 
   document.getElementById("closeHotelDetails").focus();
+  const roomOptions=document.getElementById("propertyRoomOptions");
+  fetch("/api/v1/hotels/"+encodeURIComponent(hotel.id),{headers:{Accept:"application/json"},cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Rooms unavailable");return r.json();}).then(result=>{
+    if(!roomOptions.isConnected)return;
+    const rooms=result.data?.room_categories||[];
+    if(!rooms.length){roomOptions.textContent="Room categories, rates and availability are on request.";return;}
+    roomOptions.innerHTML=rooms.map(room=>`<div style="margin:10px 0;padding:12px;border:1px solid currentColor;border-radius:8px"><strong>${safe(room.name)}</strong><p>₹${safe(Number(room.nightly_rate_inr).toLocaleString("en-IN"))} / room / night · Up to ${safe(String(room.guest_capacity))} guests</p><p>Meal plan: ${safe(String(room.meal_plan).replaceAll("_"," "))}</p></div>`).join("")+"<p>Enquire for date-specific availability and final rates.</p>";
+  }).catch(()=>{if(roomOptions.isConnected)roomOptions.textContent="Please enquire for room details and availability.";});
 }
 
 function closeHotelDetails() {
