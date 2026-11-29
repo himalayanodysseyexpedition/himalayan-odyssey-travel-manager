@@ -43,6 +43,10 @@ jobs:
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-live-verification-')
         continue-on-error: true
         run: python3 tests/verify_plugin_release.py
+      - name: Live private summary authorization diagnostic
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-live-verification-auth-')
+        continue-on-error: true
+        run: python3 tests/verify_live_summary_auth.py
       - name: Validate site metadata and offline shell
         shell: bash
         run: |
