@@ -303,6 +303,28 @@ html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack 
 html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket[data-promo-id="e24fe087-b29a-461a-868a-852c2651ed67"] > :is(a.mobile-departure-itinerary,span.mobile-departure-cta[aria-disabled="true"])::after,
 html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket[data-promo-id="e24fe087-b29a-461a-868a-852c2651ed67"] > a.mobile-departure-itinerary > span[aria-hidden="true"]{display:none!important}
 </style>
+<style id="hoe-desktop-journey-strip-spacing">
+@media screen and (min-width:761px) {
+  html[data-hoe-theme="home"] body #featured-travel-photography:not([hidden]) {
+    padding-bottom:0!important;
+    margin-bottom:0!important;
+  }
+  html[data-hoe-theme="home"] body #featured-travel-photography:not([hidden]) + .journey-strip {
+    margin-top:24px!important;
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:clamp(16px,2vw,24px)!important;
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+    overflow:visible!important;
+  }
+  html[data-hoe-theme="home"] body #featured-travel-photography:not([hidden]) + .journey-strip > .journey-item {
+    min-width:0!important;
+    margin:0!important;
+  }
+}
+</style>
 </head>
 
 <body>
