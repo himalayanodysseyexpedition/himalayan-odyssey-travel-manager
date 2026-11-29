@@ -1771,6 +1771,7 @@ html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack 
   closeButton.focus();
  };
  const close=()=>{
+  desktopPackageRequest++;
   modal.classList.remove("is-open");
   modal.setAttribute("aria-hidden","true");
   document.body.classList.remove("guest-itinerary-popup-open");
@@ -1786,6 +1787,97 @@ html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack 
   lastFocus=null;
   restoreLastFocus=true;
  };
+
+ // Desktop package cards use the admin's exact package ID, never a destination match.
+ function parseDesktopPackageDays(value){
+ const raw=String(value||"").replace(/\r\n?/g,"\n").trim();
+ if(!raw)return [];
+ const meaningful=value=>/^(not specified|n\/a|none|-|—)$/i.test(String(value||"").trim())?"":String(value||"").trim();
+ const blocks=raw.split(/\n\s*(?=Day\s*\d+\b)/i).filter(Boolean);
+ return blocks.map((block,index)=>{
+  const lines=block.trim().split("\n");
+  const first=(lines[0]||"").trim();
+  const isDay=/^Day\s*\d+\b/i.test(first);
+  if(isDay)lines.shift();
+  const stayIndex=lines.findIndex(line=>/^Stay:/i.test(line.trim()));
+  const descriptionIndex=lines.findIndex(line=>/^Description:/i.test(line.trim()));
+  const stay=stayIndex<0?"":meaningful(lines[stayIndex].replace(/^\s*Stay:\s*/i,""));
+  const description=meaningful(descriptionIndex<0?lines.filter((_,i)=>i!==stayIndex).join("\n"):[lines[descriptionIndex].replace(/^\s*Description:\s*/i,""),...lines.slice(descriptionIndex+1)].join("\n"));
+  return {day:isDay?first:"Day "+(index+1),stay,description};
+ }).filter(item=>item.stay||item.description);
+}
+ let desktopPackageRequest=0;
+ const openDesktopPackage=async(card,link)=>{
+  const packageId=String(card.dataset.packageId||"");
+  const record=(window.hoePackageRecords||[]).find(item=>String(item.id)===packageId);
+  const packageName=record?.name||card.querySelector(".package-title-desktop")?.textContent.trim()||"Travel Package";
+  const price=card.dataset.price||"Price on request";
+  const duration=record?.duration||"";
+  const scroll=modal.querySelector(".guest-itinerary-content");
+  if(!scroll)return;
+  const token=++desktopPackageRequest;
+  lastFocus=link;
+  restoreLastFocus=true;
+  frame.src="about:blank";
+  frame.style.display="none";
+  scroll.style.display="block";
+  scroll.replaceChildren();
+  title.textContent=packageName+" — Itinerary";
+  const node=(tag,cls,content)=>{const el=document.createElement(tag);el.className=cls;el.textContent=content;return el;};
+  const summary=node("p","package-itinerary-summary",[duration,price].filter(Boolean).join(" · "));
+  summary.style.cssText="padding:14px 18px;margin:0 0 18px;border:1px solid #8b5cf6;border-radius:10px;font-weight:700;";
+  scroll.appendChild(summary);
+  const loading=node("p","package-itinerary-loading","Loading package itinerary…");
+  scroll.appendChild(loading);
+  modal.classList.add("is-open");
+  modal.setAttribute("aria-hidden","false");
+  document.body.classList.add("guest-itinerary-popup-open");
+  closeButton.focus();
+  scroll.scrollTop=0;
+  let days=parseDesktopPackageDays(record?.itinerary);
+  let failed=!record;
+  if(!days.length && packageId && window.HOEPublicCatalogue){
+   try{
+    const catalogue=window.HOEPublicCatalogue;
+    const result=await catalogue.from("itineraries").select("id,package_id").eq("package_id",packageId).eq("published",true).order("created_at",{ascending:false}).limit(1);
+    if(result.error)throw result.error;
+    const exact=result.data?.find(item=>String(item.package_id)===packageId);
+    if(exact){
+     const detail=await catalogue.from("itinerary_days").select("day_number,title,description,overnight_location").eq("itinerary_id",exact.id).order("day_number",{ascending:true});
+     if(detail.error)throw detail.error;
+     days=(detail.data||[]).filter(item=>item.title||item.description||item.overnight_location).map(item=>({day:"Day "+item.day_number+(item.title?" — "+item.title:""),stay:item.overnight_location||"",description:item.description||""}));
+    }
+   }catch(error){failed=true;console.warn("Could not load exact package itinerary",error);}
+  }
+  if(token!==desktopPackageRequest||!modal.classList.contains("is-open"))return;
+  loading.remove();
+  if(days.length){
+   scroll.appendChild(node("h3","package-itinerary-section-title","Day-wise itinerary"));
+   const dayList=node("div","package-itinerary-days","");
+   days.forEach(item=>{
+    const article=node("article","package-itinerary-day","");
+    article.appendChild(node("h4","",item.day));
+    if(item.stay)article.appendChild(node("span","package-itinerary-stay","OVERNIGHT STAY · "+item.stay));
+    if(item.description)article.appendChild(node("p","",item.description));
+    dayList.appendChild(article);
+   });
+   scroll.appendChild(dayList);
+  }else{
+   scroll.appendChild(node("p","package-itinerary-loading",failed?"The itinerary could not be loaded right now. Request the details from our team.":"The day-wise itinerary for this package has not been added yet. Request the itinerary from our team."));
+   const request=node("button","btn","Request Itinerary");
+   request.type="button";
+   request.style.cssText="display:block;margin:12px auto 20px;padding:14px 24px;background:#6d28d9;color:#fff;border:1px solid #a78bfa;border-radius:8px;cursor:pointer;";
+   request.addEventListener("click",()=>{
+    const message="Hello Himalayan Odyssey Expedition, please share the day-wise itinerary for "+packageName+" ("+price+(duration?", "+duration:"")+").";
+    const url="https://wa.me/919816929669?text="+encodeURIComponent(message);
+    window.HOEAnalytics?.track("whatsapp_click",{enquiry_service:"package_itinerary_request",page_path:location.pathname});
+    close();
+    if(!window.HOELeadCapture?.open(url,{context:packageName}))window.location.href=url;
+   });
+   scroll.appendChild(request);
+  }
+ };
+
  const openFromCard=async (event,cardSelector)=>{
   const link=event.target.closest("a.btn");
   if(!link)return;
@@ -1814,6 +1906,12 @@ html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack 
   event.preventDefault();
   const heading=card.querySelector(".card-body h3");
   const popupLabel=heading?heading.textContent.trim():"Explore Full Itinerary";
+
+  if(cardSelector==="#packageList > article.package-slide" && window.matchMedia("(min-width:761px)").matches){
+   event.stopImmediatePropagation();
+   await openDesktopPackage(card,link);
+   return;
+  }
 
   // On mobile, package cards show the admin-managed day-wise itinerary directly
   // inside the same guest popup rather than loading the separate itinerary page.
