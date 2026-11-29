@@ -29,6 +29,12 @@ jobs:
           done < <(find . -type f -name '*.js' -not -path './node_modules/*' -print0)
       - name: Test AI control centre regressions
         run: node --test tests/ai-control-centre.test.mjs
+      - name: Set up Node.js for TypeScript endpoint tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test private summary API authorization
+        run: node --experimental-strip-types --test tests/ai-admin-summary.test.mjs
       - name: Validate site metadata and offline shell
         shell: bash
         run: |
