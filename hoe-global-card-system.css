@@ -261,3 +261,18 @@ html[data-hoe-theme="home"][data-hoe-theme] body #cabs#cabs#cabs#cabs #cabList#c
 html[data-hoe-theme="home"][data-hoe-theme] body #cabs#cabs#cabs#cabs #cabList#cabList#cabList .card.cab-card > .card-body > a.btn {
  background:#111111!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#a78bfa!important;
 }
+
+/* Phase 8: secondary page navigation — preserve links, layout and header flag behavior. */
+html:root[data-hoe-theme="page"] body > nav.hoe-mobile-utility-nav{
+ background:#17101f!important;color:#fff!important;border-top:1px solid #8b5cf6!important;
+}
+html:root[data-hoe-theme="page"] body > nav.hoe-mobile-utility-nav > a{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;
+ box-sizing:border-box!important;padding:8px 12px!important;background:#24103e!important;border:1px solid #8b5cf6!important;border-radius:10px!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;text-decoration:none!important;font:650 13px/1.35 Inter,Arial,sans-serif!important;text-align:center!important;
+}
+html:root[data-hoe-theme="page"] body > nav.hoe-mobile-utility-nav > a:is(:hover,:active){background:#5b21b6!important}
+html:root[data-hoe-theme="page"] body > nav.hoe-mobile-utility-nav > a:focus-visible{outline:2px solid #fff!important;outline-offset:3px!important}
+@media(min-width:761px){
+ html:root[data-hoe-theme="page"] body > header[data-hoe-legacy-header] nav a:focus-visible{outline:2px solid #a78bfa!important;outline-offset:3px!important}
+}
