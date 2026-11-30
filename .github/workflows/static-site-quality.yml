@@ -82,6 +82,8 @@ jobs:
           python3 tests/verify_booking_backup_restore.py
       - name: Test review-only booking dashboard RPC integration
         run: node --test tests/booking-dashboard-candidate.test.mjs
+      - name: Test promotional tour search pages
+        run: node --test tests/promo-search-pages.test.mjs
       - name: Validate site metadata and offline shell
         shell: bash
         run: |
