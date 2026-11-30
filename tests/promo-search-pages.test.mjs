@@ -57,3 +57,9 @@ test('organic guide traffic reaches the two available departure pages and retain
  for(const slug of Object.values(routes)){const h=read(slug+'/index.html');assert.ok(h.includes('/analytics.js?v=search-lead-20261201'));}
  const js=read('tour-detail.js');assert.ok(js.includes('a.dataset.hoeService="Group tour"'));assert.ok(js.includes('liveStart?"Travel date: "+liveStart'));assert.ok(js.includes('a.dataset.hoePickup'));assert.ok(read('analytics.js').includes('group_booking_interest'));
 });
+
+test('New Year purchase intent leads to correct available batch, without promising Kaza on 31 December',()=>{
+ const main='/new-year-winter-spiti-group-tour-2026-2027/';
+ for(const slug of Object.values(routes)){const h=read(slug+'/index.html');const block=h.match(/<section class="section" id="new-year-booking-intent">([\s\S]*?)<\/section>/)?.[1];assert.ok(block);assert.ok(h.includes('new-year-leads-20261201'));if(slug!==main.slice(1,-1))assert.ok(block.includes(main));else{assert.ok(block.includes('Shimla, not Kaza'));assert.ok(block.includes('id="new-year-quick-quote"'));}}
+ const js=read('tour-detail.js');assert.ok(js.includes('newYearIntentHTML'));assert.ok(js.includes('quickQuote.innerHTML=canEnquire?'));
+});
