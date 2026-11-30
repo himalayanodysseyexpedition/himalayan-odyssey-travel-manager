@@ -730,6 +730,14 @@ html:root[data-hoe-theme="home"] body > #home.hero#home #heroPromoTrack#heroProm
  html:root[data-hoe-theme="home"] body > #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure :is(a.mobile-departure-cta,summary.mobile-departure-cta,span.mobile-departure-cta[aria-disabled="true"]){font-size:clamp(10px,.95vw,12px)!important}
 }
 </style>
+
+<style id="hoe-promo-original-winter-photography">
+/* Card-specific contrast; all other ticket styling remains unchanged. */
+html:root[data-hoe-theme="home"] body > #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure:is([data-promo-id="e24fe087-b29a-461a-868a-852c2651ed67"],[data-promo-id="77a1d9fc-b6a7-4cb9-a34d-566bfd710264"]) > img.hoe-promo-thumb{object-fit:cover!important;object-position:50% 42%!important;filter:none!important;opacity:1!important}
+html:root[data-hoe-theme="home"] body > #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure[data-promo-id="77a1d9fc-b6a7-4cb9-a34d-566bfd710264"] > img.hoe-promo-thumb{object-position:50% 36%!important}
+html:root[data-hoe-theme="home"] body > #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure:is([data-promo-id="e24fe087-b29a-461a-868a-852c2651ed67"],[data-promo-id="77a1d9fc-b6a7-4cb9-a34d-566bfd710264"])::before{background:linear-gradient(90deg,rgba(5,4,9,.74) 0%,rgba(5,4,9,.46) 60%,rgba(5,4,9,.32) 100%),linear-gradient(180deg,rgba(5,4,9,.20) 0%,rgba(5,4,9,.25) 32%,rgba(8,6,12,.88) 100%)!important;opacity:1!important}
+html:root[data-hoe-theme="home"] body > #home.hero#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure:is([data-promo-id="e24fe087-b29a-461a-868a-852c2651ed67"],[data-promo-id="77a1d9fc-b6a7-4cb9-a34d-566bfd710264"]) > :is(h2,.mobile-departure-kicker,.mobile-departure-facts,.mobile-departure-seats,.mobile-departure-price,.hoe-ticket-route){text-shadow:0 1px 4px #000!important}
+</style>
 </head>
 
 <body>
@@ -781,7 +789,7 @@ html:root[data-hoe-theme="home"] body > #home.hero#home #heroPromoTrack#heroProm
       <div class="hero-promo-track" id="heroPromoTrack">
         <div class="hero-promo-slide" role="group" aria-roledescription="slide" aria-label="1 of 3">
     <section id="home-promo" class="mobile-next-departure hoe-cinematic-ticket" aria-label="Winter Spiti Expedition — fully booked" data-promo-id="e24fe087-b29a-461a-868a-852c2651ed67">
-      <img class="hoe-promo-thumb" src="/spiti.jpg" srcset="/cdn-cgi/image/width=480,quality=65,format=auto,onerror=redirect/spiti.jpg 480w, /cdn-cgi/image/width=720,quality=65,format=auto,onerror=redirect/spiti.jpg 720w, /cdn-cgi/image/width=960,quality=65,format=auto,onerror=redirect/spiti.jpg 960w" sizes="(max-width:760px) 92vw, 380px" onerror="this.onerror=null;this.removeAttribute('srcset')" alt="Snow-covered Key Monastery in Spiti Valley" width="1350" height="1800" loading="eager" fetchpriority="low" decoding="async">
+      <img class="hoe-promo-thumb" data-hoe-promo-photo="winter-spiti" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Kee_monastery_Spiti_Valley_%28edited%29.jpg/960px-Kee_monastery_Spiti_Valley_%28edited%29.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Kee_monastery_Spiti_Valley_%28edited%29.jpg/640px-Kee_monastery_Spiti_Valley_%28edited%29.jpg 640w, https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Kee_monastery_Spiti_Valley_%28edited%29.jpg/960px-Kee_monastery_Spiti_Valley_%28edited%29.jpg 960w" sizes="(max-width:760px) 92vw, 380px" alt="Key Monastery above the snow-covered Spiti Valley in winter" width="960" height="715" loading="eager" fetchpriority="low" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/responsive-media/spiti-640.webp'">
       <div class="mobile-departure-topline"><span class="mobile-departure-live-dot" aria-hidden="true"></span> GROUP FULL <span class="mobile-departure-season">WINTER 2026–27</span></div>
       <p class="mobile-departure-kicker">HIMALAYAN ODYSSEY PRESENTS</p>
       <h2>Winter <em>Spiti</em><br>Expedition</h2>
@@ -824,8 +832,8 @@ html:root[data-hoe-theme="home"] body > #home.hero#home #heroPromoTrack#heroProm
     </section>
         </div>
         <div class="hero-promo-slide" role="group" aria-roledescription="slide" aria-label="3 of 3">
-          <section class="mobile-next-departure mobile-departure-secondary hoe-cinematic-ticket" aria-label="New Year Winter Spiti Group Tour">
-            <img class="hoe-promo-thumb" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Buddha_In_Mountains_%28Unsplash%29.jpg/480px-Buddha_In_Mountains_%28Unsplash%29.jpg" alt="Buddha statue and snow-covered Himalayan mountains in Spiti Valley, Kaza" width="960" height="640" loading="lazy" fetchpriority="low" decoding="async" onerror="this.onerror=null;this.src='/spiti.jpg'">
+          <section class="mobile-next-departure mobile-departure-secondary hoe-cinematic-ticket" aria-label="New Year Winter Spiti Group Tour" data-promo-id="77a1d9fc-b6a7-4cb9-a34d-566bfd710264">
+            <img class="hoe-promo-thumb" data-hoe-promo-photo="new-year-spiti" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Buddha_In_Mountains_%28Unsplash%29.jpg/960px-Buddha_In_Mountains_%28Unsplash%29.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Buddha_In_Mountains_%28Unsplash%29.jpg/640px-Buddha_In_Mountains_%28Unsplash%29.jpg 640w, https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Buddha_In_Mountains_%28Unsplash%29.jpg/960px-Buddha_In_Mountains_%28Unsplash%29.jpg 960w" sizes="(max-width:760px) 92vw, 380px" alt="Buddha statue overlooking Himalayan mountains in Kaza, Spiti Valley" width="960" height="640" loading="lazy" fetchpriority="low" decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='/responsive-media/kinnaur-640.webp'">
             <p class="mobile-departure-kicker">HIMALAYAN ODYSSEY PRESENTS</p>
             <h2>New Year Winter <em>Spiti</em><br>Group Tour</h2>
             <div class="mobile-departure-date">25 DEC 2026 <span>—</span> 01 JAN 2027</div>
@@ -2407,7 +2415,7 @@ html:root[data-hoe-theme="home"] body > #home.hero#home #heroPromoTrack#heroProm
 
 
 
-<script src="/hero-promotions.js?v=6-soldout20261129" defer></script>
+<script src="/hero-promotions.js?v=7-winterphotos20261130" defer></script>
 <script src="/hero-promo-itinerary-modal.js?v=9-soldout20261129" defer></script>
 
 <script src="/homepage-promotion-carousel.js?v=7-stable20261129" defer></script>

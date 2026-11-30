@@ -26,7 +26,7 @@ window.heroPromotionsReady=(async()=>{
    const template = document.createElement("template");
    template.innerHTML = markup;
    for (const card of template.content.querySelectorAll(".mobile-next-departure")) {
-     const previous = existing.find(old => key(old) === key(card));
+     const previous = existing.find(old => old.dataset.promoId && old.dataset.promoId === card.dataset.promoId) || existing.find(old => key(old) === key(card));
      const title = key(card);
      const photo = previous?.querySelector("img.hoe-promo-thumb");
      if (photo) {
