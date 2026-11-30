@@ -72,3 +72,14 @@ test('all promotional pages contain direct booking answers and ordered itinerary
  }
  const js=read('tour-detail.js');assert.ok(js.includes('answerHTML+commercialHTML+seasonalHTML'));assert.ok(js.includes('money(Number(price)*2)'));assert.ok(js.includes('answerSeats.textContent=availability'));
 });
+
+test('promo funnel measures card clicks and genuine dialog openings without counting them as saved leads',()=>{
+ for(const slug of Object.values(routes)){assert.ok(read(slug+'/index.html').includes('/tour-detail.js?v=promo-funnel-20261201'));}
+ assert.ok(read('index.html').includes('/tour-reference-cards.js?v=promo-funnel-20261201'));
+ assert.ok(read('tour-detail.js').includes('/website-lead-form.js?v=promo-funnel-20261201'));
+ const cards=read('tour-reference-cards.js'),lead=read('website-lead-form.js');
+ assert.ok(cards.includes('analytics?.track("promo_package_click"'));
+ assert.ok(lead.includes('if(!dialog.open){dialog.showModal();'));
+ assert.ok(lead.includes('trackEnquiry("promo_enquiry_open"'));
+ assert.ok(lead.includes('if (saved && !String(values.get("website") || "").trim()) trackEnquiry("generate_lead"'));
+});
