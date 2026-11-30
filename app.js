@@ -1168,7 +1168,7 @@ function render() {
           }
           <button data-invoice="${esc(item.id)}">Invoice PDF</button>
           <button data-pay="${esc(item.id)}">Add payment</button>
-          ${del("bookings", item.id)}
+          ${item.promotion_id || item.group_departure_id ? '<small>Group seats linked — direct deletion disabled</small>' : del("bookings", item.id)}
         `
       );
     }).join("") || "No bookings yet."
@@ -3467,29 +3467,29 @@ document.addEventListener("click", async event => {
       }
 
       try {
-        const { error } = await db
-          .from("bookings")
-          .insert({
-            customer_id: lead.customer_id,
-            destination: lead.destination,
-            start_date: lead.travel_date,
-            travellers: lead.travellers,
-            package_quantity: quantity,
-            total_amount: unitPrice * quantity,
-            supplier_cost_per_package: supplierCost,
-            supplier_details: supplierDetails.trim() || null,
-            amount_paid: advance,
-            notes: bookingAttributionNotes(lead)
-          });
-
-        if (error) throw error;
-
-        const { error: deleteError } = await db
-          .from("leads")
-          .delete()
-          .eq("id", lead.id);
-
-        if (deleteError) throw deleteError;
+        const group = confirm("Allocate seats to an upcoming group departure? Select Cancel for a private/non-group booking.");
+        let promotionId = null;
+        if (group) {
+          if (!lead.travel_date || !Number.isInteger(Number(lead.travellers)) || Number(lead.travellers)<1) throw Error("Set the lead's travel date and traveller count before allocating group seats.");
+          const date = new Date(lead.travel_date+"T00:00:00Z");
+          if (!Number.isFinite(date.getTime())) throw Error("Invalid lead travel date.");
+          const start = new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"}).format(date).toUpperCase();
+          const {data: promos,error: promoError}=await db.from("site_hero_promotions").select("id,title_line1,title_emphasis,title_line2,date_label,booked_count,total_seats").eq("is_active",true);
+          if (promoError) throw promoError;
+          const matches=(promos||[]).filter(p=>String(p.date_label||"").trim().toUpperCase().startsWith(start)&&Number(p.total_seats)>0);
+          if (!matches.length) throw Error("No group promotion matches this travel date. Check the departure date before booking.");
+          const choices=matches.map((p,i)=>(i+1)+". "+[p.title_line1,p.title_emphasis,p.title_line2].filter(Boolean).join(" ")+" — "+p.date_label+" — "+Math.max(0,p.total_seats-p.booked_count)+" seats left").join("\n");
+          const answer=prompt("Choose the exact group departure by number (Cancel to stop):\n"+choices,"");
+          if(answer===null)return;
+          const index=Number(answer)-1;
+          if(!Number.isInteger(index)||index<0||index>=matches.length)throw Error("Choose a valid departure number.");
+          const chosen=matches[index];
+          if(chosen.total_seats-chosen.booked_count<Number(lead.travellers))throw Error("Not enough seats for this group booking.");
+          if(!confirm("Confirm "+lead.travellers+" group seat(s) for "+chosen.date_label+"? The existing booked count will increase. Do not use for guests already included in the current seat count."))return;
+          promotionId=chosen.id;
+        } else if(!confirm("Confirm private/non-group booking without changing group seat inventory?")) return;
+        const {error}=await db.rpc("hoe_convert_lead_booking",{p_lead:lead.id,p_quantity:quantity,p_unit_price:unitPrice,p_supplier_cost:supplierCost,p_supplier_details:supplierDetails.trim()||null,p_advance:advance,p_notes:bookingAttributionNotes(lead),p_promotion:promotionId});
+        if(error)throw error;
 
         await load();
         alert("Lead converted into booking successfully.");
