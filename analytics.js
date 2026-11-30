@@ -61,6 +61,7 @@
     const slug = String(path || "").replace(/^\/+|\/+$/g, "");
     if (slug === "spiti-valley-solo-trip") return "solo_group_interest";
     if (slug === "spiti-valley-couple-tour") return "two_traveller_interest";
+    if (/^(kinnaur-spiti-group-tour-december-2026|new-year-winter-spiti-group-tour-2026-2027|winter-spiti-expedition-december-2026)$/.test(slug)) return "group_booking_interest";
     if (/^(spiti-valley-tours|winter-spiti-tours|summer-spiti-tour|spiti-tour-from-chandigarh|spiti-tour-from-across-india)(?:\/|$)/.test(slug)) return "group_or_private_interest";
     if (/^(kinnaur-tours|narkanda-tours)$/.test(slug)) return "regional_tour_interest";
     if (/taxi|cab/.test(slug)) return "cab_interest";
@@ -95,6 +96,7 @@
     // Measure guide-to-booking navigation separately from actual WhatsApp enquiries.
     if (url.origin === window.location.origin && /^\/blog\//.test(window.location.pathname)) {
       const commercialPaths = new Set([
+        "/kinnaur-spiti-group-tour-december-2026/", "/new-year-winter-spiti-group-tour-2026-2027/", "/winter-spiti-expedition-december-2026/",
         "/spiti-valley-tours/", "/winter-spiti-tours/", "/spiti-tour-from-chandigarh/",
         "/kinnaur-tours/", "/narkanda-tours/", "/summer-spiti-tour/",
         "/chandigarh-to-spiti-valley-taxi/", "/delhi-to-spiti-valley-taxi/",
