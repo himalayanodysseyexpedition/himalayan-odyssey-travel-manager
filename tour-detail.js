@@ -39,7 +39,7 @@ else{if(id){p=await one("packages","id",id);if(!p||p.published===false||p.is_act
 else{it=await one("itineraries","id",itinerary,"published");if(!it)return fail()}
 if(it){const r=await db.from("itinerary_days").select("day_number,title,description,overnight_location").eq("itinerary_id",it.id).order("day_number");if(!r.error)days=r.data||[]}}
 const title=promo?[p.title_line1,p.title_emphasis,p.title_line2].filter(Boolean).join(" "):p?.name||it?.title||"Himalayan tour";
-const duration=p?.duration||[it?.duration_nights!=null?it.duration_nights+" Nights":"",it?.duration_days?it.duration_days+" Days":""].filter(Boolean).join(" / ");
+const duration=p?.duration||(promo?arr(p.facts).find(x=>/\d+\s*nights?\s*\/\s*\d+\s*days?/i.test(x))||"":"")||[it?.duration_nights!=null?it.duration_nights+" Nights":"",it?.duration_days?it.duration_days+" Days":""].filter(Boolean).join(" / ");
 const dates=p?.date_label||p?.departure_dates||"",destination=p?.destination||it?.destination||"Himachal Pradesh",price=p?.price_per_person??it?.price;
 const knownSeats=!!promo&&Number(p.total_seats)>0&&p.booked_count!=null&&Number.isFinite(Number(p.booked_count));
 const seats=knownSeats?Math.max(0,Number(p.total_seats)-Number(p.booked_count)):null,full=seats===0,canEnquire=!promo||(!full&&seats!==null&&(!fixedPromo||new Date().toISOString().slice(0,10)<=(document.querySelector('meta[name="hoe-promo-start"]')?.content||"")));
@@ -82,7 +82,14 @@ root.querySelectorAll(".gallery img").forEach(x=>x.addEventListener("error",()=>
 const commercialCTA=root.querySelector("#commercial-cta");
 if(commercialCTA){commercialCTA.innerHTML=canEnquire?'<p><strong>Starting price: '+esc(money(price))+'</strong> · '+esc(availability)+'</p><a class="btn enquiry" href="https://wa.me/919816929669">Request Package Quote</a><a class="btn alt" href="#options">Choose travellers and departure</a>':'<p><strong>'+esc(availability)+'</strong></p><a class="btn" href="#related">Compare available departures</a>';}
 const form=document.querySelector("#prefs");
-function update(){const f=new FormData(form),count=Math.max(1,Math.min(seats??99,Number(f.get("persons"))||1));root.querySelectorAll("a.enquiry").forEach(a=>{const msg=[a.dataset.callback?"Please arrange a callback.":"Hello, I would like to enquire about "+title,"Package: "+title,"Destination: "+destination,duration?"Duration: "+duration:"","Travellers: "+count,dates?"Dates: "+dates:"",...["pickup","vehicle","sharing"].map(k=>f.get(k)?k+": "+f.get(k):""),"Please confirm final price and availability."].filter(Boolean).join("\n");a.href="https://wa.me/919816929669?text="+encodeURIComponent(msg);a.dataset.hoePersons=String(count)})}
+const departureMatch=String(dates).match(/^\s*(\d{1,2})\s+([A-Z]{3})\s+(\d{4})\b/i);
+const months=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const monthIndex=departureMatch?months.indexOf(departureMatch[2].toUpperCase()):-1;
+const liveStart=promo&&monthIndex>=0&&Number(departureMatch[1])>=1&&Number(departureMatch[1])<=31?departureMatch[3]+"-"+String(monthIndex+1).padStart(2,"0")+"-"+departureMatch[1].padStart(2,"0"):"";
+const pickupFact=promo?arr(p.facts).find(x=>/pickup/i.test(x))||"":"";
+const defaultPickup=/chandigarh/i.test(pickupFact)&&!/ambala|delhi|shimla/i.test(pickupFact)?"Chandigarh":"";
+if(defaultPickup&&!form.elements.pickup.value)form.elements.pickup.value=defaultPickup;
+function update(){const f=new FormData(form),count=Math.max(1,Math.min(seats??99,Number(f.get("persons"))||1));root.querySelectorAll("a.enquiry").forEach(a=>{const msg=[a.dataset.callback?"Please arrange a callback.":"Hello, I would like to enquire about "+title,"Package: "+title,"Destination: "+destination,duration?"Duration: "+duration:"","Travellers: "+count,liveStart?"Travel date: "+liveStart:"",dates?"Dates: "+dates:"",...["pickup","vehicle","sharing"].map(k=>f.get(k)?k+": "+f.get(k):""),"Please confirm final price and availability."].filter(Boolean).join("\n");a.href="https://wa.me/919816929669?text="+encodeURIComponent(msg);a.dataset.hoePersons=String(count);if(promo){a.dataset.hoeService="Group tour";a.dataset.hoePickup=String(f.get("pickup")||defaultPickup||"");}})}
 form.addEventListener("input",update);form.addEventListener("change",update);update();
 const lead=document.createElement("script");lead.src="/website-lead-form.js?v=7-cro20261201";document.body.append(lead);
 }catch(e){console.error("Tour detail",e);fail()}
