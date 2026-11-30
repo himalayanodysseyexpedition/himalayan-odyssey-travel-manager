@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const root=document.querySelector("#tour"),q=new URLSearchParams(location.search),promo=q.get("promo"),id=q.get("package"),itinerary=q.get("itinerary");
+const root=document.querySelector("#tour"),q=new URLSearchParams(location.search),fixedPromo=document.querySelector('meta[name="hoe-promo-id"]')?.content,promo=fixedPromo||q.get("promo"),id=fixedPromo?null:q.get("package"),itinerary=fixedPromo?null:q.get("itinerary");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arr=v=>Array.isArray(v)?v:v?[v]:[], str=v=>Array.isArray(v)?v.join(" · "):String(v??"");
 const money=v=>v!=null&&v!==""&&Number.isFinite(Number(v))&&Number(v)>0?"₹"+Number(v).toLocaleString("en-IN"):"Price on request";
@@ -22,7 +22,7 @@ const profiles={
 const profile=profiles[promo||id]||null;
 const listText=(v,missing)=>{if(!v)return plain("",missing);const lines=Array.isArray(v)?v:String(v).split(/\r?\n/);return '<ul class="tour-info-list">'+lines.filter(x=>String(x).trim()).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'};
 
-function fail(){root.innerHTML='<div class="error"><h1>Tour details unavailable</h1><p>We could not verify this package. Please return to the current tour catalogue.</p><a class="btn" href="/#packages">Explore available tours</a></div>'}
+function fail(){if(root.dataset.staticPromo==="true"){const status=document.getElementById("tour-live-status");if(status)status.textContent="Live tour information is temporarily unavailable. Check current departures before making a booking.";return;}root.innerHTML='<div class="error"><h1>Tour details unavailable</h1><p>We could not verify this package. Please return to the current tour catalogue.</p><a class="btn" href="/#packages">Explore available tours</a></div>'}
 (async()=>{
 try{
 if(!window.supabase||(!promo&&!id&&!itinerary))return fail();
@@ -37,7 +37,7 @@ const title=promo?[p.title_line1,p.title_emphasis,p.title_line2].filter(Boolean)
 const duration=p?.duration||[it?.duration_nights!=null?it.duration_nights+" Nights":"",it?.duration_days?it.duration_days+" Days":""].filter(Boolean).join(" / ");
 const dates=p?.date_label||p?.departure_dates||"",destination=p?.destination||it?.destination||"Himachal Pradesh",price=p?.price_per_person??it?.price;
 const knownSeats=!!promo&&Number(p.total_seats)>0&&p.booked_count!=null&&Number.isFinite(Number(p.booked_count));
-const seats=knownSeats?Math.max(0,Number(p.total_seats)-Number(p.booked_count)):null,full=seats===0;
+const seats=knownSeats?Math.max(0,Number(p.total_seats)-Number(p.booked_count)):null,full=seats===0,canEnquire=!promo||(!full&&seats!==null&&(!fixedPromo||new Date().toISOString().slice(0,10)<=(document.querySelector('meta[name="hoe-promo-start"]')?.content||"")));
 const images=[...new Set([p?.cover_image,p?.image_url,it?.cover_image,...arr(p?.gallery_images),...arr(it?.gallery_images)].map(img).filter(Boolean))].slice(0,5);
 if(!images.length)images.push(fallback(title+" "+destination));
 const availability=full?"Fully booked":seats!==null?seats+" seats available":"Availability on request";
@@ -47,7 +47,7 @@ const heading=suffix=>esc(suffix);
 const routeName=keyword.replace(/ (?:Tour Package|Group Tour)$/,"");
 const durationText=duration|| (days.length?days.length+" days":"");
 const summary=[keyword,durationText,dates?str(dates):"",price?money(price)+" per person":"", "Day-wise itinerary, sightseeing, stays and enquiry information."].filter(Boolean).join(" · ");
-document.title=keyword+(durationText?" | "+durationText:"")+" | Himalayan Odyssey Expedition";
+if(!fixedPromo)document.title=keyword+(durationText?" | "+durationText:"")+" | Himalayan Odyssey Expedition";
 function meta(name,value,property=false){const key=property?"property":"name";let m=document.head.querySelector("meta["+key+'="'+name+'"]');if(!m){m=document.createElement("meta");m.setAttribute(key,name);document.head.append(m)}m.content=value}
 meta("description",summary.slice(0,160));meta("og:title",document.title,true);meta("og:description",summary.slice(0,200),true);meta("og:image",new URL(images[0],location.origin).href,true);
 const route=days.map(x=>x.overnight_location).filter(Boolean).filter((x,i,a)=>i===0||x!==a[i-1]);
@@ -71,8 +71,8 @@ section("trip",heading("Route, Duration & Trip Details"),tripSummary)+
 section("before",heading(routeName+" – Travel Tips & Know Before You Go"),plain(profile?.tip||"Confirm road conditions, required clothing, stay arrangements and the final route before departure.","")+ (p?.travel_notes?plain(p.travel_notes,""):"")+guide,true)+
 section("faq",heading(routeName+" – FAQs"),faq.map(x=>'<details><summary>'+esc(x[0])+'</summary>'+plain(x[1],"")+'</details>').join(""))+
 section("reviews","Guest Moments & "+esc(keyword)+" Reviews","<p>Request recent guest photographs and verified feedback for this route. Package-specific reviews have not been published here.</p>")+
-section("policies",heading("Booking, Cancellation & Payment Policies"),plain(p?.policies,"Request the written booking quotation, payment schedule, cancellation charges, refund conditions and weather-related itinerary change terms before confirming your trip."))+
-'</div><aside><p class="muted">Starting price / person</p><div class="price">'+money(price)+'</div><p class="availability">'+esc(availability)+'</p><p class="muted">Select preferences for an exact quotation.</p>'+(full?'<button class="btn" disabled>Fully Booked</button>':'<a class="btn enquiry" href="https://wa.me/919816929669">Send Enquiry</a><a class="btn alt enquiry" data-callback="true" href="https://wa.me/919816929669">Request Callback</a>')+'<a class="btn alt" href="tel:+919816929669">Call our team</a></aside></div><div class="mobile-bar"><div><span class="price">'+money(price)+'</span><div class="muted">'+esc(availability)+'</div></div>'+(full?'<button class="btn" disabled>Fully Booked</button>':'<a class="btn enquiry" href="https://wa.me/919816929669">Send Enquiry</a>')+'</div>';
+section("policies",heading("Booking, Cancellation & Payment Policies"),plain(p?.policies,"Request the written booking quotation, payment schedule, cancellation charges, refund conditions and weather-related itinerary change terms before confirming your trip."))+(promo?section("related","Compare Other Spiti Group Tours",'<p>Compare fixed departures and check live availability before booking.</p>'+Object.entries({"1d2b887f-e4dd-4216-a38f-e858e5a07201":"/kinnaur-spiti-group-tour-december-2026/","e24fe087-b29a-461a-868a-852c2651ed67":"/winter-spiti-expedition-december-2026/","77a1d9fc-b6a7-4cb9-a34d-566bfd710264":"/new-year-winter-spiti-group-tour-2026-2027/"}).filter(([key])=>key!==promo).map(([key,url])=>'<p><a href="'+esc(url)+'">'+esc(profiles[key].keyword)+'</a></p>').join("")+'<p><a href="/spiti-tour-from-across-india/">Travel planning from Delhi, Mumbai, Bengaluru and other cities</a></p>'):"")+
+'</div><aside><p class="muted">Starting price / person</p><div class="price">'+money(price)+'</div><p class="availability">'+esc(availability)+'</p><p class="muted">Select preferences for an exact quotation.</p>'+(!canEnquire?'<button class="btn" disabled>'+esc(full?"Fully Booked":"Booking unavailable")+'</button>':'<a class="btn enquiry" href="https://wa.me/919816929669">Send Enquiry</a><a class="btn alt enquiry" data-callback="true" href="https://wa.me/919816929669">Request Callback</a>')+'<a class="btn alt" href="tel:+919816929669">Call our team</a></aside></div><div class="mobile-bar"><div><span class="price">'+money(price)+'</span><div class="muted">'+esc(availability)+'</div></div>'+(!canEnquire?'<button class="btn" disabled>'+esc(full?"Fully Booked":"Booking unavailable")+'</button>':'<a class="btn enquiry" href="https://wa.me/919816929669">Send Enquiry</a>')+'</div>';
 root.querySelectorAll(".gallery img").forEach(x=>x.addEventListener("error",()=>{if(!x.dataset.fallback){x.dataset.fallback="1";x.src=fallback(title)}else{x.remove()}},{once:false}));
 const form=document.querySelector("#prefs");
 function update(){const f=new FormData(form),count=Math.max(1,Math.min(seats??99,Number(f.get("persons"))||1));root.querySelectorAll("a.enquiry").forEach(a=>{const msg=[a.dataset.callback?"Please arrange a callback.":"Hello, I would like to enquire about "+title,"Package: "+title,"Destination: "+destination,duration?"Duration: "+duration:"","Travellers: "+count,dates?"Dates: "+dates:"",...["pickup","vehicle","sharing"].map(k=>f.get(k)?k+": "+f.get(k):""),"Please confirm final price and availability."].filter(Boolean).join("\n");a.href="https://wa.me/919816929669?text="+encodeURIComponent(msg);a.dataset.hoePersons=String(count)})}
