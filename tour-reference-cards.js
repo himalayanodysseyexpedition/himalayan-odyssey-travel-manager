@@ -1,0 +1,16 @@
+(()=>{"use strict";
+const groups=[["#packageList > article[data-package-id]","package","packageId",".package-itinerary-link"],["#heroPromoTrack .mobile-next-departure[data-promo-id]","promo","promoId",".mobile-departure-itinerary"]];
+const detail=(type,id)=>"/tour-detail.html?"+type+"="+encodeURIComponent(id);
+function refresh(){for(const [selector,type,key,linkSel] of groups){document.querySelectorAll(selector).forEach(card=>{const id=card.dataset[key];if(!id)return;const a=card.querySelector(linkSel);if(a){a.href=detail(type,id);a.removeAttribute("aria-haspopup");a.textContent="View Tour Details";}card.classList.add("hoe-reference-tour-card");});}}
+window.addEventListener("click",e=>{if(!(e.target instanceof Element)||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;for(const [selector,type,key,linkSel] of groups){const card=e.target.closest(selector);if(!card)continue;const control=e.target.closest("a,button,input,select,label,[role=button]");if(control&&!control.matches(linkSel))return;const id=card.dataset[key];if(!id)return;e.preventDefault();e.stopImmediatePropagation();location.assign(detail(type,id));return;}},true);
+let queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;refresh()})}
+for(const id of ["packageList","heroPromoTrack"]){const el=document.getElementById(id);if(el)new MutationObserver(records=>{if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1)))schedule()}).observe(el,{childList:true,subtree:true});}
+refresh();
+const s=document.createElement("style");s.textContent=
+'html:root[data-hoe-theme="home"][data-hoe-theme] body #packages#packages#packages#packages #packageList#packageList#packageList > article.card.package-slide.hoe-reference-tour-card{background:#fff!important;border:1px solid #e4ddeb!important;border-radius:12px!important;box-shadow:0 4px 14px #25103a12!important;cursor:pointer!important}'+
+'html:root[data-hoe-theme="home"][data-hoe-theme] body #packages#packages#packages#packages #packageList#packageList#packageList > article.card.package-slide.hoe-reference-tour-card > .card-body{background:#fff!important;color:#141414!important;-webkit-text-fill-color:#141414!important;border-top:0!important;padding:14px!important}'+
+'html:root[data-hoe-theme="home"][data-hoe-theme] body #packages#packages#packages#packages #packageList#packageList#packageList > article.card.package-slide.hoe-reference-tour-card > .card-body > :is(h3.package-title-desktop,p,.price,.price small){color:#141414!important;-webkit-text-fill-color:#141414!important;text-shadow:none!important}'+
+'html:root[data-hoe-theme="home"][data-hoe-theme] body #packages#packages#packages#packages #packageList#packageList#packageList > article.card.package-slide.hoe-reference-tour-card > :is(img.package-photo,.spiti-mask-frame){aspect-ratio:4/3!important}'+
+'html:root[data-hoe-theme="home"][data-hoe-theme] body #packages#packages#packages#packages #packageList#packageList#packageList > article.card.package-slide.hoe-reference-tour-card > .card-body > .package-card-actions > a.btn{border-radius:6px!important;min-height:44px!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important}';
+document.head.append(s);
+})();
