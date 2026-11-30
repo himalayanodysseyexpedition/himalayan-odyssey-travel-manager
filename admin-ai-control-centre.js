@@ -48,9 +48,9 @@ let sessionExpiryTimer;
 let priorityFindings=[];
 function resetPrivateState(){
  generation++;refreshCommand();status.textContent="";
- for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults","aiBusinessResults","aiSearchResults","aiPriorityResults","aiRunHistoryResults"])el(id)?.replaceChildren();
- el("aiSummaryStatus").textContent="";el("aiBusinessStatus").textContent="";el("aiSearchStatus").textContent="";el("aiPriorityStatus").textContent="";el("aiRunHistoryStatus").textContent="";priorityFindings=[];el("aiPrepareRepair").disabled=true;
- for(const id of ["aiPrivateSummary","aiRunHealth","aiBusinessRefresh","aiSearchRefresh","aiPriorityAudit","aiRunHistoryRefresh"])el(id).disabled=false;
+ for(const id of ["aiHealthResults","aiHealthHistory","aiSummaryResults","aiBusinessResults","aiSearchResults","aiLeadGrowthResults","aiPriorityResults","aiRunHistoryResults"])el(id)?.replaceChildren();
+ el("aiSummaryStatus").textContent="";el("aiBusinessStatus").textContent="";el("aiSearchStatus").textContent="";el("aiLeadGrowthStatus").textContent="";el("aiPriorityStatus").textContent="";el("aiRunHistoryStatus").textContent="";priorityFindings=[];el("aiPrepareRepair").disabled=true;
+ for(const id of ["aiPrivateSummary","aiRunHealth","aiBusinessRefresh","aiSearchRefresh","aiLeadGrowthRefresh","aiPriorityAudit","aiRunHistoryRefresh"])el(id).disabled=false;
 }
 function clearPrivateState(){if(el("app").hidden)resetPrivateState();}
 // Do not retain private results once the last known session expires.
@@ -136,6 +136,28 @@ el("aiBusinessRefresh").addEventListener("click",async()=>{
  }catch{if(run===generation&&usable())note.textContent="Unable to complete all counts. Retry after checking the connection.";}
  finally{if(run===generation)button.disabled=false;}
 });
+// Read-only source counts; never retrieve customer rows or infer conversion from separate cohorts.
+async function loadLeadGrowth(){
+ if(!usable()||!ownerId)return;
+ const run=generation,user=ownerId,button=el("aiLeadGrowthRefresh"),output=el("aiLeadGrowthResults"),note=el("aiLeadGrowthStatus");
+ if(button.disabled)return;
+ button.disabled=true;output.replaceChildren();note.textContent="Reading owner-scoped lead counts…";
+ const end=new Date(),begin=new Date(end.getTime()-7*86400000);
+ const active=()=>run===generation&&usable()&&ownerId===user;
+ const count=async(table,filter)=>{
+  try{const q=db.from(table).select("id",{count:"exact",head:true}).eq("owner_id",user).gte("created_at",begin.toISOString()).lt("created_at",end.toISOString());const r=await bounded(filter(q),12000);return !r.error&&Number.isSafeInteger(r.count)&&r.count>=0?r.count:null;}catch{return null;}
+ };
+ const jobs=[["Retained CRM leads created in period",()=>count("leads",q=>q)],["Website leads retained",()=>count("leads",q=>q.ilike("source","Website"))],["Manual-source leads retained",()=>count("leads",q=>q.ilike("source","Manual"))],["Google-source leads retained",()=>count("leads",q=>q.ilike("source","Google"))],["Confirmed bookings created in period",()=>count("bookings",q=>q.ilike("status","Confirmed"))]];
+ const channels=[["Google search","google_search"],["Google Business Profile","google_business_profile"],["Instagram","instagram"],["Facebook","facebook"],["ChatGPT","chatgpt"],["Bing","bing_search"],["WhatsApp","whatsapp"],["Travel referrals","travel_referral"]];
+ for(const [label,key] of channels)jobs.push(["Website · "+label,()=>count("leads",q=>q.ilike("source","Website").like("source_details","Website lead form · Channel: "+key.replaceAll("_","\\_")+" · Landing: %"))]);
+ let unavailable=0;
+ try{
+  for(let i=0;i<jobs.length;i+=3){if(!active())return;const batch=jobs.slice(i,i+3);const values=await Promise.all(batch.map(j=>j[1]()));if(!active())return;for(let j=0;j<batch.length;j++){const n=values[j];if(n===null)unavailable++;const li=document.createElement("li");li.textContent=batch[j][0]+": "+(n===null?"Unavailable":n);output.append(li);}}
+  if(active())note.textContent="Rolling 7 days through "+end.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST. "+(unavailable?unavailable+" counts unavailable.":"Counts returned.")+" Retained leads exclude deleted or converted records; channel rows are subsets, not additive to total. Booking count is a separate cohort, not a conversion rate.";
+ }catch{if(active())note.textContent="Lead reporting unavailable; retry after checking login.";}finally{if(run===generation)button.disabled=false;}
+}
+el("aiLeadGrowthRefresh").addEventListener("click",loadLeadGrowth);
+document.querySelector('nav [data-tab="aiControlCentre"]')?.addEventListener("click",()=>{if(!el("aiLeadGrowthResults").children.length)loadLeadGrowth();});
 // Search snapshot is a private report in the existing Research Centre.
 async function loadSearchReport(){
  if(!usable()||!ownerId)return;
