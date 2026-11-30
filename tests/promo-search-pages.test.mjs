@@ -63,3 +63,12 @@ test('New Year purchase intent leads to correct available batch, without promisi
  for(const slug of Object.values(routes)){const h=read(slug+'/index.html');const block=h.match(/<section class="section" id="new-year-booking-intent">([\s\S]*?)<\/section>/)?.[1];assert.ok(block);assert.ok(h.includes('new-year-leads-20261201'));if(slug!==main.slice(1,-1))assert.ok(block.includes(main));else{assert.ok(block.includes('Shimla, not Kaza'));assert.ok(block.includes('id="new-year-quick-quote"'));}}
  const js=read('tour-detail.js');assert.ok(js.includes('newYearIntentHTML'));assert.ok(js.includes('quickQuote.innerHTML=canEnquire?'));
 });
+
+test('all promotional pages contain direct booking answers and ordered itinerary schema',()=>{
+ for(const slug of Object.values(routes)){
+ const h=read(slug+'/index.html');const section=h.match(/<section class="section" id="trip-answers">([\s\S]*?)<\/section>/)?.[1];assert.ok(section);assert.equal((section.match(/<h3>/g)||[]).length,5);assert.ok(section.includes('₹17,000'));assert.ok(section.includes('₹34,000'));assert.ok(section.includes('2026-12-01'));
+ const graph=JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];const list=graph[1].itinerary;assert.equal(list['@type'],'ItemList');assert.equal(list.numberOfItems,8);assert.deepEqual(list.itemListElement.map(x=>x.position),[1,2,3,4,5,6,7,8]);assert.deepEqual(list.itemListElement.map(x=>x.item.name),['Narkanda','Sangla','Tabo','Kaza','Kaza','Kalpa','Shimla',slug.startsWith('winter-spiti-expedition')?'Ambala':'Chandigarh']);
+ assert.ok(read('llms.txt').includes('https://himalayanexpedition.co.in/'+slug+'/'));assert.ok(read('llms-full.txt').includes('https://himalayanexpedition.co.in/'+slug+'/'));
+ }
+ const js=read('tour-detail.js');assert.ok(js.includes('answerHTML+commercialHTML+seasonalHTML'));assert.ok(js.includes('money(Number(price)*2)'));assert.ok(js.includes('answerSeats.textContent=availability'));
+});
