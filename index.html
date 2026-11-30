@@ -999,7 +999,19 @@ html:root[data-hoe-theme="home"][data-hoe-theme] body #featured-travel-photograp
       </div>
     </div>
 
-    <script id="hoe-mobile-promo-heading-reveal-init">
+    <details id="hoeGroupCostPlanner" style="box-sizing:border-box;max-width:960px;margin:12px auto;padding:12px 16px;border:1px solid #663399;border-radius:8px;background:#fff;color:#17111f;text-align:left">
+<summary style="cursor:pointer;font-weight:800;color:#6536c7;font-size:14px;line-height:1.5">Calculate group tour cost / waiting-list enquiry</summary>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:14px">
+<label style="font-size:13px;font-weight:700;color:#17111f">Group departure<select id="hoeCostDeparture" disabled style="display:block;width:100%;min-height:44px;color:#17111f;background:#fff;border:1px solid #b9abc9;border-radius:6px;margin-top:5px"><option>Loading listed departures…</option></select></label>
+<label style="font-size:13px;font-weight:700;color:#17111f">Travellers<input id="hoeCostPeople" type="number" min="1" max="100" step="1" value="2" style="box-sizing:border-box;display:block;width:100%;min-height:44px;color:#17111f;background:#fff;border:1px solid #b9abc9;border-radius:6px;padding:8px;margin-top:5px"></label>
+</div>
+<p id="hoeCostResult" role="status" aria-live="polite" style="font-size:14px;line-height:1.6;margin:12px 0;color:#17111f">Loading current public package rates…</p>
+<a id="hoeCostEnquire" hidden style="background:#6536c7;color:#fff;border-radius:6px;padding:12px 16px;font-size:13px;font-weight:800;text-decoration:none">Request current quote</a>
+<div id="hoeCostAlternatives" style="font-size:13px;line-height:1.6;color:#17111f"></div>
+<p style="font-size:12px;color:#47404f;line-height:1.5;margin:12px 0 0">Indicative package price only, not a guaranteed quote or reservation. Extras, inclusions and availability require confirmation. Private tours and taxi or hotel-only services require a separate quotation.</p>
+<style>#hoeGroupCostPlanner [hidden]{display:none!important}#hoeCostAlternatives .hoe-cost-alt{display:block;margin:8px 0;color:#6536c7;text-decoration:underline;font-weight:700}#hoeCostEnquire:not([hidden]){display:inline-block}</style>
+</details>
+<script id="hoe-mobile-promo-heading-reveal-init">
     (() => {
       if (!matchMedia("(max-width:760px) and (prefers-reduced-motion:no-preference)").matches) return;
       const heading = document.querySelector("#heroPromoTrack .hero-promo-slide:first-child > .mobile-next-departure > h2");
@@ -2550,6 +2562,7 @@ html:root[data-hoe-theme="home"][data-hoe-theme] body #featured-travel-photograp
 
 
 <script src="/hero-promotions.js?v=8-adminwebp" defer></script>
+<script src="/group-cost-planner.js?v=1" defer></script>
 <script src="/hero-promo-itinerary-modal.js?v=9-soldout20261129" defer></script>
 
 <script src="/homepage-promotion-carousel.js?v=7-stable20261129" defer></script>
