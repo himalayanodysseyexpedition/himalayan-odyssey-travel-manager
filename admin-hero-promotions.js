@@ -32,39 +32,106 @@ function resetPhoto(path=null){
  showPhoto(path?db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl:null);
  $("promoPhotoStatus").textContent=path?"Current saved WebP photo. Choose a file to replace it.":"No custom photo selected. The default image will remain.";
 }
-async function optimizePhoto(file){
- if(file.size>25*1024*1024)throw Error("Choose a photo smaller than 25 MB.");
- if(file.type&&!file.type.startsWith("image/"))throw Error("Choose an image file.");
- const url=URL.createObjectURL(file);
- const image=new Image();
+
+// Fixed 16:9 background composition; the cropped pixels are encoded, not the original file.
+let cropState=null,cropDrag=null,cropFrame=0,cropApplying=false;
+function cropBounds(w,h,zoom,x,y){
+ const ratio=16/9;
+ const baseW=Math.min(w,h*ratio),baseH=baseW/ratio;
+ const sw=baseW/zoom,sh=baseH/zoom;
+ return {sx:(w-sw)*Math.max(0,Math.min(1,x)),sy:(h-sh)*Math.max(0,Math.min(1,y)),sw,sh};
+}
+function cropParams(){
+ const img=cropState.image;
+ return cropBounds(img.naturalWidth,img.naturalHeight,Number($("promoCropZoom").value)||1,Number($("promoCropX").value)/100,Number($("promoCropY").value)/100);
+}
+function paintCrop(){
+ cropFrame=0;if(!cropState)return;
+ const canvas=$("promoCropCanvas"),ctx=canvas.getContext("2d",{alpha:false}),b=cropParams();
+ ctx.fillStyle="#101010";ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.drawImage(cropState.image,b.sx,b.sy,b.sw,b.sh,0,0,canvas.width,canvas.height);
+}
+function queueCrop(){if(!cropFrame)cropFrame=requestAnimationFrame(paintCrop);}
+function closeCrop(){
+ if(cropFrame)cancelAnimationFrame(cropFrame);cropFrame=0;
+ if(cropState)URL.revokeObjectURL(cropState.url);
+ cropState=null;cropDrag=null;cropApplying=false;$("promoCropEditor").hidden=true;
+}
+function cropReset(){
+ $("promoCropZoom").value=1;$("promoCropX").value=50;$("promoCropY").value=50;queueCrop();
+}
+async function optimizeCrop(image,b){
+ const canvas=document.createElement("canvas");
+ let units=Math.max(1,Math.min(75,Math.floor(b.sw/16)));
  try{
-  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error("This image format could not be opened. Try JPG or PNG."));image.src=url;});
-  const w=image.naturalWidth,h=image.naturalHeight;if(!w||!h)throw Error("Invalid image.");
-  const canvas=document.createElement("canvas");let scale=Math.min(1,1200/Math.max(w,h));
   for(let attempt=0;attempt<5;attempt++){
-   canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+   canvas.width=units*16;canvas.height=units*9;
    const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw Error("Image processing not supported.");
-   ctx.fillStyle="#101010";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+   ctx.fillStyle="#101010";ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(image,b.sx,b.sy,b.sw,b.sh,0,0,canvas.width,canvas.height);
    for(const quality of [.82,.72,.62]){
     const blob=await encodeWebp(canvas,ctx,quality);
     if(!blob||blob.type!=="image/webp")throw Error("Could not produce a valid WebP image.");
-    if(blob.size<=PHOTO_LIMIT){canvas.width=1;canvas.height=1;return blob;}
+    if(blob.size<=PHOTO_LIMIT)return blob;
    }
-   scale*=.78;
+   units=Math.max(1,Math.floor(units*.78));
   }
-  canvas.width=1;canvas.height=1;throw Error("Could not compress this photo under 250 KB. Choose another image.");
- }finally{URL.revokeObjectURL(url);}
+  throw Error("Could not compress this photo under 250 KB. Choose another photo.");
+ }finally{canvas.width=1;canvas.height=1;}
 }
 $("promoPhoto").onchange=async()=>{
  const file=$("promoPhoto").files[0];if(!file)return;
- const version=++photoVersion;photoBusy=true;photoBlob=null;photoDirty=false;photoControls();showPhoto(file);
- $("promoPhotoStatus").textContent="Optimizing photo to WebP…";
+ const version=++photoVersion;photoBusy=true;photoControls();
+ $("promoPhotoStatus").textContent="Opening crop editor…";
+ let url=null;
  try{
-  const blob=await optimizePhoto(file);if(version!==photoVersion)return;
-  photoBlob=blob;photoDirty=true;showPhoto(blob);
-  $("promoPhotoStatus").textContent="WebP ready · "+Math.ceil(blob.size/1024)+" KB (original "+Math.ceil(file.size/1024)+" KB). Tap Upload Photo or Save Promotional Card.";
- }catch(error){if(version===photoVersion){$("promoPhoto").value="";showPhoto(photoPath?db.storage.from(PHOTO_BUCKET).getPublicUrl(photoPath).data.publicUrl:null);$("promoPhotoStatus").textContent=error.message;}}
- finally{if(version===photoVersion){photoBusy=false;photoControls();}}
+  if(file.size>25*1024*1024)throw Error("Choose a photo smaller than 25 MB.");
+  if(file.type&&!file.type.startsWith("image/"))throw Error("Choose an image file.");
+  url=URL.createObjectURL(file);
+  const image=new Image();
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error("This image could not be opened. Try JPG or PNG."));image.src=url;});
+  if(version!==photoVersion)return;
+  if(!image.naturalWidth||!image.naturalHeight)throw Error("Invalid image.");
+  cropState={image,url,fileSize:file.size,version};url=null;
+  $("promoCropEditor").hidden=false;$("promoCropStatus").textContent="";
+  $("promoCropApply").disabled=false;$("promoCropCancel").disabled=false;$("promoCropReset").disabled=false;
+  cropReset();$("promoPhotoStatus").textContent="Adjust the crop, then tap Apply Crop & Optimize.";
+  $("promoCropEditor").scrollIntoView({block:"nearest",behavior:"smooth"});
+ }catch(error){if(version===photoVersion){$("promoPhoto").value="";$("promoPhotoStatus").textContent=error.message;photoBusy=false;photoControls();}}
+ finally{if(url)URL.revokeObjectURL(url);}
+};
+for(const id of ["promoCropZoom","promoCropX","promoCropY"])$(id).addEventListener("input",queueCrop);
+$("promoCropReset").onclick=()=>{if(!cropApplying)cropReset();};
+$("promoCropCancel").onclick=()=>{
+ if(cropApplying)return;closeCrop();photoBusy=false;$("promoPhoto").value="";photoControls();
+ $("promoPhotoStatus").textContent=photoBlob?"Crop cancelled. Previously prepared photo retained.":photoPath?"Crop cancelled. Saved photo retained.":"Crop cancelled. Default photo retained.";
+};
+const cropCanvas=$("promoCropCanvas");
+cropCanvas.addEventListener("pointerdown",event=>{
+ if(!cropState||cropApplying||!event.isPrimary)return;
+ cropDrag={id:event.pointerId,x:event.clientX,y:event.clientY,px:Number($("promoCropX").value),py:Number($("promoCropY").value)};
+ cropCanvas.setPointerCapture?.(event.pointerId);event.preventDefault();
+});
+cropCanvas.addEventListener("pointermove",event=>{
+ if(!cropDrag||cropDrag.id!==event.pointerId||!cropState||cropApplying)return;
+ const rect=cropCanvas.getBoundingClientRect(),b=cropParams(),img=cropState.image;
+ const clamp=v=>Math.max(0,Math.min(100,v));
+ if(img.naturalWidth-b.sw>.01)$("promoCropX").value=clamp(cropDrag.px-(event.clientX-cropDrag.x)/rect.width*b.sw/(img.naturalWidth-b.sw)*100);
+ if(img.naturalHeight-b.sh>.01)$("promoCropY").value=clamp(cropDrag.py-(event.clientY-cropDrag.y)/rect.height*b.sh/(img.naturalHeight-b.sh)*100);
+ queueCrop();
+});
+for(const ev of ["pointerup","pointercancel","lostpointercapture"])cropCanvas.addEventListener(ev,()=>{cropDrag=null;});
+$("promoCropApply").onclick=async()=>{
+ if(!cropState||cropApplying)return;
+ const state=cropState,b=cropParams();cropApplying=true;
+ for(const id of ["promoCropApply","promoCropCancel","promoCropReset","promoCropZoom","promoCropX","promoCropY"])$(id).disabled=true;
+ $("promoCropStatus").textContent="Optimizing cropped photo to WebP…";
+ try{
+  const blob=await optimizeCrop(state.image,b);if(state.version!==photoVersion)return;
+  photoBlob=blob;photoDirty=true;showPhoto(blob);closeCrop();photoBusy=false;photoControls();
+  $("promoPhotoStatus").textContent="Cropped WebP ready · "+Math.ceil(blob.size/1024)+" KB (original "+Math.ceil(state.fileSize/1024)+" KB). Tap Upload Photo or Save Promotional Card.";
+ }catch(error){$("promoCropStatus").textContent=error.message;}
+ finally{cropApplying=false;for(const id of ["promoCropApply","promoCropCancel","promoCropReset","promoCropZoom","promoCropX","promoCropY"])$(id).disabled=false;}
 };
 $("promoPhotoRemove").onclick=()=>{resetPhoto();photoDirty=true;$("promoPhotoStatus").textContent="Default photo selected. Save the card to apply.";};
 async function uploadPromoPhoto(slug,blob){
