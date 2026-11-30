@@ -5,7 +5,22 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 async function load(){const{data,error}=await db.from("site_hero_promotions").select("*").order("sort_order").order("created_at");if(error)throw error;cards=data||[];$("cardList").innerHTML=cards.length?cards.map(c=>{const pct=c.total_seats?Math.min(100,Math.round(c.booked_count/c.total_seats*100)):0;return '<article class="promo"><div><span class="pill">'+(c.is_active?"PUBLISHED":"HIDDEN")+'</span><h3>'+esc(c.title_line1+" "+c.title_emphasis+" "+c.title_line2)+'</h3><p>'+esc(c.date_label)+' · ₹'+Number(c.price_per_person).toLocaleString("en-IN")+' / person</p><p>'+esc(c.booked_count)+' of '+esc(c.total_seats)+' people booked · Order '+esc(c.sort_order)+'</p>'+(c.total_seats?'<div class="previewbar"><span style="width:'+pct+'%"></span></div>':'')+'</div><div><button data-edit="'+c.id+'">Edit</button><button class="secondary" data-toggle="'+c.id+'">'+(c.is_active?"Hide":"Publish")+'</button><button class="danger" data-delete="'+c.id+'">Delete</button></div></article>';}).join(""):'<p class="muted">No promotional cards yet. Use Add Promotional Card to create one.</p>';}
 
 const PHOTO_BUCKET="marketplace-service-photos",PHOTO_LIMIT=250*1024;
-let photoBlob=null,photoPath=null,photoDirty=false,photoBusy=false,photoVersion=0,previewObjectUrl=null;
+let photoBlob=null,photoPath=null,photoDirty=false,photoBusy=false,photoVersion=0,previewObjectUrl=null,webpEncoderPromise=null;
+function photoControls(){
+ const locked=photoBusy||$("saveBtn").disabled;
+ $("promoPhotoUpload").disabled=locked||!photoBlob;
+ $("promoPhotoRemove").disabled=locked;
+ $("promoPhoto").disabled=locked;
+}
+async function encodeWebp(canvas,ctx,quality){
+ let native=null;
+ try{native=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));}catch{}
+ if(native?.type==="image/webp")return native;
+ if(!webpEncoderPromise)webpEncoderPromise=import("https://esm.sh/@jsquash/webp@1.2.0").then(m=>m.encode).catch(e=>{webpEncoderPromise=null;throw e;});
+ const encode=await webpEncoderPromise;
+ const bytes=await encode(ctx.getImageData(0,0,canvas.width,canvas.height),{quality:Math.round(quality*100)});
+ return new Blob([bytes],{type:"image/webp"});
+}
 function showPhoto(src){
  if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null;}
  const img=$("promoPhotoPreview");
@@ -13,7 +28,7 @@ function showPhoto(src){
  if(src){img.src=src;img.hidden=false;}else{img.removeAttribute("src");img.hidden=true;}
 }
 function resetPhoto(path=null){
- photoVersion++;photoBlob=null;photoPath=path;photoDirty=false;photoBusy=false;$("promoPhoto").value="";
+ photoVersion++;photoBlob=null;photoPath=path;photoDirty=false;photoBusy=false;$("promoPhoto").value="";photoControls();
  showPhoto(path?db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl:null);
  $("promoPhotoStatus").textContent=path?"Current saved WebP photo. Choose a file to replace it.":"No custom photo selected. The default image will remain.";
 }
@@ -31,8 +46,8 @@ async function optimizePhoto(file){
    const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw Error("Image processing not supported.");
    ctx.fillStyle="#101010";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
    for(const quality of [.82,.72,.62]){
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
-    if(!blob||blob.type!=="image/webp")throw Error("WebP export is unavailable in this browser. Try an updated browser.");
+    const blob=await encodeWebp(canvas,ctx,quality);
+    if(!blob||blob.type!=="image/webp")throw Error("Could not produce a valid WebP image.");
     if(blob.size<=PHOTO_LIMIT){canvas.width=1;canvas.height=1;return blob;}
    }
    scale*=.78;
@@ -42,21 +57,45 @@ async function optimizePhoto(file){
 }
 $("promoPhoto").onchange=async()=>{
  const file=$("promoPhoto").files[0];if(!file)return;
- const version=++photoVersion;photoBusy=true;photoBlob=null;photoDirty=false;
+ const version=++photoVersion;photoBusy=true;photoBlob=null;photoDirty=false;photoControls();showPhoto(file);
  $("promoPhotoStatus").textContent="Optimizing photo to WebP…";
  try{
   const blob=await optimizePhoto(file);if(version!==photoVersion)return;
   photoBlob=blob;photoDirty=true;showPhoto(blob);
-  $("promoPhotoStatus").textContent="WebP ready · "+Math.ceil(blob.size/1024)+" KB (original "+Math.ceil(file.size/1024)+" KB). Save the card to publish.";
+  $("promoPhotoStatus").textContent="WebP ready · "+Math.ceil(blob.size/1024)+" KB (original "+Math.ceil(file.size/1024)+" KB). Tap Upload Photo or Save Promotional Card.";
  }catch(error){if(version===photoVersion){$("promoPhoto").value="";showPhoto(photoPath?db.storage.from(PHOTO_BUCKET).getPublicUrl(photoPath).data.publicUrl:null);$("promoPhotoStatus").textContent=error.message;}}
- finally{if(version===photoVersion)photoBusy=false;}
+ finally{if(version===photoVersion){photoBusy=false;photoControls();}}
 };
 $("promoPhotoRemove").onclick=()=>{resetPhoto();photoDirty=true;$("promoPhotoStatus").textContent="Default photo selected. Save the card to apply.";};
 async function uploadPromoPhoto(slug,blob){
- const path="hero-promotions/"+slug+"/"+crypto.randomUUID()+".webp";
+ const token=typeof crypto.randomUUID==="function"?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
+ const path="hero-promotions/"+slug+"/"+token+".webp";
  const {error}=await db.storage.from(PHOTO_BUCKET).upload(path,blob,{contentType:"image/webp",cacheControl:"31536000",upsert:false});
  if(error)throw error;return path;
 }
+
+
+$("promoPhotoUpload").onclick=async()=>{
+ if(photoBusy||!photoBlob||$("saveBtn").disabled)return;
+ const id=$("id").value;
+ if(!id){$("promoPhotoStatus").textContent="For a new card, complete the required fields and tap Save Promotional Card.";return;}
+ const current=cards.find(c=>c.id===id);
+ if(!current){$("promoPhotoStatus").textContent="Open the existing card with Edit first.";return;}
+ photoBusy=true;$("saveBtn").disabled=true;photoControls();
+ let path=null;
+ try{
+  const {data,error}=await db.auth.getUser();if(error||data.user?.id!==ADMIN)throw Error("Admin session expired. Please sign in again.");
+  $("promoPhotoStatus").textContent="Uploading optimized WebP…";
+  path=await uploadPromoPhoto(current.slug,photoBlob);
+  const result=await db.from("site_hero_promotions").update({photo_path:path,updated_at:new Date().toISOString()}).eq("id",id).select("id,photo_path").single();
+  if(result.error||result.data?.photo_path!==path)throw Error(result.error?.message||"Photo was not linked to the card.");
+  photoPath=path;photoBlob=null;photoDirty=false;$("promoPhoto").value="";
+  showPhoto(db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl);
+  $("promoPhotoStatus").textContent="Photo uploaded and saved successfully. Refresh the homepage to see it.";
+  current.photo_path=path;
+ }catch(error){$("promoPhotoStatus").textContent="Upload failed: "+(error.message||String(error))+". Tap Upload Photo to retry.";}
+ finally{photoBusy=false;$("saveBtn").disabled=false;photoControls();}
+};
 
 function normalizeItineraryItems(items){return (Array.isArray(items)?items:[]).map((item,index)=>{if(item&&typeof item==="object"&&!Array.isArray(item)){return {day_number:Number(item.day_number)||index+1,heading:String(item.heading||""),overnight_stay:String(item.overnight_stay||""),description:String(item.description||"")};}return {day_number:index+1,heading:"",overnight_stay:"",description:String(item||"")};});}
 function renderItineraryDays(){const list=$("itineraryDayList");list.innerHTML=itineraryDays.map((day,index)=>'<section class="itinerary-day-row" data-day-index="'+index+'"><div class="itinerary-day-row-head"><strong>DAY '+(index+1)+'</strong><button type="button" class="itinerary-day-remove">Delete Day</button></div><div class="day-fields"><div class="full"><label>Day heading / Route</label><input class="itinerary-day-heading" value="'+esc(day.heading)+'" placeholder="Ambala → Narkanda"></div><div class="full"><label>Overnight Stay</label><input class="itinerary-day-stay" value="'+esc(day.overnight_stay)+'" placeholder="Narkanda (1 Night)"></div><div class="full"><label>Description</label><textarea class="itinerary-day-description" placeholder="Travel, sightseeing and activities for this day...">'+esc(day.description)+'</textarea></div></div></section>').join("");}
@@ -66,9 +105,9 @@ function clear(){ $("form").reset();resetPhoto();$("id").value="";$("active").ch
 function edit(id){const c=cards.find(x=>x.id===id);if(!c)return;resetPhoto(c.photo_path||null);$("id").value=c.id;$("slug").value=c.slug;$("topLabel").value=c.top_label;$("season").value=c.season_label;$("kicker").value=c.kicker;$("line1").value=c.title_line1;$("emphasis").value=c.title_emphasis;$("line2").value=c.title_line2;$("date").value=c.date_label;$("facts").value=(c.facts||[]).join("\n");$("price").value=c.price_per_person;$("booked").value=c.booked_count;$("seats").value=c.total_seats;$("itineraryLabel").value=c.itinerary_label;$("itineraryUrl").value=c.itinerary_url;itineraryDays=normalizeItineraryItems(c.itinerary_items);renderItineraryDays();$("ctaLabel").value=c.cta_label;$("ctaUrl").value=c.cta_url;$("sort").value=c.sort_order;$("active").checked=c.is_active;$("formTitle").textContent="Edit Promotional Card";$("status").textContent="Editing: "+c.title_line1+" "+c.title_emphasis+" "+c.title_line2;window.scrollTo({top:$("editor").offsetTop-20,behavior:"smooth"});}
 function safeUrl(v){const s=String(v||"").trim();if(!s)return "";if(s.startsWith("/")&&!s.startsWith("//"))return s;const u=new URL(s);if(!["https:","http:"].includes(u.protocol))throw Error("Only http/https URLs or local paths are allowed.");return s;}
 $("loginBtn").onclick=async()=>{const{data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error||data.user?.id!==ADMIN){if(data.user)await db.auth.signOut();$("loginStatus").textContent=error?.message||"Not authorised";return;}$("login").hidden=true;$("app").hidden=false;try{await load();}catch(e){$("status").textContent=e.message;}};
-$("form").onsubmit=async e=>{e.preventDefault();if(photoBusy){$("status").textContent="Wait for the photo to finish optimizing before saving.";return;}if($("saveBtn").disabled)return;$("saveBtn").disabled=true;$("promoPhoto").disabled=true;$("promoPhotoRemove").disabled=true;let uploadedPath=null;try{const{data}=await db.auth.getUser();if(data.user?.id!==ADMIN)throw Error("Admin session required.");const booked=Number($("booked").value)||0,seats=Number($("seats").value)||0;if(seats>0&&booked>seats)throw Error("Booked people cannot exceed total seats.");const slug=$("slug").value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"");if(!slug)throw Error("Enter a valid internal slug.");const payload={slug,top_label:$("topLabel").value.trim(),season_label:$("season").value.trim(),kicker:$("kicker").value.trim(),title_line1:$("line1").value.trim(),title_emphasis:$("emphasis").value.trim(),title_line2:$("line2").value.trim(),date_label:$("date").value.trim(),facts:$("facts").value.split("\n").map(x=>x.trim()).filter(Boolean),price_per_person:Number($("price").value),booked_count:booked,total_seats:seats,itinerary_label:$("itineraryLabel").value.trim()||"VIEW ITINERARY",itinerary_url:safeUrl($("itineraryUrl").value)||"/itineraries/",itinerary_items:collectItineraryDays(),cta_label:$("ctaLabel").value.trim(),cta_url:safeUrl($("ctaUrl").value),sort_order:Number($("sort").value)||0,is_active:$("active").checked,updated_at:new Date().toISOString()};const id=$("id").value;if(photoDirty){if(photoBlob){$("status").textContent="Uploading optimized WebP…";uploadedPath=await uploadPromoPhoto(slug,photoBlob);payload.photo_path=uploadedPath;}else{payload.photo_path=null;}}const result=id?await db.from("site_hero_promotions").update(payload).eq("id",id):await db.from("site_hero_promotions").insert(payload);if(result.error)throw result.error;uploadedPath=null;clear();await load();$("status").textContent="Promotional card saved successfully.";}catch(err){$("status").textContent="Save failed: "+err.message;}finally{$("saveBtn").disabled=false;$("promoPhoto").disabled=false;$("promoPhotoRemove").disabled=false;}};
-$("cardList").onclick=async e=>{if($("saveBtn").disabled)return;const b=e.target.closest("button");if(!b)return;const c=cards.find(x=>x.id===(b.dataset.edit||b.dataset.toggle||b.dataset.delete));if(!c)return;if(b.dataset.edit){edit(c.id);return;}if(b.dataset.toggle){const{error}=await db.from("site_hero_promotions").update({is_active:!c.is_active,updated_at:new Date().toISOString()}).eq("id",c.id);if(error)alert(error.message);else await load();return;}if(b.dataset.delete&&confirm("Permanently delete the promotional card '"+c.title_line1+" "+c.title_line2+"'?")){const{error}=await db.from("site_hero_promotions").delete().eq("id",c.id);if(error)alert(error.message);else{clear();await load();}}};
+$("form").onsubmit=async e=>{e.preventDefault();if(photoBusy){$("status").textContent="Wait for the photo to finish optimizing before saving.";return;}if($("saveBtn").disabled)return;$("saveBtn").disabled=true;photoControls();let uploadedPath=null;try{const{data}=await db.auth.getUser();if(data.user?.id!==ADMIN)throw Error("Admin session required.");const booked=Number($("booked").value)||0,seats=Number($("seats").value)||0;if(seats>0&&booked>seats)throw Error("Booked people cannot exceed total seats.");const slug=$("slug").value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"");if(!slug)throw Error("Enter a valid internal slug.");const payload={slug,top_label:$("topLabel").value.trim(),season_label:$("season").value.trim(),kicker:$("kicker").value.trim(),title_line1:$("line1").value.trim(),title_emphasis:$("emphasis").value.trim(),title_line2:$("line2").value.trim(),date_label:$("date").value.trim(),facts:$("facts").value.split("\n").map(x=>x.trim()).filter(Boolean),price_per_person:Number($("price").value),booked_count:booked,total_seats:seats,itinerary_label:$("itineraryLabel").value.trim()||"VIEW ITINERARY",itinerary_url:safeUrl($("itineraryUrl").value)||"/itineraries/",itinerary_items:collectItineraryDays(),cta_label:$("ctaLabel").value.trim(),cta_url:safeUrl($("ctaUrl").value),sort_order:Number($("sort").value)||0,is_active:$("active").checked,updated_at:new Date().toISOString()};const id=$("id").value;if(photoDirty){if(photoBlob){$("status").textContent="Uploading optimized WebP…";uploadedPath=await uploadPromoPhoto(slug,photoBlob);payload.photo_path=uploadedPath;}else{payload.photo_path=null;}}const result=id?await db.from("site_hero_promotions").update(payload).eq("id",id):await db.from("site_hero_promotions").insert(payload);if(result.error)throw result.error;uploadedPath=null;clear();await load();$("status").textContent="Promotional card saved successfully.";}catch(err){$("status").textContent="Save failed: "+err.message;}finally{$("saveBtn").disabled=false;photoControls();}};
+$("cardList").onclick=async e=>{if(photoBusy||$("saveBtn").disabled)return;const b=e.target.closest("button");if(!b)return;const c=cards.find(x=>x.id===(b.dataset.edit||b.dataset.toggle||b.dataset.delete));if(!c)return;if(b.dataset.edit){edit(c.id);return;}if(b.dataset.toggle){const{error}=await db.from("site_hero_promotions").update({is_active:!c.is_active,updated_at:new Date().toISOString()}).eq("id",c.id);if(error)alert(error.message);else await load();return;}if(b.dataset.delete&&confirm("Permanently delete the promotional card '"+c.title_line1+" "+c.title_line2+"'?")){const{error}=await db.from("site_hero_promotions").delete().eq("id",c.id);if(error)alert(error.message);else{clear();await load();}}};
 $("itineraryDayList").onclick=e=>{const button=e.target.closest(".itinerary-day-remove");if(!button)return;const row=button.closest(".itinerary-day-row");const index=Number(row.dataset.dayIndex);itineraryDays=collectItineraryDays(true).filter((day,i)=>i!==index);renderItineraryDays();};
 $("addItineraryDayBtn").onclick=()=>{itineraryDays=collectItineraryDays(true);itineraryDays.push({day_number:itineraryDays.length+1,heading:"",overnight_stay:"",description:""});renderItineraryDays();const rows=$("itineraryDayList").querySelectorAll(".itinerary-day-row");rows[rows.length-1]?.querySelector(".itinerary-day-heading").focus();};
-$("newBtn").onclick=()=>{if($("saveBtn").disabled)return;clear();$("editor").scrollIntoView({behavior:"smooth"});};$("clearBtn").onclick=()=>{if(!$("saveBtn").disabled)clear();};
+$("newBtn").onclick=()=>{if(photoBusy||$("saveBtn").disabled)return;clear();$("editor").scrollIntoView({behavior:"smooth"});};$("clearBtn").onclick=()=>{if(!photoBusy&&!$("saveBtn").disabled)clear();};
 (async()=>{const{data}=await db.auth.getSession();if(data.session?.user?.id===ADMIN){$("login").hidden=true;$("app").hidden=false;try{await load();}catch(e){$("status").textContent="Load failed: "+e.message;}}})();
