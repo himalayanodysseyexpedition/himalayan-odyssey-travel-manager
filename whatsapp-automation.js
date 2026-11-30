@@ -145,6 +145,7 @@
       const id = existingButton.dataset.confirmWa || existingButton.dataset.remind;
       const booking = (D.bookings || []).find(item => String(item.id) === String(id));
       if (!booking) { alert("Booking not found. Refresh the dashboard and try again."); return; }
+      if (booking.status === "Cancelled") { alert("This booking is cancelled."); return; }
       const customer = (D.customers || []).find(item => String(item.id) === String(booking.customer_id)) || {};
       const total = Number(booking.total_amount || 0);
       const paid = Number(booking.amount_paid || 0);
@@ -187,6 +188,7 @@
     } else {
       const booking = (D?.bookings || []).find(item => String(item.id) === String(id));
       if (!booking) { alert("Booking not found. Refresh the dashboard and try again."); return; }
+      if (booking.status === "Cancelled") { alert("This booking is cancelled."); return; }
       if (key === "review") {
         if (!reviewEligible(booking)) { alert("Review requests are only for completed trips, not future or cancelled bookings."); return; }
         if (!confirm("Confirm this customer actually completed their trip and has not already received a review request. Continue to WhatsApp?")) return;
