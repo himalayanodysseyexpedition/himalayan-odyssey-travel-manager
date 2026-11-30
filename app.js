@@ -2802,6 +2802,16 @@ function bindForm(id, table, transform) {
 }
 
 
+const pendingPaymentRequests=new Map();
+async function recordAtomicBookingPayment(bookingId,amount,method,date,description){
+ if(!Number.isFinite(amount)||amount<=0)throw Error("Invalid payment amount");
+ const session=await db.auth.getSession();const uid=session.data?.session?.user?.id;if(!uid)throw Error("Sign in again");
+ const key=JSON.stringify([uid,bookingId,amount,method,date,description]);
+ let request=pendingPaymentRequests.get(key);if(!request){request=crypto.randomUUID();pendingPaymentRequests.set(key,request);}
+ const {data,error}=await db.rpc("hoe_record_booking_payment",{p_booking:bookingId,p_amount:amount,p_request:request,p_method:method,p_date:date,p_description:description});
+ if(error)throw error;if(!data)throw Error("Payment status unavailable; retry the same details before recording another payment.");
+ pendingPaymentRequests.delete(key);return data;
+}
 function bindForms() {
   /* PACKAGE FORM - CUSTOM IMAGE HANDLER */
 
@@ -2843,15 +2853,21 @@ function bindForms() {
 
   /* FINANCE FORM */
 
-  bindForm(
-    "financeF",
-    "transactions",
-    obj => ({
-      ...obj,
-      amount: Number(obj.amount),
-      booking_id: obj.booking_id || null
-    })
-  );
+  $("financeF")?.addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,btn=form.querySelector('[type="submit"]');if(btn?.disabled)return;
+    const obj=Object.fromEntries(new FormData(form));const amount=Number(obj.amount);
+    if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid payment or expense amount.");return;}
+    if(btn)btn.disabled=true;
+    try{
+      if(obj.transaction_type==="Payment"&&obj.booking_id){
+        await recordAtomicBookingPayment(obj.booking_id,amount,obj.payment_method||null,obj.transaction_date||null,obj.description||null);
+      }else{
+        for(const key of Object.keys(obj))if(obj[key]==="")obj[key]=null;
+        await save("transactions",{...obj,amount,booking_id:obj.booking_id||null});
+      }
+      form.closest("dialog")?.close();form.reset();await load();
+    }catch(error){alert("Finance error: "+error.message);}finally{if(btn)btn.disabled=false;}
+  });
 
   $("providerPaymentF")?.addEventListener("submit", async event => {
     event.preventDefault();
@@ -3531,34 +3547,16 @@ document.addEventListener("click", async event => {
 
       if (!amount || Number(amount) <= 0) return;
 
+      button.disabled=true;
       try {
-        const { error } = await db
-          .from("transactions")
-          .insert({
-            booking_id: booking.id,
-            transaction_type: "Payment",
-            amount: Number(amount),
-            description: "Booking payment"
-          });
-
-        if (error) throw error;
-
-        const newPaid =
-          Number(booking.amount_paid || 0) + Number(amount);
-
-        const { error: updateError } = await db
-          .from("bookings")
-          .update({ amount_paid: newPaid })
-          .eq("id", booking.id);
-
-        if (updateError) throw updateError;
+        await recordAtomicBookingPayment(booking.id,Number(amount),null,null,null);
 
         await load();
         alert("Payment recorded successfully.");
 
       } catch (error) {
         alert("Payment error: " + error.message);
-      }
+      } finally {button.disabled=false;}
 
       return;
     }
