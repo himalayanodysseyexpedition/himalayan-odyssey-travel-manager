@@ -566,6 +566,15 @@ html[data-hoe-theme] body #dockMenuPopup#dockMenuPopup#dockMenuPopup a[role="men
  html[data-hoe-theme] body #dockMenuPopup#dockMenuPopup#dockMenuPopup a[role="menuitem"] span{background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;}
 }
 </style>
+<style id="hoe-mobile-header-secondary-parity">
+/* Public secondary mobile headers: identical homepage artwork and relief finish. */
+@media(max-width:760px){
+html:root[data-hoe-theme="home"] body > header::after{background-image:url("/tibetan-header-flags-wind.svg?v=1")!important;background-size:50% 56px!important;background-repeat:repeat-x!important;background-position:var(--hoe-header-flag-scroll-x,0px) 0!important;opacity:.7!important;animation:none!important;filter:none!important}
+html:root[data-hoe-theme="home"] body > header > .header-inner > a.brand > img.hoe-mobile-3d-logo{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:45px!important;object-fit:contain!important;object-position:center!important;margin:0!important;padding:0!important;position:relative!important;z-index:1!important;opacity:.92!important;filter:drop-shadow(0 -0.35px 0 rgba(255,255,255,.35)) drop-shadow(0 1px .7px rgba(0,0,0,.70))!important}
+html:root[data-hoe-theme="home"] body > header > .header-inner > a.brand::before{background:rgba(16,16,16,.18)!important;-webkit-backdrop-filter:blur(1.5px)!important;backdrop-filter:blur(1.5px)!important;border-color:rgba(255,255,255,.20)!important;border-top-color:rgba(255,255,255,.48)!important;border-left-color:rgba(255,255,255,.34)!important;border-right-color:rgba(255,255,255,.16)!important;border-bottom-color:rgba(255,255,255,.16)!important;box-shadow:0 1px 0 rgba(255,255,255,.10),1px 2px 3px rgba(0,0,0,.66),inset 0 1px 1px rgba(0,0,0,.50),inset 0 -1px 0 rgba(255,255,255,.18)!important}
+}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){html:root[data-hoe-theme="home"] body > header::after{background-image:url("/tibetan-header-flags-static.svg?v=1")!important;background-position:0 0!important;animation:none!important}}
+</style>
 </head>
 
 <body>
@@ -2426,7 +2435,31 @@ html[data-hoe-theme] body #dockMenuPopup#dockMenuPopup#dockMenuPopup a[role="men
 
 <!-- Mobile dock uses a static matte surface; scroll-driven gradient removed. -->
 
-<!-- Mobile uses the same prayer flag artwork without continuous SVG animation or scroll position writes. -->
+<script id="hoe-mobile-header-secondary-scroll">
+// Only page displacement moves the flag strip; the SVG's cloth flutter runs independently.
+(()=>{
+ const mobile=matchMedia('(max-width:760px)'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ const header=document.querySelector('html[data-hoe-theme="home"] body > header');
+ if(!header)return;
+ let frame=0;
+ function update(){
+  frame=0;
+  if(!mobile.matches||reduce.matches){header.style.removeProperty('--hoe-header-flag-scroll-x');return;}
+  const root=document.scrollingElement||document.documentElement;
+  const y=Math.max(0,Math.min(window.scrollY,Math.max(0,root.scrollHeight-root.clientHeight)));
+  const period=header.clientWidth/2;
+  const x=period>0?-((y*.55)%period):0;
+  header.style.setProperty('--hoe-header-flag-scroll-x',x.toFixed(2)+'px');
+ }
+ function queue(){if(!mobile.matches){header.style.removeProperty("--hoe-header-flag-scroll-x");return;}if(!frame)frame=requestAnimationFrame(update);}
+ window.addEventListener('scroll',queue,{passive:true});
+ window.addEventListener('resize',queue,{passive:true});
+ window.addEventListener('pageshow',queue);
+ mobile.addEventListener('change',queue);
+ reduce.addEventListener('change',queue);
+ queue();
+})();
+</script>
 
 
 
