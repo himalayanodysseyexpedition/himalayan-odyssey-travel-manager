@@ -99,7 +99,7 @@ const defaultPickup=/chandigarh/i.test(pickupFact)&&!/ambala|delhi|shimla/i.test
 if(defaultPickup&&!form.elements.pickup.value)form.elements.pickup.value=defaultPickup;
 function update(){const f=new FormData(form),count=Math.max(1,Math.min(seats??99,Number(f.get("persons"))||1));root.querySelectorAll("a.enquiry").forEach(a=>{const msg=[a.dataset.callback?"Please arrange a callback.":"Hello, I would like to enquire about "+title,"Package: "+title,"Destination: "+destination,duration?"Duration: "+duration:"","Travellers: "+count,liveStart?"Travel date: "+liveStart:"",dates?"Dates: "+dates:"",...["pickup","vehicle","sharing"].map(k=>f.get(k)?k+": "+f.get(k):""),"Please confirm final price and availability."].filter(Boolean).join("\n");a.href="https://wa.me/919816929669?text="+encodeURIComponent(msg);a.dataset.hoePersons=String(count);if(promo){a.dataset.hoeService="Group tour";a.dataset.hoePickup=String(f.get("pickup")||defaultPickup||"");}})}
 form.addEventListener("input",update);form.addEventListener("change",update);update();
-const lead=document.createElement("script");lead.src="/website-lead-form.js?v=7-cro20261201";document.body.append(lead);
+const lead=document.createElement("script");lead.src="/website-lead-form.js?v=promo-funnel-20261201";document.body.append(lead);
 }catch(e){console.error("Tour detail",e);fail()}
 })();
 })();

@@ -209,7 +209,7 @@
       } finally {
         window.clearTimeout(timeout);
       }
-      if (saved && !String(values.get("website") || "").trim()) trackEnquiry("generate_lead", { form_name: "website_enquiry", page_path: enquiryPath, acquisition_channel: acquisition.channel });
+      if (saved && !String(values.get("website") || "").trim()) trackEnquiry("generate_lead", { form_name: "website_enquiry", page_path: enquiryPath, acquisition_channel: acquisition.channel, acquisition_landing: acquisition.landing });
       else if (!saved) trackEnquiry("enquiry_whatsapp_fallback", { page_path: location.pathname });
       status.dataset.state = saved ? "success" : "error";
       status.textContent = saved ? "Enquiry saved. Opening WhatsApp to continue…" : "We could not confirm your enquiry was saved. Please retry, or contact us directly on WhatsApp.";
@@ -295,7 +295,7 @@
     if(options.startCity)f.elements.startCity.value=options.startCity;
     if(options.homeCity)f.elements.homeCity.value=String(options.homeCity).slice(0,80);
     if(more&&(f.elements.travelDate.value||f.elements.startCity.value||f.elements.homeCity.value||f.elements.tourDays.value))more.open=true;
-    if(!dialog.open)dialog.showModal();return true;
+    if(!dialog.open){dialog.showModal();if(/^\/(?:kinnaur-spiti-group-tour-december-2026|new-year-winter-spiti-group-tour-2026-2027|winter-spiti-expedition-december-2026)\/$/.test(location.pathname)){try{const acq=window.HOEAnalytics?.getAcquisition?.()||{};trackEnquiry("promo_enquiry_open",{page_path:location.pathname,acquisition_channel:acq.channel||"unknown",acquisition_landing:acq.landing||"/",form_name:"website_enquiry"});}catch(_){}}}return true;
   }
   window.HOELeadCapture={open:openEnquiry};
   window.addEventListener("click",event=>{
