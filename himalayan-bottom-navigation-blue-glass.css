@@ -434,3 +434,30 @@ html body .dock-menu-popup.dock-fab-popup>a[role="menuitem"]:focus-visible{
   html:root body nav.mobile-app-dock.mobile-app-dock::before{content:none!important}
  }
 }
+
+/* Phase 8: shared navigation — visual refinement only, no fixed-host geometry changes. */
+html:root body :is(nav.mobile-app-dock.mobile-app-dock,nav.desktop-app-dock.desktop-app-dock){
+ background:rgba(23,16,31,.78)!important;background-image:none!important;border:1px solid #a78bfa99!important;
+ box-shadow:none!important;-webkit-backdrop-filter:blur(14px) saturate(125%)!important;backdrop-filter:blur(14px) saturate(125%)!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+html:root body :is(nav.mobile-app-dock.mobile-app-dock,nav.desktop-app-dock.desktop-app-dock)::before{background:none!important;box-shadow:none!important}
+html:root body :is(nav.mobile-app-dock.mobile-app-dock,nav.desktop-app-dock.desktop-app-dock) > :is(a[data-dock],button.dock-menu-trigger){
+ min-width:0!important;min-height:48px!important;gap:5px!important;background:transparent!important;background-image:none!important;
+ border:1px solid transparent!important;border-radius:12px!important;box-shadow:none!important;transform:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+ font:700 11px/1.2 Inter,Arial,sans-serif!important;letter-spacing:0!important;text-shadow:none!important;
+}
+html:root body :is(nav.mobile-app-dock.mobile-app-dock,nav.desktop-app-dock.desktop-app-dock) > :is(a[data-dock][aria-current="page"],button.dock-menu-trigger[aria-expanded="true"]){background:#5b21b699!important;border-color:#a78bfa99!important}
+html:root body :is(nav.mobile-app-dock.mobile-app-dock,nav.desktop-app-dock.desktop-app-dock) > :is(a[data-dock],button.dock-menu-trigger):active{background:#5b21b6!important;transform:none!important}
+html:root body :is(nav.mobile-app-dock.mobile-app-dock,nav.desktop-app-dock.desktop-app-dock) > :is(a[data-dock],button.dock-menu-trigger):focus-visible{outline:2px solid #fff!important;outline-offset:-3px!important}
+html:root body :is(nav.mobile-app-dock.mobile-app-dock,nav.desktop-app-dock.desktop-app-dock) > :is(a[data-dock],button.dock-menu-trigger) .dock-icon{color:#fff!important;stroke:#fff!important;fill:none!important;filter:none!important;animation:none!important;transition:none!important}
+html:root body :is(nav.mobile-app-dock.mobile-app-dock,nav.desktop-app-dock.desktop-app-dock) > :is(a[data-dock],button.dock-menu-trigger) > span{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
+html:root body #dockMenuPopup.dock-fab-popup>a[role="menuitem"]{background:#5b21b6!important;background-image:none!important;border-color:#a78bfa!important;box-shadow:none!important}
+html:root body #dockMenuPopup.dock-fab-popup>a[role="menuitem"] span{background:#111!important;color:#fff!important;border-color:#a78bfa!important;box-shadow:none!important}
+html:root body #dockMenuPopup.dock-panel-popup{background:#17101f!important;border-color:#8b5cf6!important;border-radius:14px!important;box-shadow:none!important}
+html:root body #dockMenuPopup.dock-panel-popup>a[role="menuitem"]{background:#24103e!important;border:1px solid #8b5cf6!important;border-radius:10px!important;color:#fff!important;box-shadow:none!important}
+html:root body #dockMenuPopup a[role="menuitem"] svg{stroke:#fff!important;fill:none!important}
+html:root body #dockMenuPopup a[role="menuitem"]:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
+@media(max-width:360px){html:root body nav.mobile-app-dock.mobile-app-dock > :is(a[data-dock],button.dock-menu-trigger){font-size:10px!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html:root body :is(nav.mobile-app-dock.mobile-app-dock,nav.desktop-app-dock.desktop-app-dock){background:#17101f!important}}
+@media(prefers-reduced-transparency:reduce){html:root body :is(nav.mobile-app-dock.mobile-app-dock,nav.desktop-app-dock.desktop-app-dock){background:#17101f!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
