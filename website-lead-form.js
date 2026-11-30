@@ -13,7 +13,11 @@
     "/winter-spiti-tours/": "Winter Spiti",
     "/kinnaur-tours/": "Kinnaur",
     "/spiti-tour-from-chandigarh/": "Spiti from Chandigarh",
-    "/narkanda-tours/": "Narkanda"
+    "/narkanda-tours/": "Narkanda",
+    "/blog/narkanda-winter-travel-guide-2027/": "Narkanda",
+    "/blog/is-spiti-open-in-winter-2027/": "Winter Spiti",
+    "/blog/winter-vs-summer-spiti-2027/": "Spiti Valley",
+    "/chandratal-lake-trip/": "Spiti Valley"
   };
   const esc = value => String(value || "").replace(/[&<>"']/g, char => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -37,7 +41,7 @@
         <div class="hoe-lead-card">
           <div class="hoe-lead-copy">
             <span class="hoe-lead-eyebrow">PERSONALISED HIMALAYAN TRIP PLANNING</span>
-            <h2 id="${modal ? "hoeLeadModalTitle" : "hoeLeadTitle"}">Tell us about your trip</h2>
+            <h2 id="${modal ? "hoeLeadModalTitle" : "hoeLeadTitle"}">Get your personalised trip quote</h2>
             <p>Share a few details. Our team will review your route and contact you on WhatsApp with the next steps.</p>
           </div>
           <form class="hoe-lead-form" id="${modal ? "hoeWhatsAppLeadForm" : "hoeWebsiteLeadForm"}">
@@ -48,15 +52,21 @@
                 <option value="">Select destination</option>
                 ${destinations.map(item => `<option value="${esc(item)}" ${selected === item ? "selected" : ""}>${esc(item)}</option>`).join("")}
               </select></label>
-              <label>Travel date <span class="hoe-lead-optional">(if decided)</span><input name="travelDate" type="date"></label>
               <label>Number of travellers<input name="persons" type="number" min="1" max="100" value="2" required></label>
-              <label>Home city <span class="hoe-lead-optional">(optional)</span><input name="homeCity" type="text" maxlength="80" autocomplete="address-level2" placeholder="e.g. Mumbai, Bengaluru"></label>
-              <label>Starting city / pickup<input name="startCity" type="text" maxlength="100" required placeholder="e.g. Delhi, Chandigarh, Shimla"></label>
-              <label>Tour duration (days)<input name="tourDays" type="number" min="1" max="60" placeholder="If decided"></label>
               <label>Service required<select name="service" required><option>Not decided</option><option>Group tour</option><option>Private / custom tour</option><option>Cab / sightseeing</option><option>Hotel / homestay</option></select></label>
-              <label>Drop location (optional)<input name="dropCity" maxlength="100" placeholder="e.g. Chandigarh"></label>
-              <label>Other requirements (optional)<input name="requirements" maxlength="600" placeholder="Places, room, vehicle, budget, etc."></label>
             </div>
+            <details class="hoe-lead-more">
+              <summary>Optional trip details — dates, pickup, city &amp; budget</summary>
+              <div class="hoe-lead-grid">
+                <label>Travel date<input name="travelDate" type="date"></label>
+                <label>Home city<input name="homeCity" type="text" maxlength="80" autocomplete="address-level2" placeholder="e.g. Mumbai, Bengaluru"></label>
+                <label>Starting city / pickup<input name="startCity" type="text" maxlength="100" placeholder="e.g. Delhi, Chandigarh, Shimla"></label>
+                <label>Tour duration (days)<input name="tourDays" type="number" min="1" max="60" placeholder="If decided"></label>
+                <label>Drop location<input name="dropCity" maxlength="100" placeholder="e.g. Chandigarh"></label>
+                <label>Total trip budget (₹)<input name="budget" type="number" min="0" max="50000000" step="1" placeholder="If decided"></label>
+                <label>Other requirements<input name="requirements" maxlength="600" placeholder="Places, room, vehicle, etc."></label>
+              </div>
+            </details>
             <label class="hoe-lead-consent"><input name="consent" type="checkbox" required><span>I agree that Himalayan Odyssey Expedition may contact me about this travel enquiry.</span></label>
             <label class="hoe-lead-honeypot" aria-hidden="true">Leave this field empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
             <button type="submit" class="hoe-lead-submit">Submit enquiry & continue to WhatsApp</button>
@@ -79,7 +89,7 @@
       .hoe-lead-form label{display:block;margin:0 0 12px;font-size:12px;font-weight:700;color:#344556}
       .hoe-lead-form input:not([type=checkbox]),.hoe-lead-form select{display:block;width:100%;min-height:46px;margin:6px 0 0;padding:11px 12px;border:1px solid #cfd9e1;border-radius:7px;background:#fbfcfd;color:#172536;font:14px Inter,Arial,sans-serif}
       .hoe-lead-form input:focus,.hoe-lead-form select:focus{outline:2px solid rgba(54,123,165,.25);border-color:#367ba5}
-      .hoe-lead-optional{font-weight:400;color:#758391}.hoe-lead-consent{display:flex!important;align-items:flex-start;gap:9px;font-weight:500!important;line-height:1.5}
+      .hoe-lead-more{margin:0 0 14px;border:1px solid #dcd5ec;border-radius:8px;padding:10px 12px}.hoe-lead-more summary{cursor:pointer;font-size:13px;font-weight:700;line-height:1.5}.hoe-lead-more[open] summary{margin-bottom:12px}.hoe-lead-optional{font-weight:400;color:#758391}.hoe-lead-consent{display:flex!important;align-items:flex-start;gap:9px;font-weight:500!important;line-height:1.5}
       .hoe-lead-consent input{width:17px;height:17px;flex:0 0 17px;margin:1px 0 0;accent-color:#173c36}
       .hoe-lead-submit{width:100%;min-height:49px;padding:12px 16px;border:0;border-radius:7px;background:#6536c7;color:#fff;font:800 12px Inter,Arial,sans-serif;letter-spacing:.35px;cursor:pointer}
       .hoe-lead-submit:disabled{opacity:.65;cursor:wait}.hoe-lead-status{margin:10px 0 0;font-size:11px;line-height:1.5;color:#64736b}
@@ -141,7 +151,9 @@
       const destination = String(values.get("destination") || "").trim();
       const persons = Number(values.get("persons"));
       const travelDate = String(values.get("travelDate") || "");
-      const startCity = String(values.get("startCity") || "").trim();
+      const startCity = String(values.get("startCity") || "").trim() || "Not decided";
+      const budget = Number(values.get("budget") || 0);
+      if(!Number.isFinite(budget)||budget<0||budget>50000000)return;
       const homeCity = String(values.get("homeCity") || "").replace(/[\r\n]+/g," ").trim().slice(0,80);
       const tourDays = String(values.get("tourDays") || "").trim();
       const service = String(values.get("service") || "Not decided");
@@ -151,7 +163,7 @@
       const acquisition = window.HOEAnalytics?.getAcquisition?.() || { channel: "unknown", landing: "/" };
       const enquiryPath = /^\/[a-z0-9/_.-]{0,99}$/i.test(location.pathname) && !/\d{7,}/.test(location.pathname) ? location.pathname : "/";
       const sourceDetails = "Website lead form · Channel: " + acquisition.channel + " · Landing: " + acquisition.landing + " · Enquiry: " + enquiryPath;
-      const notes = ["Home city: "+(homeCity||"Not provided"),"Starting city: "+startCity, "Tour days: "+(tourDays||"Flexible"),"Service: "+service,"Drop: "+(dropCity||"Not decided"),"Requirements: "+(requirements||"Not specified"),"Enquiry page: "+enquiryPath,"Selected enquiry: "+(context||"General website enquiry")].join("\n");
+      const notes = ["Home city: "+(homeCity||"Not provided"),"Starting city: "+startCity, "Tour days: "+(tourDays||"Flexible"),"Service: "+service,"Budget: "+(budget ? "INR "+budget : "Not decided"),"Drop: "+(dropCity||"Not decided"),"Requirements: "+(requirements||"Not specified"),"Enquiry page: "+enquiryPath,"Selected enquiry: "+(context||"General website enquiry")].join("\n");
       const message = [
         "Hello Himalayan Odyssey Expedition,",
         "I have submitted a trip enquiry through your website.",
@@ -163,7 +175,8 @@
         "Home city: " + (homeCity || "Not provided"),
         "Starting city: " + startCity,
         "Tour duration: " + (tourDays ? tourDays + " days" : "Flexible"),
-        "Service: " + service,
+         "Service: " + service,
+        "Total budget: " + (budget ? "INR "+budget : "Not decided"),
         "Drop: " + (dropCity || "Not decided"),
         "Requirements: " + (requirements || "Not specified"),
         ...(context ? ["Selected enquiry: " + context] : []),
@@ -185,7 +198,7 @@
           headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY },
           body: JSON.stringify({
             name, phone, destination, persons, travelDate,
-            budget: 0, sourceDetails,
+            budget, sourceDetails,
             notes, website: String(values.get("website") || "")
           })
         });
@@ -260,7 +273,7 @@
     let dialog=document.getElementById("hoeWhatsAppLeadDialog");
     if(!dialog){dialog=document.createElement("dialog");dialog.id="hoeWhatsAppLeadDialog";dialog.className="hoe-lead-dialog";dialog.setAttribute("aria-labelledby","hoeLeadModalTitle");dialog.innerHTML='<button type="button" class="hoe-lead-close" aria-label="Close enquiry">Close</button>'+formMarkup(true);document.body.appendChild(dialog);dialog.querySelector(".hoe-lead-close").onclick=()=>dialog.close();bind(dialog.querySelector("form"));}
     const f=dialog.querySelector("form");if(f.querySelector("button[type=submit]").disabled)return true;
-    f.reset();f.querySelector(".hoe-lead-fallback")?.remove();f.querySelector(".hoe-lead-status").textContent="No payment is required to send an enquiry.";f.querySelector(".hoe-lead-status").dataset.state="";f.querySelector("button[type=submit]").textContent="Submit enquiry & continue to WhatsApp";
+    f.reset();const more=f.querySelector(".hoe-lead-more");if(more)more.open=false;f.querySelector(".hoe-lead-fallback")?.remove();f.querySelector(".hoe-lead-status").textContent="No payment is required to send an enquiry.";f.querySelector(".hoe-lead-status").dataset.state="";f.querySelector("button[type=submit]").textContent="Submit enquiry & continue to WhatsApp";
     const message=String(url.searchParams.get("text")||"");
     const text=(String(options.context||"")+" "+message+" "+location.pathname).toLowerCase();
     f.dataset.enquiryContext=message.slice(0,1500);
@@ -281,6 +294,7 @@
     if(date)f.elements.travelDate.value=date;
     if(options.startCity)f.elements.startCity.value=options.startCity;
     if(options.homeCity)f.elements.homeCity.value=String(options.homeCity).slice(0,80);
+    if(more&&(f.elements.travelDate.value||f.elements.startCity.value||f.elements.homeCity.value||f.elements.tourDays.value))more.open=true;
     if(!dialog.open)dialog.showModal();return true;
   }
   window.HOELeadCapture={open:openEnquiry};
