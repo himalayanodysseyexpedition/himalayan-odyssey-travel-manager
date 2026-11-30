@@ -937,7 +937,7 @@ function makePDF(title, content) {
 
 function bookingPDF(id) {
   const booking = getBooking(id);
-  if (!booking) return;
+  if (!booking || booking.status==="Cancelled") return;
 
   const customer = getCustomer(booking);
 
@@ -1044,7 +1044,7 @@ function render() {
     .filter(item => item.transaction_type === "Expense")
     .reduce((sum, item) => sum + Number(item.amount || 0), 0);
 
-  const pending = (D.bookings || []).reduce(
+  const pending = (D.bookings || []).filter(item=>item.status!=="Cancelled").reduce(
     (sum, item) =>
       sum + Math.max(
         0,
@@ -1055,7 +1055,7 @@ function render() {
   );
 
   setText("nLeads", leads.length);
-  setText("nBookings", bookings.length);
+  setText("nBookings", bookings.filter(item=>item.status!=="Cancelled").length);
   setText("nPaid", cash(income));
   setText("nPending", cash(pending));
 
@@ -1141,6 +1141,7 @@ function render() {
   setHTML(
     "bookingList",
     bookings.map(item => {
+      const cancelled=item.status==="Cancelled";
       const total = Number(item.total_amount || 0);
       const paid = Number(item.amount_paid || 0);
       const balance = Math.max(0, total - paid);
@@ -1150,11 +1151,12 @@ function render() {
         [
           esc(item.destination || ""),
           esc(item.start_date || ""),
-          `${Math.max(1, Number(item.package_quantity || 1))} package(s) • Total ${cash(total)} • Advance ${cash(paid)} • Balance ${cash(balance)}`
+          cancelled ? `Cancelled • Original amount ${cash(total)} • Recorded receipts ${cash(paid)} • Refund review manual` : `${Math.max(1, Number(item.package_quantity || 1))} package(s) • Total ${cash(total)} • Advance ${cash(paid)} • Balance ${cash(balance)}`,
+          cancelled ? "Reason: "+esc(item.cancellation_reason||"Not recorded") : ""
         ],
         `
           ${
-            item.c.phone
+            !cancelled && item.c.phone
               ? `
                 <button data-confirm-wa="${esc(item.id)}">
                   Booking WhatsApp
@@ -1166,9 +1168,8 @@ function render() {
               `
               : ""
           }
-          <button data-invoice="${esc(item.id)}">Invoice PDF</button>
-          <button data-pay="${esc(item.id)}">Add payment</button>
-          ${item.promotion_id || item.group_departure_id ? '<small>Group seats linked — direct deletion disabled</small>' : del("bookings", item.id)}
+          ${cancelled ? '<small>Cancelled — no automatic refund; retain history.</small>' : `<button data-invoice="${esc(item.id)}">Invoice PDF</button><button data-pay="${esc(item.id)}">Add payment</button>`}
+          ${item.promotion_id || item.group_departure_id ? (!cancelled && item.status==="Confirmed" ? `<button type="button" data-cancel-group-booking="${esc(item.id)}">Cancel group booking</button>` : "") : del("bookings", item.id)}
         `
       );
     }).join("") || "No bookings yet."
@@ -1219,7 +1220,7 @@ function render() {
 
   /* CUSTOMER-WISE PACKAGE FINANCE LEDGER */
 
-  const financeBookings = bookings;
+  const financeBookings = bookings.filter(item=>item.status!=="Cancelled");
   const packageUnits = financeBookings.reduce((sum, item) => sum + Math.max(1, Number(item.package_quantity || 1)), 0);
   const packageSales = financeBookings.reduce((sum, item) => sum + Number(item.total_amount || 0), 0);
   const supplierCosts = financeBookings.reduce((sum, item) => sum + (item.supplier_cost_per_package == null ? 0 : Number(item.supplier_cost_per_package || 0) * Math.max(1, Number(item.package_quantity || 1))), 0);
@@ -1351,7 +1352,7 @@ function render() {
     `
       <option value="">No linked booking</option>
       ${
-        bookings.map(item => `
+        bookings.filter(item=>item.status!=="Cancelled").map(item => `
           <option value="${esc(item.id)}">
             ${esc(item.c.name || "Customer")} —
             ${esc(item.destination || "Trip")}
@@ -3193,7 +3194,7 @@ document.addEventListener("click", async event => {
     button = target.closest("[data-edit-booking-finance]");
     if (button) {
       const booking = getBooking(button.dataset.editBookingFinance);
-      if (!booking) return;
+      if (!booking || booking.status==="Cancelled") return;
       const currentQuantity = Math.max(1, Number(booking.package_quantity || 1));
       const quantityInput = prompt("Number of packages sold", String(currentQuantity));
       if (quantityInput === null) return;
@@ -3355,7 +3356,7 @@ document.addEventListener("click", async event => {
       const id = button.dataset.confirmWa || button.dataset.remind;
       const booking = getBooking(id);
 
-      if (!booking) return;
+      if (!booking || booking.status==="Cancelled") return;
 
       const customer = getCustomer(booking);
 
@@ -3502,6 +3503,19 @@ document.addEventListener("click", async event => {
     }
 
 
+    /* CANCEL LINKED GROUP BOOKING */
+    button = target.closest("[data-cancel-group-booking]");
+    if(button){
+      const booking=getBooking(button.dataset.cancelGroupBooking);
+      if(!booking||booking.status!=="Confirmed"||!booking.promotion_id)return;
+      const reason=prompt("Cancellation reason (required, up to 500 characters):","");
+      if(reason===null)return;
+      if(!reason.trim()||reason.trim().length>500){alert("Enter a valid cancellation reason.");return;}
+      if(!confirm("Cancel this group booking and release "+booking.travellers+" seat(s)? Recorded payments will not be refunded automatically."))return;
+      button.disabled=true;
+      try{const {data,error}=await db.rpc("hoe_cancel_group_booking",{p_booking:booking.id,p_reason:reason.trim()});if(error)throw error;if(!["cancelled","already_cancelled"].includes(data?.status))throw Error("Cancellation not verified");await load();alert(data.status==="already_cancelled"?"Already cancelled; no additional seats released.":"Booking cancelled. Seats released: "+data.seats_released+". Review any refund manually.");}catch(error){alert("Cancellation error: "+error.message);}finally{button.disabled=false;}return;
+    }
+
     /* ADD PAYMENT */
 
     button = target.closest("[data-pay]");
@@ -3511,7 +3525,7 @@ document.addEventListener("click", async event => {
         item => String(item.id) === String(button.dataset.pay)
       );
 
-      if (!booking) return;
+      if (!booking || booking.status==="Cancelled") return;
 
       const amount = prompt("Payment received ₹");
 
