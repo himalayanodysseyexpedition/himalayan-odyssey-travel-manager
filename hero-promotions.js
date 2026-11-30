@@ -29,7 +29,16 @@ window.heroPromotionsReady=(async()=>{
      const previous = existing.find(old => old.dataset.promoId && old.dataset.promoId === card.dataset.promoId) || existing.find(old => key(old) === key(card));
      const title = key(card);
      const photo = previous?.querySelector("img.hoe-promo-thumb");
-     if (photo) {
+     const record=cards.find(c=>String(c.id)===card.dataset.promoId);
+     const path=record?.photo_path;
+     if(typeof path==="string" && /^hero-promotions\/[a-z0-9-]+\/[a-f0-9-]+\.webp$/.test(path)){
+       const img=document.createElement("img");img.className="hoe-promo-thumb";img.dataset.customPhoto=path;
+       img.alt=(card.querySelector("h2")?.textContent||"Himalayan tour")+" — tour background";
+       img.loading=card.parentElement===template.content.firstElementChild?"eager":"lazy";img.fetchPriority="low";img.decoding="async";
+       img.onerror=()=>{img.onerror=null;img.src=title.includes("spiti")?"/responsive-media/spiti-640.webp":"/responsive-media/kinnaur-640.webp";};
+       img.src="https://ynkoiuyjevclypumnyes.supabase.co/storage/v1/object/public/marketplace-service-photos/"+path;
+       card.prepend(img);
+     } else if (photo && !photo.dataset.customPhoto) {
        // Reuse the image resource, including an already-decoded poster.
        card.prepend(photo.cloneNode(true));
      } else {
@@ -60,7 +69,7 @@ window.heroPromotionsReady=(async()=>{
        const oldHeading = oldCard.querySelector("h2");
        const newPhoto = newCard.querySelector("img.hoe-promo-thumb");
        const newHeading = newCard.querySelector("h2");
-       if (oldPhoto && newPhoto) newPhoto.replaceWith(oldPhoto);
+       if (oldPhoto && newPhoto && oldPhoto.getAttribute("src")===newPhoto.getAttribute("src") && oldPhoto.dataset.customPhoto===newPhoto.dataset.customPhoto) newPhoto.replaceWith(oldPhoto);
        if (oldHeading && newHeading && oldHeading.innerHTML === newHeading.innerHTML) {
          oldHeading.classList.remove("hoe-promo-heading-reveal");
          newHeading.replaceWith(oldHeading);
