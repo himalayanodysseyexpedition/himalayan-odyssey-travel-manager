@@ -1,6 +1,7 @@
 (()=>{"use strict";
 const groups=[["#packageList > article[data-package-id]","package","packageId",".package-itinerary-link"],["#heroPromoTrack .mobile-next-departure[data-promo-id]","promo","promoId",".mobile-departure-itinerary"]];
-const detail=(type,id)=>"/tour-detail.html?"+type+"="+encodeURIComponent(id);
+const promoRoutes={"1d2b887f-e4dd-4216-a38f-e858e5a07201":"/kinnaur-spiti-group-tour-december-2026/","e24fe087-b29a-461a-868a-852c2651ed67":"/winter-spiti-expedition-december-2026/","77a1d9fc-b6a7-4cb9-a34d-566bfd710264":"/new-year-winter-spiti-group-tour-2026-2027/"};
+const detail=(type,id)=>type==="promo"&&promoRoutes[id]?promoRoutes[id]:"/tour-detail.html?"+type+"="+encodeURIComponent(id);
 function refresh(){for(const [selector,type,key,linkSel] of groups){document.querySelectorAll(selector).forEach(card=>{const id=card.dataset[key];if(!id)return;const a=card.querySelector(linkSel);if(a){a.href=detail(type,id);a.removeAttribute("aria-haspopup");a.textContent="View Tour Details";}card.classList.add("hoe-reference-tour-card");});}}
 window.addEventListener("click",e=>{if(!(e.target instanceof Element)||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;for(const [selector,type,key,linkSel] of groups){const card=e.target.closest(selector);if(!card)continue;const control=e.target.closest("a,button,input,select,label,[role=button]");if(control&&!control.matches(linkSel))return;const id=card.dataset[key];if(!id)return;e.preventDefault();e.stopImmediatePropagation();location.assign(detail(type,id));return;}},true);
 let queued=false;function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;refresh()})}
