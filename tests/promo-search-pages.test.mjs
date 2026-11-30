@@ -33,3 +33,13 @@ test('legacy dynamic page stays noindex, static pages require live seat check fo
  assert.ok(js.includes('!full&&seats!==null'));
  assert.ok(js.includes('root.dataset.staticPromo==="true"'));
 });
+
+test('seasonal pages expose five distinct intent questions and retain content during hydration',()=>{
+ for(const slug of Object.values(routes)){
+ const h=read(slug+'/index.html');
+ const content=h.match(/<section class="section" id="seasonal-planning">([\s\S]*?)<\/section>/)?.[1];
+ assert.ok(content);assert.equal((content.match(/<summary>/g)||[]).length,5);
+ assert.ok(h.includes('seasonal-keywords-20261201'));
+ }
+ const js=read('tour-detail.js');assert.ok(js.includes('seasonalSection?.outerHTML'));assert.ok(js.includes('seasonalHTML+section("before"'));
+});
