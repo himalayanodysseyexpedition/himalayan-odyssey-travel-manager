@@ -43,3 +43,10 @@ test('seasonal pages expose five distinct intent questions and retain content du
  }
  const js=read('tour-detail.js');assert.ok(js.includes('seasonalSection?.outerHTML'));assert.ok(js.includes('seasonalHTML+section("before"'));
 });
+
+test('commercial booking information is present without JS and quote CTA requires live availability',()=>{
+ for(const slug of Object.values(routes)){
+ const h=read(slug+'/index.html');assert.ok(h.includes('id="commercial-booking"'));assert.ok(h.includes('id="commercial-cta"'));assert.ok(h.includes('commercial-leads-20261201'));assert.ok(h.includes('Travelling from across India'));assert.ok(!h.includes('https://wa.me/'));
+ }
+ const js=read('tour-detail.js');assert.ok(js.includes('commercialHTML+seasonalHTML'));assert.ok(js.includes('commercialCTA.innerHTML=canEnquire?'));assert.ok(js.includes('Compare available departures'));
+});
