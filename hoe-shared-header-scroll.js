@@ -8,28 +8,50 @@
  document.head.appendChild(link);
 })();
 
-// Only page displacement moves the flag strip; the SVG's cloth flutter runs independently.
+// Mobile prayer flags: cached artwork, a scroll-only translation and lightweight wind.
 (()=>{
- const mobile=matchMedia('(max-width:760px)'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
- const header=document.querySelector('html[data-hoe-theme="page"] body > .hoe-shared-mobile-header');
+ const header=document.querySelector('html[data-hoe-theme="home"] body > header,html[data-hoe-theme="page"] body > .hoe-shared-mobile-header');
  if(!header)return;
- let frame=0;
+ const mobile=matchMedia('(max-width:760px)'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ const css=document.createElement('style');
+ css.textContent='@media(max-width:760px){html[data-hoe-theme="home"] body > header[data-hoe-flag-motion]::after,html[data-hoe-theme="page"] body > .hoe-shared-mobile-header[data-hoe-flag-motion]::after{display:none!important;content:none!important}}';
+ document.head.appendChild(css);
+ let strip=null,wind=null,period=0,frame=0,lastX=null;
  function update(){
   frame=0;
-  if(reduce.matches){header.style.removeProperty('--hoe-header-flag-scroll-x');return;}
-  const root=document.scrollingElement||document.documentElement;
-  const y=Math.max(0,Math.min(window.scrollY,Math.max(0,root.scrollHeight-root.clientHeight)));
-  const period=header.clientWidth/2;
-  const x=period>0?-((y*.55)%period):0;
-  header.style.setProperty('--hoe-header-flag-scroll-x',x.toFixed(2)+'px');
+  if(!strip||!period||document.hidden)return;
+  const x=-((Math.max(0,window.scrollY)*.40)%period);
+  if(x!==lastX){strip.style.transform='translate3d('+x.toFixed(2)+'px,0,0)';lastX=x;}
  }
- function queue(){if(!frame)frame=requestAnimationFrame(update);}
- window.addEventListener('scroll',queue,{passive:true});
- window.addEventListener('resize',queue,{passive:true});
- window.addEventListener('pageshow',queue);
- mobile.addEventListener('change',queue);
- reduce.addEventListener('change',queue);
- queue();
+ function queue(){if(strip&&!frame&&!document.hidden)frame=requestAnimationFrame(update);}
+ function stop(){
+  if(frame)cancelAnimationFrame(frame);frame=0;
+  window.removeEventListener('scroll',queue);
+  if(wind)wind.cancel();wind=null;
+  if(strip)strip.remove();strip=null;
+  header.removeAttribute('data-hoe-flag-motion');lastX=null;
+ }
+ function sync(){
+  if(!mobile.matches||reduce.matches){stop();return;}
+  if(!strip){
+   strip=document.createElement('div');strip.setAttribute('aria-hidden','true');
+   strip.style.cssText='position:absolute;left:-4px;top:0;width:200%;height:100%;pointer-events:none;z-index:0;transform:translate3d(0,0,0);';
+   const cloth=document.createElement('div');
+   cloth.style.cssText='position:absolute;inset:0;background:url("/tibetan-header-flags-static.svg?v=1") repeat-x 0 0;background-size:25% 56px;opacity:.7;transform-origin:50% 2px;pointer-events:none;';
+   strip.appendChild(cloth);header.prepend(strip);header.setAttribute('data-hoe-flag-motion','');
+   if(typeof cloth.animate==='function'){
+    wind=cloth.animate([{transform:'skewX(-2deg) scaleY(.98)'},{transform:'skewX(2.5deg) scaleY(1)'},{transform:'skewX(-2deg) scaleY(.98)'}],{duration:3600,iterations:Infinity,easing:'ease-in-out'});
+    if(document.hidden)wind.pause();
+   }
+   window.addEventListener('scroll',queue,{passive:true});
+  }
+  period=header.clientWidth/2;lastX=null;queue();
+ }
+ window.addEventListener('resize',sync,{passive:true});
+ window.addEventListener('pageshow',sync);
+ document.addEventListener('visibilitychange',()=>{if(wind){if(document.hidden)wind.pause();else wind.play();}if(!document.hidden)queue();});
+ for(const mq of [mobile,reduce]){if(mq.addEventListener)mq.addEventListener('change',sync);else mq.addListener(sync);}
+ sync();
 })();
 
 // All public secondary pages use the same consent-based WhatsApp enquiry capture.
