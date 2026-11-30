@@ -295,7 +295,7 @@
     if(options.startCity)f.elements.startCity.value=options.startCity;
     if(options.homeCity)f.elements.homeCity.value=String(options.homeCity).slice(0,80);
     if(more&&(f.elements.travelDate.value||f.elements.startCity.value||f.elements.homeCity.value||f.elements.tourDays.value))more.open=true;
-    if(!dialog.open){dialog.showModal();if(/^\/(?:kinnaur-spiti-group-tour-december-2026|new-year-winter-spiti-group-tour-2026-2027|winter-spiti-expedition-december-2026)\/$/.test(location.pathname)){const acq=window.HOEAnalytics?.getAcquisition?.()||{};trackEnquiry("promo_enquiry_open",{page_path:location.pathname,acquisition_channel:acq.channel||"unknown",acquisition_landing:acq.landing||"/",form_name:"website_enquiry"});}}return true;
+    if(!dialog.open){dialog.showModal();if(/^\/(?:kinnaur-spiti-group-tour-december-2026|new-year-winter-spiti-group-tour-2026-2027|winter-spiti-expedition-december-2026)\/$/.test(location.pathname)){try{const acq=window.HOEAnalytics?.getAcquisition?.()||{};trackEnquiry("promo_enquiry_open",{page_path:location.pathname,acquisition_channel:acq.channel||"unknown",acquisition_landing:acq.landing||"/",form_name:"website_enquiry"});}catch(_){}}}return true;
   }
   window.HOELeadCapture={open:openEnquiry};
   window.addEventListener("click",event=>{
