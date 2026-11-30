@@ -564,6 +564,14 @@ html body:has(>main>#app:not([hidden])) #app[hidden],html body:has(>main>#app:no
 <p class="ai-note">Private stored Google Search Console snapshots; dates are Pacific Time. Average position is impression-weighted, not a fixed search ranking. AEO/GEO citation coverage is not yet connected. Reports are not live queries.</p>
 </div>
 <div class="ai-box">
+<h3>Lead growth and acquisition</h3>
+<p>Read-only CRM counts by recorded source and website acquisition channel. Compare with the saved Search Console report above; WhatsApp clicks are not confirmed leads.</p>
+<button type="button" id="aiLeadGrowthRefresh">Refresh lead growth report</button>
+<p id="aiLeadGrowthStatus" role="status" aria-live="polite"></p>
+<ul id="aiLeadGrowthResults"></ul>
+<p class="ai-note">No guest details shown. Converted or deleted leads are not included; historical conversion attribution is incomplete.</p>
+</div>
+<div class="ai-box">
 <h3>AI execution history</h3>
 <p>Review saved run records from the two existing growth automations, including scheduler outcome, start/end time and recorded duration.</p>
 <button type="button" id="aiRunHistoryRefresh">Refresh execution history</button>
@@ -1064,7 +1072,7 @@ Publish this cab on the guest website
 
 <script src="app.js?v=20261130-resource-finance"></script>
 <script src="admin-room-management.js?v=2"></script>
-<script src="admin-ai-control-centre.js?v=9-session-expiry"></script>
+<script src="admin-ai-control-centre.js?v=10-lead-growth"></script>
 <script src="admin-automation-centre.js?v=4"></script>
 <script src="admin-resource-reservations.js?v=1"></script>
 <script>if(location.hash==="#calling-leads"){const target=document.getElementById("app");const openLead=()=>{if(!target.hidden&&getComputedStyle(target).display!=="none"){document.querySelector('[data-tab="leads"]')?.click();document.querySelector('[data-open="leadDialog"]')?.click();history.replaceState(null,"",location.pathname);return true}return false};if(!openLead()){const observer=new MutationObserver(()=>{if(openLead())observer.disconnect()});observer.observe(target,{attributes:true,attributeFilter:["hidden","style","class"]})}}</script>
