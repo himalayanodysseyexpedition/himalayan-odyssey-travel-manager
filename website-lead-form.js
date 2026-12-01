@@ -55,6 +55,7 @@
     const pack=reviewState.get(form)?.find(p=>p.id===form.elements.destination.value),row=pack?.choices.find(d=>d.id===form.elements.departureId.value);
     const button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
     if(form.dataset.submitting==="true")return;
+    form.querySelector(".hoe-lead-fallback")?.remove();
     const dateValid=!!pack&&!!row&&row.seats>0&&!!row.start&&form.elements.destination.value===pack.id;
     const count=Number(form.elements.persons.value),countValid=Number.isInteger(count)&&count>=1&&count<=100;
     const valid=dateValid&&countValid&&count<=row.seats;
@@ -69,7 +70,7 @@
     const quote=form.querySelector("[data-sharing-quote]"),fmt=n=>"₹"+n.toLocaleString("en-IN");
     quote.innerHTML=pack&&countValid?'<span class="hoe-quote-title">Booking summary</span><span>'+esc(pack.title)+"</span><span>"+esc(range||"Choose departure dates")+' · 7 Nights / 8 Days</span><span>'+esc(station+" pickup & drop · "+sharing+" sharing")+'</span><span class="hoe-quote-line"><span>Regular price / person</span><s>'+fmt(rate+3000)+'</s></span><span class="hoe-quote-line"><span>Offer price / person</span><strong>'+fmt(rate)+'</strong></span><span class="hoe-quote-line"><span>Total · '+count+' × '+fmt(rate)+'</span><strong>'+fmt(rate*count)+'</strong></span><span class="hoe-quote-save">Save '+fmt(3000*count)+' total</span><small>Final confirmation by our team. No payment now.</small>':"";
     form.dataset.enquiryContext=valid?"Promotional group tour: "+pack.title+" | Package ID: "+pack.id+" | Departure ID: "+row.id+" | Pickup & drop: "+station+" | Room sharing: "+sharing+" | Dates: "+range+" | Price per person: INR "+rate+" | Indicative total: INR "+(rate*count):"";
-    if(dateValid&&countValid&&pack.id===currentPromo?.id)window.HOESelectedTrip?.set({id:row.id,station,sharing,persons:count});
+    if(valid&&pack.id===currentPromo?.id)window.HOESelectedTrip?.set({id:row.id,station,sharing,persons:count});
   }
   function renderReviewDates(form,selectedId=""){
     const pack=reviewState.get(form)?.find(p=>p.id===form.elements.destination.value),dates=form.elements.departureId;
@@ -400,11 +401,13 @@
       status.dataset.state = "";
       status.textContent = "Saving your enquiry securely…";
       let saved = false;
+      let availabilityChecked = !personal && !isPromo;
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 10000);
       try {
         if(personal){const fresh=await fetchQuoteCatalogue();const match=fresh.find(p=>p.id===personal.pack.id)?.choices.find(d=>d.id===personal.departure.id);if(!match||match.start!==personal.departure.start||match.end!==personal.departure.end||match.seats<persons){quoteState.set(formElement,fresh);formElement.dataset.submitting="false";formElement.elements.destination.disabled=false;formElement.elements.persons.disabled=false;renderQuoteDates(formElement);button.textContent="Submit enquiry & continue to WhatsApp";status.dataset.state="error";status.textContent="Availability has changed. Please select another departure or reduce travellers.";return;}}
         if(isPromo){const fresh=await loadPromoCatalogue(reviewPack.id);const match=fresh?.choices.find(d=>d.id===selectedPromo.id);if(!match||match.start!==selectedPromo.start||match.end!==selectedPromo.end||match.seats<persons){formElement.dataset.submitting="false";formElement.elements.persons.disabled=false;formElement.elements.startCity.disabled=false;formElement.elements.sharing.disabled=false;button.textContent="Submit enquiry & continue to WhatsApp";await populatePromoPackages(formElement,selectedPromo.id,reviewPack.id);status.dataset.state="error";status.textContent="Availability has changed. Please choose a valid departure again.";return;}}
+        availabilityChecked = true;
         const response = await fetch(SUPABASE_URL + "/functions/v1/submit-website-enquiry", {
           method: "POST",
           signal: controller.signal,
@@ -421,6 +424,18 @@
         saved = false;
       } finally {
         window.clearTimeout(timeout);
+      }
+      if (!availabilityChecked) {
+        formElement.dataset.submitting="false";
+        formElement.elements.destination.disabled=false;
+        formElement.elements.persons.disabled=false;
+        if(isPromo){formElement.elements.startCity.disabled=false;formElement.elements.sharing.disabled=false;await populatePromoPackages(formElement,selectedPromo.id,reviewPack.id);}
+        else {await initPersonalQuote(formElement);}
+        button.textContent="Submit enquiry & continue to WhatsApp";
+        status.dataset.state="error";
+        status.textContent="Could not verify current seats. Check availability and select your departure again before submitting.";
+        trackEnquiry("promo_availability_check_failed",{page_path:enquiryPath});
+        return;
       }
       if (saved && !String(values.get("website") || "").trim()) trackEnquiry("generate_lead", { form_name: "website_enquiry", page_path: enquiryPath, acquisition_channel: acquisition.channel, acquisition_landing: acquisition.landing });
       else if (!saved) trackEnquiry("enquiry_whatsapp_fallback", { page_path: location.pathname });
