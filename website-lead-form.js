@@ -8,6 +8,72 @@
     "Spiti Valley", "Winter Spiti", "Kinnaur", "Spiti from Chandigarh",
     "Narkanda", "Shimla", "Manali", "Kasol", "Jibhi", "Custom Himachal trip", "Other / flexible destination"
   ];
+  const promoPackages = [
+    {id:"1d2b887f-e4dd-4216-a38f-e858e5a07201",path:"/kinnaur-spiti-group-tour-december-2026/",label:"Kinnaur & Spiti Group Tour — 19–26 Dec 2026"},
+    {id:"e24fe087-b29a-461a-868a-852c2651ed67",path:"/winter-spiti-expedition-december-2026/",label:"Winter Spiti Expedition — 26 Dec 2026–2 Jan 2027"},
+    {id:"77a1d9fc-b6a7-4cb9-a34d-566bfd710264",path:"/new-year-winter-spiti-group-tour-2026-2027/",label:"New Year Spiti Group Tour — 25 Dec 2026–1 Jan 2027"}
+  ];
+  const currentPromo=promoPackages.find(p=>p.path===location.pathname);
+  let promoCatalogue=null;
+  async function loadPromoCatalogue(){
+    const ids=promoPackages.map(p=>p.id).join(",");
+    const response=await fetch(SUPABASE_URL+"/rest/v1/site_hero_promotions?select=id,title_line1,title_emphasis,title_line2,date_label,total_seats,booked_count,is_active&id=in.("+ids+")&is_active=eq.true",{headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:"no-store"});
+    if(!response.ok)throw Error("Package availability unavailable");
+    const rows=await response.json();
+    if(!Array.isArray(rows))throw Error("Package availability unavailable");
+    return new Map(rows.map(r=>{
+      const known=Number(r.total_seats)>0&&r.booked_count!=null&&Number.isFinite(Number(r.booked_count));
+      const seats=known?Math.max(0,Number(r.total_seats)-Number(r.booked_count)):0;
+      const date=String(r.date_label||"").match(/^\s*(\d{1,2})\s+([A-Z]{3})\s+(\d{4})/i);
+      const month=date?["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"].indexOf(date[2].toUpperCase()):-1;
+      const start=date&&month>=0?date[3]+"-"+String(month+1).padStart(2,"0")+"-"+date[1].padStart(2,"0"):"";
+      const today=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+      const title=[r.title_line1,r.title_emphasis,r.title_line2].filter(Boolean).join(" ");
+      return [r.id,{label:[title,r.date_label].filter(Boolean).join(" — "),start,seats:known&&start>=today?seats:0,known}];
+    }));
+  }
+  function promoFormMarkup(){
+    return `<section class="hoe-lead-section" aria-labelledby="hoeLeadModalTitle"><div class="hoe-lead-card"><div class="hoe-lead-copy"><span class="hoe-lead-eyebrow">HIMALAYAN ODYSSEY EXPEDITION</span><h2 id="hoeLeadModalTitle">Group Tour Enquiry</h2><p>Select your promotional tour and share your contact details.</p></div><form class="hoe-lead-form" id="hoeWhatsAppLeadForm" data-promo-form="true"><div class="hoe-lead-grid">
+      <label>Guest name<input name="name" type="text" autocomplete="name" minlength="2" maxlength="100" required placeholder="Enter guest name"></label>
+      <label>WhatsApp number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit WhatsApp number"></label>
+      <label class="hoe-promo-package-field">Select promotional tour package<select name="destination" required disabled><option value="">Checking available packages…</option></select></label>
+      <label>Number of travellers<input name="persons" type="number" min="1" max="100" value="1" required></label>
+      <input type="hidden" name="service" value="Group tour">
+      </div><details class="hoe-lead-more"><summary>Optional details</summary><div class="hoe-lead-grid">
+      <label>Starting city<input name="startCity" type="text" maxlength="100" placeholder="e.g. Delhi, Mumbai"></label>
+      <label>Tour duration (days)<input name="tourDays" type="number" min="1" max="60" placeholder="If decided"></label>
+      <label>Travel date<input name="travelDate" type="date"></label>
+      </div></details><label class="hoe-lead-consent"><input name="consent" type="checkbox" required><span>I agree that Himalayan Odyssey Expedition may contact me about this travel enquiry.</span></label>
+      <label class="hoe-lead-honeypot" aria-hidden="true">Leave this field empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      <button type="submit" class="hoe-lead-submit" disabled>Submit enquiry &amp; continue to WhatsApp</button><p class="hoe-lead-status" role="status" aria-live="polite">Checking current package availability…</p></form></div></section>`;
+  }
+  function updatePromoSelection(form){
+    const option=form.elements.destination.selectedOptions[0],row=promoCatalogue?.get(option?.dataset.promoId);
+    const button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
+    const valid=!!row&&row.seats>0;
+    form.elements.persons.max=String(valid?Math.min(row.seats,100):100);
+    if(valid&&Number(form.elements.persons.value)>row.seats)form.elements.persons.value=String(row.seats);
+    button.disabled=!valid;
+    status.textContent=valid?row.seats+" seats available when checked. No payment is required to send an enquiry.":"Select an available departure to continue.";
+    form.dataset.enquiryContext=valid?"Promotional group tour: "+option.value:"";
+  }
+  async function populatePromoPackages(form){
+    const select=form.elements.destination,button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
+    select.disabled=true;button.disabled=true;status.textContent="Checking current package availability…";
+    try{
+      promoCatalogue=await loadPromoCatalogue();
+      select.replaceChildren(new Option("Select tour package",""));
+      for(const p of promoPackages){
+        const row=promoCatalogue.get(p.id),available=!!row&&row.seats>0;
+        const label=row?.label||p.label;
+        const option=new Option(label+(available?"":" — "+(row?.known?"Unavailable / fully booked":"Availability unconfirmed")),label);
+        option.dataset.promoId=p.id;option.disabled=!available;select.add(option);
+        if(available&&p.id===currentPromo.id)option.selected=true;
+      }
+      select.disabled=false;
+      updatePromoSelection(form);
+    }catch(_){status.textContent="Unable to verify package availability. Close and reopen the enquiry to retry.";select.replaceChildren(new Option("Availability unavailable",""));}
+  }
   const pageDefaults = {
     "/spiti-valley-tours/": "Spiti Valley",
     "/winter-spiti-tours/": "Winter Spiti",
@@ -35,6 +101,7 @@
     return pageDefaults[location.pathname] || "";
   }
   function formMarkup(modal = false) {
+    if(modal&&currentPromo)return promoFormMarkup();
     const selected = selectedDestination();
     return `
       <section class="hoe-lead-section" aria-labelledby="${modal ? "hoeLeadModalTitle" : "hoeLeadTitle"}">
@@ -85,6 +152,7 @@
       .hoe-lead-copy{align-self:start}.hoe-lead-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#367ba5}
       .hoe-lead-copy h2{font:500 clamp(28px,3.4vw,38px)/1.12 Georgia,serif;margin:12px 0;color:#172536}
       .hoe-lead-copy p{font-size:14px;line-height:1.7;color:#586777}
+      .hoe-promo-package-field{grid-column:1/-1}.hoe-promo-package-field select{max-width:100%}
       .hoe-lead-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
       .hoe-lead-form label{display:block;margin:0 0 12px;font-size:12px;font-weight:700;color:#344556}
       .hoe-lead-form input:not([type=checkbox]),.hoe-lead-form select{display:block;width:100%;min-height:46px;margin:6px 0 0;padding:11px 12px;border:1px solid #cfd9e1;border-radius:7px;background:#fbfcfd;color:#172536;font:14px Inter,Arial,sans-serif}
@@ -138,6 +206,7 @@
   function bind(formElement) {
     if(!formElement || formElement.dataset.bound)return;
     formElement.dataset.bound="1";
+    if(formElement.dataset.promoForm==="true")formElement.elements.destination.addEventListener("change",()=>updatePromoSelection(formElement));
     const dateInput = formElement.querySelector('[name="travelDate"]');
     dateInput.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10);
     formElement.addEventListener("submit", async event => {
@@ -149,6 +218,9 @@
       const name = String(values.get("name") || "").trim();
       const phone = String(values.get("phone") || "").replace(/\D/g,"");
       const destination = String(values.get("destination") || "").trim();
+      const isPromo=formElement.dataset.promoForm==="true";
+      const selectedPromo=isPromo?promoCatalogue?.get(formElement.elements.destination.selectedOptions[0]?.dataset.promoId):null;
+      if(isPromo&&(!selectedPromo||selectedPromo.seats<Number(values.get("persons")))){status.textContent="Please choose an available departure and valid group size.";return;}
       const persons = Number(values.get("persons"));
       const travelDate = String(values.get("travelDate") || "");
       const startCity = String(values.get("startCity") || "").trim() || "Not decided";
@@ -185,6 +257,7 @@
       const whatsappUrl = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(message);
 
       button.disabled = true;
+      formElement.dataset.submitting="true";
       button.textContent = "Submitting enquiry…";
       status.dataset.state = "";
       status.textContent = "Saving your enquiry securely…";
@@ -215,6 +288,7 @@
       status.textContent = saved ? "Enquiry saved. Opening WhatsApp to continue…" : "We could not confirm your enquiry was saved. Please retry, or contact us directly on WhatsApp.";
       button.textContent = saved ? "Enquiry submitted" : "Retry enquiry";
       if (!saved) {
+        formElement.dataset.submitting="false";
         button.disabled = false;
         let fallback=formElement.querySelector(".hoe-lead-fallback");
         if(!fallback){fallback=document.createElement("a");fallback.className="hoe-lead-fallback";fallback.textContent="Open WhatsApp without saving";fallback.dataset.hoeDirect="1";status.after(fallback);}
@@ -272,9 +346,14 @@
     addStyles();
     let dialog=document.getElementById("hoeWhatsAppLeadDialog");
     if(!dialog){dialog=document.createElement("dialog");dialog.id="hoeWhatsAppLeadDialog";dialog.className="hoe-lead-dialog";dialog.setAttribute("aria-labelledby","hoeLeadModalTitle");dialog.innerHTML='<button type="button" class="hoe-lead-close" aria-label="Close enquiry">Close</button>'+formMarkup(true);document.body.appendChild(dialog);dialog.querySelector(".hoe-lead-close").onclick=()=>dialog.close();bind(dialog.querySelector("form"));}
-    const f=dialog.querySelector("form");if(f.querySelector("button[type=submit]").disabled)return true;
+    const f=dialog.querySelector("form");if(f.dataset.promoForm==="true"&&f.dataset.submitting==="true")return true;if(f.dataset.promoForm!=="true"&&f.querySelector("button[type=submit]").disabled)return true;
     f.reset();const more=f.querySelector(".hoe-lead-more");if(more)more.open=false;f.querySelector(".hoe-lead-fallback")?.remove();f.querySelector(".hoe-lead-status").textContent="No payment is required to send an enquiry.";f.querySelector(".hoe-lead-status").dataset.state="";f.querySelector("button[type=submit]").textContent="Submit enquiry & continue to WhatsApp";
     const message=String(url.searchParams.get("text")||"");
+    if(currentPromo&&f.dataset.promoForm==="true"){
+      const guests=Number(options.persons||message.match(/(?:travellers|guests|persons):\s*(\d{1,3})/i)?.[1]||1);if(Number.isInteger(guests)&&guests>=1&&guests<=100)f.elements.persons.value=String(guests);
+      if(!dialog.open)dialog.showModal();
+      populatePromoPackages(f);trackEnquiry("promo_enquiry_open",{page_path:location.pathname,form_name:"promo_group_enquiry"});return true;
+    }
     const text=(String(options.context||"")+" "+message+" "+location.pathname).toLowerCase();
     f.dataset.enquiryContext=message.slice(0,1500);
     const d=options.destination||[...destinations].sort((a,b)=>b.length-a.length).find(x=>x!=="Other / flexible destination"&&text.includes(x.toLowerCase()))||(text.includes("spiti")?"Spiti Valley":selectedDestination());
