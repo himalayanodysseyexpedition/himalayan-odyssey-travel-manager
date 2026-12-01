@@ -62,8 +62,7 @@
     status.textContent=valid?row.seats+" seats available when checked. No payment is required to send an enquiry.":"Select an available departure to continue.";
     const sharing=form.elements.sharing.value==="Double"?"Double":"Triple",station=form.elements.startCity.value==="Delhi"?"Delhi":"Chandigarh",rate=17000+(sharing==="Double"?1000:0)+(station==="Delhi"?2000:0);
     const end=valid?row.end||isoOffset(row.start,7):"";
-    const formatDate=v=>new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(v+"T00:00:00Z"));
-    const range=valid?formatDate(row.start)+" – "+formatDate(end):"";
+    const range=valid?reviewDateLabel(row.start,end):"";
     form.elements.travelDate.value=valid?row.start:"";form.elements.tourDays.value="8";
     const quote=form.querySelector("[data-sharing-quote]"),fmt=n=>"₹"+n.toLocaleString("en-IN");
     quote.innerHTML=valid?'<span class="hoe-quote-title">Booking summary</span><span>'+esc(range)+' · 7 Nights / 8 Days</span><span>'+esc(station+" pickup & drop · "+sharing+" sharing")+'</span><span class="hoe-quote-line"><span>Regular price / person</span><s>'+fmt(rate+3000)+'</s></span><span class="hoe-quote-line"><span>Offer price / person</span><strong>'+fmt(rate)+'</strong></span><span class="hoe-quote-line"><span>Total for '+count+' traveller(s)</span><strong>'+fmt(rate*count)+'</strong></span><span class="hoe-quote-save">Save '+fmt(3000*count)+' total</span><small>Final confirmation by our team. No payment now.</small>':"";
@@ -84,7 +83,7 @@
       select.replaceChildren(new Option(pack.title,pack.title));select.disabled=false;
       for(const row of choices){
         const label=row.start&&row.end?reviewDateLabel(row.start,row.end):row.label;
-        const option=new Option(label+(row.seats>0?" — "+row.seats+" seats available":" — Unavailable / fully booked"),row.id);
+        const option=new Option(label+(row.seats>0?" · "+row.seats+(row.seats===1?" seat":" seats"):row.known===false?" · Check availability":" · Full / closed"),row.id);
         option.disabled=!(row.seats>0&&row.start);dates.add(option);
       }
       dates.disabled=!choices.some(row=>row.seats>0&&row.start);
@@ -93,8 +92,11 @@
     }catch(_){status.textContent="Unable to verify this package. Close and reopen the enquiry to retry.";select.replaceChildren(new Option("Package unavailable",""));}
   }
   function reviewDateLabel(start,end){
-    const fmt=v=>new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(v+"T00:00:00Z"));
-    return fmt(start)+" – "+fmt(end);
+    const fmt=(v,parts)=>new Intl.DateTimeFormat("en-GB",{...parts,timeZone:"UTC"}).format(new Date(v+"T00:00:00Z"));
+    const day=v=>fmt(v,{day:"numeric"}),monthDay=v=>fmt(v,{day:"numeric",month:"short"}),full=v=>fmt(v,{day:"numeric",month:"short",year:"numeric"});
+    if(start.slice(0,7)===end.slice(0,7))return day(start)+"–"+full(end);
+    if(start.slice(0,4)===end.slice(0,4))return monthDay(start)+"–"+full(end);
+    return full(start)+"–"+full(end);
   }
   const pageDefaults = {
     "/spiti-valley-tours/": "Spiti Valley",
