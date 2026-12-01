@@ -107,7 +107,9 @@ const duration=p?.duration||(promo?arr(p.facts).find(x=>/\d+\s*nights?\s*\/\s*\d
 const dates=p?.date_label||p?.departure_dates||"",destination=p?.destination||it?.destination||"Himachal Pradesh",price=p?.price_per_person??it?.price;
 const knownSeats=!!promo&&Number(p.total_seats)>0&&p.booked_count!=null&&Number.isFinite(Number(p.booked_count));
 const seats=knownSeats?Math.max(0,Number(p.total_seats)-Number(p.booked_count)):null,full=seats===0,canEnquire=!promo||(!full&&seats!==null&&(!fixedPromo||new Date().toISOString().slice(0,10)<=(document.querySelector('meta[name="hoe-promo-start"]')?.content||"")));
-const images=[...new Set([p?.cover_image,p?.image_url,it?.cover_image,...arr(p?.gallery_images),...arr(it?.gallery_images)].map(img).filter(Boolean))].slice(0,5);
+// Promotional hero uses the exact same uploaded photo_path as the homepage card.
+const promoPhoto=promo&&typeof p?.photo_path==="string"&&p.photo_path.startsWith("hero-promotions/")?img("https://ynkoiuyjevclypumnyes.supabase.co/storage/v1/object/public/marketplace-service-photos/"+p.photo_path.split("/").map(encodeURIComponent).join("/")):"";
+const images=promoPhoto?[promoPhoto]:[...new Set([p?.cover_image,p?.image_url,it?.cover_image,...arr(p?.gallery_images),...arr(it?.gallery_images)].map(img).filter(Boolean))].slice(0,5);
 if(!images.length)images.push(fallback(title+" "+destination));
 const availability=full?"Fully booked":fixedPromo&&!canEnquire&&seats!==null?"Departure closed":seats!==null?seats+" seats available":"Availability on request";
 const facts=fixedPromo?[duration||"7 Nights / 8 Days",str(dates),fixedPickup?fixedPickup+" Pickup & Drop":"", "Himachal Pradesh, India"].filter(Boolean):[duration,destination,dates,...arr(promo?p.facts:[])].filter(Boolean);
