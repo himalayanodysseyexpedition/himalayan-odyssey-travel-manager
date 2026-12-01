@@ -922,7 +922,7 @@ html body>header>#hoe-mobile-centered-header-inner>.header-menu-toggle{margin-le
       <p class="hoe-reference-destinations">Spiti <span>|</span> Kinnaur <span>|</span> Narkanda <span>|</span> More</p>
     </div>
     <nav class="hoe-reference-services" aria-label="Explore travel services">
-      <a href="#upcoming-packages"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m2 20 8-13 4 7 3-5 5 11H2Z"/><path d="m7 12 3 2 2-2"/></svg><span>Group<br>Tours</span></a>
+      <a href="#heroPromoCarousel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m2 20 8-13 4 7 3-5 5 11H2Z"/><path d="m7 12 3 2 2-2"/></svg><span>Group<br>Tours</span></a>
       <a href="#cabs"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 6 6h12l2 5 1 2v5H3v-5l1-2Zm0 0h16M3 18v2m18-2v2"/><path d="M7 15h1m8 0h1"/></svg><span>Cabs &amp;<br>Vehicles</span></a>
       <a href="#gallery"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16m18-8v8M3 16h18M3 9h5a3 3 0 0 1 3 3v4m0-5h7a3 3 0 0 1 3 3v2"/></svg><span>Hotels &amp;<br>Homestays</span></a>
     </nav>
@@ -1159,21 +1159,6 @@ html body>header>#hoe-mobile-centered-header-inner>.header-menu-toggle{margin-le
 
 
 
-
-<!-- UPCOMING PACKAGES -->
-<section class="content group-departures-section" id="upcoming-packages">
- <div class="section-inner">
-  <div class="group-departures-head">
-   <div class="section-title reveal"><small>FIND YOUR NEXT HIMALAYAN ESCAPE</small><h2>Upcoming Packages</h2></div>
-   <p class="intro reveal">Upcoming departures, clear prices and the details you need to choose your trip.</p>
-  </div>
-  <div class="group-departures-rail" id="groupDeparturesCarousel" tabindex="0" aria-label="Swipe through upcoming packages">
-   <div class="group-departures-empty">Loading upcoming packages…</div>
-  </div>
-  <div class="group-departures-controls"><span id="groupDeparturesCount" aria-live="polite">UPCOMING PACKAGES</span><button type="button" id="groupDeparturesPrev" aria-label="Previous packages">←</button><button type="button" id="groupDeparturesNext" aria-label="Next packages">→</button></div>
-  <p class="guides-swipe-hint">SWIPE TO EXPLORE <span>·</span> OR USE THE ARROWS</p>
- </div>
-</section>
 
 <!-- INTRODUCTION -->
 <section class="content" id="journey-story">
@@ -1511,7 +1496,7 @@ html body>header>#hoe-mobile-centered-header-inner>.header-menu-toggle{margin-le
 <script src="/public-media-map.js?v=1"></script>
 <script>window.hoePublicMedia=window.hoePublicMedia||function(value){return value};</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="/homepage-public-catalogue-20261129.js?v=package-routing-20261201-v7" defer></script>
+<script src="/homepage-public-catalogue-20261129.js?v=no-upcoming-section-20261201" defer></script>
 
 
 
@@ -2082,14 +2067,14 @@ html body>header>#hoe-mobile-centered-header-inner>.header-menu-toggle{margin-le
 (function(){
   const nav=document.getElementById('mobileMainNavigation');
   if(!nav) return;
-  const upcoming=nav.querySelector('a[href="#upcoming-packages"]');
+  const upcoming=nav.querySelector('a[href="#heroPromoCarousel"]');
   const itinerary=nav.querySelector('a[href="#itineraries"]');
   if(!upcoming||!itinerary) return;
-  const desktopUpcoming='#upcoming-packages';
+  const desktopUpcoming='#heroPromoCarousel';
   const desktopItinerary='#itineraries';
   const mobileQuery=window.matchMedia('(max-width: 760px)');
   function syncRoutes(){
-    upcoming.setAttribute('href',mobileQuery.matches?'/packages/#packageList':desktopUpcoming);
+    upcoming.setAttribute('href',desktopUpcoming);
     itinerary.setAttribute('href',desktopItinerary);
   }
   syncRoutes();
@@ -2598,7 +2583,7 @@ html body>header>#hoe-mobile-centered-header-inner>.header-menu-toggle{margin-le
 <script src="/homepage-promotion-carousel.js?v=7-stable20261129" defer></script>
 
 <script src="/mobile-expedition-journey.js?v=4-r20261128" defer></script>
-<script src="/mobile-scroll-indicators.js?v=4-perf20261128" data-rails="#heroPromoTrack,#groupDeparturesCarousel,.packages-carousel,#galleryList,#featuredTravelTrack,.guides-carousel,.destinations-carousel,#itineraryList" defer></script>
+<script src="/mobile-scroll-indicators.js?v=4-perf20261128" data-rails="#heroPromoTrack,.packages-carousel,#galleryList,#featuredTravelTrack,.guides-carousel,.destinations-carousel,#itineraryList" defer></script>
 
 
 
