@@ -687,3 +687,9 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 - PR #963 verified scoped live admin and enquiry assets and negative API authorization; PR #964 added known-expiry and token-refresh cleanup in the AI Control Centre with controlled-clock tests. Actual desktop owner login and real expired JWT verification remain separate. Verify current versioned live assets before claiming deployed.
 - Google search, analytics and Business Profile reads are available. Bing account requires reauthorization; do not substitute invented data. Room rates/stock require confirmed owner data. Existing scheduler is managed via official ChatGPT Scheduled Tasks; saved run history is not a direct execution API.
 - Keep backups, keys and private data outside repository/CI. Preserve current production booking and hosting settings until approved gates are met.
+
+
+## 2026-12-01 — Smart Guest Follow-up (PR #1005)
+- Calling Desk: all-month IST follow-up filters, rule-based priority scoring, suggested editable follow-up times, consent-confirmed manual WhatsApp drafts and logout cleanup in `calling-staff.html`.
+- Existing lead assignment, call history and database schema are unchanged. No API charges or automatic guest messaging introduced.
+- Inline JavaScript syntax and synthetic today/overdue/tomorrow/closed/priority/quiet-hours cases passed. Authenticated browser and production testing remain unverified; background notifications, dedicated opt-out records and conversion reporting are not implemented by this PR.
