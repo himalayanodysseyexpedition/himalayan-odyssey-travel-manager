@@ -525,6 +525,7 @@
     if (guardHomeTouch && (!enquiryClick || enquiryClick.eventPhase === 0)) return true; // handled without redirect
     addStyles();
     let dialog=document.getElementById("hoeWhatsAppLeadDialog");
+    if(dialog?.open)return true;
     if(!dialog){dialog=document.createElement("dialog");dialog.id="hoeWhatsAppLeadDialog";dialog.className="hoe-lead-dialog";dialog.setAttribute("aria-labelledby","hoeLeadModalTitle");dialog.innerHTML='<button type="button" class="hoe-lead-close" aria-label="Close enquiry">Close</button>'+formMarkup(true);document.body.appendChild(dialog);dialog.querySelector(".hoe-lead-close").onclick=()=>dialog.close();bind(dialog.querySelector("form"));}
     const f=dialog.querySelector("form");if(f.dataset.promoForm==="true"&&f.dataset.submitting==="true")return true;if(f.dataset.promoForm!=="true"&&f.querySelector("button[type=submit]").disabled)return true;
     f.reset();const more=f.querySelector(".hoe-lead-more");if(more)more.open=false;f.querySelector(".hoe-lead-fallback")?.remove();f.querySelector(".hoe-lead-status").textContent="No payment is required to send an enquiry.";f.querySelector(".hoe-lead-status").dataset.state="";f.querySelector("button[type=submit]").textContent="Submit enquiry & continue to WhatsApp";
