@@ -67,6 +67,29 @@ function setupPromoScrollSpy(){
     entries.forEach(x=>{const yes=x===entry;x.link.classList.toggle("is-active",yes);if(yes)x.link.setAttribute("aria-current","location");else x.link.removeAttribute("aria-current")});
     reveal(entry.link);
   }
+  const bookingRate=(station,sharing)=>(station==="Delhi"?19000:17000)+(sharing==="Double"?1000:0);
+  function syncTripSchema(){
+    if(!fixedPromo)return;
+    try{
+      const script=document.querySelector('script[type="application/ld+json"]');
+      const graph=JSON.parse(script.textContent),trip=graph["@graph"]?.find(n=>n["@type"]==="TouristTrip");
+      if(!trip)return;
+      const url=trip.url,agency=location.origin+"/#travelagency";
+      trip.provider={"@id":agency};
+      trip.image=images.map(v=>new URL(v,location.origin).href);
+      const stops=days.map(d=>str(d.overnight_location).trim()).filter(Boolean);
+      if(stops.length)trip.itinerary={"@type":"ItemList",name:"Published overnight stops",numberOfItems:stops.length,itemListElement:stops.map((name,i)=>({"@type":"ListItem",position:i+1,item:{"@type":"Place",name}}))};
+      delete trip.offers;
+      if(original.known&&!original.closed&&canEnquire){
+        const stations=["Chandigarh","Delhi"];
+        trip.tripOrigin=stations.map(name=>({"@type":"Place",name}));
+        trip.offers=stations.flatMap(station=>["Triple","Double"].map(sharing=>({"@type":"Offer","@id":url+"#offer-"+station.toLowerCase()+"-"+sharing.toLowerCase(),name:station+" pickup and drop – "+sharing+" sharing",price:bookingRate(station,sharing),priceCurrency:"INR",availability:"https://schema.org/InStock",url:url+"#options",seller:{"@id":agency},description:"Per person; "+dates+"; request booking confirmation."})));
+      }else if(original.known&&full&&Number(price)>0){
+        trip.offers={"@type":"Offer","@id":url+"#original-offer",price:Number(price),priceCurrency:"INR",availability:"https://schema.org/SoldOut",url:url+"#options",seller:{"@id":agency},description:"Original departure fully booked; "+dates};
+      }
+      script.textContent=JSON.stringify(graph);
+    }catch(error){/* Preserve static schema. */}
+  }
   function sync(){
     frame=0;
     const line=offset();
@@ -216,7 +239,7 @@ if(promo){
   for(const priceEl of root.querySelectorAll("aside .price,.mobile-bar .price")){const offer=document.createElement("div");offer.className="hoe-booking-offer";const context=document.createElement("div");context.className="hoe-booking-context";priceEl.after(offer,context);}
   const bookingActions=()=>root.querySelectorAll("aside a.enquiry:not([data-callback]),.mobile-bar a.enquiry");
   function sync(){
-    const sharing=form.elements.sharing.value==="Double"?"Double":"Triple",station=form.elements.station.value==="Delhi"?"Delhi":"Chandigarh",base=station==="Delhi"?19000:17000,rate=base+(sharing==="Double"?1000:0),count=Math.max(1,Number(form.elements.persons.value)||1),valid=!!selected&&selected.seats>=count&&Number.isInteger(count)&&count<=100;
+    const sharing=form.elements.sharing.value==="Double"?"Double":"Triple",station=form.elements.station.value==="Delhi"?"Delhi":"Chandigarh",base=bookingRate(station,"Triple"),rate=bookingRate(station,sharing),count=Math.max(1,Number(form.elements.persons.value)||1),valid=!!selected&&selected.seats>=count&&Number.isInteger(count)&&count<=100;
     form.elements.persons.max=String(selected?Math.max(1,selected.seats):100);
     form.querySelector("[data-sharing-rate=Triple]").textContent=money(base)+" / person";
     form.querySelector("[data-sharing-rate=Double]").textContent=money(base+1000)+" / person";
@@ -239,7 +262,7 @@ if(promo){
   function render(){
     grid.replaceChildren();
     for(const [i,item] of items.entries()){const b=document.createElement("button");b.type="button";b.className="hoe-date-tile";b.dataset.departure=item.id;b.hidden=!expanded&&i>=5;b.disabled=!item.known||item.seats<=0;b.setAttribute("aria-pressed",String(selected?.id===item.id));const label=document.createElement("strong");label.textContent=item.label;const sub=document.createElement("small");sub.textContent=!item.known?"Availability unconfirmed":item.closed?"Departure closed":item.seats===0?"Fully booked":item.seats+" seats left";b.append(label,sub);b.addEventListener("click",()=>{selected=item;form.elements.persons.value=String(Math.min(item.seats,Number(form.elements.persons.value)||1));sync()});grid.append(b);}
-    more.hidden=items.length<=5;more.textContent=expanded?"Show less":"Show more dates";more.setAttribute("aria-expanded",String(expanded));sync();
+    more.hidden=items.length<=5;more.textContent=expanded?"Show less":"Show more dates";more.setAttribute("aria-expanded",String(expanded));sync();syncTripSchema();
   }
   more.addEventListener("click",()=>{expanded=!expanded;render()});
   // Replace disabled original CTAs with a selector-driven CTA; the original remains unavailable.
