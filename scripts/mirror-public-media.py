@@ -96,3 +96,69 @@ if not mapping:
     encoding="utf-8"
 )
 print(f"Static images ready: {len(mapping)}")
+
+
+# Six approved, explicitly named public Wikimedia Commons photos. Download once,
+# normalize to a bounded WebP asset and publish only after all six validate.
+def mirror_weekly_promotions():
+    import io
+    import tempfile
+    import time
+    from PIL import Image, ImageOps
+    entries = [
+        ("winter-spiti-valley-group-tour-12-dec-2026", "Kee_monastery_Spiti_Valley_(edited).jpg"),
+        ("january-winter-spiti-expedition-2-jan-2027", "SPITI_IN_WINTER.jpg"),
+        ("spiti-snow-season-tour-9-jan-2027", "Kibber_village,_Spiti_valley,_Himachal_Pradesh.JPG"),
+        ("winter-spiti-valley-road-trip-16-jan-2027", "Chicham_Bridge_in_Spiti.jpg"),
+        ("kinnaur-spiti-winter-group-tour-23-jan-2027", "Snow_caps_at_chitkul_village.jpg"),
+        ("spiti-valley-winter-expedition-30-jan-2027", "Kinner_Kailash_Mountain_Range_(edited).jpg"),
+    ]
+    target_dir = OUT / "weekly-spiti-v11"
+    agent = "HimalayanOdysseyExpedition/1.0 (https://himalayanexpedition.co.in/; public photograph attribution)"
+    hashes = set()
+    prepared = {}
+    for slug, filename in entries:
+        key = hashlib.md5(filename.encode("utf-8")).hexdigest()
+        name = urllib.parse.quote(filename, safe="")
+        original = f"https://upload.wikimedia.org/wikipedia/commons/{key[0]}/{key[:2]}/{name}"
+        thumb = f"https://upload.wikimedia.org/wikipedia/commons/thumb/{key[0]}/{key[:2]}/{name}/1024px-{name}"
+        target = target_dir / (slug + ".webp")
+        if target.exists():
+            data = target.read_bytes()
+        else:
+            errors = []
+            for url in (thumb, original):
+                try:
+                    req = urllib.request.Request(url, headers={"User-Agent":agent})
+                    with urllib.request.urlopen(req, timeout=35) as response:
+                        if urllib.parse.urlsplit(response.geturl()).hostname != "upload.wikimedia.org" or not response.headers.get_content_type().startswith("image/"):
+                            raise ValueError("Unexpected image response")
+                        raw = response.read(24*1024*1024+1)
+                    if len(raw) > 24*1024*1024: raise ValueError("Oversize image")
+                    with Image.open(io.BytesIO(raw)) as photo:
+                        photo = ImageOps.exif_transpose(photo).convert("RGB")
+                        photo.thumbnail((1200,1200), Image.Resampling.LANCZOS)
+                        out = io.BytesIO()
+                        photo.save(out, "WEBP", quality=79, method=6)
+                        data = out.getvalue()
+                    break
+                except Exception as exc:
+                    errors.append(str(exc))
+                    time.sleep(1)
+            else:
+                raise RuntimeError(f"{slug}: unable to download verified image: {errors}")
+        with Image.open(io.BytesIO(data)) as check:
+            assert check.format == "WEBP" and min(check.size) >= 200
+            check.verify()
+        digest = hashlib.sha256(data).hexdigest()
+        assert digest not in hashes, "Duplicate image content"
+        hashes.add(digest)
+        prepared[target] = data
+        print(f"Verified {slug}: {len(data)} bytes, SHA256 {digest}")
+    assert len(prepared) == 6
+    target_dir.mkdir(exist_ok=True)
+    for target, data in prepared.items():
+        target.write_bytes(data)
+    print("All six unique optimized promotional photos verified.")
+
+mirror_weekly_promotions()
