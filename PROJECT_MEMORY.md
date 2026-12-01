@@ -710,3 +710,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 ## 2026-12-01 — Smart Travel Hub (review candidate)
 - Added public trip planner, advertised base-cost calculator, seat-aware matching, packing checklist, official IMD and district road links, and existing enquiry form links. Shared pure matching logic serves new read-only API routes and a public RLS catalogue fallback. Pickup/sharing remain quote preferences; no live weather feed or road verification claimed.
 - Seven synthetic checks passed for filters, dates, availability, cost and packing. Browser, API deployment and actual lead delivery not yet verified. No migrations, paid API, payments or customer record changes.
+
+
+## 2026-12-01 — Smart Travel Hub integrations (review candidate)
+- Live hub verified; separate API Worker still serves previous catalogue version. Existing MCP health passed 20 checks; 2 Spiti hotels lack room rates/inventory. Added cab/rental estimates, guest hotel form, optional server-side weather, official notice date reader, five MCP tools and fixture tests. No production Worker deployment, paid service, secrets, fake leads or database writes. Weather key, explicit backend release and authenticated lead delivery verification remain pending.
