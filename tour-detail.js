@@ -277,7 +277,7 @@ if(promo){
   rows.forEach((row,index)=>{
     const heading=row.querySelector("summary .day");
     if(heading){const time=document.createElement("time");time.className="hoe-itinerary-date";heading.after(time);}
-    const description=row.querySelector("p:not(.overnight)");
+    const description=row.querySelector("p:not(.overnight):not(.hoe-selected-travel-day)");
     if(description)description.textContent=description.textContent.replace(datePrefix,"");
   });
   const itineraryStyle=document.createElement("style");
