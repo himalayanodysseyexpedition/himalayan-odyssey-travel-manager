@@ -36,7 +36,7 @@
   let promoCatalogue=null;
   async function loadPromoCatalogue(){
     const ids=promoPackages.map(p=>p.id).join(",");
-    const response=await fetch(SUPABASE_URL+"/rest/v1/site_hero_promotions?select=id,title_line1,title_emphasis,title_line2,date_label,total_seats,booked_count,is_active&id=in.("+ids+")&is_active=eq.true",{headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:"no-store"});
+    const response=await fetch(SUPABASE_URL+"/rest/v1/site_hero_promotions?select=id,title_line1,title_emphasis,title_line2,date_label,price_per_person,total_seats,booked_count,is_active&id=in.("+ids+")&is_active=eq.true",{headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:"no-store"});
     if(!response.ok)throw Error("Package availability unavailable");
     const rows=await response.json();
     if(!Array.isArray(rows))throw Error("Package availability unavailable");
@@ -48,7 +48,7 @@
       const start=date&&month>=0?date[3]+"-"+String(month+1).padStart(2,"0")+"-"+date[1].padStart(2,"0"):"";
       const today=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
       const title=[r.title_line1,r.title_emphasis,r.title_line2].filter(Boolean).join(" ");
-      return [r.id,{label:[title,r.date_label].filter(Boolean).join(" — "),start,seats:known&&start>=today?seats:0,known}];
+      return [r.id,{label:[title,r.date_label].filter(Boolean).join(" — "),start,price:Number(r.price_per_person)||17000,seats:known&&start>=today?seats:0,known}];
     }));
   }
   function promoFormMarkup(){
@@ -57,7 +57,7 @@
       <label>WhatsApp number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit WhatsApp number"></label>
       <label class="hoe-promo-package-field">Select promotional tour package<select name="destination" required disabled><option value="">Checking available packages…</option></select></label>
       <label>Number of travellers<input name="persons" type="number" min="1" max="100" value="1" required></label>
-      <input type="hidden" name="service" value="Group tour">
+      <label>Room sharing<select name="sharing"><option value="Triple">Triple sharing</option><option value="Double">Double sharing</option></select></label><p class="hoe-promo-package-field" data-sharing-quote aria-live="polite"></p><input type="hidden" name="service" value="Group tour">
       </div><details class="hoe-lead-more"><summary>Optional details</summary><div class="hoe-lead-grid">
       <label>Starting city<input name="startCity" type="text" maxlength="100" placeholder="e.g. Delhi, Mumbai"></label>
       <label>Tour duration (days)<input name="tourDays" type="number" min="1" max="60" placeholder="If decided"></label>
@@ -74,7 +74,10 @@
     if(valid&&Number(form.elements.persons.value)>row.seats)form.elements.persons.value=String(row.seats);
     button.disabled=!valid;
     status.textContent=valid?row.seats+" seats available when checked. No payment is required to send an enquiry.":"Select an available departure to continue.";
-    form.dataset.enquiryContext=valid?"Promotional group tour: "+option.value:"";
+    const sharing=form.elements.sharing.value==="Double"?"Double":"Triple",rate=sharing==="Double"?18000:17000; const count=Number(form.elements.persons.value)||1;
+    if(valid)form.elements.travelDate.value=row.start; else form.elements.travelDate.value="";
+    form.querySelector("[data-sharing-quote]").textContent=valid?"₹"+rate.toLocaleString("en-IN")+" / person · ₹"+(rate*count).toLocaleString("en-IN")+" total (subject to confirmation)":"";
+    form.dataset.enquiryContext=valid?"Promotional group tour: "+option.value+" | Room sharing: "+sharing+" | Price per person: INR "+rate+" | Indicative total: INR "+(rate*count):"";
   }
   async function populatePromoPackages(form){
     const select=form.elements.destination,button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
@@ -226,7 +229,7 @@
   function bind(formElement) {
     if(!formElement || formElement.dataset.bound)return;
     formElement.dataset.bound="1";
-    if(formElement.dataset.promoForm==="true")formElement.elements.destination.addEventListener("change",()=>updatePromoSelection(formElement));
+    if(formElement.dataset.promoForm==="true"){formElement.elements.destination.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.sharing.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.persons.addEventListener("input",()=>updatePromoSelection(formElement));formElement.elements.travelDate.readOnly=true;}
     const dateInput = formElement.querySelector('[name="travelDate"]');
     dateInput.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10);
     formElement.addEventListener("submit", async event => {
@@ -242,7 +245,7 @@
       const selectedPromo=isPromo?promoCatalogue?.get(formElement.elements.destination.selectedOptions[0]?.dataset.promoId):null;
       if(isPromo&&(!selectedPromo||selectedPromo.seats<Number(values.get("persons")))){status.textContent="Please choose an available departure and valid group size.";return;}
       const persons = Number(values.get("persons"));
-      const travelDate = String(values.get("travelDate") || "");
+      const travelDate = String(isPromo?selectedPromo.start:values.get("travelDate") || "");
       const startCity = String(values.get("startCity") || "").trim() || "Not decided";
       const budget = Number(values.get("budget") || 0);
       if(!Number.isFinite(budget)||budget<0||budget>50000000)return;
@@ -376,6 +379,9 @@
     }
     if(currentPromo&&f.dataset.promoForm==="true"){
       const guests=Number(options.persons||message.match(/(?:travellers|guests|persons):\s*(\d{1,3})/i)?.[1]||1);if(Number.isInteger(guests)&&guests>=1&&guests<=100)f.elements.persons.value=String(guests);
+      f.elements.sharing.value=/Room sharing:\s*Double/i.test(message)?"Double":"Triple";
+      if(options.startCity)f.elements.startCity.value=options.startCity;
+      f.elements.tourDays.value="8";
       if(!dialog.open)dialog.showModal();
       populatePromoPackages(f);trackEnquiry("promo_enquiry_open",{page_path:location.pathname,form_name:"promo_group_enquiry"});return true;
     }
