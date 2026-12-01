@@ -53,3 +53,27 @@ test('form intent tracks once only for trip fields, without contact data or fals
 test('form intent tracking failures cannot block enquiry',async()=>{
  const h=harness({throws:true});h.change('destination');await h.submit();assert.equal(h.status.dataset.state,'success');
 });
+
+test('repeat package enquiry activation preserves edits and counts only actual opens', () => {
+ const events=[];
+ const fields={persons:{value:'1'},travelDate:{value:''}};
+ const controls={disabled:false,dataset:{},remove(){}};
+ const form={dataset:{regularForm:'true'},elements:fields,querySelector:()=>controls,
+   reset(){fields.persons.value='1';}};
+ const dialog={open:false,querySelector:()=>form,showModal(){this.open=true;}};
+ const document={readyState:'loading',addEventListener(){},
+   querySelector:selector=>selector.includes('hoe-package-id')?{content:'c4ac062f-8b1f-4aa0-97dc-483966f1c55a'}:null,
+   getElementById:id=>id==='hoeWhatsAppLeadDialog'?dialog:id==='hoe-lead-form-styles'?{}:null};
+ const window={addEventListener(){},HOEAnalytics:{track:name=>events.push(name)}};
+ const location=new URL('https://example.invalid/tour-detail.html');
+ vm.runInNewContext(source,{window,document,location,URL,URLSearchParams});
+ const open=()=>window.HOELeadCapture.open('https://wa.me/919816929669');
+ open();
+ fields.persons.value='3';
+ open();
+ assert.equal(fields.persons.value,'3');
+ assert.deepEqual(events,['package_enquiry_open']);
+ dialog.open=false;
+ open();
+ assert.deepEqual(events,['package_enquiry_open','package_enquiry_open']);
+});
