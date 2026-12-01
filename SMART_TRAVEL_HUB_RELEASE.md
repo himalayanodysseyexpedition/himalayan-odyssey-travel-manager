@@ -1,0 +1,11 @@
+# Smart Travel Hub phase 2 release gates
+
+Public HTML and static JavaScript release automatically with the existing website build; API and MCP are separate Workers. Read-only live check on 2026-12-01: the hub was accessible; new API paths returned 404; existing hotel API and MCP health responded (20 checks passed, 8 tools). No production Worker settings changed by this PR.
+
+- API Worker `himalayan-travel-api`: release the current `functions/api/v1/[[path]].js` default export and its two imported modules (`travel-hub-core.js`, `travel-hub-integrations.js`) as a bundled Worker, preserving compatibility settings and routes. Deploy only with explicit production release authorization; record previous version and test in isolation first.
+- MCP Worker `himalayan-travel-mcp`: release `cloudflare/travel-api-mcp-worker.js` after API smoke tests, preserving the existing TRAVEL_API service binding. Do not refresh plugin until the live tool list is 13 and health checks pass.
+- WeatherAPI free commercial plan supports a three-day forecast. Owner must obtain/approve a key and set `WEATHERAPI_KEY` as a Worker secret, not a GitHub file. No account or key generated in this PR. Missing key returns 503 and the UI shows the IMD source instead. Provider quotas and terms apply. Fixed approximate location points; mountain forecasts are not road advisories.
+- Official road notice lookup returns listing start/end dates and source links only, not road status conclusions or PDF contents. No route is classified as open or closed. Source markup changes or failures yield unknown notice dates.
+- Hotel results use published properties, rates and date-based inventory from the existing API. Missing room rates or stock are on request. Cab inventory is catalogue quantity, not a date-based reservation. No database changes or test customer records.
+- Verify API discovery, invalid input 400, packing, cab catalogue, hotel date filters, road notice, weather missing-key or configured response, MCP tool list and actual frontend 320/390px and desktop. Verify consent form without submitting; actual Calling Desk delivery needs an approved legitimate test enquiry (not a fake record).
+- Roll back source via scoped revert; Worker rollback to the previously recorded versions only with authorization. No DNS, domain, payment or authentication changes.
