@@ -55,6 +55,7 @@
     const pack=reviewState.get(form)?.find(p=>p.id===form.elements.destination.value),row=pack?.choices.find(d=>d.id===form.elements.departureId.value);
     const button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
     if(form.dataset.submitting==="true")return;
+    form.querySelector(".hoe-lead-fallback")?.remove();
     const dateValid=!!pack&&!!row&&row.seats>0&&!!row.start&&form.elements.destination.value===pack.id;
     const count=Number(form.elements.persons.value),countValid=Number.isInteger(count)&&count>=1&&count<=100;
     const valid=dateValid&&countValid&&count<=row.seats;
@@ -69,7 +70,7 @@
     const quote=form.querySelector("[data-sharing-quote]"),fmt=n=>"₹"+n.toLocaleString("en-IN");
     quote.innerHTML=pack&&countValid?'<span class="hoe-quote-title">Booking summary</span><span>'+esc(pack.title)+"</span><span>"+esc(range||"Choose departure dates")+' · 7 Nights / 8 Days</span><span>'+esc(station+" pickup & drop · "+sharing+" sharing")+'</span><span class="hoe-quote-line"><span>Regular price / person</span><s>'+fmt(rate+3000)+'</s></span><span class="hoe-quote-line"><span>Offer price / person</span><strong>'+fmt(rate)+'</strong></span><span class="hoe-quote-line"><span>Total · '+count+' × '+fmt(rate)+'</span><strong>'+fmt(rate*count)+'</strong></span><span class="hoe-quote-save">Save '+fmt(3000*count)+' total</span><small>Final confirmation by our team. No payment now.</small>':"";
     form.dataset.enquiryContext=valid?"Promotional group tour: "+pack.title+" | Package ID: "+pack.id+" | Departure ID: "+row.id+" | Pickup & drop: "+station+" | Room sharing: "+sharing+" | Dates: "+range+" | Price per person: INR "+rate+" | Indicative total: INR "+(rate*count):"";
-    if(dateValid&&countValid&&pack.id===currentPromo?.id)window.HOESelectedTrip?.set({id:row.id,station,sharing,persons:count});
+    if(valid&&pack.id===currentPromo?.id)window.HOESelectedTrip?.set({id:row.id,station,sharing,persons:count});
   }
   function renderReviewDates(form,selectedId=""){
     const pack=reviewState.get(form)?.find(p=>p.id===form.elements.destination.value),dates=form.elements.departureId;
@@ -329,9 +330,28 @@
   function trackEnquiry(event, parameters) {
     try { window.HOEAnalytics?.track(event, parameters); } catch (_) {}
   }
+  function enquiryAcquisition() {
+    const unknown={channel:"unknown",landing:"/"};
+    try {
+      const a=window.HOEAnalytics?.getAcquisition?.();
+      if(!a)return unknown;
+      const known=/^(google_business_profile|google_search|bing_search|instagram|facebook|chatgpt|gemini|perplexity|tripoto|whatsapp|travel_referral|pinterest|quora|paid_campaign|other_campaign|referral|unknown)$/;
+      return {channel:typeof a.channel==="string"&&known.test(a.channel)?a.channel:"unknown",
+        landing:typeof a.landing==="string"&&/^\/[a-z0-9/_.-]{0,99}$/i.test(a.landing)&&!/\d{7,}/.test(a.landing)?a.landing:"/"};
+    } catch (_) { return unknown; }
+  }
   function bind(formElement) {
     if(!formElement || formElement.dataset.bound)return;
     formElement.dataset.bound="1";
+    // Measure enquiry intent without reading, storing or transmitting contact fields.
+    let intentTracked=false;
+    formElement.addEventListener("change", event => {
+      if(intentTracked||formElement.dataset.submitting==="true"||!["destination","departureId","persons","travelDate","startCity","sharing","service"].includes(event.target?.name))return;
+      intentTracked=true;
+      const a=enquiryAcquisition();
+      const path=/^\/[a-z0-9/_.-]{0,99}$/i.test(location.pathname)&&!/\d{7,}/.test(location.pathname)?location.pathname:"/";
+      trackEnquiry("enquiry_form_start",{form_name:"website_enquiry",page_path:path,acquisition_channel:a.channel,acquisition_landing:a.landing});
+    });
     if(formElement.dataset.promoForm==="true"){formElement.elements.destination.addEventListener("change",()=>renderReviewDates(formElement));formElement.elements.departureId.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.sharing.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.startCity.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.persons.addEventListener("input",()=>updatePromoSelection(formElement));formElement.querySelectorAll("[data-person-step]").forEach(b=>b.addEventListener("click",()=>{if(formElement.dataset.submitting==="true")return;const input=formElement.elements.persons;const current=Number(input.value);input.value=String(Math.min(100,Math.max(1,(Number.isInteger(current)&&current>=1?current:1)+Number(b.dataset.personStep))));updatePromoSelection(formElement);}));formElement.elements.travelDate.readOnly=true;formElement.elements.tourDays.readOnly=true;formElement.querySelector(".hoe-quote-retry")?.addEventListener("click",()=>populatePromoPackages(formElement));if(formElement.dataset.inlineQuote==="true")populatePromoPackages(formElement,"","");}
     const isPersonal=formElement.dataset.personalPromo==="true";
     if(isPersonal){formElement.elements.destination.addEventListener("change",()=>renderQuoteDates(formElement));formElement.elements.departureId.addEventListener("change",()=>updatePersonalQuote(formElement));formElement.elements.persons.addEventListener("input",()=>updatePersonalQuote(formElement));formElement.querySelector(".hoe-quote-retry").addEventListener("click",()=>initPersonalQuote(formElement));initPersonalQuote(formElement);}
@@ -342,6 +362,7 @@
       const status = formElement.querySelector(".hoe-lead-status");
       const button = formElement.querySelector(".hoe-lead-submit");
       if (button.disabled || !formElement.reportValidity()) return;
+      formElement.querySelector(".hoe-lead-fallback")?.remove();
       const values = new FormData(formElement);
       const name = String(values.get("name") || "").trim();
       const phone = String(values.get("phone") || "").replace(/\D/g,"");
@@ -368,7 +389,7 @@
       const dropCity = isPromo?startCity:String(values.get("dropCity") || "").trim();
       const requirements = String(values.get("requirements") || "").trim();
       const context = personal?("Promotional package: "+personal.pack.title+" | Package ID: "+personal.pack.id+" | Departure ID: "+personal.departure.id+" | Dates: "+personal.departure.label):String(formElement.dataset.regularForm==="true"?"Travel package: "+destination:formElement.dataset.enquiryContext || "").slice(0,1500);
-      const acquisition = window.HOEAnalytics?.getAcquisition?.() || { channel: "unknown", landing: "/" };
+      const acquisition = enquiryAcquisition();
       const enquiryPath = /^\/[a-z0-9/_.-]{0,99}$/i.test(location.pathname) && !/\d{7,}/.test(location.pathname) ? location.pathname : "/";
       const sourceDetails = "Website lead form · Channel: " + acquisition.channel + " · Landing: " + acquisition.landing + " · Enquiry: " + enquiryPath;
       const notes = ["Home city: "+(homeCity||"Not provided"),"Starting city: "+startCity, "Tour days: "+(tourDays||"Flexible"),"Service: "+service,"Budget: "+(budget ? "INR "+budget : "Not decided"),"Drop: "+(dropCity||"Not decided"),"Requirements: "+(requirements||"Not specified"),"Enquiry page: "+enquiryPath,"Selected enquiry: "+(context||"General website enquiry")].join("\n");
@@ -400,11 +421,13 @@
       status.dataset.state = "";
       status.textContent = "Saving your enquiry securely…";
       let saved = false;
+      let availabilityChecked = !personal && !isPromo;
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 10000);
       try {
         if(personal){const fresh=await fetchQuoteCatalogue();const match=fresh.find(p=>p.id===personal.pack.id)?.choices.find(d=>d.id===personal.departure.id);if(!match||match.start!==personal.departure.start||match.end!==personal.departure.end||match.seats<persons){quoteState.set(formElement,fresh);formElement.dataset.submitting="false";formElement.elements.destination.disabled=false;formElement.elements.persons.disabled=false;renderQuoteDates(formElement);button.textContent="Submit enquiry & continue to WhatsApp";status.dataset.state="error";status.textContent="Availability has changed. Please select another departure or reduce travellers.";return;}}
         if(isPromo){const fresh=await loadPromoCatalogue(reviewPack.id);const match=fresh?.choices.find(d=>d.id===selectedPromo.id);if(!match||match.start!==selectedPromo.start||match.end!==selectedPromo.end||match.seats<persons){formElement.dataset.submitting="false";formElement.elements.persons.disabled=false;formElement.elements.startCity.disabled=false;formElement.elements.sharing.disabled=false;button.textContent="Submit enquiry & continue to WhatsApp";await populatePromoPackages(formElement,selectedPromo.id,reviewPack.id);status.dataset.state="error";status.textContent="Availability has changed. Please choose a valid departure again.";return;}}
+        availabilityChecked = true;
         const response = await fetch(SUPABASE_URL + "/functions/v1/submit-website-enquiry", {
           method: "POST",
           signal: controller.signal,
@@ -422,22 +445,38 @@
       } finally {
         window.clearTimeout(timeout);
       }
+      if (!availabilityChecked) {
+        formElement.dataset.submitting="false";
+        formElement.elements.destination.disabled=false;
+        formElement.elements.persons.disabled=false;
+        if(isPromo){formElement.elements.startCity.disabled=false;formElement.elements.sharing.disabled=false;await populatePromoPackages(formElement,selectedPromo.id,reviewPack.id);}
+        else {await initPersonalQuote(formElement);}
+        button.textContent="Submit enquiry & continue to WhatsApp";
+        status.dataset.state="error";
+        status.textContent="Could not verify current seats. Check availability and select your departure again before submitting.";
+        trackEnquiry("promo_availability_check_failed",{page_path:enquiryPath});
+        return;
+      }
       if (saved && !String(values.get("website") || "").trim()) trackEnquiry("generate_lead", { form_name: "website_enquiry", page_path: enquiryPath, acquisition_channel: acquisition.channel, acquisition_landing: acquisition.landing });
       else if (!saved) trackEnquiry("enquiry_whatsapp_fallback", { page_path: location.pathname });
       status.dataset.state = saved ? "success" : "error";
-      status.textContent = saved ? "Enquiry saved. Opening WhatsApp to continue…" : "We could not confirm your enquiry was saved. Please retry, or contact us directly on WhatsApp.";
+      status.textContent = saved ? "Enquiry saved. Continue to WhatsApp if it does not open automatically." : "We could not confirm your enquiry was saved. Please retry, or contact us directly on WhatsApp.";
       button.textContent = saved ? "Enquiry submitted" : "Retry enquiry";
       if (!saved) {
         formElement.dataset.submitting="false";
         button.disabled = false;
         if(isPersonal||isPromo){formElement.elements.destination.disabled=false;formElement.elements.departureId.disabled=false;formElement.elements.persons.disabled=false;if(isPromo){formElement.elements.startCity.disabled=false;formElement.elements.sharing.disabled=false;}}
-        let fallback=formElement.querySelector(".hoe-lead-fallback");
-        if(!fallback){fallback=document.createElement("a");fallback.className="hoe-lead-fallback";fallback.textContent="Open WhatsApp without saving";fallback.dataset.hoeDirect="1";status.after(fallback);}
-        fallback.href=whatsappUrl;
-        return;
       }
+      // A real link also works when an automatic app handoff is blocked or the visitor returns.
+      const continuation=document.createElement("a");
+      continuation.className="hoe-lead-fallback";
+      continuation.dataset.hoeDirect="1";
+      continuation.textContent=saved?"Continue to WhatsApp (enquiry saved)":"Open WhatsApp without confirmed save";
+      continuation.href=saved?whatsappUrl:"https://wa.me/"+PHONE+"?text="+encodeURIComponent(message.replace("I have submitted a trip enquiry through your website.","I would like to enquire about a trip through your website."));
+      status.after(continuation);
+      if(!saved)return;
       trackEnquiry("whatsapp_click", { form_name: "website_enquiry", page_path: enquiryPath });
-      location.href=whatsappUrl;
+      try { location.href=whatsappUrl; } catch (_) { /* The manual continuation remains available. */ }
     });
   }
   // Homepage: a swipe, cancelled touch, or synthetic click is not an enquiry.
@@ -486,6 +525,7 @@
     if (guardHomeTouch && (!enquiryClick || enquiryClick.eventPhase === 0)) return true; // handled without redirect
     addStyles();
     let dialog=document.getElementById("hoeWhatsAppLeadDialog");
+    if(dialog?.open)return true;
     if(!dialog){dialog=document.createElement("dialog");dialog.id="hoeWhatsAppLeadDialog";dialog.className="hoe-lead-dialog";dialog.setAttribute("aria-labelledby","hoeLeadModalTitle");dialog.innerHTML='<button type="button" class="hoe-lead-close" aria-label="Close enquiry">Close</button>'+formMarkup(true);document.body.appendChild(dialog);dialog.querySelector(".hoe-lead-close").onclick=()=>dialog.close();bind(dialog.querySelector("form"));}
     const f=dialog.querySelector("form");if(f.dataset.promoForm==="true"&&f.dataset.submitting==="true")return true;if(f.dataset.promoForm!=="true"&&f.querySelector("button[type=submit]").disabled)return true;
     f.reset();const more=f.querySelector(".hoe-lead-more");if(more)more.open=false;f.querySelector(".hoe-lead-fallback")?.remove();f.querySelector(".hoe-lead-status").textContent="No payment is required to send an enquiry.";f.querySelector(".hoe-lead-status").dataset.state="";f.querySelector("button[type=submit]").textContent="Submit enquiry & continue to WhatsApp";
@@ -510,6 +550,7 @@
     if(d&&destinations.includes(d))f.elements.destination.value=d;
     if(options.service==="Group tour")f.elements.service.value="Group tour";
     else if(options.service==="Private / custom tour")f.elements.service.value="Private / custom tour";
+    else if(options.service==="Cab / sightseeing")f.elements.service.value="Cab / sightseeing";
     else if(text.includes("cab")||text.includes("taxi")||text.includes("sightseeing"))f.elements.service.value="Cab / sightseeing";
     else if(text.includes("hotel")||text.includes("homestay")||text.includes("room"))f.elements.service.value="Hotel / homestay";
     else if(text.includes("private")||text.includes("custom")||options.service==="Private / custom tour")f.elements.service.value="Private / custom tour";

@@ -19,6 +19,37 @@ window.fixtureLogin=()=>{document.getElementById('auth').hidden=true;document.ge
 window.fixtureLogout=()=>{window.fixtureAuth('SIGNED_OUT',null);document.getElementById('app').hidden=true;document.getElementById('auth').hidden=false};
 """
 
+
+def verify_enquiry_reopen(browser, width, height):
+    pages = [
+        ("hoe-package-id", "c4ac062f-8b1f-4aa0-97dc-483966f1c55a", "package_enquiry_open"),
+        ("hoe-promo-id", "1d2b887f-e4dd-4216-a38f-e858e5a07201", "promo_enquiry_open"),
+    ]
+    for meta, identifier, event in pages:
+        page = browser.new_page(viewport={"width": width, "height": height})
+        page.route("**/*", lambda route: route.abort())
+        page.route("https://fixture.invalid/tour/", lambda route: route.fulfill(
+            content_type="text/html",
+            body=f'<meta name="{meta}" content="{identifier}"><body></body>'))
+        page.goto("https://fixture.invalid/tour/")
+        page.evaluate("window.events = []; window.HOEAnalytics = {track: name => events.push(name)}")
+        page.add_script_tag(path=str(ROOT / "website-lead-form.js"))
+        open_dialog = "() => window.HOELeadCapture.open('https://wa.me/919816929669')"
+        page.evaluate(open_dialog)
+        dialog = page.locator("dialog[open]")
+        expect(dialog).to_be_visible()
+        name = dialog.locator("[name=name]")
+        name.fill("Fixture")
+        page.evaluate(open_dialog)
+        expect(name).to_have_value("Fixture")
+        assert page.evaluate("events.filter(x => x.endsWith('_enquiry_open'))") == [event]
+        dialog.locator(".hoe-lead-close").click()
+        page.evaluate(open_dialog)
+        expect(dialog).to_be_visible()
+        assert page.evaluate("events.filter(x => x.endsWith('_enquiry_open'))") == [event, event]
+        page.close()
+    print(f"PASS: {width}x{height} package and promotional enquiry reopen", flush=True)
+
 def run():
     server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(ROOT)))
     threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -63,6 +94,7 @@ def run():
                 assert not errors,errors
                 print(f"PASS: {width}x{height} — actual Chromium layout, fixture summary, task link and logout cleanup",flush=True)
                 page.close()
+                verify_enquiry_reopen(browser, width, height)
             browser.close()
     finally:
         server.shutdown()

@@ -82,6 +82,19 @@ jobs:
           python3 tests/verify_booking_backup_restore.py
       - name: Test review-only booking dashboard RPC integration
         run: node --test tests/booking-dashboard-candidate.test.mjs
+      - name: Live Smart Travel Hub read-only HTTP verification
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'smart-travel-live-http-qa-')
+        run: python3 tests/verify_travel_hub_live.py
+      - name: Test phase 3 trip planning and route guide
+        run: node --test tests/travel-hub-phase3.test.mjs
+      - name: Test Smart Travel Hub integrations
+        run: node --test tests/travel-hub-integrations.test.mjs
+      - name: Install Smart Travel Hub browser QA dependency
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/smart-travel-hub-')
+        run: python3 -m pip install --disable-pip-version-check playwright==1.51.0
+      - name: Verify Smart Travel Hub on mobile and desktop with local fixtures
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/smart-travel-hub-')
+        run: python3 tests/verify_travel_hub_browser.py
       - name: Test promotional tour search pages
         run: node --test tests/promo-search-pages.test.mjs
       - name: Validate site metadata and offline shell

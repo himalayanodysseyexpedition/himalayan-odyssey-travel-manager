@@ -687,3 +687,38 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 - PR #963 verified scoped live admin and enquiry assets and negative API authorization; PR #964 added known-expiry and token-refresh cleanup in the AI Control Centre with controlled-clock tests. Actual desktop owner login and real expired JWT verification remain separate. Verify current versioned live assets before claiming deployed.
 - Google search, analytics and Business Profile reads are available. Bing account requires reauthorization; do not substitute invented data. Room rates/stock require confirmed owner data. Existing scheduler is managed via official ChatGPT Scheduled Tasks; saved run history is not a direct execution API.
 - Keep backups, keys and private data outside repository/CI. Preserve current production booking and hosting settings until approved gates are met.
+
+
+## 2026-12-01 — Smart Guest Follow-up (PR #1005)
+- Calling Desk: all-month IST follow-up filters, rule-based priority scoring, suggested editable follow-up times, consent-confirmed manual WhatsApp drafts and logout cleanup in `calling-staff.html`.
+- Existing lead assignment, call history and database schema are unchanged. No API charges or automatic guest messaging introduced.
+- Inline JavaScript syntax and synthetic today/overdue/tomorrow/closed/priority/quiet-hours cases passed. Authenticated browser and production testing remain unverified; background notifications, dedicated opt-out records and conversion reporting are not implemented by this PR.
+
+
+## 2026-12-01 — Follow-up reminders and staff activity reporting
+- Added session-scoped due reminders, 24-hour escalation count, optional device notifications while Calling Desk runs, and monthly staff activity/first recorded Booked outcome indicators in `calling-staff.html`.
+- Uses existing authorized lead and call-log data; no schema, customer records, hosting, payment flows or existing background push configuration changed. Booked outcome indicator is not actual paid-booking conversion attribution; history excludes archived and inaccessible leads.
+- Inline JavaScript syntax and synthetic due/closed/deduplication, staff isolation, first-Booked attribution and report-rate tests passed. Authenticated browser tests and closed-app scheduled push remain pending.
+
+
+## 2026-12-01 — Scheduled closed-app follow-up notifications (review candidate)
+- Inspected live Supabase schema, active calling-desk-push Edge Function and pg_cron/pg_net infrastructure using read-only metadata queries. Added manual review SQL, reviewed Edge source copy and activation/rollback runbook. No changes to production schema, jobs or Edge Functions.
+- Read-only PostgreSQL synthetic eligibility test passed (owner and admin scope, latest non-dial outcome, archive/closed/future exclusion, device validity and per-device deduplication). EXPLAIN against existing production schema passed without reading customer data or executing the dispatch query. Full migration, delivery and device tests remain pending. No development branch exists; paid branch creation was not initiated.
+- Activation requires verified private backup/isolated restore, explicit production approval and dedicated test-device verification. Do not activate on merge. Existing device permission and plan quotas apply.
+
+
+## 2026-12-01 — Smart Travel Hub (review candidate)
+- Added public trip planner, advertised base-cost calculator, seat-aware matching, packing checklist, official IMD and district road links, and existing enquiry form links. Shared pure matching logic serves new read-only API routes and a public RLS catalogue fallback. Pickup/sharing remain quote preferences; no live weather feed or road verification claimed.
+- Seven synthetic checks passed for filters, dates, availability, cost and packing. Browser, API deployment and actual lead delivery not yet verified. No migrations, paid API, payments or customer record changes.
+
+
+## 2026-12-01 — Smart Travel Hub integrations (review candidate)
+- Live hub verified; separate API Worker still serves previous catalogue version. Existing MCP health passed 20 checks; 2 Spiti hotels lack room rates/inventory. Added cab/rental estimates, guest hotel form, optional server-side weather, official notice date reader, five MCP tools and fixture tests. No production Worker deployment, paid service, secrets, fake leads or database writes. Weather key, explicit backend release and authenticated lead delivery verification remain pending.
+
+
+## 2026-12-01 — Smart Travel Hub phase 3 candidate
+- Read-only production inventory audit: no active room categories or future hotel/cab stock. Cab daily table is admin-only and bookings are owner-only. No schema changes or invented inventory. Added sample itinerary/route/altitude guide and manual booking support, conditional MET adapter, API and unit tests. Six synthetic assertions passed before commit. Real road date extraction, CRM delivery, public cab date availability and private booking tracker remain blocked; separate API Worker release and forecast provider verification required.
+
+
+## 2026-12-02 — Compact Smart Travel Hub UI candidate
+- Scoped purple/black/white stylesheet, compact responsive forms and panels, jump navigation, three forecast cards with local SVG icons and source attribution; neutral icon for no-snow model signal (not sunny). Preserved all existing API and consent/quote behaviour. Browser fixture coverage extended to compact layout, truthful weather rendering, fallback and itinerary/route. CI and live release checks pending at entry. No changes to unrelated pages, databases, Worker settings, or payment flows.
