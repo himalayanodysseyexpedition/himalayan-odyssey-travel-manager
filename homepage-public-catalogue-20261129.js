@@ -190,7 +190,7 @@ async function loadPackages() {
 
             <div class="package-card-actions">
               <a class="btn package-enquire-link" href="/?package=${encodeURIComponent(p.id)}">Enquire About This Package</a>
-              <a class="btn package-itinerary-link" aria-haspopup="dialog" href="${safe(p.linkedItineraryPage || "/itinerary.html")}">View Itinerary</a>
+              <a class="btn package-itinerary-link" href="${safe(({"51870eb4-dfb5-442a-8cff-f99126ef77f6":"/shimla-kinnaur-valley-5-day-tour/","e6989e7c-1bc6-464d-89a0-fc7ac97aa0f8":"/shimla-narkanda-jibhi-5-day-tour/","5aa6f2a4-96fa-4299-8238-7b41d420823b":"/spiti-kinnaur-valley-7-day-tour/","c4ac062f-8b1f-4aa0-97dc-483966f1c55a":"/winter-spiti-valley-8-day-tour/"})[p.id] || ("/tour-detail.html?package="+encodeURIComponent(p.id)))}">View Tour Details</a>
             </div>
 
           </div>
