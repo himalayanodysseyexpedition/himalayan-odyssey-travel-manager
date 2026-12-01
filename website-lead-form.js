@@ -14,7 +14,8 @@
     {id:"77a1d9fc-b6a7-4cb9-a34d-566bfd710264",path:"/new-year-winter-spiti-group-tour-2026-2027/",label:"New Year Spiti Group Tour — 25 Dec 2026–1 Jan 2027"}
   ];
 
-  const currentPromo=promoPackages.find(p=>p.path===location.pathname);
+  const pagePromoId=document.querySelector('meta[name="hoe-promo-id"]')?.content||new URLSearchParams(location.search).get("promo");
+  const currentPromo=promoPackages.find(p=>p.path===location.pathname)||(pagePromoId?{id:pagePromoId,path:location.pathname,label:document.querySelector("h1")?.textContent||"Group tour"}:null);
   const regularPackages=[
     {id:"51870eb4-dfb5-442a-8cff-f99126ef77f6",label:"Shimla & Kinnaur Valley"},
     {id:"e6989e7c-1bc6-464d-89a0-fc7ac97aa0f8",label:"Shimla, Narkanda & Jibhi"},
@@ -33,80 +34,67 @@
       <label class="hoe-lead-consent"><input name="consent" type="checkbox" required><span>I agree that Himalayan Odyssey Expedition may contact me about this travel enquiry.</span></label><label class="hoe-lead-honeypot" aria-hidden="true">Leave this field empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
       <button type="submit" class="hoe-lead-submit">Submit enquiry &amp; continue to WhatsApp</button><p class="hoe-lead-status" role="status" aria-live="polite">No payment is required to send an enquiry.</p></form></div></section>`;
   }
-  let promoCatalogue=null;
+  const reviewState=new WeakMap();
   async function loadPromoCatalogue(){
-    const ids=promoPackages.map(p=>p.id).join(",");
-    const response=await fetch(SUPABASE_URL+"/rest/v1/site_hero_promotions?select=id,title_line1,title_emphasis,title_line2,date_label,price_per_person,total_seats,booked_count,is_active&id=in.("+ids+")&is_active=eq.true",{headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:"no-store"});
-    if(!response.ok)throw Error("Package availability unavailable");
-    const rows=await response.json();
-    if(!Array.isArray(rows))throw Error("Package availability unavailable");
-    const catalogue=new Map(rows.map(r=>{
-      const known=Number(r.total_seats)>0&&r.booked_count!=null&&Number.isFinite(Number(r.booked_count));
-      const seats=known?Math.max(0,Number(r.total_seats)-Number(r.booked_count)):0;
-      const date=String(r.date_label||"").match(/^\s*(\d{1,2})\s+([A-Z]{3})\s+(\d{4})/i);
-      const month=date?["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"].indexOf(date[2].toUpperCase()):-1;
-      const start=date&&month>=0?date[3]+"-"+String(month+1).padStart(2,"0")+"-"+date[1].padStart(2,"0"):"";
-      const today=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
-      const title=[r.title_line1,r.title_emphasis,r.title_line2].filter(Boolean).join(" ");
-      return [r.id,{label:[title,r.date_label].filter(Boolean).join(" — "),start,price:Number(r.price_per_person)||17000,seats:known&&start>=today?seats:0,known}];
-    }));
-    const departures=await fetch(SUPABASE_URL+"/rest/v1/group_departures?select=id,title,start_date,end_date,max_travellers,joined_count,status&title=eq."+encodeURIComponent("Spiti Valley Group Tour – 7N/8D")+"&status=in.(published,full)&order=start_date",{headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:"no-store"});
-    if(departures.ok){for(const r of await departures.json()){const known=Number(r.max_travellers)>0&&r.joined_count!=null;const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());catalogue.set(r.id,{label:r.title+" — "+r.start_date+" to "+r.end_date,start:r.start_date,seats:known&&r.status==="published"&&r.start_date>=today?Math.max(0,r.max_travellers-r.joined_count):0,known,recurring:true});}}
-    return catalogue;
+    const catalogue=await fetchQuoteCatalogue();
+    return catalogue.find(p=>p.id===currentPromo?.id)||null;
   }
   function promoFormMarkup(){
     return `<section class="hoe-lead-section" aria-labelledby="hoeLeadModalTitle"><div class="hoe-lead-card"><div class="hoe-lead-copy"><span class="hoe-lead-eyebrow">HIMALAYAN ODYSSEY EXPEDITION</span><h2 id="hoeLeadModalTitle">Review Your Trip</h2><p>Choose your departure and sharing, then request booking confirmation. No payment is collected here.</p></div><form class="hoe-lead-form" id="hoeWhatsAppLeadForm" data-promo-form="true"><div class="hoe-lead-grid">
       <label>Guest name<input name="name" type="text" autocomplete="name" minlength="2" maxlength="100" required placeholder="Enter guest name"></label>
       <label>WhatsApp number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit WhatsApp number"></label>
-      <label class="hoe-promo-package-field">Select promotional tour package<select name="destination" required disabled><option value="">Checking available packages…</option></select></label>
+      <label class="hoe-promo-package-field">Select tour package<select name="destination" required disabled><option value="">Checking package…</option></select></label>
+      <label class="hoe-promo-package-field">Departure dates<select name="departureId" required disabled><option value="">Select departure dates</option></select></label>
       <label>Number of travellers<input name="persons" type="number" min="1" max="100" value="1" required></label>
       <label>Pickup &amp; drop station<select name="startCity" required><option value="Chandigarh">Chandigarh</option><option value="Delhi">Delhi</option></select></label><label>Room sharing<select name="sharing"><option value="Triple">Triple sharing</option><option value="Double">Double sharing</option></select></label><div class="hoe-promo-package-field hoe-checkout-quote" data-sharing-quote aria-live="polite"></div><input type="hidden" name="service" value="Group tour">
-      </div><details class="hoe-lead-more"><summary>Optional details</summary><div class="hoe-lead-grid">
-      <label>Tour duration (days)<input name="tourDays" type="number" min="1" max="60" placeholder="If decided"></label>
-      <label>Travel date<input name="travelDate" type="date"></label>
-      </div></details><label class="hoe-lead-consent"><input name="consent" type="checkbox" required><span>I agree that Himalayan Odyssey Expedition may contact me about this travel enquiry.</span></label>
+      </div><input type="hidden" name="tourDays" value="8"><input type="hidden" name="travelDate"><label class="hoe-lead-consent"><input name="consent" type="checkbox" required><span>I agree that Himalayan Odyssey Expedition may contact me about this travel enquiry.</span></label>
       <label class="hoe-lead-honeypot" aria-hidden="true">Leave this field empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
       <button type="submit" class="hoe-lead-submit" disabled>Submit enquiry &amp; continue to WhatsApp</button><p class="hoe-lead-status" role="status" aria-live="polite">Checking current package availability…</p></form></div></section>`;
   }
   function updatePromoSelection(form){
-    const option=form.elements.destination.selectedOptions[0],row=promoCatalogue?.get(option?.dataset.promoId);
+    const pack=reviewState.get(form),row=pack?.choices.find(d=>d.id===form.elements.departureId.value);
     const button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
-    const valid=!!row&&row.seats>0&&!!row.start;
+    const valid=!!pack&&!!row&&row.seats>0&&!!row.start&&form.elements.destination.value===pack.title;
     form.elements.persons.max=String(valid?Math.min(row.seats,100):100);
     const count=Math.max(1,Math.min(valid?row.seats:100,100,Math.floor(Number(form.elements.persons.value))||1));
     if(form.elements.persons.value!==String(count))form.elements.persons.value=String(count);
     button.disabled=!valid;
     status.textContent=valid?row.seats+" seats available when checked. No payment is required to send an enquiry.":"Select an available departure to continue.";
     const sharing=form.elements.sharing.value==="Double"?"Double":"Triple",station=form.elements.startCity.value==="Delhi"?"Delhi":"Chandigarh",rate=17000+(sharing==="Double"?1000:0)+(station==="Delhi"?2000:0);
-    const end=valid?new Date(Date.parse(row.start+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):"";
+    const end=valid?row.end||isoOffset(row.start,7):"";
     const formatDate=v=>new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(v+"T00:00:00Z"));
     const range=valid?formatDate(row.start)+" – "+formatDate(end):"";
     form.elements.travelDate.value=valid?row.start:"";form.elements.tourDays.value="8";
     const quote=form.querySelector("[data-sharing-quote]"),fmt=n=>"₹"+n.toLocaleString("en-IN");
     quote.innerHTML=valid?'<span class="hoe-quote-title">Booking summary</span><span>'+esc(range)+' · 7 Nights / 8 Days</span><span>'+esc(station+" pickup & drop · "+sharing+" sharing")+'</span><span class="hoe-quote-line"><span>Regular price / person</span><s>'+fmt(rate+3000)+'</s></span><span class="hoe-quote-line"><span>Offer price / person</span><strong>'+fmt(rate)+'</strong></span><span class="hoe-quote-line"><span>Total for '+count+' traveller(s)</span><strong>'+fmt(rate*count)+'</strong></span><span class="hoe-quote-save">Save '+fmt(3000*count)+' total</span><small>Final confirmation by our team. No payment now.</small>':"";
-    form.dataset.enquiryContext=valid?"Promotional group tour: "+option.value+" | Departure ID: "+option.dataset.promoId+" | Pickup & drop: "+station+" | Room sharing: "+sharing+" | Dates: "+range+" | Price per person: INR "+rate+" | Indicative total: INR "+(rate*count):"";
-    if(valid)window.HOESelectedTrip?.set({id:option.dataset.promoId,station,sharing,persons:count});
+    form.dataset.enquiryContext=valid?"Promotional group tour: "+pack.title+" | Package ID: "+pack.id+" | Departure ID: "+row.id+" | Pickup & drop: "+station+" | Room sharing: "+sharing+" | Dates: "+range+" | Price per person: INR "+rate+" | Indicative total: INR "+(rate*count):"";
+    if(valid)window.HOESelectedTrip?.set({id:row.id,station,sharing,persons:count});
   }
   async function populatePromoPackages(form,selectedId){
-    const select=form.elements.destination,button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
-    select.disabled=true;button.disabled=true;status.textContent="Checking current package availability…";
+    const select=form.elements.destination,dates=form.elements.departureId,button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
+    select.disabled=true;dates.disabled=true;button.disabled=true;status.textContent="Checking current package availability…";
+    select.replaceChildren(new Option("Checking package…",""));dates.replaceChildren(new Option("Select departure dates",""));
+    reviewState.delete(form);
     try{
-      promoCatalogue=await loadPromoCatalogue();
-      select.replaceChildren(new Option("Select tour package",""));
+      const pack=await loadPromoCatalogue();
+      if(!pack)throw Error("Package not published");
       const eligible=window.HOESelectedTrip?.get().eligibleIds;
-      for(const p of promoPackages){
-        if(eligible&&!eligible.includes(p.id))continue;
-        const row=promoCatalogue.get(p.id),available=!!row&&row.seats>0;
-        const label=row?.label||p.label;
-        const option=new Option(label+(available?"":" — "+(row?.known?"Unavailable / fully booked":"Availability unconfirmed")),label);
-        option.dataset.promoId=p.id;option.disabled=!available;select.add(option);
-        if(available&&p.id===currentPromo.id)option.selected=true;
+      const choices=pack.choices.filter(row=>!eligible||eligible.includes(row.id));
+      reviewState.set(form,{...pack,choices});
+      select.replaceChildren(new Option(pack.title,pack.title));select.disabled=false;
+      for(const row of choices){
+        const label=row.start&&row.end?reviewDateLabel(row.start,row.end):row.label;
+        const option=new Option(label+(row.seats>0?" — "+row.seats+" seats available":" — Unavailable / fully booked"),row.id);
+        option.disabled=!(row.seats>0&&row.start);dates.add(option);
       }
-      for(const [id,row] of promoCatalogue){if(!row.recurring||(eligible&&!eligible.includes(id)))continue;const option=new Option(row.label+(row.seats>0?"":" — Fully booked / unavailable"),row.label);option.dataset.promoId=id;option.disabled=row.seats<=0;select.add(option);}
-      if(selectedId){const selected=[...select.options].find(o=>o.dataset.promoId===selectedId&&!o.disabled);if(selected)selected.selected=true;else select.value="";}
-      select.disabled=false;
+      dates.disabled=!choices.some(row=>row.seats>0&&row.start);
+      if(selectedId&&choices.some(row=>row.id===selectedId&&row.seats>0&&row.start))dates.value=selectedId;
       updatePromoSelection(form);
-    }catch(_){status.textContent="Unable to verify package availability. Close and reopen the enquiry to retry.";select.replaceChildren(new Option("Availability unavailable",""));}
+    }catch(_){status.textContent="Unable to verify this package. Close and reopen the enquiry to retry.";select.replaceChildren(new Option("Package unavailable",""));}
+  }
+  function reviewDateLabel(start,end){
+    const fmt=v=>new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(v+"T00:00:00Z"));
+    return fmt(start)+" – "+fmt(end);
   }
   const pageDefaults = {
     "/spiti-valley-tours/": "Spiti Valley",
@@ -333,7 +321,7 @@
   function bind(formElement) {
     if(!formElement || formElement.dataset.bound)return;
     formElement.dataset.bound="1";
-    if(formElement.dataset.promoForm==="true"){formElement.elements.destination.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.sharing.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.startCity.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.persons.addEventListener("input",()=>updatePromoSelection(formElement));formElement.elements.travelDate.readOnly=true;formElement.elements.tourDays.readOnly=true;}
+    if(formElement.dataset.promoForm==="true"){formElement.elements.destination.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.departureId.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.sharing.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.startCity.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.persons.addEventListener("input",()=>updatePromoSelection(formElement));formElement.elements.travelDate.readOnly=true;formElement.elements.tourDays.readOnly=true;}
     const isPersonal=formElement.dataset.personalPromo==="true";
     if(isPersonal){formElement.elements.destination.addEventListener("change",()=>renderQuoteDates(formElement));formElement.elements.departureId.addEventListener("change",()=>updatePersonalQuote(formElement));formElement.elements.persons.addEventListener("input",()=>updatePersonalQuote(formElement));formElement.querySelector(".hoe-quote-retry").addEventListener("click",()=>initPersonalQuote(formElement));initPersonalQuote(formElement);}
     const dateInput = formElement.querySelector('[name="travelDate"]');
@@ -354,8 +342,10 @@
         personal={pack,departure};destination=pack.title;
       }
       const isPromo=formElement.dataset.promoForm==="true";
-      const selectedPromo=isPromo?promoCatalogue?.get(formElement.elements.destination.selectedOptions[0]?.dataset.promoId):null;
-      if(isPromo&&(!selectedPromo||selectedPromo.seats<Number(values.get("persons")))){status.textContent="Please choose an available departure and valid group size.";return;}
+      const reviewPack=isPromo?reviewState.get(formElement):null;
+      const selectedPromo=reviewPack?.choices.find(d=>d.id===formElement.elements.departureId.value)||null;
+      if(isPromo&&reviewPack)destination=reviewPack.title;
+      if(isPromo&&(!selectedPromo||!selectedPromo.start||!Number.isInteger(Number(values.get("persons")))||Number(values.get("persons"))<1||selectedPromo.seats<Number(values.get("persons")))){status.textContent="Please choose an available departure and valid group size.";return;}
       const persons = Number(values.get("persons"));
       const travelDate = String(personal?personal.departure.start:isPromo?selectedPromo.start:values.get("travelDate") || "");
       const startCity = String(values.get("startCity") || "").trim() || "Not decided";
@@ -378,7 +368,7 @@
         "WhatsApp: +91 " + phone,
         "Destination / package: " + destination,
         "Travel date: " + (travelDate || "Flexible"),
-        ...(personal?[ "Departure dates: "+personal.departure.label ]:[]),
+        ...(personal?[ "Departure dates: "+personal.departure.label ]:isPromo&&selectedPromo?[ "Departure dates: "+reviewDateLabel(selectedPromo.start,selectedPromo.end||isoOffset(selectedPromo.start,7)) ]:[]),
         "Travellers: " + persons,
         "Home city: " + (homeCity || "Not provided"),
         "Starting city: " + startCity,
@@ -403,6 +393,7 @@
       const timeout = window.setTimeout(() => controller.abort(), 10000);
       try {
         if(personal){const fresh=await fetchQuoteCatalogue();const match=fresh.find(p=>p.id===personal.pack.id)?.choices.find(d=>d.id===personal.departure.id);if(!match||match.start!==personal.departure.start||match.end!==personal.departure.end||match.seats<persons){quoteState.set(formElement,fresh);formElement.dataset.submitting="false";formElement.elements.destination.disabled=false;formElement.elements.persons.disabled=false;renderQuoteDates(formElement);button.textContent="Submit enquiry & continue to WhatsApp";status.dataset.state="error";status.textContent="Availability has changed. Please select another departure or reduce travellers.";return;}}
+        if(isPromo){const fresh=await loadPromoCatalogue();const match=fresh?.choices.find(d=>d.id===selectedPromo.id);if(!match||match.start!==selectedPromo.start||match.end!==selectedPromo.end||match.seats<persons){formElement.dataset.submitting="false";button.textContent="Submit enquiry & continue to WhatsApp";await populatePromoPackages(formElement,selectedPromo.id);status.dataset.state="error";status.textContent="Availability has changed. Please choose a valid departure again.";return;}}
         const response = await fetch(SUPABASE_URL + "/functions/v1/submit-website-enquiry", {
           method: "POST",
           signal: controller.signal,
