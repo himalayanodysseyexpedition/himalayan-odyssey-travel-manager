@@ -251,6 +251,7 @@ if(promo){
   }
   const summaryStyle=document.createElement("style");
   summaryStyle.textContent="#tour .hoe-selected-trip-sticky{position:sticky;top:var(--header-height,0px);z-index:8;background:#000;color:#fff;border-bottom:1px solid #8b5cf6}#tour .hoe-selected-trip-sticky .tabs{position:static!important;top:auto!important;margin:0!important;z-index:auto!important}#tour .hoe-selected-trip-summary{display:flex;flex-wrap:wrap;gap:4px 9px;padding:7px 9px;background:#170d29;border-bottom:1px solid #563883;font:700 11px/1.35 Inter,Arial,sans-serif;color:#fff}#tour .hoe-selected-trip-summary strong{color:#d7baff!important}#tour .hoe-selected-trip-summary span{color:#fff!important}#tour .hoe-selected-trip-summary:empty{display:none}#tour .content>section[id]{scroll-margin-top:calc(var(--header-height,0px) + 115px)}";
+  summaryStyle.textContent+="#tour h1.hoe-promo-compact-title{margin:12px 0 8px!important;font-size:clamp(23px,6vw,34px)!important;line-height:1.18!important;overflow-wrap:anywhere}#tour .facts.hoe-promo-compact-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;margin:8px 0 12px!important}#tour .facts.hoe-promo-compact-facts>span{display:flex!important;align-items:center!important;justify-content:center!important;min-height:0!important;padding:6px 7px!important;font-size:12px!important;line-height:1.3!important;border-radius:6px!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;background:#170d29!important;color:#fff!important;border-color:#7545c6!important}#tour .facts.hoe-promo-compact-facts>[data-trip-fact=dates]{grid-column:1/-1!important}#tour .facts.hoe-promo-compact-facts>[data-trip-fact=price]{font-weight:850!important;color:#e2cfff!important}#tour .facts.hoe-promo-compact-facts>[data-trip-fact=seats]{background:#5b21b6!important;color:#fff!important}#tour #options .hoe-book-summary{gap:6px!important;padding:11px!important}#tour #options .hoe-book-summary p{margin:0!important}#tour .hoe-selected-trip-summary{font-size:11px!important;padding:5px 7px!important;gap:3px 7px!important}";
   document.head.append(summaryStyle);
   // Date arithmetic is UTC based to avoid local timezone and month/year rollover errors.
   const isoDay=(start,index)=>{
@@ -281,29 +282,20 @@ if(promo){
     if(description)description.textContent=description.textContent.replace(datePrefix,"");
   });
   const itineraryStyle=document.createElement("style");
-  itineraryStyle.textContent="#tour .hoe-selected-itinerary-context{padding:10px;border:1px solid #8b5cf6;border-radius:8px;background:#170d29;color:#fff!important;font-weight:700;font-size:13px}#tour #itinerary .hoe-itinerary-date{display:inline-block;margin:3px 8px 3px 0;color:#d7baff!important;font-size:12px;font-weight:750}#tour .hoe-extra-services{display:grid;gap:7px}#tour .hoe-extra-services label{display:flex;align-items:center;gap:8px;color:#fff!important;font-size:13px}#tour .hoe-extra-services input{width:auto!important;accent-color:#8b5cf6}";
+  itineraryStyle.textContent="#tour .hoe-selected-itinerary-context{padding:10px;border:1px solid #8b5cf6;border-radius:8px;background:#170d29;color:#fff!important;font-weight:700;font-size:13px}#tour #itinerary .hoe-itinerary-date{display:inline-block;margin:3px 8px 3px 0;color:#d7baff!important;font-size:12px;font-weight:750}";
   document.head.append(itineraryStyle);
-  const extraOptions=["Additional sightseeing","Accommodation upgrade","Additional meals"];
-  const extras=document.createElement("div");extras.className="hoe-extra-services";
-  const extraTitle=document.createElement("h3");extraTitle.textContent="Optional service requests";extras.append(extraTitle);
-  for(const name of extraOptions){const label=document.createElement("label"),input=document.createElement("input");input.type="checkbox";input.name="extraService";input.value=name;label.append(input,document.createTextNode(name+" — quote on request"));extras.append(label);}
-  const extraNote=document.createElement("p");extraNote.textContent="Optional requests are not included in the package total until our team confirms the price.";extras.append(extraNote);
-  form.querySelector(".hoe-book-summary")?.before(extras);
-  const extraSummary=document.createElement("p");extraSummary.id="hoe-selected-extras";extraSummary.setAttribute("aria-live","polite");form.querySelector("#hoe-summary-context")?.after(extraSummary);
-  const getExtras=()=>[...extras.querySelectorAll("input:checked")].map(x=>x.value);
   function updateItinerary(station,sharing,rate,count){
     const start=selected?.start||"";
-    itineraryHead.textContent=(start?selectedDateLabel(start):"Select a departure to see day-wise dates")+" · "+station+" pickup & drop · "+sharing+" sharing · "+count+" traveller(s)"+(selected&&!selected.original?" · Reference route; seasonal sightseeing subject to confirmation.":"")+(getExtras().length?" · Requests: "+getExtras().join(", "):"");
+    itineraryHead.textContent=(start?selectedDateLabel(start):"Select a departure to see day-wise dates")+" · "+station+" pickup & drop · "+sharing+" sharing · "+count+" traveller(s)"+(selected&&!selected.original?" · Reference route; seasonal sightseeing subject to confirmation.":"");
     rows.forEach((row,index)=>{const time=row.querySelector(".hoe-itinerary-date"),date=isoDay(start,index);if(time){time.textContent=date?dateText(date):"";if(date)time.dateTime=date;else time.removeAttribute("datetime");}const note=travelDayNotes.get(index);if(note)note.textContent=(index===0?"Selected pickup: ":"Selected drop: ")+station+". Exact meeting point and transfer timing will be confirmed with your quotation.";});
     const trip=root.querySelector("#trip");if(trip){
       const fields={"Departure:":start?selectedDateLabel(start):"Choose a departure","Starting price:":money(rate)+" per person","Availability:":selected?selected.seats+" seats left":"Select an available departure"};
       for(const p of trip.querySelectorAll(":scope > p")){const strong=p.querySelector("strong");if(strong&&Object.hasOwn(fields,strong.textContent)){p.replaceChildren(strong,document.createTextNode(" "+fields[strong.textContent]));}}
     }
-    extraSummary.textContent=getExtras().length?"Optional requests: "+getExtras().join(", ")+" (not priced in total)":"No optional services requested.";
   }
   // The review dialog and this page share one selection. No new inventory is created.
   window.HOESelectedTrip={
-    get:()=>({id:selected?.id||"",station:form.elements.station.value,sharing:form.elements.sharing.value,persons:Number(form.elements.persons.value)||1,extras:getExtras(),eligibleIds:items.map(x=>x.id)}),
+    get:()=>({id:selected?.id||"",station:form.elements.station.value,sharing:form.elements.sharing.value,persons:Number(form.elements.persons.value)||1,eligibleIds:items.map(x=>x.id)}),
     set:next=>{
       const match=items.find(x=>x.id===next.id&&x.known&&!x.closed&&x.seats>0);
       if(!match)return false;
@@ -311,7 +303,6 @@ if(promo){
       form.elements.station.value=next.station==="Delhi"?"Delhi":"Chandigarh";
       form.elements.sharing.value=next.sharing==="Double"?"Double":"Triple";
       form.elements.persons.value=String(next.persons||1);
-      for(const input of extras.querySelectorAll("input"))input.checked=Array.isArray(next.extras)&&next.extras.includes(input.value);
       if(items.indexOf(match)>=5)expanded=true;
       render();return true;
     }
@@ -319,10 +310,16 @@ if(promo){
   const showSelection=(station,sharing,rate,count,status)=>{
     const label=selected?.start?selectedDateLabel(selected.start):"Choose a departure";
     updateItinerary(station,sharing,rate,count);
-    const values=["7 Nights / 8 Days",label,station+" Pickup & Drop",sharing+" sharing","Himachal Pradesh, India",money(rate)+" / person",count+" traveller"+(count===1?"":"s"),status];
-    if(heroFacts)heroFacts.replaceChildren(...values.map((v,i)=>{const span=document.createElement("span");span.dataset.selectedTrip="true";span.textContent=v;if(i===7)span.className="availability";return span;}));
-    if(heroHeading&&fixedPromo)heroHeading.textContent=keyword;
-    summary.replaceChildren(...[label,station+" · "+sharing+" sharing","7N / 8D · Himachal Pradesh",money(rate)+" / person",money(rate*count)+" total"].map((v,i)=>{const el=document.createElement(i===0?"strong":"span");el.textContent=v;return el;}));
+    const heroDate=selected?.start?selectedDateLabel(selected.start):(original.label||"Choose a departure");
+    const heroStation=selected?station+" Pickup & Drop":"Chandigarh / Delhi Pickup & Drop";
+    const heroAvailability=selected?selected.seats+" seats available":full?"Group full":original.closed?"Departure closed":original.known?"Choose dates":"Check availability";
+    const factsData=[["price","From "+money(bookingRate("Chandigarh","Triple"))+" / person"],["duration","7 Nights / 8 Days"],["dates",heroDate],["pickup",heroStation],["seats",heroAvailability]];
+    if(heroFacts){
+      heroFacts.classList.add("hoe-promo-compact-facts");
+      heroFacts.replaceChildren(...factsData.map(([key,value])=>{const span=document.createElement("span");span.dataset.tripFact=key;span.textContent=value;if(key==="seats")span.className="availability";return span;}));
+    }
+    if(heroHeading&&fixedPromo){heroHeading.classList.add("hoe-promo-compact-title");heroHeading.textContent=title||keyword;}
+    summary.replaceChildren(...[label,station+" · "+sharing+" sharing","7N / 8D",money(rate)+" / person",money(rate*count)+" total"].map((v,i)=>{const el=document.createElement(i===0?"strong":"span");el.textContent=v;return el;}));
   };
 
   function sync(){
@@ -344,7 +341,7 @@ if(promo){
     showSelection(station,sharing,rate,count,status);
     root.querySelectorAll("aside .price,.mobile-bar .price").forEach(el=>el.textContent=money(rate));
     const asideStatus=root.querySelector("aside .availability"),mobileStatus=root.querySelector(".mobile-bar .muted");if(asideStatus)asideStatus.textContent=status;if(mobileStatus)mobileStatus.textContent=status;
-    destinations().forEach(a=>{if(!valid){a.removeAttribute("href");a.setAttribute("aria-disabled","true");a.tabIndex=-1;return}a.removeAttribute("aria-disabled");a.removeAttribute("tabindex");const msg=["Hello, I would like to enquire about "+(selected.original?title:"Spiti Valley Group Tour – 7N/8D"),"Departure ID: "+selected.id,"Travel date: "+selected.start,"Dates: "+selectedDateLabel(selected.start),"Duration: 7 Nights / 8 Days","Room sharing: "+sharing,"Price per person: INR "+rate,"Travellers: "+count,"Indicative total: INR "+rate*count,"Pickup & drop: "+station,"Optional service requests: "+(getExtras().join(", ")||"None"),"Please confirm availability and final quotation."].join("\n");a.href="https://wa.me/919816929669?text="+encodeURIComponent(msg);a.dataset.hoePersons=String(count);a.dataset.hoeService="Group tour";a.dataset.hoePickup=station;});
+    destinations().forEach(a=>{if(!valid){a.removeAttribute("href");a.setAttribute("aria-disabled","true");a.tabIndex=-1;return}a.removeAttribute("aria-disabled");a.removeAttribute("tabindex");const msg=["Hello, I would like to enquire about "+(selected.original?title:"Spiti Valley Group Tour – 7N/8D"),"Departure ID: "+selected.id,"Travel date: "+selected.start,"Dates: "+selectedDateLabel(selected.start),"Duration: 7 Nights / 8 Days","Room sharing: "+sharing,"Price per person: INR "+rate,"Travellers: "+count,"Indicative total: INR "+rate*count,"Pickup & drop: "+station,"Please confirm availability and final quotation."].join("\n");a.href="https://wa.me/919816929669?text="+encodeURIComponent(msg);a.dataset.hoePersons=String(count);a.dataset.hoeService="Group tour";a.dataset.hoePickup=station;});
     if(!valid)bookingActions().forEach(a=>{a.href="#options";a.removeAttribute("aria-disabled");a.removeAttribute("tabindex");});
     grid.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.departure===selected?.id)));
   }
@@ -362,14 +359,14 @@ if(promo){
   if(!recurring.error&&Array.isArray(recurring.data)){
     items.push(...recurring.data.filter(r=>r.id!==original.id&&dayGap(r.start_date,r.end_date)===7&&(!original.start||dayGap(original.start,r.start_date)>=9)).map(r=>{const known=Number(r.max_travellers)>0&&r.joined_count!=null&&Number.isFinite(Number(r.joined_count));return {id:r.id,start:r.start_date,label:dateText(r.start_date)+" – "+dateText(r.end_date),seats:known&&r.status==="published"?Math.max(0,r.max_travellers-r.joined_count):0,known,original:false}}));
     items.sort((a,b)=>a.start.localeCompare(b.start));
-    if(!selected)selected=items.find(item=>item.known&&!item.closed&&item.seats>0)||null;
+    // Keep a sold-out original card visible until the guest explicitly chooses another departure.
     note.textContent="Future dates are shared group departures with 7 nights / 8 days and one rest day between batches. Choose Chandigarh or Delhi pickup and drop. Seasonal itinerary and exact reporting point are confirmed separately. Enquiry does not reserve seats.";
   }else note.textContent="Future departure availability could not be checked. Please retry or call our team.";
   render();
   if(location.hash==="#options")requestAnimationFrame(()=>root.querySelector("#options")?.scrollIntoView({block:"start",behavior:"auto"}));
 }
 
-const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=live-itinerary-20261201-v1":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";document.body.append(lead);
+const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=compact-review-20261201-v1":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";document.body.append(lead);
 }catch(e){console.error("Tour detail",e);fail()}
 })();
 })();
