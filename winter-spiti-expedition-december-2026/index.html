@@ -97,6 +97,45 @@ html body>header>#hoe-mobile-centered-header-inner>a.brand>img.hoe-mobile-3d-log
 <meta name="hoe-commercial-content" content="commercial-leads-20261201">
 <meta name="hoe-new-year-intent" content="new-year-leads-20261201">
 <meta name="hoe-answer-content" content="trip-answers-20261201">
+<style id="hoe-promo-dark-theme">
+/* Promotional departure pages only: dark canvas, royal-purple controls, accessible white text. */
+:root{color-scheme:dark;--purple:#5b21b6;--accent:#bb91ff;--ink:#fff;--muted:#d1ccd8;--line:#563883;--soft:#100c17}
+html,body{background:#000;color:var(--ink)}
+body>main,body>main>#tour{background:#000;color:#fff}
+body>main>a,#tour a:not(.btn){color:var(--accent);text-underline-offset:3px}
+#tour h1,#tour summary,#tour label,#tour strong{color:#fff}
+#tour h2,#tour h3{color:var(--accent)}
+#tour .muted,#tour details p{color:var(--muted)}
+#tour .gallery{border-color:var(--line)}
+#tour .gallery img{background:#100c17}
+#tour .facts span{background:#100c17;color:#fff;border-color:var(--line)}
+#tour .facts .availability,#tour .availability,#tour .day,#tour .price{color:var(--accent)}
+#tour .section,#tour aside,#tour .section.soft,#tour .error{background:#0d0b11;color:#fff;border-color:var(--line);box-shadow:none}
+#tour #new-year-booking-intent{background:#150b25;border-color:#7545c6}
+#tour .tabs,#tour .mobile-bar{background:#000;color:#fff;border-color:var(--line)}
+#tour .tabs a{color:#fff}
+#tour .tabs a:hover,#tour .tabs a:focus-visible{background:#5b21b6;color:#fff}
+#tour input,#tour select,#tour textarea{background:#100c17;color:#fff;border-color:#8b5cf6;color-scheme:dark}
+#tour input::placeholder,#tour textarea::placeholder{color:#c0b9cb;opacity:1}
+#tour input[type=checkbox],#tour input[type=radio]{accent-color:#7c3aed}
+#tour .btn{background:#5b21b6;color:#fff;border-color:#8b5cf6}
+#tour .btn.alt{background:#100c17;color:#fff;border-color:#a78bfa}
+#tour .btn:disabled,#tour .btn[aria-disabled=true]{background:#242129;color:#d1ccd8;border-color:#635b70;cursor:not-allowed}
+#tour .btn:hover:not(:disabled):not([aria-disabled=true]){background:#6d28d9;color:#fff;border-color:#bb91ff}
+#tour details{border-color:var(--line)}
+body>footer{background:#000;color:#fff;border-color:var(--line)}
+body .hoe-lead-dialog,body .hoe-lead-dialog .hoe-lead-card{background:#100c17!important;color:#fff!important;border-color:#7545c6!important}
+body .hoe-lead-dialog::backdrop{background:#000c}
+body .hoe-lead-dialog :is(.hoe-lead-copy h2,.hoe-lead-form label,.hoe-lead-form summary,.hoe-lead-consent span){color:#fff!important}
+body .hoe-lead-dialog :is(.hoe-lead-copy p,.hoe-lead-optional,.hoe-lead-status){color:#d1ccd8!important}
+body .hoe-lead-dialog :is(.hoe-lead-eyebrow,.hoe-lead-fallback,.hoe-lead-status[data-state=success]){color:#bb91ff!important}
+body .hoe-lead-dialog .hoe-lead-status[data-state=error]{color:#fff!important}
+body .hoe-lead-dialog :is(input:not([type=checkbox]),select,textarea){background:#09070d!important;color:#fff!important;border-color:#8b5cf6!important;color-scheme:dark}
+body .hoe-lead-dialog :is(input,textarea)::placeholder{color:#c0b9cb!important;opacity:1}
+body .hoe-lead-dialog .hoe-lead-submit{background:#5b21b6!important;color:#fff!important}
+body .hoe-lead-dialog .hoe-lead-close{background:#100c17!important;color:#fff!important;border:1px solid #a78bfa!important}
+body .hoe-lead-dialog .hoe-lead-consent input{accent-color:#7c3aed!important}
+</style>
 </head><body><header>
   <div id="hoe-home-mobile-flags" aria-hidden="true" hidden></div>
   <div class="hoe-desktop-flag-window" aria-hidden="true" hidden></div><div class="header-inner" id="hoe-mobile-centered-header-inner">
