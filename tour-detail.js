@@ -77,7 +77,7 @@ function setupPromoScrollSpy(){
       const url=trip.url,agency=location.origin+"/#travelagency";
       trip.provider={"@id":agency};
       trip.image=images.map(v=>new URL(v,location.origin).href);
-      const stops=days.map(d=>str(d.overnight_location).trim()).filter(Boolean);
+      const stops=days.map(d=>str(d.overnight_location).trim().replace(/\s*\(\d+(?:st|nd|rd|th)?\s+nights?\)\s*$/i,"")).filter(v=>v&&!/^(?:no overnight(?: stay)?|none|n\/a|not applicable|day trip)$/i.test(v));
       if(stops.length)trip.itinerary={"@type":"ItemList",name:"Published overnight stops",numberOfItems:stops.length,itemListElement:stops.map((name,i)=>({"@type":"ListItem",position:i+1,item:{"@type":"Place",name}}))};
       delete trip.offers;
       if(original.known&&!original.closed&&canEnquire){
