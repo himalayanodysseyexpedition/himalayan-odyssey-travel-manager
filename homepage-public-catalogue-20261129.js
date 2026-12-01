@@ -801,45 +801,6 @@ if ("IntersectionObserver" in window) {
 
 ;
 
-/* Live group departure carousel: fetch as the lower section approaches the viewport. */
-(()=>{
- const loadGroupDepartures=async()=>{
- try{
-  const client=window.HOEPublicCatalogue;
-  if(!client)throw new Error("Public catalogue connection unavailable");
-  const {data,error}=await client.from("group_departures").select("id,title,destination,start_date,end_date,duration,price_per_person,joined_count,max_travellers,image_url,highlights,status").in("status",["published","full"]).gte("start_date",new Date(new Date().getTime()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)).order("start_date",{ascending:true});
-  if(error)throw error;
-  const rail=document.getElementById("groupDeparturesCarousel");if(!rail)return;
-  if(!data?.length){rail.innerHTML='<div class="group-departures-empty">New Himalayan packages are being planned. Contact us to hear about the next journey.</div>';return;}
-  const money=n=>"₹"+Number(n||0).toLocaleString("en-IN");
-  const date=d=>new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
-  const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  rail.innerHTML=data.map(item=>{
-   const joined=Number(item.joined_count||0),capacity=Math.max(1,Number(item.max_travellers||1)),pct=Math.min(100,Math.round(joined/capacity*100)),full=item.status==="full"||joined>=capacity;
-   const msg=encodeURIComponent("Hello Himalayan Odyssey Expedition, I am interested in the "+(full?"next departure for ":"booking ")+item.title+" to "+item.destination+". Departure: "+date(item.start_date)+(item.end_date?" to "+date(item.end_date):"")+". Duration: "+(item.duration||"Please confirm")+". Package price: "+money(item.price_per_person)+" per person. Travellers joined: "+joined+" of "+capacity+". Please share "+(full?"the next available departure and booking details.":"booking details, availability and payment process."));
-   const image=item.image_url||"https://himalayanexpedition.co.in/spiti.jpg";
-   const featuredWinterSpiti=/winter\s+spiti/i.test(item.title||"");
-   return '<article class="group-departure-card'+(featuredWinterSpiti?" winter-spiti-featured":"")+'"><div class="group-departure-photo"><img src="'+safe(window.hoePublicMedia(image))+'" alt="'+safe(item.destination)+' group tour" loading="lazy" decoding="async"><span class="group-departure-status">'+(full?"GROUP FULL":"OPEN FOR BOOKINGS")+'</span></div><div class="group-departure-body"><small>'+safe(item.destination)+'</small><h3>'+safe(item.title)+'</h3><div class="group-departure-date">'+date(item.start_date)+(item.end_date?" – "+date(item.end_date):"")+(item.duration?" · "+safe(item.duration):"")+'</div><div class="group-departure-meta"><span>Package price</span><strong>'+money(item.price_per_person)+' / person</strong></div><div class="group-occupancy"><div class="group-occupancy-label"><span>Travellers joined</span><strong>'+joined+' / '+capacity+'</strong></div><div class="group-occupancy-track"><span style="width:'+pct+'%"></span></div></div><p class="group-departure-highlights">'+safe(item.highlights||"A memorable Himalayan group journey with local support.")+'</p><a class="group-departure-cta" href="https://wa.me/919816929669?text='+msg+'" target="_blank" rel="noopener noreferrer">'+(full?"Ask About Next Departure":"Enquire / Book This Group")+'</a></div></article>';
-  }).join("");
-  const count=document.getElementById("groupDeparturesCount");
-  const step=()=>{const card=rail.querySelector(".group-departure-card");return card?card.getBoundingClientRect().width+parseFloat(getComputedStyle(rail).gap||0):280;};
-  document.getElementById("groupDeparturesPrev")?.addEventListener("click",()=>rail.scrollBy({left:-step(),behavior:"smooth"}));
-  document.getElementById("groupDeparturesNext")?.addEventListener("click",()=>rail.scrollBy({left:step(),behavior:"smooth"}));
-  const update=()=>{if(!count)return;const index=Math.min(data.length,Math.max(1,Math.round(rail.scrollLeft/step())+1));count.textContent=String(index).padStart(2,"0")+" / "+String(data.length).padStart(2,"0")+" PACKAGES";};
-  let updateFrame=0;
-  const queueUpdate=()=>{if(!updateFrame)updateFrame=requestAnimationFrame(()=>{updateFrame=0;update();});};
-  rail.addEventListener("scroll",queueUpdate,{passive:true});update();
- }catch(error){console.warn("Group departures could not be loaded:",error);const rail=document.getElementById("groupDeparturesCarousel");if(rail)rail.innerHTML='<div class="group-departures-empty">Upcoming packages are temporarily unavailable. Please contact us for current dates.</div>';}
- };
- const section=document.getElementById("upcoming-packages");
- if(section && "IntersectionObserver" in window){
-  const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();loadGroupDepartures();}},{rootMargin:"1000px 0px"});
-  observer.observe(section);
- }else loadGroupDepartures();
-})();
-
-;
-
 /* Load destination cards managed from the admin dashboard */
 (async()=>{
   if (!document.getElementById("destinationsCarousel")) return;
