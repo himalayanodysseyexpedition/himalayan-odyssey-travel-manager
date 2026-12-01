@@ -36,7 +36,10 @@ def run():
                     elif path=="/api/v1/cabs":
                         payload={"data":[{"name":"Fixture SUV","capacity":4,"vehicles_required":1,"listed_daily_rate_inr":4000,"estimated_base_total_inr":32000}]}
                     elif path=="/api/v1/weather":
-                        payload={"error":"weather_not_configured"};status=503
+                        if "place=Tabo" in url:
+                            payload={"error":"weather_temporarily_unavailable"};status=503
+                        else:
+                            payload={"provider":"MET Norway","forecast_days":[{"date":date,"min_c":-6.3,"max_c":5,"snow_signal":True,"condition":"Snow or sleet signal in model"},{"date":date,"min_c":-5,"max_c":4,"snow_signal":False,"condition":"No snow signal in available model periods"},{"date":date,"min_c":-4,"max_c":6,"snow_signal":False,"condition":"Cloudy"}],"notice":"Model forecast, not observed snowfall.","model_updated_at":"2026-12-01T18:00:00Z"}
                     elif path=="/api/v1/road-status":
                         payload={"notice_start_date":date}
                     if payload is not None:
@@ -68,7 +71,25 @@ def run():
                 expect(page.locator("#cabResults")).to_contain_text("32,000")
                 expect(page.locator("#cabResults")).to_contain_text("Date-specific availability on request")
                 page.locator("#weatherLoad").click()
+                expect(page.locator(".forecast-day")).to_have_count(3)
+                expect(page.locator('.forecast-day svg[data-kind="snow"]')).to_have_count(1)
+                expect(page.locator('.forecast-day svg[data-kind="neutral"]')).to_have_count(1)
+                expect(page.locator('.forecast-day svg[data-kind="cloud"]')).to_have_count(1)
+                expect(page.locator("#weatherResult")).to_contain_text("MET Norway")
+                expect(page.locator("#weatherResult")).to_contain_text("CC BY 4.0")
+                expect(page.locator("#weatherResult")).to_contain_text("No snow signal")
+                assert page.locator(".forecast-grid").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length===3")
+                assert page.locator(".forecast-grid").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+                page.locator("#weatherPlace").select_option("Tabo")
+                expect(page.locator(".forecast-day")).to_have_count(0)
+                page.locator("#weatherLoad").click()
                 expect(page.locator("#weatherResult")).to_contain_text("Forecast not available")
+                page.locator("#samplePlan button").click()
+                expect(page.locator("#sampleResults li")).to_have_count(8)
+                page.locator("#routeSearch button").click()
+                expect(page.locator("#routeResult")).to_contain_text("412 km")
+                assert page.locator("header").evaluate("e=>getComputedStyle(e).backgroundColor")== "rgb(8, 8, 8)"
+                assert page.locator("#weatherLoad").evaluate("e=>getComputedStyle(e).backgroundColor")== "rgb(87, 32, 168)"
                 page.locator("#roadLoad").click()
                 expect(page.locator("#roadResult")).to_contain_text("not a confirmed road-condition timestamp")
                 expect(page.locator("#packing li")).to_have_count(6)
@@ -77,7 +98,7 @@ def run():
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),f"Horizontal overflow at {width}px"
                 assert not writes,writes
                 assert not errors,errors
-                print(f"PASS: {width}x{height} — group consent modal, hotel/cab results, weather fallback, road notice, packing; no writes",flush=True)
+                print(f"PASS: {width}x{height} — group consent modal, hotel/cab results, three forecast cards, truthful icons, source, weather fallback, itinerary/route, theme, road notice, packing; no writes",flush=True)
                 page.close()
             browser.close()
     finally:

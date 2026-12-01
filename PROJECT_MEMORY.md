@@ -718,3 +718,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-01 — Smart Travel Hub phase 3 candidate
 - Read-only production inventory audit: no active room categories or future hotel/cab stock. Cab daily table is admin-only and bookings are owner-only. No schema changes or invented inventory. Added sample itinerary/route/altitude guide and manual booking support, conditional MET adapter, API and unit tests. Six synthetic assertions passed before commit. Real road date extraction, CRM delivery, public cab date availability and private booking tracker remain blocked; separate API Worker release and forecast provider verification required.
+
+
+## 2026-12-02 — Compact Smart Travel Hub UI candidate
+- Scoped purple/black/white stylesheet, compact responsive forms and panels, jump navigation, three forecast cards with local SVG icons and source attribution; neutral icon for no-snow model signal (not sunny). Preserved all existing API and consent/quote behaviour. Browser fixture coverage extended to compact layout, truthful weather rendering, fallback and itinerary/route. CI and live release checks pending at entry. No changes to unrelated pages, databases, Worker settings, or payment flows.
