@@ -266,6 +266,14 @@ if(promo){
   const itineraryHead=document.createElement("p");itineraryHead.className="hoe-selected-itinerary-context";itineraryHead.setAttribute("aria-live","polite");
   itinerary?.querySelector("h2")?.after(itineraryHead);
   const rows=[...itinerary?.querySelectorAll("details")||[]];
+  // Preserve the published mountain route; selected joining point is explicit on travel days.
+  const travelDayNotes=new Map();
+  rows.forEach((row,index)=>{
+    if(index!==0&&index!==rows.length-1)return;
+    const note=document.createElement("p");note.className="hoe-selected-travel-day";
+    row.querySelector("summary")?.after(note);travelDayNotes.set(index,note);
+  });
+
   rows.forEach((row,index)=>{
     const heading=row.querySelector("summary .day");
     if(heading){const time=document.createElement("time");time.className="hoe-itinerary-date";heading.after(time);}
@@ -285,8 +293,8 @@ if(promo){
   const getExtras=()=>[...extras.querySelectorAll("input:checked")].map(x=>x.value);
   function updateItinerary(station,sharing,rate,count){
     const start=selected?.start||"";
-    itineraryHead.textContent=(start?selectedDateLabel(start):"Select a departure to see day-wise dates")+" · "+station+" pickup & drop · "+sharing+" sharing · "+count+" traveller(s)"+(getExtras().length?" · Requests: "+getExtras().join(", "):"");
-    rows.forEach((row,index)=>{const time=row.querySelector(".hoe-itinerary-date"),date=isoDay(start,index);if(time){time.textContent=date?dateText(date):"";if(date)time.dateTime=date;else time.removeAttribute("datetime");}});
+    itineraryHead.textContent=(start?selectedDateLabel(start):"Select a departure to see day-wise dates")+" · "+station+" pickup & drop · "+sharing+" sharing · "+count+" traveller(s)"+(selected&&!selected.original?" · Reference route; seasonal sightseeing subject to confirmation.":"")+(getExtras().length?" · Requests: "+getExtras().join(", "):"");
+    rows.forEach((row,index)=>{const time=row.querySelector(".hoe-itinerary-date"),date=isoDay(start,index);if(time){time.textContent=date?dateText(date):"";if(date)time.dateTime=date;else time.removeAttribute("datetime");}const note=travelDayNotes.get(index);if(note)note.textContent=(index===0?"Selected pickup: ":"Selected drop: ")+station+". Exact meeting point and transfer timing will be confirmed with your quotation.";});
     const trip=root.querySelector("#trip");if(trip){
       const fields={"Departure:":start?selectedDateLabel(start):"Choose a departure","Starting price:":money(rate)+" per person","Availability:":selected?selected.seats+" seats left":"Select an available departure"};
       for(const p of trip.querySelectorAll(":scope > p")){const strong=p.querySelector("strong");if(strong&&Object.hasOwn(fields,strong.textContent)){p.replaceChildren(strong,document.createTextNode(" "+fields[strong.textContent]));}}
