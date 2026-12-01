@@ -7,3 +7,8 @@ This phase adds sample trip templates, request budget, sourced route estimates, 
 Before standalone API Worker release: include travel-hub-phase3.js in the Worker modules, preserve existing bindings/settings and record prior version. Run unit and live smoke tests. Test upstream MET forecast response, cache and source attribution before enabling its binding. No migrations, production configuration, guest records, payment or auth changes. CRM real delivery must be verified via legitimate owner-approved enquiry, not a fake lead.
 
 Sources: https://docs.api.met.no/doc/TermsOfService.html; https://hplahaulspiti.nic.in/how-to-reach/; https://hplahaulspiti.nic.in/monasteries-in-spiti/; https://himachaltourism.gov.in/destination/kinnaur/; https://himachaltourism.gov.in/destination/monasteries/; https://himachaltourism.gov.in/destination/shimla/.
+
+## Production release record
+
+- API version 5 `93ef64d4-0764-4485-bd1d-7777b0bd5eac` deployed under user authorization, previous rollback version `9e871965-b56f-43a3-80d5-f2a116d73cb6`. Source commit `fe5d533825a38b2a0a69776bf068ff8b9b77c628`. No binding, route, database, DNS or payment changes. Public page and route/altitude endpoints independently returned phase 3 content; MCP health reported 13 tools and 20 passing checks. Independent HTTP suite extended to check the new routes.
+- MET provider explicitly requires developers to accept terms themselves: https://docs.api.met.no/doc/FAQ.html and https://docs.api.met.no/doc/TermsOfService.html. Weather remains disabled until owner acceptance and compliant caching verification. No external forecast call made.
