@@ -59,10 +59,11 @@
   // Landing-page intent is a proxy, never a declaration of actual party size.
   const audienceIntent = (path) => {
     const slug = String(path || "").replace(/^\/+|\/+$/g, "");
+    if (slug === "chandratal-lake-trip") return "chandratal_seasonal_interest";
     if (slug === "spiti-valley-solo-trip") return "solo_group_interest";
     if (slug === "spiti-valley-couple-tour") return "two_traveller_interest";
     if (/^(kinnaur-spiti-group-tour-december-2026|new-year-winter-spiti-group-tour-2026-2027|winter-spiti-expedition-december-2026)$/.test(slug)) return "group_booking_interest";
-    if (/^(spiti-valley-tours|winter-spiti-tours|summer-spiti-tour|spiti-tour-from-chandigarh|spiti-tour-from-across-india)(?:\/|$)/.test(slug)) return "group_or_private_interest";
+    if (/^(spiti-valley-tours|winter-spiti-tours|summer-spiti-tour|spiti-tour-from-delhi|spiti-tour-from-chandigarh|spiti-tour-from-across-india)(?:\/|$)/.test(slug)) return "group_or_private_interest";
     if (/^(kinnaur-tours|narkanda-tours)$/.test(slug)) return "regional_tour_interest";
     if (/taxi|cab/.test(slug)) return "cab_interest";
     if (slug === "blog/spiti-group-tour-booking-checklist-2027") return "group_booking_research";
@@ -124,13 +125,14 @@
       }
     }
     if (url.protocol !== "https:" || !["wa.me", "api.whatsapp.com", "web.whatsapp.com"].includes(url.hostname)) return;
-    const service =
+    const explicitService = {"Group tour":"group_tour","Private / custom tour":"private_tour","Cab / sightseeing":"cab"}[link.dataset.hoeService];
+    const service = explicitService || (
       link.closest("#heroPromoCarousel, .mobile-next-departure, .group-departure-card, #fixed-departures") ? "group_tour" :
       link.closest("#packageList, .package-slide:not(.itinerary-slide), #published-tour-options") ? "tour_package" :
       link.closest("#itineraryList, .itinerary-slide") ? "itinerary" :
       link.closest("#cabList, .cab-card, #published-cab-options") ? "cab" :
       link.closest("#galleryList, .hotel-card, #published-stay-options") ? "accommodation" :
-      link.closest(".destination-card") ? "destination" : pageService(window.location.pathname);
+      link.closest(".destination-card") ? "destination" : pageService(window.location.pathname));
     track("whatsapp_click", {
       enquiry_service: service,
       enquiry_placement: link.closest(".hoe-floating-whatsapp") ? "floating" : link.closest(".hoe-inventory") ? "catalogue" : link.closest("#fixed-departures") ? "fixed_departure" : "page_link",
