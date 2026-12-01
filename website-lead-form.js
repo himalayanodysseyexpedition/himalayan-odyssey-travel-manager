@@ -45,7 +45,7 @@
       <label>WhatsApp number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit WhatsApp number"></label>
       <label class="hoe-promo-package-field">Select tour package<select name="destination" required disabled><option value="">Checking package…</option></select></label>
       <label class="hoe-promo-package-field">Departure dates<select name="departureId" required disabled><option value="">Select departure dates</option></select></label>
-      <label>Number of travellers<input name="persons" type="number" min="1" max="100" value="1" required></label>
+      <div class="hoe-promo-package-field"><label for="hoeReviewPersons">Number of travellers</label><div class="hoe-person-stepper"><button type="button" data-person-step="-1" aria-label="Remove one traveller">−</button><input id="hoeReviewPersons" name="persons" type="number" inputmode="numeric" step="1" min="1" max="100" value="1" required><button type="button" data-person-step="1" aria-label="Add one traveller">+</button></div><small class="hoe-person-hint">Enter any group size from 1 to 100.</small></div>
       <label>Pickup &amp; drop station<select name="startCity" required><option value="Chandigarh">Chandigarh</option><option value="Delhi">Delhi</option></select></label><label>Room sharing<select name="sharing"><option value="Triple">Triple sharing</option><option value="Double">Double sharing</option></select></label><div class="hoe-promo-package-field hoe-checkout-quote" data-sharing-quote aria-live="polite"></div><input type="hidden" name="service" value="Group tour">
       </div><input type="hidden" name="tourDays" value="8"><input type="hidden" name="travelDate"><label class="hoe-lead-consent"><input name="consent" type="checkbox" required><span>I agree that Himalayan Odyssey Expedition may contact me about this travel enquiry.</span></label>
       <label class="hoe-lead-honeypot" aria-hidden="true">Leave this field empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
@@ -54,20 +54,22 @@
   function updatePromoSelection(form){
     const pack=reviewState.get(form),row=pack?.choices.find(d=>d.id===form.elements.departureId.value);
     const button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
-    const valid=!!pack&&!!row&&row.seats>0&&!!row.start&&form.elements.destination.value===pack.title;
-    form.elements.persons.max=String(valid?Math.min(row.seats,100):100);
-    const count=Math.max(1,Math.min(valid?row.seats:100,100,Math.floor(Number(form.elements.persons.value))||1));
-    if(form.elements.persons.value!==String(count))form.elements.persons.value=String(count);
+    if(form.dataset.submitting==="true")return;
+    const dateValid=!!pack&&!!row&&row.seats>0&&!!row.start&&form.elements.destination.value===pack.title;
+    const count=Number(form.elements.persons.value),countValid=Number.isInteger(count)&&count>=1&&count<=100;
+    const valid=dateValid&&countValid&&count<=row.seats;
+    form.elements.persons.max="100";
+    form.querySelectorAll("[data-person-step]").forEach(b=>{b.disabled=b.dataset.personStep==="-1"?count<=1:count>=100;});
     button.disabled=!valid;
-    status.textContent=valid?row.seats+" seats available when checked. No payment is required to send an enquiry.":"Select an available departure to continue.";
+    status.textContent=!countValid?"Enter 1–100 travellers.":!dateValid?"Select an available departure to continue.":count>row.seats?"Only "+row.seats+" seats available for this departure. Choose another date or reduce travellers.":row.seats+" seats available when checked. No payment is required to send an enquiry.";
     const sharing=form.elements.sharing.value==="Double"?"Double":"Triple",station=form.elements.startCity.value==="Delhi"?"Delhi":"Chandigarh",rate=17000+(sharing==="Double"?1000:0)+(station==="Delhi"?2000:0);
-    const end=valid?row.end||isoOffset(row.start,7):"";
-    const range=valid?reviewDateLabel(row.start,end):"";
-    form.elements.travelDate.value=valid?row.start:"";form.elements.tourDays.value="8";
+    const end=dateValid?row.end||isoOffset(row.start,7):"";
+    const range=dateValid?reviewDateLabel(row.start,end):"";
+    form.elements.travelDate.value=dateValid?row.start:"";form.elements.tourDays.value="8";
     const quote=form.querySelector("[data-sharing-quote]"),fmt=n=>"₹"+n.toLocaleString("en-IN");
-    quote.innerHTML=valid?'<span class="hoe-quote-title">Booking summary</span><span>'+esc(range)+' · 7 Nights / 8 Days</span><span>'+esc(station+" pickup & drop · "+sharing+" sharing")+'</span><span class="hoe-quote-line"><span>Regular price / person</span><s>'+fmt(rate+3000)+'</s></span><span class="hoe-quote-line"><span>Offer price / person</span><strong>'+fmt(rate)+'</strong></span><span class="hoe-quote-line"><span>Total for '+count+' traveller(s)</span><strong>'+fmt(rate*count)+'</strong></span><span class="hoe-quote-save">Save '+fmt(3000*count)+' total</span><small>Final confirmation by our team. No payment now.</small>':"";
+    quote.innerHTML=countValid?'<span class="hoe-quote-title">Booking summary</span><span>'+esc(range||"Choose departure dates")+' · 7 Nights / 8 Days</span><span>'+esc(station+" pickup & drop · "+sharing+" sharing")+'</span><span class="hoe-quote-line"><span>Regular price / person</span><s>'+fmt(rate+3000)+'</s></span><span class="hoe-quote-line"><span>Offer price / person</span><strong>'+fmt(rate)+'</strong></span><span class="hoe-quote-line"><span>Total · '+count+' × '+fmt(rate)+'</span><strong>'+fmt(rate*count)+'</strong></span><span class="hoe-quote-save">Save '+fmt(3000*count)+' total</span><small>Final confirmation by our team. No payment now.</small>':"";
     form.dataset.enquiryContext=valid?"Promotional group tour: "+pack.title+" | Package ID: "+pack.id+" | Departure ID: "+row.id+" | Pickup & drop: "+station+" | Room sharing: "+sharing+" | Dates: "+range+" | Price per person: INR "+rate+" | Indicative total: INR "+(rate*count):"";
-    if(valid)window.HOESelectedTrip?.set({id:row.id,station,sharing,persons:count});
+    if(dateValid&&countValid)window.HOESelectedTrip?.set({id:row.id,station,sharing,persons:count});
   }
   async function populatePromoPackages(form,selectedId){
     const select=form.elements.destination,dates=form.elements.departureId,button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
@@ -280,7 +282,7 @@
       .hoe-lead-dialog{width:min(95vw,650px);max-height:90dvh;overflow:auto;border:1px solid #e4e0ea;border-radius:16px;padding:12px;background:white;color:#17111f}
       .hoe-lead-dialog:has([data-promo-form]){background:#000!important;color:#fff!important;border:1px solid #8b5cf6}.hoe-lead-dialog:has([data-promo-form]) .hoe-lead-card{background:#000!important;color:#fff!important}.hoe-lead-dialog [data-promo-form] label,.hoe-lead-dialog:has([data-promo-form]) .hoe-lead-copy h2,.hoe-lead-dialog:has([data-promo-form]) .hoe-lead-copy p,.hoe-lead-dialog [data-promo-form] .hoe-lead-status{color:#fff!important}.hoe-lead-dialog [data-promo-form] :is(input:not([type=checkbox]),select){background:#fff!important;color:#111!important;border:1px solid #8b5cf6}.hoe-checkout-quote{display:grid;gap:10px;padding:14px;background:#170d29;border:1px solid #8b5cf6;border-radius:10px;color:#fff}.hoe-quote-title{font-size:14px;font-weight:800;color:#d2b8ff}.hoe-quote-line{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px}.hoe-quote-line strong{color:#fff!important;font-size:16px}.hoe-quote-save{color:#d2b8ff;font-weight:800}.hoe-checkout-quote small{color:#fff}.hoe-checkout-quote:empty{display:none}
       .hoe-lead-dialog::backdrop{background:#100d16b3}.hoe-lead-dialog .hoe-lead-section{margin:0}.hoe-lead-dialog .hoe-lead-card{display:block;box-shadow:none;padding:16px;border:0}.hoe-lead-dialog .hoe-lead-copy h2{font:700 24px system-ui,sans-serif}.hoe-lead-dialog .hoe-lead-copy p{margin:8px 0 16px}.hoe-lead-dialog .hoe-lead-close{display:block;margin-left:auto;border:0;background:#17111f;color:white;border-radius:8px;padding:8px 14px;cursor:pointer}.hoe-lead-dialog .hoe-lead-grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:480px){.hoe-lead-dialog .hoe-lead-grid{grid-template-columns:1fr}}
-      .hoe-quote-retry{background:#5b21b6;color:#fff;border:0;border-radius:6px;padding:8px 12px;margin-top:8px}.hoe-lead-form[data-personal-promo] select:disabled{opacity:.7}.hoe-lead-form[data-personal-promo] .hoe-lead-grid{gap:0 12px}
+      .hoe-person-stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center}.hoe-person-stepper input{margin:0!important;text-align:center;min-width:0;font-weight:800!important}.hoe-person-stepper button{min-height:46px;border:1px solid #a78bfa;border-radius:7px;background:#5b21b6;color:#fff;font-size:23px;font-weight:700;cursor:pointer}.hoe-person-stepper button:disabled{opacity:.4;cursor:default}.hoe-person-hint{display:block;margin-top:5px;font-size:11px;color:inherit}.hoe-quote-retry{background:#5b21b6;color:#fff;border:0;border-radius:6px;padding:8px 12px;margin-top:8px}.hoe-lead-form[data-personal-promo] select:disabled{opacity:.7}.hoe-lead-form[data-personal-promo] .hoe-lead-grid{gap:0 12px}
       .hoe-lead-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
       @media(max-width:720px){.hoe-lead-card{grid-template-columns:1fr;gap:15px;padding:22px 18px}.hoe-lead-grid{grid-template-columns:1fr;gap:0}.hoe-lead-section{margin:22px 0}}
       @media(prefers-reduced-motion:reduce){.hoe-lead-submit{transition:none!important}}
@@ -323,7 +325,7 @@
   function bind(formElement) {
     if(!formElement || formElement.dataset.bound)return;
     formElement.dataset.bound="1";
-    if(formElement.dataset.promoForm==="true"){formElement.elements.destination.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.departureId.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.sharing.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.startCity.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.persons.addEventListener("input",()=>updatePromoSelection(formElement));formElement.elements.travelDate.readOnly=true;formElement.elements.tourDays.readOnly=true;}
+    if(formElement.dataset.promoForm==="true"){formElement.elements.destination.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.departureId.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.sharing.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.startCity.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.persons.addEventListener("input",()=>updatePromoSelection(formElement));formElement.querySelectorAll("[data-person-step]").forEach(b=>b.addEventListener("click",()=>{if(formElement.dataset.submitting==="true")return;const input=formElement.elements.persons;const current=Number(input.value);input.value=String(Math.min(100,Math.max(1,(Number.isInteger(current)&&current>=1?current:1)+Number(b.dataset.personStep))));updatePromoSelection(formElement);}));formElement.elements.travelDate.readOnly=true;formElement.elements.tourDays.readOnly=true;}
     const isPersonal=formElement.dataset.personalPromo==="true";
     if(isPersonal){formElement.elements.destination.addEventListener("change",()=>renderQuoteDates(formElement));formElement.elements.departureId.addEventListener("change",()=>updatePersonalQuote(formElement));formElement.elements.persons.addEventListener("input",()=>updatePersonalQuote(formElement));formElement.querySelector(".hoe-quote-retry").addEventListener("click",()=>initPersonalQuote(formElement));initPersonalQuote(formElement);}
     const dateInput = formElement.querySelector('[name="travelDate"]');
@@ -347,7 +349,7 @@
       const reviewPack=isPromo?reviewState.get(formElement):null;
       const selectedPromo=reviewPack?.choices.find(d=>d.id===formElement.elements.departureId.value)||null;
       if(isPromo&&reviewPack)destination=reviewPack.title;
-      if(isPromo&&(!selectedPromo||!selectedPromo.start||!Number.isInteger(Number(values.get("persons")))||Number(values.get("persons"))<1||selectedPromo.seats<Number(values.get("persons")))){status.textContent="Please choose an available departure and valid group size.";return;}
+      if(isPromo&&(!selectedPromo||!selectedPromo.start||!Number.isInteger(Number(values.get("persons")))||Number(values.get("persons"))<1||Number(values.get("persons"))>100||selectedPromo.seats<Number(values.get("persons")))){status.textContent="Please choose an available departure and valid group size.";return;}
       const persons = Number(values.get("persons"));
       const travelDate = String(personal?personal.departure.start:isPromo?selectedPromo.start:values.get("travelDate") || "");
       const startCity = String(values.get("startCity") || "").trim() || "Not decided";
