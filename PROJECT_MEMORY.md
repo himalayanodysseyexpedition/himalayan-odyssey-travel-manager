@@ -699,3 +699,9 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 - Added session-scoped due reminders, 24-hour escalation count, optional device notifications while Calling Desk runs, and monthly staff activity/first recorded Booked outcome indicators in `calling-staff.html`.
 - Uses existing authorized lead and call-log data; no schema, customer records, hosting, payment flows or existing background push configuration changed. Booked outcome indicator is not actual paid-booking conversion attribution; history excludes archived and inaccessible leads.
 - Inline JavaScript syntax and synthetic due/closed/deduplication, staff isolation, first-Booked attribution and report-rate tests passed. Authenticated browser tests and closed-app scheduled push remain pending.
+
+
+## 2026-12-01 — Scheduled closed-app follow-up notifications (review candidate)
+- Inspected live Supabase schema, active calling-desk-push Edge Function and pg_cron/pg_net infrastructure using read-only metadata queries. Added manual review SQL, reviewed Edge source copy and activation/rollback runbook. No changes to production schema, jobs or Edge Functions.
+- Read-only PostgreSQL synthetic eligibility test passed (owner and admin scope, latest non-dial outcome, archive/closed/future exclusion, device validity and per-device deduplication). EXPLAIN against existing production schema passed without reading customer data or executing the dispatch query. Full migration, delivery and device tests remain pending. No development branch exists; paid branch creation was not initiated.
+- Activation requires verified private backup/isolated restore, explicit production approval and dedicated test-device verification. Do not activate on merge. Existing device permission and plan quotas apply.
