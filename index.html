@@ -2664,6 +2664,18 @@ html body>header>#hoe-mobile-centered-header-inner>.header-menu-toggle{margin-le
  },{rootMargin:'100px 0px'}).observe(hero);
 })();
 </script><script src="/tour-reference-cards.js?v=weekly-spiti-20261201-v8" defer></script>
+<style id="hoe-promo-mobile-compact-v3">
+@media(max-width:760px){
+#heroPromoTrack .hoe-date-card .hoe-departure-status{display:inline-flex;align-items:center;gap:5px;color:#fff;font-weight:800;letter-spacing:.02em}
+#heroPromoTrack .hoe-date-card .hoe-departure-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#a78bfa;flex:none}
+#heroPromoTrack .hoe-date-card .mobile-departure-season{color:#d7baff!important;font-weight:750;text-align:right}
+#heroPromoTrack .hoe-date-card h2{justify-content:center!important;text-align:center!important;align-items:center!important}
+#heroPromoTrack .hoe-date-card h2 em{display:inline!important;margin:0 .13em!important}
+#heroPromoTrack .hoe-date-card .hoe-ticket-route{display:none!important}
+#heroPromoTrack{touch-action:pan-x pan-y!important}
+#heroPromoTrack .hoe-date-card{touch-action:pan-x pan-y!important}
+}
+</style>
 </body>
 
 
@@ -2950,6 +2962,17 @@ function refresh(){
   let destination;try{destination=new URL(path,location.origin);if(destination.origin!==location.origin)continue;destination.hash="options";}catch(_){continue;}
   card.classList.add("hoe-date-card");
   const full=!!card.querySelector('[aria-disabled="true"].mobile-departure-cta')||(Number(record?.total_seats)>0&&Number(record.booked_count)>=Number(record.total_seats));
+  let top=card.querySelector(".mobile-departure-topline");
+  if(!top){top=document.createElement("div");top.className="mobile-departure-topline";card.querySelector("img.hoe-promo-thumb")?.after(top);if(!top.parentNode)card.prepend(top);}
+  const season=record?.season_label||top.querySelector(".mobile-departure-season")?.textContent||(/JAN\s+2027/i.test(card.querySelector(".mobile-departure-date")?.textContent||"")&&/DEC\s+2026/i.test(card.querySelector(".mobile-departure-date")?.textContent||"")?"WINTER 2026–27":/JAN/i.test(card.querySelector(".mobile-departure-date")?.textContent||"")?"JANUARY 2027":"DECEMBER 2026");
+  const status=document.createElement("span");status.className="hoe-departure-status";status.textContent=full?"GROUP FULL":"NEXT GROUP DEPARTURE";
+  const month=document.createElement("span");month.className="mobile-departure-season";month.textContent=season;
+  top.replaceChildren(status,month);
+  if(matchMedia("(max-width:760px)").matches){
+    const details=card.querySelector(".mobile-departure-itinerary-details");
+    if(details){const link=document.createElement("a");link.className="mobile-departure-cta mobile-departure-itinerary";link.href=destination.pathname+destination.search;link.textContent="View itinerary";details.replaceWith(link);}
+  }
+
   const price=card.querySelector(".mobile-departure-price");
   if(price){price.replaceChildren(document.createTextNode("₹17,000 "));const small=document.createElement("small");small.textContent="/ person";price.append(small);price.setAttribute("aria-label","Starting from 17,000 rupees per person");}
   const facts=card.querySelector(".mobile-departure-facts");
@@ -2967,12 +2990,32 @@ refresh();
 if(window.heroPromotionsReady)window.heroPromotionsReady.then(refresh,refresh);
 track.addEventListener("hoe:promotions-refreshed",refresh);
 if("MutationObserver"in window)new MutationObserver(refresh).observe(track,{childList:true});
-let down=null;
-track.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};},{passive:true});
+let gesture=null,lastScroll=0;
+const mobile=matchMedia("(max-width:760px)");
+const cardOf=e=>e.target instanceof Element?e.target.closest("#heroPromoTrack .hoe-date-card"):null;
+window.addEventListener("pointerdown",e=>{
+ if(!mobile.matches)return;
+ const card=cardOf(e);if(!card||!e.isPrimary||e.button!==0){gesture=null;return;}
+ gesture={id:e.pointerId,card,x:e.clientX,y:e.clientY,scrollY:window.scrollY,scrollX:track.scrollLeft,started:performance.now(),moved:false,ended:false};
+},{capture:true,passive:true});
+window.addEventListener("pointermove",e=>{if(gesture&&e.pointerId===gesture.id&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>6)gesture.moved=true;},{capture:true,passive:true});
+window.addEventListener("pointercancel",e=>{if(gesture&&e.pointerId===gesture.id){gesture.moved=true;gesture.ended=true;}},{capture:true,passive:true});
+window.addEventListener("pointerup",e=>{if(gesture&&e.pointerId===gesture.id){gesture.ended=true;gesture.moved||=Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>6;}},{capture:true,passive:true});
+const markScroll=()=>{lastScroll=performance.now();if(gesture&&!gesture.ended)gesture.moved=true;};
+window.addEventListener("scroll",markScroll,{passive:true});track.addEventListener("scroll",markScroll,{passive:true});
+window.addEventListener("click",e=>{
+ const card=cardOf(e);if(!card||!mobile.matches)return;
+ const keyboard=e.isTrusted&&e.detail===0&&e.target.closest("a,button");
+ const g=gesture;gesture=null;
+ const valid=e.isTrusted&&(keyboard||g&&g.card===card&&g.ended&&!g.moved&&performance.now()-g.started<1500&&Math.abs(window.scrollY-g.scrollY)<4&&Math.abs(track.scrollLeft-g.scrollX)<4&&lastScroll<=g.started);
+ if(!valid){e.preventDefault();e.stopImmediatePropagation();return;}
+ const choose=card.querySelector(".hoe-select-dates");if(!choose)return;
+ const itinerary=e.target.closest(".mobile-departure-itinerary");
+ if(itinerary||!e.target.closest("a,button,input,select,textarea,summary")){e.preventDefault();e.stopImmediatePropagation();location.assign(itinerary?choose.href.split("#")[0]:choose.href);}
+},{capture:true});
 track.addEventListener("click",e=>{
- const card=e.target.closest(".hoe-date-card");if(!card||e.target.closest("a,button,summary,details,input,select,textarea"))return;
- if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>10)return;
- const a=card.querySelector(".hoe-select-dates");if(a)location.assign(a.href);
+ if(mobile.matches||!e.isTrusted||e.target.closest("a,button,summary,details,input,select,textarea"))return;
+ const a=e.target.closest(".hoe-date-card")?.querySelector(".hoe-select-dates");if(a)location.assign(a.href);
 });
 })();
 </script>
@@ -2992,18 +3035,18 @@ function layout(){
   const itin=child(".mobile-departure-itinerary-details")||child("a.mobile-departure-itinerary");
   const original=child("a.mobile-departure-cta:not(.mobile-departure-itinerary)")||child("span.mobile-departure-cta[aria-disabled='true']");
   const cta=choose||original;
-  set(card,{"display":"grid","grid-template-areas":"none","grid-template-columns":"minmax(0, 1fr) minmax(0, 1fr)","grid-template-rows":"auto auto auto auto auto auto minmax(auto, 1fr) auto auto","grid-auto-columns":"0px","grid-auto-flow":"row","align-content":"start","align-items":"stretch","justify-items":"stretch","width":"100%","min-width":"0","max-width":"100%","height":"auto","min-height":"0","max-height":"none","padding":"10px","gap":"7px","box-sizing":"border-box","background":"#100d15","border":"1px solid #9670d5","border-radius":"16px","overflow":"hidden","flex":"1 1 auto"});
+  set(card,{"display":"grid","grid-template-areas":"none","grid-template-columns":"minmax(0, 1fr) minmax(0, 1fr)","grid-template-rows":desktop.matches?"auto auto auto auto auto auto minmax(auto, 1fr) auto auto":"auto auto auto auto auto 0px auto auto auto","grid-auto-columns":"0px","grid-auto-flow":"row","align-content":"start","align-items":"stretch","justify-items":"stretch","width":"100%","min-width":"0","max-width":"100%","height":"auto","min-height":"0","max-height":"none","padding":"10px","gap":"7px","box-sizing":"border-box","background":"#100d15","border":"1px solid #9670d5","border-radius":"16px","overflow":"hidden","flex":"1 1 auto"});
   const image=child("img.hoe-promo-thumb");
   place(image,"1","1 / 3",{"display":"block","height":desktop.matches?"clamp(150px, 15vw, 210px)":"clamp(155px, 48vw, 210px)","min-height":"0","max-height":"none","object-fit":"cover","object-position":"center","aspect-ratio":"auto","border-radius":"10px","filter":"none","opacity":"1"});
-  place(child(".mobile-departure-topline"),"2","1 / 3",{"display":"flex","flex-wrap":"wrap","justify-content":"space-between","gap":"4px","font-size":"10px","line-height":"1.4","min-height":"0"});
+  place(child(".mobile-departure-topline"),"2","1 / 3",{"display":"flex","flex-wrap":"wrap","justify-content":"space-between","align-items":"center","gap":"4px","font-size":"10px","line-height":"1.4","min-height":"0"});
   set(child(".mobile-departure-kicker"),{"display":"none"});
-  place(child("h2"),"3","1 / 3",{"display":"block","font-size":desktop.matches?"clamp(17px, 1.55vw, 23px)":"clamp(19px, 5vw, 23px)","min-height":"2.4em","line-height":"1.2","white-space":"normal","overflow-wrap":"break-word","text-align":"left"});
+  place(child("h2"),"3","1 / 3",{"display":"block","font-size":desktop.matches?"clamp(17px, 1.55vw, 23px)":"clamp(19px, 5vw, 23px)","min-height":"2.4em","line-height":"1.2","white-space":"normal","overflow-wrap":"break-word","text-align":desktop.matches?"left":"center","display":"flex","align-items":"center","justify-content":desktop.matches?"flex-start":"center","min-height":desktop.matches?"2.4em":"0","padding":desktop.matches?"0":"6px 0 3px"});
   place(child(".mobile-departure-date"),"4","1 / 3",{"display":"flex","justify-content":"center","align-items":"center","text-align":"center","padding":"7px 5px","min-height":"34px","font-size":"12px"});
   const facts=child(".mobile-departure-facts");
   place(facts,"5","1 / 3",{"display":"grid","grid-template-columns":"minmax(0, 1fr) minmax(0, 1fr)","gap":"5px","min-height":"0"});
   for(const span of facts?.children||[])set(span,{"min-width":"0","max-width":"100%","width":"100%","box-sizing":"border-box","padding":"6px","white-space":"normal","text-align":"center","font-size":"11px","line-height":"1.3","background":"#241436","border":"1px solid #7143aa","border-radius":"7px","color":"#fff","-webkit-text-fill-color":"#fff"});
   const route=child(".hoe-ticket-route");
-  if(route&&!route.hidden){place(route,"6","1 / 3",{"display":"flex","flex-direction":"row","flex-wrap":"wrap","align-items":"center","justify-content":"flex-start","gap":"3px 5px","padding":"6px","min-height":"0","height":"auto","overflow":"visible","list-style":"none","background":"#191122","border":"1px solid #7143aa","border-radius":"7px"});for(const li of route.children)set(li,{"display":"inline-flex","position":"static","flex":"0 0 auto","flex-direction":"row","align-items":"center","width":"auto","min-width":"0","max-width":"100%","height":"auto","min-height":"0","margin":"0","padding":"1px","font":"650 10px/1.3 Inter, Arial, sans-serif","letter-spacing":"0","border":"0","box-shadow":"none","background":"none","color":"#fff","-webkit-text-fill-color":"#fff"});}else set(route,{"display":"none"});
+  if(desktop.matches&&route&&!route.hidden){place(route,"6","1 / 3",{"display":"flex","flex-direction":"row","flex-wrap":"wrap","align-items":"center","justify-content":"flex-start","gap":"3px 5px","padding":"6px","min-height":"0","height":"auto","overflow":"visible","list-style":"none","background":"#191122","border":"1px solid #7143aa","border-radius":"7px"});for(const li of route.children)set(li,{"display":"inline-flex","position":"static","flex":"0 0 auto","flex-direction":"row","align-items":"center","width":"auto","min-width":"0","max-width":"100%","height":"auto","min-height":"0","margin":"0","padding":"1px","font":"650 10px/1.3 Inter, Arial, sans-serif","letter-spacing":"0","border":"0","box-shadow":"none","background":"none","color":"#fff","-webkit-text-fill-color":"#fff"});}else set(route,{"display":"none"});
   place(child(".mobile-departure-price"),"7","1",{"display":"flex","flex-wrap":"wrap","align-content":"center","align-items":"baseline","gap":"3px","font-size":"22px","min-height":"0","padding":"5px","line-height":"1.1"});
   place(child(".mobile-departure-seats"),"7","2",{"display":"flex","flex-direction":"column","align-items":"flex-end","justify-content":"center","text-align":"right","font-size":"11px","min-height":"0","overflow-wrap":"break-word"});
   place(child(".mobile-departure-track"),"8","1 / 3",{"height":"5px","min-height":"0"});
