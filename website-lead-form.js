@@ -330,6 +330,16 @@
   function trackEnquiry(event, parameters) {
     try { window.HOEAnalytics?.track(event, parameters); } catch (_) {}
   }
+  function enquiryAcquisition() {
+    const unknown={channel:"unknown",landing:"/"};
+    try {
+      const a=window.HOEAnalytics?.getAcquisition?.();
+      if(!a)return unknown;
+      const known=/^(google_business_profile|google_search|bing_search|instagram|facebook|chatgpt|gemini|perplexity|tripoto|whatsapp|travel_referral|pinterest|quora|paid_campaign|other_campaign|referral|unknown)$/;
+      return {channel:typeof a.channel==="string"&&known.test(a.channel)?a.channel:"unknown",
+        landing:typeof a.landing==="string"&&/^\/[a-z0-9/_.-]{0,99}$/i.test(a.landing)&&!/\d{7,}/.test(a.landing)?a.landing:"/"};
+    } catch (_) { return unknown; }
+  }
   function bind(formElement) {
     if(!formElement || formElement.dataset.bound)return;
     formElement.dataset.bound="1";
@@ -343,6 +353,7 @@
       const status = formElement.querySelector(".hoe-lead-status");
       const button = formElement.querySelector(".hoe-lead-submit");
       if (button.disabled || !formElement.reportValidity()) return;
+      formElement.querySelector(".hoe-lead-fallback")?.remove();
       const values = new FormData(formElement);
       const name = String(values.get("name") || "").trim();
       const phone = String(values.get("phone") || "").replace(/\D/g,"");
@@ -369,7 +380,7 @@
       const dropCity = isPromo?startCity:String(values.get("dropCity") || "").trim();
       const requirements = String(values.get("requirements") || "").trim();
       const context = personal?("Promotional package: "+personal.pack.title+" | Package ID: "+personal.pack.id+" | Departure ID: "+personal.departure.id+" | Dates: "+personal.departure.label):String(formElement.dataset.regularForm==="true"?"Travel package: "+destination:formElement.dataset.enquiryContext || "").slice(0,1500);
-      const acquisition = window.HOEAnalytics?.getAcquisition?.() || { channel: "unknown", landing: "/" };
+      const acquisition = enquiryAcquisition();
       const enquiryPath = /^\/[a-z0-9/_.-]{0,99}$/i.test(location.pathname) && !/\d{7,}/.test(location.pathname) ? location.pathname : "/";
       const sourceDetails = "Website lead form · Channel: " + acquisition.channel + " · Landing: " + acquisition.landing + " · Enquiry: " + enquiryPath;
       const notes = ["Home city: "+(homeCity||"Not provided"),"Starting city: "+startCity, "Tour days: "+(tourDays||"Flexible"),"Service: "+service,"Budget: "+(budget ? "INR "+budget : "Not decided"),"Drop: "+(dropCity||"Not decided"),"Requirements: "+(requirements||"Not specified"),"Enquiry page: "+enquiryPath,"Selected enquiry: "+(context||"General website enquiry")].join("\n");
@@ -440,19 +451,23 @@
       if (saved && !String(values.get("website") || "").trim()) trackEnquiry("generate_lead", { form_name: "website_enquiry", page_path: enquiryPath, acquisition_channel: acquisition.channel, acquisition_landing: acquisition.landing });
       else if (!saved) trackEnquiry("enquiry_whatsapp_fallback", { page_path: location.pathname });
       status.dataset.state = saved ? "success" : "error";
-      status.textContent = saved ? "Enquiry saved. Opening WhatsApp to continue…" : "We could not confirm your enquiry was saved. Please retry, or contact us directly on WhatsApp.";
+      status.textContent = saved ? "Enquiry saved. Continue to WhatsApp if it does not open automatically." : "We could not confirm your enquiry was saved. Please retry, or contact us directly on WhatsApp.";
       button.textContent = saved ? "Enquiry submitted" : "Retry enquiry";
       if (!saved) {
         formElement.dataset.submitting="false";
         button.disabled = false;
         if(isPersonal||isPromo){formElement.elements.destination.disabled=false;formElement.elements.departureId.disabled=false;formElement.elements.persons.disabled=false;if(isPromo){formElement.elements.startCity.disabled=false;formElement.elements.sharing.disabled=false;}}
-        let fallback=formElement.querySelector(".hoe-lead-fallback");
-        if(!fallback){fallback=document.createElement("a");fallback.className="hoe-lead-fallback";fallback.textContent="Open WhatsApp without saving";fallback.dataset.hoeDirect="1";status.after(fallback);}
-        fallback.href=whatsappUrl;
-        return;
       }
+      // A real link also works when an automatic app handoff is blocked or the visitor returns.
+      const continuation=document.createElement("a");
+      continuation.className="hoe-lead-fallback";
+      continuation.dataset.hoeDirect="1";
+      continuation.textContent=saved?"Continue to WhatsApp (enquiry saved)":"Open WhatsApp without confirmed save";
+      continuation.href=saved?whatsappUrl:"https://wa.me/"+PHONE+"?text="+encodeURIComponent(message.replace("I have submitted a trip enquiry through your website.","I would like to enquire about a trip through your website."));
+      status.after(continuation);
+      if(!saved)return;
       trackEnquiry("whatsapp_click", { form_name: "website_enquiry", page_path: enquiryPath });
-      location.href=whatsappUrl;
+      try { location.href=whatsappUrl; } catch (_) { /* The manual continuation remains available. */ }
     });
   }
   // Homepage: a swipe, cancelled touch, or synthetic click is not an enquiry.
