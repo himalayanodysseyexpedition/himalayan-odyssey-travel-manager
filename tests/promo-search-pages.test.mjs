@@ -46,7 +46,7 @@ test('seasonal pages expose five distinct intent questions and retain content du
 
 test('commercial booking information is present without JS and quote CTA requires live availability',()=>{
  for(const slug of Object.values(routes)){
- const h=read(slug+'/index.html');assert.ok(h.includes('id="commercial-booking"'));assert.ok(h.includes('id="trip-dates"'));assert.ok(h.includes('href="#trip-dates"'));assert.match(h,/An enquiry does not reserve a seat/i);assert.ok(h.includes('commercial-leads-20261201'));assert.ok(h.includes('Travelling from across India'));assert.ok(!h.includes('https://wa.me/'));
+ const h=read(slug+'/index.html');assert.ok(h.includes('id="commercial-booking"'));assert.ok(h.includes('id="trip-dates"'));assert.ok(h.includes('href="#trip-dates"'));assert.match(h,/An enquiry does not reserve a seat/i);assert.ok(h.includes('commercial-leads-20261201'));assert.match(h,/<a\b[^>]*href="\/spiti-tour-from-across-india\/"[^>]*>[^<]+<\/a>/i);assert.ok(!h.includes('https://wa.me/'));
  }
  const js=read('tour-detail.js');assert.ok(js.includes('commercialHTML+seasonalHTML'));assert.ok(js.includes('commercialCTA.innerHTML=canEnquire?'));assert.ok(js.includes('Compare available departures'));
 });
