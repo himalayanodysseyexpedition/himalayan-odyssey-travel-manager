@@ -24,6 +24,8 @@
       const title = card.querySelector("h2")?.textContent || card.getAttribute("aria-label") || "";
       const [src,alt,width,height] = pick(title);
       let img = card.querySelector("img.hoe-promo-thumb");
+      // The live promotion renderer owns uploaded and curated photos. Never overwrite them.
+      if (img?.dataset.customPhoto) continue;
       if (!img) {
         img = document.createElement("img");
         img.className = "hoe-promo-thumb";
