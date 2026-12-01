@@ -19,8 +19,14 @@ def get(path):
     except ValueError: data={}
     return code,data,body
 checks=[
-("page","/smart-travel-hub/",lambda c,d,b:c==200 and "hotelSearch" in b and "cabSearch" in b),
-("discovery","/api/v1",lambda c,d,b:c==200 and "/api/v1/cabs" in d.get("routes",[])),
+("page","/smart-travel-hub/",lambda c,d,b:c==200 and "hotelSearch" in b and "cabSearch" in b and "samplePlan" in b and "routeSearch" in b and "altitude-guide" in b),
+("discovery","/api/v1",lambda c,d,b:c==200 and all("/api/v1/"+x in d.get("routes",[]) for x in ("cabs","itinerary-planner","route-distance","destination-guide"))),
+("sample_itinerary","/api/v1/itinerary-planner?destination=Spiti&days=8&travellers=2&budget=18000&pickup=Delhi",lambda c,d,b:c==200 and len(d.get("days",[]))==8 and d.get("budget_total_inr")==36000 and d.get("status")=="sample_only"),
+("short_itinerary","/api/v1/itinerary-planner?destination=Spiti&days=3",lambda c,d,b:c==200 and d.get("status")=="custom_quote_required" and d.get("days")==[]),
+("invalid_itinerary","/api/v1/itinerary-planner?travellers=0",lambda c,d,b:c==400 and d.get("error")=="invalid_plan"),
+("route_distance","/api/v1/route-distance?from=Shimla&to=Kaza",lambda c,d,b:c==200 and d.get("km")==412 and d.get("status")=="published_estimate"),
+("unknown_route","/api/v1/route-distance?from=Delhi&to=Kaza",lambda c,d,b:c==200 and d.get("km") is None and d.get("status")=="on_request"),
+("destination_guide","/api/v1/destination-guide",lambda c,d,b:c==200 and len(d.get("data",[]))==4 and all(x.get("source","").startswith("https://") for x in d["data"])),
 ("planner","/api/v1/trip-planner?destination=Spiti&travellers=2",lambda c,d,b:c==200 and isinstance(d.get("data"),list) and all(x.get("estimated_base_total_inr")==round(2*x["advertised_price_per_person_inr"],2) for x in d["data"])),
 ("price","/api/v1/price-calculator?destination=Spiti&travellers=2",lambda c,d,b:c==200 and isinstance(d.get("data"),list)),
 ("cab","/api/v1/cabs?travellers=2&days=8",lambda c,d,b:c==200 and isinstance(d.get("data"),list) and all(x.get("availability_status")=="on_request" for x in d["data"])),
