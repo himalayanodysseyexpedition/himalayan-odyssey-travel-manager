@@ -368,7 +368,7 @@ if(promo){
   if(location.hash==="#options")requestAnimationFrame(()=>root.querySelector("#options")?.scrollIntoView({block:"start",behavior:"auto"}));
 }
 
-const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=traveller-quantity-20261201-v4":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";document.body.append(lead);
+const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=all-promo-enquiry-20261201-v5":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";document.body.append(lead);
 }catch(e){console.error("Tour detail",e);fail()}
 })();
 })();
