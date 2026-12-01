@@ -82,7 +82,7 @@
   Cache-Control: public, max-age=86400, must-revalidate
 
 /homepage-mobile-package-itinerary-popup.js
-  Cache-Control: public, max-age=86400, must-revalidate
+  Cache-Control: public, max-age=0, must-revalidate
 
 /spiti-package-mask.js
   Cache-Control: public, max-age=86400, must-revalidate
@@ -121,7 +121,7 @@
   Cache-Control: public, max-age=86400, must-revalidate
 
 /website-lead-form.js
-  Cache-Control: public, max-age=86400, must-revalidate
+  Cache-Control: public, max-age=0, must-revalidate
 
 /mobile-hero-parallax-photos.js
   Cache-Control: public, max-age=86400, must-revalidate
@@ -149,3 +149,24 @@
 
 /homepage-design-critical-20261128.css
   Cache-Control: public, max-age=86400, must-revalidate
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/tour-detail
+  Cache-Control: public, max-age=0, must-revalidate
+
+/tour-detail.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/tour-detail.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/tour-reference-cards.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/homepage-public-catalogue-20261129.js
+  Cache-Control: public, max-age=0, must-revalidate
