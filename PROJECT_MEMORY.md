@@ -714,3 +714,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-01 — Smart Travel Hub integrations (review candidate)
 - Live hub verified; separate API Worker still serves previous catalogue version. Existing MCP health passed 20 checks; 2 Spiti hotels lack room rates/inventory. Added cab/rental estimates, guest hotel form, optional server-side weather, official notice date reader, five MCP tools and fixture tests. No production Worker deployment, paid service, secrets, fake leads or database writes. Weather key, explicit backend release and authenticated lead delivery verification remain pending.
+
+
+## 2026-12-01 — Smart Travel Hub phase 3 candidate
+- Read-only production inventory audit: no active room categories or future hotel/cab stock. Cab daily table is admin-only and bookings are owner-only. No schema changes or invented inventory. Added sample itinerary/route/altitude guide and manual booking support, conditional MET adapter, API and unit tests. Six synthetic assertions passed before commit. Real road date extraction, CRM delivery, public cab date availability and private booking tracker remain blocked; separate API Worker release and forecast provider verification required.
