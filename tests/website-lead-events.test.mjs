@@ -12,7 +12,8 @@ function harness({saved=true,throws=false,analytics=true,honeypot='',valid=true,
  const fields={name:'Fixture Guest',phone:'9999999999',destination:'Spiti Valley',persons:'2',startCity:'Chandigarh',website:honeypot,consent:'on'};
  const form={dataset:{},querySelector(sel){return sel.includes('travelDate')?dateInput:sel.includes('status')?status:sel.includes('submit')?button:null;},addEventListener(type,fn){handlers[type]=fn;},reportValidity(){return valid;}};
  const location={pathname:'/',search:'',href:'https://example.invalid/'};
- const document={readyState:'complete',getElementById(id){return id==='hoeWebsiteLeadForm'?form:id==='hoe-lead-form-styles'?{}:null;},addEventListener(){},createElement(){return fallback;}};
+ // The general enquiry page has no package-specific metadata.
+ const document={querySelector(){return null;},readyState:'complete',getElementById(id){return id==='hoeWebsiteLeadForm'?form:id==='hoe-lead-form-styles'?{}:null;},addEventListener(){},createElement(){return fallback;}};
  const window={addEventListener(){},setTimeout,clearTimeout};
  if(analytics)window.HOEAnalytics={getAcquisition:()=>({channel:'google_search',landing:'/'}),track:(name,params)=>{if(throws)throw Error('analytics unavailable');events.push({name,params});}};
  vm.runInNewContext(source,{window,document,location,URL,URLSearchParams,Date,AbortController,FormData:class{get(k){return fields[k]??null;}},fetch:async(url,options)=>{requests.push({url,body:JSON.parse(options.body)});if(networkError)throw Error('offline');return {ok:saved,json:async()=>({saved})};}});
