@@ -8,6 +8,11 @@ description: Evidence-led SEO, AEO, GEO and qualified lead growth for Himalayan 
 ## Scope and safeguards
 Target https://himalayanexpedition.co.in/ and India-wide Himalayan travel demand. Read AGENTS.md, PROJECT_MEMORY.md, the project web-agent skill and the existing seo-audit skill first. Preserve homepage design, mobile/desktop behavior, existing canonical URLs, prices, dates, availability, customer data, hosting and deployment configuration. Free authorized sources only; never spend credits or subscribe without approval. Rank 1 is a target, not a promise.
 
+
+## Travel lead discovery integration
+- For each daily intelligence cycle, read and apply [Himalayan Travel Lead Hunter](../himalayan-travel-lead-hunter/SKILL.md). Prioritize verified high-intent public demand and B2B referral opportunities, deduplicate, match current catalogue, and report evidence-backed opportunities separately from actual CRM leads and bookings.
+- In implementation cycles, use its demand evidence as an input to the existing bounded growth-change workflow. Preserve the current approval, catalogue, CTR hold, privacy and production safeguards; no automatic outreach or paid services. If the lead-hunter file or sources are unavailable, report the limitation and continue only with verified existing inputs.
+
 ## Daily intelligence (read-only)
 - Read verified Google Search Console, Bing Webmaster Tools and GA4 where authorized. Use final available dates; compare 7/28 days with previous comparable periods and record source, dates, query, page, clicks, impressions, CTR and average position. Distinguish missing data from zero. Use GA4 whatsapp_click as intent, generate_lead as a conversion only when the CRM confirms a saved enquiry; guide_to_booking_click is navigation, not a lead. Report CRM aggregate counts only; never export PII.
 - Prioritize Spiti Valley tours, winter Spiti, Kinnaur, Narkanda, Shimla, group/private tours, cabs, hotels and homestays, Chandigarh/Delhi pickup and relevant seasonal 2027 demand. Map one primary intent to one existing canonical page; identify cannibalization, positions 5–20, CTR opportunities and meaningful demand. Avoid keyword stuffing and speculative search-volume numbers.
