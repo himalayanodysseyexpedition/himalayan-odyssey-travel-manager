@@ -115,6 +115,14 @@
         });
       }
     }
+    // Measure navigation from seasonal/service landing pages to package sales, without recording personal data.
+    if (url.origin === window.location.origin && url.pathname !== window.location.pathname) {
+      const salesSources = new Set(["/chandratal-lake-trip/", "/spiti-valley-taxi-service/", "/summer-spiti-tour/", "/spiti-valley-private-tour/", "/spiti-valley-tours/"]);
+      const salesTargets = new Set(["/spiti-valley-tours/", "/summer-spiti-tour/", "/spiti-valley-private-tour/", "/winter-spiti-expedition-december-2026/", "/winter-spiti-tours/", "/spiti-tour-from-delhi/", "/spiti-tour-from-chandigarh/"]);
+      if (salesSources.has(window.location.pathname) && salesTargets.has(url.pathname)) {
+        track("spiti_package_navigation", { page_path: window.location.pathname, destination_path: url.pathname, acquisition_channel: acquisition.channel, acquisition_landing: acquisition.landing });
+      }
+    }
     if (url.protocol !== "https:" || !["wa.me", "api.whatsapp.com", "web.whatsapp.com"].includes(url.hostname)) return;
     const service =
       link.closest("#heroPromoCarousel, .mobile-next-departure, .group-departure-card, #fixed-departures") ? "group_tour" :
