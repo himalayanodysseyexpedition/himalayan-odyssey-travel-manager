@@ -60,7 +60,7 @@
       <label>WhatsApp number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit WhatsApp number"></label>
       <label class="hoe-promo-package-field">Select promotional tour package<select name="destination" required disabled><option value="">Checking available packages…</option></select></label>
       <label>Number of travellers<input name="persons" type="number" min="1" max="100" value="1" required></label>
-      <label>Pickup &amp; drop station<select name="startCity" required><option value="Chandigarh">Chandigarh</option><option value="Delhi">Delhi</option></select></label><label>Room sharing<select name="sharing"><option value="Triple">Triple sharing</option><option value="Double">Double sharing</option></select></label><div class="hoe-promo-package-field hoe-checkout-quote" data-sharing-quote aria-live="polite"></div><input type="hidden" name="service" value="Group tour">
+      <label>Pickup &amp; drop station<select name="startCity" required><option value="Chandigarh">Chandigarh</option><option value="Delhi">Delhi</option></select></label><label>Room sharing<select name="sharing"><option value="Triple">Triple sharing</option><option value="Double">Double sharing</option></select></label><fieldset class="hoe-promo-package-field hoe-checkout-extras"><legend>Optional service requests</legend><label><input type="checkbox" name="extraService" value="Additional sightseeing"> Additional sightseeing</label><label><input type="checkbox" name="extraService" value="Accommodation upgrade"> Accommodation upgrade</label><label><input type="checkbox" name="extraService" value="Additional meals"> Additional meals</label><small>Quoted separately; not included in the package total.</small></fieldset><div class="hoe-promo-package-field hoe-checkout-quote" data-sharing-quote aria-live="polite"></div><input type="hidden" name="service" value="Group tour">
       </div><details class="hoe-lead-more"><summary>Optional details</summary><div class="hoe-lead-grid">
       <label>Tour duration (days)<input name="tourDays" type="number" min="1" max="60" placeholder="If decided"></label>
       <label>Travel date<input name="travelDate" type="date"></label>
@@ -71,16 +71,22 @@
   function updatePromoSelection(form){
     const option=form.elements.destination.selectedOptions[0],row=promoCatalogue?.get(option?.dataset.promoId);
     const button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
-    const valid=!!row&&row.seats>0;
+    const valid=!!row&&row.seats>0&&!!row.start;
     form.elements.persons.max=String(valid?Math.min(row.seats,100):100);
-    if(valid&&Number(form.elements.persons.value)>row.seats)form.elements.persons.value=String(row.seats);
+    const count=Math.max(1,Math.min(valid?row.seats:100,100,Math.floor(Number(form.elements.persons.value))||1));
+    if(form.elements.persons.value!==String(count))form.elements.persons.value=String(count);
     button.disabled=!valid;
     status.textContent=valid?row.seats+" seats available when checked. No payment is required to send an enquiry.":"Select an available departure to continue.";
-    const sharing=form.elements.sharing.value==="Double"?"Double":"Triple",station=form.elements.startCity.value==="Delhi"?"Delhi":"Chandigarh",rate=17000+(sharing==="Double"?1000:0)+(station==="Delhi"?2000:0); const count=Number(form.elements.persons.value)||1;
-    if(valid)form.elements.travelDate.value=row.start; else form.elements.travelDate.value="";
+    const sharing=form.elements.sharing.value==="Double"?"Double":"Triple",station=form.elements.startCity.value==="Delhi"?"Delhi":"Chandigarh",rate=17000+(sharing==="Double"?1000:0)+(station==="Delhi"?2000:0);
+    const extras=[...form.querySelectorAll("input[name=extraService]:checked")].map(x=>x.value);
+    const end=valid?new Date(Date.parse(row.start+"T00:00:00Z")+7*86400000).toISOString().slice(0,10):"";
+    const formatDate=v=>new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(v+"T00:00:00Z"));
+    const range=valid?formatDate(row.start)+" – "+formatDate(end):"";
+    form.elements.travelDate.value=valid?row.start:"";form.elements.tourDays.value="8";
     const quote=form.querySelector("[data-sharing-quote]"),fmt=n=>"₹"+n.toLocaleString("en-IN");
-    quote.innerHTML=valid?'<span class="hoe-quote-title">Booking summary</span><span class="hoe-quote-line"><span>Regular price / person</span><s>'+fmt(rate+3000)+'</s></span><span class="hoe-quote-line"><span>Offer price / person</span><strong>'+fmt(rate)+'</strong></span><span class="hoe-quote-line"><span>Total for '+count+' traveller(s)</span><strong>'+fmt(rate*count)+'</strong></span><span class="hoe-quote-save">Save '+fmt(3000*count)+' total</span><small>Final confirmation by our team. No payment now.</small>':"";
-    form.dataset.enquiryContext=valid?"Promotional group tour: "+option.value+" | Departure ID: "+option.dataset.promoId+" | Pickup & drop: "+station+" | Room sharing: "+sharing+" | Price per person: INR "+rate+" | Indicative total: INR "+(rate*count):"";
+    quote.innerHTML=valid?'<span class="hoe-quote-title">Booking summary</span><span>'+esc(range)+' · 7 Nights / 8 Days</span><span>'+esc(station+" pickup & drop · "+sharing+" sharing")+'</span><span class="hoe-quote-line"><span>Regular price / person</span><s>'+fmt(rate+3000)+'</s></span><span class="hoe-quote-line"><span>Offer price / person</span><strong>'+fmt(rate)+'</strong></span><span class="hoe-quote-line"><span>Total for '+count+' traveller(s)</span><strong>'+fmt(rate*count)+'</strong></span><span class="hoe-quote-save">Save '+fmt(3000*count)+' total</span><small>'+esc(extras.length?"Optional requests: "+extras.join(", ")+" (separate quote)":"No optional services requested.")+'</small><small>Final confirmation by our team. No payment now.</small>':"";
+    form.dataset.enquiryContext=valid?"Promotional group tour: "+option.value+" | Departure ID: "+option.dataset.promoId+" | Pickup & drop: "+station+" | Room sharing: "+sharing+" | Dates: "+range+" | Price per person: INR "+rate+" | Indicative total: INR "+(rate*count)+" | Optional service requests: "+(extras.join(", ")||"None"):"";
+    if(valid)window.HOESelectedTrip?.set({id:option.dataset.promoId,station,sharing,persons:count,extras});
   }
   async function populatePromoPackages(form,selectedId){
     const select=form.elements.destination,button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
@@ -88,14 +94,16 @@
     try{
       promoCatalogue=await loadPromoCatalogue();
       select.replaceChildren(new Option("Select tour package",""));
+      const eligible=window.HOESelectedTrip?.get().eligibleIds;
       for(const p of promoPackages){
+        if(eligible&&!eligible.includes(p.id))continue;
         const row=promoCatalogue.get(p.id),available=!!row&&row.seats>0;
         const label=row?.label||p.label;
         const option=new Option(label+(available?"":" — "+(row?.known?"Unavailable / fully booked":"Availability unconfirmed")),label);
         option.dataset.promoId=p.id;option.disabled=!available;select.add(option);
         if(available&&p.id===currentPromo.id)option.selected=true;
       }
-      for(const [id,row] of promoCatalogue){if(!row.recurring)continue;const option=new Option(row.label+(row.seats>0?"":" — Fully booked / unavailable"),row.label);option.dataset.promoId=id;option.disabled=row.seats<=0;select.add(option);}
+      for(const [id,row] of promoCatalogue){if(!row.recurring||(eligible&&!eligible.includes(id)))continue;const option=new Option(row.label+(row.seats>0?"":" — Fully booked / unavailable"),row.label);option.dataset.promoId=id;option.disabled=row.seats<=0;select.add(option);}
       if(selectedId){const selected=[...select.options].find(o=>o.dataset.promoId===selectedId&&!o.disabled);if(selected)selected.selected=true;else select.value="";}
       select.disabled=false;
       updatePromoSelection(form);
@@ -235,7 +243,7 @@
   function bind(formElement) {
     if(!formElement || formElement.dataset.bound)return;
     formElement.dataset.bound="1";
-    if(formElement.dataset.promoForm==="true"){formElement.elements.destination.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.sharing.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.startCity.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.persons.addEventListener("input",()=>updatePromoSelection(formElement));formElement.elements.travelDate.readOnly=true;}
+    if(formElement.dataset.promoForm==="true"){formElement.elements.destination.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.sharing.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.startCity.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.persons.addEventListener("input",()=>updatePromoSelection(formElement));formElement.elements.travelDate.readOnly=true;formElement.elements.tourDays.readOnly=true;formElement.querySelectorAll("input[name=extraService]").forEach(input=>input.addEventListener("change",()=>updatePromoSelection(formElement)));}
     const dateInput = formElement.querySelector('[name="travelDate"]');
     dateInput.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10);
     formElement.addEventListener("submit", async event => {
@@ -388,8 +396,10 @@
       f.elements.sharing.value=/Room sharing:\s*Double/i.test(message)?"Double":"Triple";
       f.elements.startCity.value=/^Delhi$/i.test(options.startCity||message.match(/Pickup & drop:\s*(Delhi|Chandigarh)/i)?.[1]||"")?"Delhi":"Chandigarh";
       f.elements.tourDays.value="8";
+      const current=window.HOESelectedTrip?.get();
+      if(current){for(const input of f.querySelectorAll("input[name=extraService]"))input.checked=current.extras.includes(input.value);}
       if(!dialog.open)dialog.showModal();
-      populatePromoPackages(f,message.match(/Departure ID:\s*([a-f0-9-]{36})/i)?.[1]);trackEnquiry("promo_enquiry_open",{page_path:location.pathname,form_name:"promo_group_enquiry"});return true;
+      populatePromoPackages(f,current?.id||message.match(/Departure ID:\s*([a-f0-9-]{36})/i)?.[1]);trackEnquiry("promo_enquiry_open",{page_path:location.pathname,form_name:"promo_group_enquiry"});return true;
     }
     const text=(String(options.context||"")+" "+message+" "+location.pathname).toLowerCase();
     f.dataset.enquiryContext=message.slice(0,1500);
