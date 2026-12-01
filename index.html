@@ -2983,7 +2983,7 @@ function refresh(){
   const route=card.querySelector(".hoe-ticket-route");
   if(route&&!route.children.length&&!record){const stays=savedRoutes.get(id)||[];route.replaceChildren(...stays.map(stay=>{const li=document.createElement("li");li.textContent=stay;return li;}));route.hidden=!stays.length;}
   const heading=card.querySelector("h2");if(heading){for(const br of heading.querySelectorAll("br"))br.replaceWith(document.createTextNode(" "));}
-  const a=document.createElement("a");a.className="hoe-select-dates";a.href=destination.pathname+destination.search+destination.hash;a.textContent=full?"Other dates":"Select dates";a.setAttribute("aria-label",(full?"Choose another departure for ":"Select departure dates for ")+(heading?.textContent||"this tour"));card.append(a);
+  const a=document.createElement("a");a.className="hoe-select-dates";a.href=destination.pathname+destination.search+(full?destination.hash:"");a.textContent=full?"Explore other dates →":"Explore & Customize Trip →";a.setAttribute("aria-label",(full?"Choose another departure for ":"Select departure dates for ")+(heading?.textContent||"this tour"));card.append(a);
  }
 }
 refresh();
@@ -3033,32 +3033,26 @@ function layout(){
   const child=q=>card.querySelector(":scope > "+q);
   const choose=child(".hoe-select-dates");
   const itin=child(".mobile-departure-itinerary-details")||child("a.mobile-departure-itinerary");
-  const original=child("a.mobile-departure-cta:not(.mobile-departure-itinerary)")||child("span.mobile-departure-cta[aria-disabled='true']");
-  const cta=choose||original;
-  set(card,{"display":"grid","grid-template-areas":"none","grid-template-columns":"minmax(0, 1fr) minmax(0, 1fr)","grid-template-rows":desktop.matches?"auto auto auto auto auto auto minmax(auto, 1fr) auto auto":"auto auto auto auto auto 0px auto auto auto","grid-auto-columns":"0px","grid-auto-flow":"row","align-content":"start","align-items":"stretch","justify-items":"stretch","width":"100%","min-width":"0","max-width":"100%","height":"auto","min-height":"0","max-height":"none","padding":"10px","gap":"7px","box-sizing":"border-box","background":"#100d15","border":"1px solid #9670d5","border-radius":"16px","overflow":"hidden","flex":"1 1 auto"});
-  const image=child("img.hoe-promo-thumb");
-  place(image,"1","1 / 3",{"display":"block","height":desktop.matches?"clamp(150px, 15vw, 210px)":"clamp(155px, 48vw, 210px)","min-height":"0","max-height":"none","object-fit":"cover","object-position":"center","aspect-ratio":"auto","border-radius":"10px","filter":"none","opacity":"1"});
-  place(child(".mobile-departure-topline"),"2","1 / 3",{"display":"flex","flex-wrap":"wrap","justify-content":"space-between","align-items":"center","gap":"4px","font-size":"10px","line-height":"1.4","min-height":"0"});
+  const original=child("a.mobile-departure-cta:not(.mobile-departure-itinerary):not(.hoe-select-dates)")||child("span.mobile-departure-cta[aria-disabled='true']");
+  const cta=choose||itin||original;
+  set(card,{"display":"grid","grid-template-areas":"none","grid-template-columns":"minmax(0,1fr)","grid-template-rows":"auto auto minmax(0,1fr) auto auto auto auto","grid-auto-columns":"0px","grid-auto-flow":"row","align-content":"start","align-items":"stretch","justify-items":"stretch","width":"100%","min-width":"0","max-width":"100%","height":"auto","min-height":"0","max-height":"none","padding":"10px","gap":"6px","box-sizing":"border-box","background":"#100d15","border":"1px solid #9670d5","border-radius":"16px","overflow":"hidden","flex":"1 1 auto"});
+  place(child("img.hoe-promo-thumb"),"1","1",{"display":"block","height":desktop.matches?"clamp(165px,16vw,225px)":"clamp(175px,52vw,230px)","min-height":"0","max-height":"none","object-fit":"cover","object-position":"center","aspect-ratio":"auto","border-radius":"10px","filter":"none","opacity":"1"});
+  place(child(".mobile-departure-topline"),"2","1",{"display":"flex","flex-wrap":"wrap","justify-content":"space-between","align-items":"center","gap":"4px","font-size":"10px","line-height":"1.4","min-height":"0","padding":"2px 0"});
   set(child(".mobile-departure-kicker"),{"display":"none"});
-  place(child("h2"),"3","1 / 3",{"display":"block","font-size":desktop.matches?"clamp(17px, 1.55vw, 23px)":"clamp(19px, 5vw, 23px)","min-height":"2.4em","line-height":"1.2","white-space":"normal","overflow-wrap":"break-word","text-align":desktop.matches?"left":"center","display":"block","min-height":desktop.matches?"2.4em":"0","padding":desktop.matches?"0":"6px 0 3px"});
-  place(child(".mobile-departure-date"),"4","1 / 3",{"display":"flex","justify-content":"center","align-items":"center","text-align":"center","padding":"7px 5px","min-height":"34px","font-size":"12px"});
+  place(child("h2"),"3","1",{"display":"block","font-size":desktop.matches?"clamp(17px,1.55vw,23px)":"clamp(19px,5vw,23px)","min-height":desktop.matches?"2.4em":"0","line-height":"1.15","white-space":"normal","overflow-wrap":"break-word","text-align":"left","padding":"3px 0","align-self":"start"});
+  place(child(".mobile-departure-date"),"4","1",{"display":"flex","justify-content":"flex-start","align-items":"center","text-align":"left","padding":"0","min-height":"0","height":"auto","font-size":"12px","line-height":"1.4","background":"transparent","border":"0","box-shadow":"none","color":"#e2cfff","-webkit-text-fill-color":"#e2cfff"});
   const facts=child(".mobile-departure-facts");
-  place(facts,"5","1 / 3",{"display":"grid","grid-template-columns":"minmax(0, 1fr) minmax(0, 1fr)","gap":"5px","min-height":"0"});
-  for(const span of facts?.children||[])set(span,{"min-width":"0","max-width":"100%","width":"100%","box-sizing":"border-box","padding":"6px","white-space":"normal","text-align":"center","font-size":"11px","line-height":"1.3","background":"#241436","border":"1px solid #7143aa","border-radius":"7px","color":"#fff","-webkit-text-fill-color":"#fff"});
-  const route=child(".hoe-ticket-route");
-  if(desktop.matches&&route&&!route.hidden){place(route,"6","1 / 3",{"display":"flex","flex-direction":"row","flex-wrap":"wrap","align-items":"center","justify-content":"flex-start","gap":"3px 5px","padding":"6px","min-height":"0","height":"auto","overflow":"visible","list-style":"none","background":"#191122","border":"1px solid #7143aa","border-radius":"7px"});for(const li of route.children)set(li,{"display":"inline-flex","position":"static","flex":"0 0 auto","flex-direction":"row","align-items":"center","width":"auto","min-width":"0","max-width":"100%","height":"auto","min-height":"0","margin":"0","padding":"1px","font":"650 10px/1.3 Inter, Arial, sans-serif","letter-spacing":"0","border":"0","box-shadow":"none","background":"none","color":"#fff","-webkit-text-fill-color":"#fff"});}else set(route,{"display":"none"});
-  place(child(".mobile-departure-price"),"7","1",{"display":"flex","flex-wrap":"wrap","align-content":"center","align-items":"baseline","gap":"3px","font-size":"22px","min-height":"0","padding":"5px","line-height":"1.1"});
-  place(child(".mobile-departure-seats"),"7","2",{"display":"flex","flex-direction":"column","align-items":"flex-end","justify-content":"center","text-align":"right","font-size":"11px","min-height":"0","overflow-wrap":"break-word"});
-  place(child(".mobile-departure-track"),"8","1 / 3",{"height":"5px","min-height":"0"});
-  const button={"min-height":"44px","height":"auto","max-height":"none","white-space":"normal","overflow-wrap":"break-word","text-align":"center","font-size":"11px","line-height":"1.2"};
-  if(itin?.tagName==="DETAILS"){place(itin,itin.open?"10":"9",itin.open?"1 / 3":"1",{"min-height":"44px","height":"auto","max-height":"none"});set(itin.querySelector("summary"),{...button,"display":"flex","width":"100%","align-items":"center","justify-content":"center","box-sizing":"border-box"});}else place(itin,"9","1",button);
-  place(cta,"9",itin?"2":"1 / 3",{...button,"display":"flex","align-items":"center","justify-content":"center"});
-  if(choose&&original)set(original,{"display":"none"});
+  place(facts,"5","1",{"display":"flex","flex-wrap":"wrap","justify-content":"flex-start","align-items":"center","gap":"4px 10px","min-height":"0","padding":"0","background":"transparent","border":"0"});
+  for(const span of facts?.children||[])set(span,{"min-width":"0","max-width":"100%","width":"auto","flex":"0 1 auto","box-sizing":"border-box","padding":"0","white-space":"normal","text-align":"left","font-size":"11px","line-height":"1.4","background":"transparent","border":"0","border-radius":"0","box-shadow":"none","color":"#fff","-webkit-text-fill-color":"#fff"});
+  for(const selector of [".hoe-ticket-route",".mobile-departure-seats",".mobile-departure-track"])set(child(selector),{"display":"none"});
+  place(child(".mobile-departure-price"),"6","1",{"display":"flex","flex-wrap":"wrap","align-content":"center","align-items":"baseline","gap":"4px","font-size":"24px","min-height":"0","padding":"5px 0","line-height":"1.1","border":"0","text-align":"left"});
+  if(itin&&itin!==cta)set(itin,{"display":"none"});
+  if(original&&original!==cta)set(original,{"display":"none"});
+  place(cta,"7","1",{"display":"flex","align-items":"center","justify-content":"center","min-height":"44px","height":"auto","max-height":"none","white-space":"normal","overflow-wrap":"break-word","text-align":"center","font-size":"13px","line-height":"1.2","padding":"10px","background":"#5b21b6","color":"#fff","-webkit-text-fill-color":"#fff","border":"1px solid #a987e2","border-radius":"9px","text-decoration":"none"});
  }
 }
 layout();
 track.addEventListener("hoe:promotions-refreshed",layout);
-track.addEventListener("toggle",layout,true);
 if(window.heroPromotionsReady)window.heroPromotionsReady.then(layout,layout);
 if(desktop.addEventListener)desktop.addEventListener("change",layout);
 if("MutationObserver"in window)new MutationObserver(layout).observe(track,{childList:true,subtree:true});
