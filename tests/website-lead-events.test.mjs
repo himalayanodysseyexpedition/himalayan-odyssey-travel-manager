@@ -25,7 +25,7 @@ function harness({saved=true,throws=false,analytics=true,honeypot='',valid=true,
   delete window.HOELeadCapture;
   vm.runInNewContext(source,{window,document,location,URL,URLSearchParams,Date,AbortController,FormData:class{get(k){return fields[k]??null;}},fetch:async(url,options)=>{requests.push({url,body:JSON.parse(options.body)});if(networkError)throw Error('offline');return {ok:saved,json:async()=>({saved})};}});
  }
- return {events,requests,status,button,location,fallback,get activeLink(){return activeLink;},submit:()=>handlers.submit({preventDefault(){}})};
+ return {events,requests,status,button,location,fallback,get activeLink(){return activeLink;},change:name=>handlers.change({target:{name}}),submit:()=>handlers.submit({preventDefault(){}})};
 }
 test('saved enquiry tracks lead once and WhatsApp separately, with no guest PII in analytics',async()=>{
  const h=harness();await h.submit();await h.submit();
@@ -43,3 +43,13 @@ test('attribution read failure never blocks the enquiry or WhatsApp continuation
 test('invalid attribution values are replaced by safe defaults',async()=>{const h=harness({acquisitionValue:{channel:'unknown-contact-9999999999',landing:'/guest?phone=9999999999'}});await h.submit();assert.equal(h.requests.length,1);assert.equal(h.events[0].params.acquisition_channel,'unknown');assert.equal(h.events[0].params.acquisition_landing,'/');assert.ok(!h.requests[0].body.sourceDetails.includes('9999999999'));});
 test('confirmed save retains direct WhatsApp link even when automatic navigation fails',async()=>{const h=harness({navigationError:true});await h.submit();await h.submit();assert.equal(h.requests.length,1);assert.equal(h.status.dataset.state,'success');assert.equal(h.button.disabled,true);assert.equal(h.activeLink.dataset.hoeDirect,'1');assert.match(h.activeLink.href,/^https:\/\/wa\.me\//);assert.match(h.activeLink.textContent,/enquiry saved/);assert.equal(h.events.filter(e=>e.name==='generate_lead').length,1);});
 test('unconfirmed save uses honest WhatsApp message and retry remains available',async()=>{const h=harness({saved:false});await h.submit();assert.equal(h.activeLink.dataset.hoeDirect,'1');assert.match(decodeURIComponent(h.activeLink.href),/I would like to enquire/);assert.ok(!decodeURIComponent(h.activeLink.href).includes('I have submitted'));assert.equal(h.button.disabled,false);assert.equal(h.events.filter(e=>e.name==='generate_lead').length,0);});
+
+test('form intent tracks once only for trip fields, without contact data or false conversion',async()=>{
+ const h=harness();h.change('phone');h.change('name');assert.equal(h.events.length,0);
+ h.change('destination');h.change('persons');assert.deepEqual(h.events.map(e=>e.name),['enquiry_form_start']);
+ assert.equal(h.requests.length,0);assert.ok(!JSON.stringify(h.events).includes('9999999999'));
+ await h.submit();assert.deepEqual(h.events.map(e=>e.name),['enquiry_form_start','generate_lead','whatsapp_click']);
+});
+test('form intent tracking failures cannot block enquiry',async()=>{
+ const h=harness({throws:true});h.change('destination');await h.submit();assert.equal(h.status.dataset.state,'success');
+});
