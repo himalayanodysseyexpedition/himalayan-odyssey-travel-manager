@@ -48,8 +48,12 @@ def verify(fetch=retrieve, root=ROOT):
         if kind!="text/html" or b'id="aiControlCentre"' not in live or b'id="app" hidden' not in live:
             add("Admin HTML","FAIL","Unexpected login shell or content type")
             return results
-        add("Admin HTML","PASS","Public login shell and control centre present")
-        expected=script_refs((root/"admin.html").read_bytes())
+        source_html = (root / "admin.html").read_bytes()
+        if digest(live) == digest(source_html):
+            add("Admin HTML", "PASS", "Normalized SHA-256 matches source")
+        else:
+            add("Admin HTML", "MISMATCH", "Served HTML differs from source")
+        expected=script_refs(source_html)
         actual=script_refs(live)
         for name in ASSETS:
             if not expected[name] or not actual[name]:
