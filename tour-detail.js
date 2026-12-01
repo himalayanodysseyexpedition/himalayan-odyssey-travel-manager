@@ -300,7 +300,7 @@ if(promo){
     get:()=>({id:selected?.id||"",station:form.elements.station.value,sharing:form.elements.sharing.value,persons:Number(form.elements.persons.value)||1,eligibleIds:items.map(x=>x.id)}),
     set:next=>{
       const match=items.find(x=>x.id===next.id&&x.known&&!x.closed&&x.seats>0);
-      if(!match)return false;
+      if(!match||!Number.isInteger(Number(next.persons))||Number(next.persons)<1||Number(next.persons)>Math.min(100,match.seats))return false;
       selected=match;
       form.elements.station.value=next.station==="Delhi"?"Delhi":"Chandigarh";
       form.elements.sharing.value=next.sharing==="Double"?"Double":"Triple";
@@ -338,7 +338,7 @@ if(promo){
     root.querySelectorAll("aside .hoe-booking-offer,.mobile-bar .hoe-booking-offer").forEach(el=>{el.innerHTML='<span class="hoe-per-person">/ person</span> <s>'+money(regular)+'</s> <span class="hoe-booking-save">Save '+money(3000)+'</span>'});
     root.querySelectorAll("aside .hoe-booking-context,.mobile-bar .hoe-booking-context").forEach(el=>el.textContent=context+" · "+(selected?.label||"Choose a departure"));
     bookingActions().forEach(a=>{a.classList.add("hoe-checkout-action");a.textContent=valid?"Review & Book":"Choose Dates";});
-    const status=selected?"Departure selected":"Choose your trip dates";
+    const status=!selected?"Choose your trip dates":!countValid?"Enter traveller count":!valid?"Choose a date with enough seats":"Departure selected · "+selected.seats+" seats available";
     showSelection(station,sharing,rate,countValid?count:0,status);
     root.querySelectorAll("aside .price,.mobile-bar .price").forEach(el=>el.textContent=money(rate));
     const asideStatus=root.querySelector("aside .availability"),mobileStatus=root.querySelector(".mobile-bar .muted");if(asideStatus)asideStatus.textContent=status;if(mobileStatus)mobileStatus.textContent=status;
@@ -348,7 +348,7 @@ if(promo){
   }
   function render(){
     grid.replaceChildren();
-    for(const [i,item] of items.entries()){const b=document.createElement("button");b.type="button";b.className="hoe-date-tile";b.dataset.departure=item.id;b.hidden=!expanded&&i>=5;b.disabled=!item.known||item.seats<=0;b.setAttribute("aria-pressed",String(selected?.id===item.id));const label=document.createElement("strong");label.textContent=item.label;const sub=document.createElement("small");sub.textContent=!item.known?"Availability unconfirmed":item.closed?"Departure closed":item.seats===0?"Fully booked":item.seats+" seats left";b.append(label,sub);b.addEventListener("click",()=>{selected=item;sync()});grid.append(b);}
+    for(const [i,item] of items.entries()){const b=document.createElement("button");b.type="button";b.className="hoe-date-tile";b.dataset.departure=item.id;b.hidden=!expanded&&i>=5&&selected?.id!==item.id;b.disabled=!item.known||item.closed||item.seats<=0;b.setAttribute("aria-pressed",String(selected?.id===item.id));const label=document.createElement("strong");label.textContent=item.label;const sub=document.createElement("small");sub.textContent=!item.known?"Availability unconfirmed":item.closed?"Departure closed":item.seats===0?"Fully booked":item.seats+" seats left";b.append(label,sub);b.addEventListener("click",()=>{if(b.disabled)return;selected=item;sync();window.HOEAnalytics?.track?.("promo_departure_select",{page_path:location.pathname,departure_month:item.start.slice(0,7),departure_type:item.original?"original":"recurring"});});grid.append(b);}
     more.hidden=items.length<=5;more.textContent=expanded?"Show less":"Show more dates";more.setAttribute("aria-expanded",String(expanded));sync();syncTripSchema();
   }
   more.addEventListener("click",()=>{expanded=!expanded;render()});
@@ -380,7 +380,7 @@ if(promo){
   if(location.hash==="#options"||location.hash==="#trip-dates")requestAnimationFrame(()=>root.querySelector(location.hash)?.scrollIntoView({block:"start",behavior:"auto"}));
 }
 
-const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=all-promo-enquiry-20261201-v5":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";document.body.append(lead);
+const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=all-promo-enquiry-20261201-v6":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";document.body.append(lead);
 }catch(e){console.error("Tour detail",e);fail()}
 })();
 })();
