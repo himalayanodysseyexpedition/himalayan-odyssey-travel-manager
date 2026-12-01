@@ -525,6 +525,7 @@
     if(d&&destinations.includes(d))f.elements.destination.value=d;
     if(options.service==="Group tour")f.elements.service.value="Group tour";
     else if(options.service==="Private / custom tour")f.elements.service.value="Private / custom tour";
+    else if(options.service==="Cab / sightseeing")f.elements.service.value="Cab / sightseeing";
     else if(text.includes("cab")||text.includes("taxi")||text.includes("sightseeing"))f.elements.service.value="Cab / sightseeing";
     else if(text.includes("hotel")||text.includes("homestay")||text.includes("room"))f.elements.service.value="Hotel / homestay";
     else if(text.includes("private")||text.includes("custom")||options.service==="Private / custom tour")f.elements.service.value="Private / custom tour";
