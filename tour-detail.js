@@ -31,7 +31,67 @@ const promoSections=fixedPromo?Object.fromEntries(["inclusions","exclusions","fa
 const fixedPickup=fixedPromo?({"e24fe087-b29a-461a-868a-852c2651ed67":"Ambala","1d2b887f-e4dd-4216-a38f-e858e5a07201":"Chandigarh","77a1d9fc-b6a7-4cb9-a34d-566bfd710264":"Chandigarh"}[fixedPromo]||""):"";
 const listText=(v,missing)=>{if(!v)return plain("",missing);const lines=Array.isArray(v)?v:String(v).split(/\r?\n/);return '<ul class="tour-info-list">'+lines.filter(x=>String(x).trim()).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'};
 
-function fail(){if(root.dataset.staticPromo==="true"){const status=document.getElementById("tour-live-status");if(status)status.textContent="Live tour information is temporarily unavailable. Check current departures before making a booking.";return;}root.innerHTML='<div class="error"><h1>Tour details unavailable</h1><p>We could not verify this package. Please return to the current tour catalogue.</p><a class="btn" href="/#packages">Explore available tours</a></div>'}
+function setupPromoScrollSpy(){
+  if(!fixedPromo||!root)return;
+  const content=root.querySelector(".content");
+  if(!content)return;
+  let tabs=content.querySelector(".tabs");
+  if(!tabs){
+    const sections=[...content.querySelectorAll(":scope > section[id]")];
+    if(!sections.length)return;
+    const names={highlights:"Highlights",options:"Package Options",itinerary:"Itinerary",inclusions:"Inclusions",exclusions:"Exclusions",trip:"Trip Details","trip-answers":"Quick Answers","commercial-booking":"Booking & Price","seasonal-planning":"Seasonal Travel FAQs",before:"Know Before You Go",faq:"FAQs",policies:"Policies",related:"Other Tours"};
+    tabs=document.createElement("nav");tabs.className="tabs";tabs.setAttribute("aria-label","Package sections");
+    sections.forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.textContent=names[s.id]||s.querySelector("h2")?.textContent||s.id;tabs.append(a)});
+    content.prepend(tabs);
+  }
+  if(tabs.dataset.scrollSpy==="true")return;
+  tabs.dataset.scrollSpy="true";
+  const links=[...tabs.querySelectorAll('a[href^="#"]')];
+  const entries=links.map(link=>({link,section:document.getElementById(link.hash.slice(1))})).filter(x=>x.section&&root.contains(x.section));
+  if(!entries.length)return;
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  const header=document.querySelector("body > header");
+  let active=null,frame=0;
+  const offset=()=>Math.max(0,header?.getBoundingClientRect().bottom||0)+tabs.getBoundingClientRect().height+12;
+  function reveal(link){
+    const outer=tabs.getBoundingClientRect(),inner=link.getBoundingClientRect();
+    const left=tabs.scrollLeft+(inner.left+inner.width/2)-(outer.left+outer.width/2);
+    const target=Math.max(0,Math.min(left,tabs.scrollWidth-tabs.clientWidth));
+    if(Math.abs(target-tabs.scrollLeft)>3)tabs.scrollTo({left:target,behavior:reduced.matches?"auto":"smooth"});
+  }
+  function activate(entry){
+    if(active===entry)return;
+    active=entry;
+    entries.forEach(x=>{const yes=x===entry;x.link.classList.toggle("is-active",yes);if(yes)x.link.setAttribute("aria-current","location");else x.link.removeAttribute("aria-current")});
+    reveal(entry.link);
+  }
+  function sync(){
+    frame=0;
+    const line=offset();
+    let current=entries[0];
+    for(const entry of entries){if(entry.section.getBoundingClientRect().top<=line+2)current=entry;else break}
+    const scrolling=document.scrollingElement||document.documentElement;
+    if(window.scrollY>0&&scrolling.scrollHeight-window.innerHeight-window.scrollY<=3)current=entries[entries.length-1];
+    activate(current);
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
+  tabs.addEventListener("click",event=>{
+    const link=event.target.closest('a[href^="#"]'),entry=entries.find(x=>x.link===link);
+    if(!entry||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    activate(entry);
+    const y=Math.max(0,window.scrollY+entry.section.getBoundingClientRect().top-offset());
+    window.scrollTo({top:y,behavior:reduced.matches?"auto":"smooth"});
+    try{history.replaceState(history.state,"",link.hash)}catch(_){}
+  });
+  window.addEventListener("scroll",schedule,{passive:true});
+  window.addEventListener("resize",schedule,{passive:true});
+  window.addEventListener("pageshow",schedule);
+  root.addEventListener("toggle",schedule,true);
+  if(typeof ResizeObserver!=="undefined"){const observer=new ResizeObserver(schedule);observer.observe(content);observer.observe(tabs)}
+  schedule();
+}
+function fail(){if(root.dataset.staticPromo==="true"){const status=document.getElementById("tour-live-status");if(status)status.textContent="Live tour information is temporarily unavailable. Check current departures before making a booking.";setupPromoScrollSpy();return;}root.innerHTML='<div class="error"><h1>Tour details unavailable</h1><p>We could not verify this package. Please return to the current tour catalogue.</p><a class="btn" href="/#packages">Explore available tours</a></div>'}
 (async()=>{
 try{
 if(!window.supabase||(!promo&&!id&&!itinerary))return fail();
@@ -82,6 +142,7 @@ answerHTML+commercialHTML+seasonalHTML+section("before",heading(routeName+" – 
 (fixedPromo?"":section("reviews","Guest Moments & "+esc(keyword)+" Reviews","<p>Request recent guest photographs and verified feedback for this route. Package-specific reviews have not been published here.</p>"))+
 (promoSections.policies||section("policies",heading("Booking, Cancellation & Payment Policies"),plain(p?.policies,"Request the written booking quotation, payment schedule, cancellation charges, refund conditions and weather-related itinerary change terms before confirming your trip.")))+(promo?section("related","Compare Other Spiti Group Tours",'<p>Compare fixed departures and check live availability before booking.</p>'+Object.entries({"1d2b887f-e4dd-4216-a38f-e858e5a07201":"/kinnaur-spiti-group-tour-december-2026/","e24fe087-b29a-461a-868a-852c2651ed67":"/winter-spiti-expedition-december-2026/","77a1d9fc-b6a7-4cb9-a34d-566bfd710264":"/new-year-winter-spiti-group-tour-2026-2027/"}).filter(([key])=>key!==promo).map(([key,url])=>'<p><a href="'+esc(url)+'">'+esc(profiles[key].keyword)+'</a></p>').join("")+'<p><a href="/spiti-tour-from-across-india/">Travel planning from Delhi, Mumbai, Bengaluru and other cities</a></p>'):"")+
 '</div><aside><p class="muted">Starting price / person</p><div class="price">'+money(price)+'</div><p class="availability">'+esc(availability)+'</p><p class="muted">'+(fixedPromo?'Select travellers for an exact quotation.':'Select preferences for an exact quotation.')+'</p>'+(!canEnquire?'<button class="btn" disabled>'+esc(full?"Fully Booked":"Booking unavailable")+'</button>':'<a class="btn enquiry" href="https://wa.me/919816929669">Send Enquiry</a><a class="btn alt enquiry" data-callback="true" href="https://wa.me/919816929669">Request Callback</a>')+'<a class="btn alt" href="tel:+919816929669">Call our team</a></aside></div><div class="mobile-bar"><div><span class="price">'+money(price)+'</span><div class="muted">'+esc(availability)+'</div></div>'+(!canEnquire?'<button class="btn" disabled>'+esc(full?"Fully Booked":"Booking unavailable")+'</button>':'<a class="btn enquiry" href="https://wa.me/919816929669">Send Enquiry</a>')+'</div>';
+if(fixedPromo)setupPromoScrollSpy();
 root.querySelectorAll(".gallery img").forEach(x=>x.addEventListener("error",()=>{if(!x.dataset.fallback){x.dataset.fallback="1";x.src=fallback(title)}else{x.remove()}},{once:false}));
 const commercialCTA=root.querySelector("#commercial-cta");
 if(commercialCTA){commercialCTA.innerHTML=canEnquire?'<p><strong>Starting price: '+esc(money(price))+'</strong> · '+esc(availability)+'</p><a class="btn enquiry" href="https://wa.me/919816929669">Request Package Quote</a><a class="btn alt" href="#options">Choose travellers and departure</a>':'<p><strong>'+esc(availability)+'</strong></p><a class="btn" href="#related">Compare available departures</a>';}
