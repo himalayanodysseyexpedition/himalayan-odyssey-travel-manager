@@ -21,7 +21,16 @@ class VerificationTests(unittest.TestCase):
     def test_stale_version(self):
         def fetch(path):
             return (fixture("0"),"text/html") if path=="/admin.html" else self.fetch(path)
-        self.assertEqual([x[1] for x in verify(fetch,self.root)],["PASS","MISMATCH","MISMATCH"])
+        self.assertEqual([x[1] for x in verify(fetch,self.root)],["MISMATCH","MISMATCH","MISMATCH"])
+    def test_stale_shell_with_current_script_versions(self):
+        def fetch(path):
+            if path == "/admin.html":
+                return fixture() + b"<!-- previous release -->", "text/html"
+            return self.fetch(path)
+
+        self.assertEqual([row[1] for row in verify(fetch, self.root)],
+                         ["MISMATCH", "PASS", "PASS"])
+
     def test_different_script_bytes(self):
         def fetch(path):
             return (b"stale","text/javascript") if path.startswith(ASSETS[0]) else self.fetch(path)
