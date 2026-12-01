@@ -40,7 +40,7 @@
     if(!response.ok)throw Error("Package availability unavailable");
     const rows=await response.json();
     if(!Array.isArray(rows))throw Error("Package availability unavailable");
-    return new Map(rows.map(r=>{
+    const catalogue=new Map(rows.map(r=>{
       const known=Number(r.total_seats)>0&&r.booked_count!=null&&Number.isFinite(Number(r.booked_count));
       const seats=known?Math.max(0,Number(r.total_seats)-Number(r.booked_count)):0;
       const date=String(r.date_label||"").match(/^\s*(\d{1,2})\s+([A-Z]{3})\s+(\d{4})/i);
@@ -50,6 +50,9 @@
       const title=[r.title_line1,r.title_emphasis,r.title_line2].filter(Boolean).join(" ");
       return [r.id,{label:[title,r.date_label].filter(Boolean).join(" — "),start,price:Number(r.price_per_person)||17000,seats:known&&start>=today?seats:0,known}];
     }));
+    const departures=await fetch(SUPABASE_URL+"/rest/v1/group_departures?select=id,title,start_date,end_date,max_travellers,joined_count,status&title=eq."+encodeURIComponent("Spiti Valley Group Tour – 7N/8D")+"&status=in.(published,full)&order=start_date",{headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:"no-store"});
+    if(departures.ok){for(const r of await departures.json()){const known=Number(r.max_travellers)>0&&r.joined_count!=null;const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());catalogue.set(r.id,{label:r.title+" — "+r.start_date+" to "+r.end_date,start:r.start_date,seats:known&&r.status==="published"&&r.start_date>=today?Math.max(0,r.max_travellers-r.joined_count):0,known,recurring:true});}}
+    return catalogue;
   }
   function promoFormMarkup(){
     return `<section class="hoe-lead-section" aria-labelledby="hoeLeadModalTitle"><div class="hoe-lead-card"><div class="hoe-lead-copy"><span class="hoe-lead-eyebrow">HIMALAYAN ODYSSEY EXPEDITION</span><h2 id="hoeLeadModalTitle">Group Tour Enquiry</h2><p>Select your promotional tour and share your contact details.</p></div><form class="hoe-lead-form" id="hoeWhatsAppLeadForm" data-promo-form="true"><div class="hoe-lead-grid">
@@ -77,9 +80,9 @@
     const sharing=form.elements.sharing.value==="Double"?"Double":"Triple",rate=sharing==="Double"?18000:17000; const count=Number(form.elements.persons.value)||1;
     if(valid)form.elements.travelDate.value=row.start; else form.elements.travelDate.value="";
     form.querySelector("[data-sharing-quote]").textContent=valid?"₹"+rate.toLocaleString("en-IN")+" / person · ₹"+(rate*count).toLocaleString("en-IN")+" total (subject to confirmation)":"";
-    form.dataset.enquiryContext=valid?"Promotional group tour: "+option.value+" | Room sharing: "+sharing+" | Price per person: INR "+rate+" | Indicative total: INR "+(rate*count):"";
+    form.dataset.enquiryContext=valid?"Promotional group tour: "+option.value+" | Departure ID: "+option.dataset.promoId+" | Room sharing: "+sharing+" | Price per person: INR "+rate+" | Indicative total: INR "+(rate*count):"";
   }
-  async function populatePromoPackages(form){
+  async function populatePromoPackages(form,selectedId){
     const select=form.elements.destination,button=form.querySelector(".hoe-lead-submit"),status=form.querySelector(".hoe-lead-status");
     select.disabled=true;button.disabled=true;status.textContent="Checking current package availability…";
     try{
@@ -92,6 +95,8 @@
         option.dataset.promoId=p.id;option.disabled=!available;select.add(option);
         if(available&&p.id===currentPromo.id)option.selected=true;
       }
+      for(const [id,row] of promoCatalogue){if(!row.recurring)continue;const option=new Option(row.label+(row.seats>0?"":" — Fully booked / unavailable"),row.label);option.dataset.promoId=id;option.disabled=row.seats<=0;select.add(option);}
+      if(selectedId){const selected=[...select.options].find(o=>o.dataset.promoId===selectedId&&!o.disabled);if(selected)selected.selected=true;else select.value="";}
       select.disabled=false;
       updatePromoSelection(form);
     }catch(_){status.textContent="Unable to verify package availability. Close and reopen the enquiry to retry.";select.replaceChildren(new Option("Availability unavailable",""));}
@@ -383,7 +388,7 @@
       if(options.startCity)f.elements.startCity.value=options.startCity;
       f.elements.tourDays.value="8";
       if(!dialog.open)dialog.showModal();
-      populatePromoPackages(f);trackEnquiry("promo_enquiry_open",{page_path:location.pathname,form_name:"promo_group_enquiry"});return true;
+      populatePromoPackages(f,message.match(/Departure ID:\s*([a-f0-9-]{36})/i)?.[1]);trackEnquiry("promo_enquiry_open",{page_path:location.pathname,form_name:"promo_group_enquiry"});return true;
     }
     const text=(String(options.context||"")+" "+message+" "+location.pathname).toLowerCase();
     f.dataset.enquiryContext=message.slice(0,1500);
