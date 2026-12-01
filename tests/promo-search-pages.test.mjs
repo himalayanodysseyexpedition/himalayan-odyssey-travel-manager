@@ -83,3 +83,43 @@ test('promo funnel measures card clicks and genuine dialog openings without coun
  assert.ok(lead.includes('trackEnquiry("promo_enquiry_open"'));
  assert.ok(lead.includes('if (saved && !String(values.get("website") || "").trim()) trackEnquiry("generate_lead"'));
 });
+
+
+test('every sitemap entry resolves to unique indexable HTML with a self canonical and mobile viewport',()=>{
+ const origin='https://himalayanexpedition.co.in';
+ const sitemap=read('sitemap.xml');
+ const locs=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1].trim());
+ assert.ok(locs.length>0,'Sitemap must list public pages');
+ assert.equal(new Set(locs).size,locs.length,'Duplicate sitemap URL');
+ const errors=[],titles=new Map();
+ function attrs(tag){
+  return Object.fromEntries([...tag.matchAll(/\b([a-z][a-z0-9_:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))/gi)].map(m=>[m[1].toLowerCase(),m[2]??m[3]??m[4]]));
+ }
+ for(const loc of locs){
+  if(!/^https:\/\/himalayanexpedition\.co\.in\/(?:[a-z0-9-]+\/)*$/.test(loc)){errors.push(loc+': unexpected public canonical URL');continue;}
+  const pathname=loc.slice(origin.length);
+  if(/\/(?:admin|staff|login|dashboard|api)(?:\/|$)/i.test(pathname)){errors.push(loc+': private route in public sitemap');continue;}
+  const path=pathname.slice(1)+'index.html';
+  let html;
+  try{html=read(path);}catch{errors.push(loc+': missing '+path);continue;}
+  const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1]||'';
+  const links=[...head.matchAll(/<link\b[^>]*>/gi)].map(m=>attrs(m[0]));
+  const metas=[...head.matchAll(/<meta\b[^>]*>/gi)].map(m=>attrs(m[0]));
+  const canonicals=links.filter(x=>x.rel?.toLowerCase().split(/\s+/).includes('canonical'));
+  if(canonicals.length!==1||canonicals[0].href!==loc)errors.push(loc+': canonical mismatch');
+  if(metas.some(x=>/^(robots|googlebot|bingbot)$/i.test(x.name||'')&&/(?:^|[\s,])(?:noindex|none)(?:$|[\s,])/i.test(x.content||'')))errors.push(loc+': noindex directive');
+  const title=head.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim();
+  if(!title)errors.push(loc+': missing title');
+  else if(titles.has(title))errors.push(loc+': duplicate title with '+titles.get(title));
+  else titles.set(title,loc);
+  if(!metas.some(x=>x.name?.toLowerCase()==='description'&&x.content?.trim()))errors.push(loc+': missing description');
+  if(!metas.some(x=>x.name?.toLowerCase()==='viewport'&&/width\s*=\s*device-width/i.test(x.content||'')))errors.push(loc+': missing mobile viewport');
+  for(const script of head.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+   if(attrs(script[1]).type?.toLowerCase()!=='application/ld+json')continue;
+   try{JSON.parse(script[2]);}catch{errors.push(loc+': invalid JSON-LD');}
+  }
+ }
+ assert.ok(read('robots.txt').split(/\r?\n/).some(line=>line.trim()===('Sitemap: '+origin+'/sitemap.xml')),'robots.txt missing sitemap reference');
+ assert.deepEqual(errors,[],'Sitemap integrity regressions:\n'+errors.join('\n'));
+ console.log('Verified '+locs.length+' sitemap entries against repository HTML (not a live crawl).');
+});
