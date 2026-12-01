@@ -343,6 +343,15 @@
   function bind(formElement) {
     if(!formElement || formElement.dataset.bound)return;
     formElement.dataset.bound="1";
+    // Measure enquiry intent without reading, storing or transmitting contact fields.
+    let intentTracked=false;
+    formElement.addEventListener("change", event => {
+      if(intentTracked||formElement.dataset.submitting==="true"||!["destination","departureId","persons","travelDate","startCity","sharing","service"].includes(event.target?.name))return;
+      intentTracked=true;
+      const a=enquiryAcquisition();
+      const path=/^\/[a-z0-9/_.-]{0,99}$/i.test(location.pathname)&&!/\d{7,}/.test(location.pathname)?location.pathname:"/";
+      trackEnquiry("enquiry_form_start",{form_name:"website_enquiry",page_path:path,acquisition_channel:a.channel,acquisition_landing:a.landing});
+    });
     if(formElement.dataset.promoForm==="true"){formElement.elements.destination.addEventListener("change",()=>renderReviewDates(formElement));formElement.elements.departureId.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.sharing.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.startCity.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.persons.addEventListener("input",()=>updatePromoSelection(formElement));formElement.querySelectorAll("[data-person-step]").forEach(b=>b.addEventListener("click",()=>{if(formElement.dataset.submitting==="true")return;const input=formElement.elements.persons;const current=Number(input.value);input.value=String(Math.min(100,Math.max(1,(Number.isInteger(current)&&current>=1?current:1)+Number(b.dataset.personStep))));updatePromoSelection(formElement);}));formElement.elements.travelDate.readOnly=true;formElement.elements.tourDays.readOnly=true;formElement.querySelector(".hoe-quote-retry")?.addEventListener("click",()=>populatePromoPackages(formElement));if(formElement.dataset.inlineQuote==="true")populatePromoPackages(formElement,"","");}
     const isPersonal=formElement.dataset.personalPromo==="true";
     if(isPersonal){formElement.elements.destination.addEventListener("change",()=>renderQuoteDates(formElement));formElement.elements.departureId.addEventListener("change",()=>updatePersonalQuote(formElement));formElement.elements.persons.addEventListener("input",()=>updatePersonalQuote(formElement));formElement.querySelector(".hoe-quote-retry").addEventListener("click",()=>initPersonalQuote(formElement));initPersonalQuote(formElement);}
