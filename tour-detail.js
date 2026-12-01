@@ -27,7 +27,7 @@ const seasonalHTML=seasonalSection?.outerHTML||"";
 const commercialHTML=fixedPromo?(root.querySelector("#commercial-booking")?.outerHTML||""):"";
 const answerHTML=(fixedPromo||fixedPackage)?(root.querySelector("#trip-answers")?.outerHTML||""):"";
 const newYearIntentHTML=fixedPromo?(root.querySelector("#new-year-booking-intent")?.outerHTML||""):"";
-const fixedSeoHTML=(fixedPromo||fixedPackage)?["hoe-departure-intent-answer","hoe-origin-route-services","hoe-spiti-package-comparison"].map(id=>root.querySelector("#"+id)?.outerHTML||"").join(""):"";
+const fixedSeoHTML=(fixedPromo||fixedPackage)?["hoe-departure-intent-answer","hoe-origin-route-services","hoe-spiti-package-comparison","departure-calendar"].map(id=>root.querySelector("#"+id)?.outerHTML||"").join(""):"";
 const seasonalTitle=(fixedPromo||fixedPackage)?root.querySelector("h1")?.textContent:"";
 const promoSections=fixedPromo?Object.fromEntries(["inclusions","exclusions","faq","policies"].map(id=>[id,root.querySelector("#"+id)?.outerHTML||""])):fixedPackage?Object.fromEntries(["faq","policies"].map(id=>[id,root.querySelector("#"+id)?.outerHTML||""])):{};
 const fixedPickup=fixedPromo?({"e24fe087-b29a-461a-868a-852c2651ed67":"Ambala","1d2b887f-e4dd-4216-a38f-e858e5a07201":"Chandigarh","77a1d9fc-b6a7-4cb9-a34d-566bfd710264":"Chandigarh"}[fixedPromo]||"Chandigarh"):"";
@@ -362,8 +362,21 @@ if(promo){
   if(!recurring.error&&Array.isArray(recurring.data)){
     items.push(...recurring.data.filter(r=>r.id!==original.id&&dayGap(r.start_date,r.end_date)===7&&(!original.start||dayGap(original.start,r.start_date)>=9)).map(r=>{const known=Number(r.max_travellers)>0&&r.joined_count!=null&&Number.isFinite(Number(r.joined_count));return {id:r.id,start:r.start_date,label:dateText(r.start_date)+" – "+dateText(r.end_date),seats:known&&r.status==="published"?Math.max(0,r.max_travellers-r.joined_count):0,known,original:false}}));
     items.sort((a,b)=>a.start.localeCompare(b.start));
+    const requested=q.get("departure");
+    if(fixedPromo&&requested){const match=items.find(item=>item.start===requested&&item.known&&!item.closed&&item.seats>0);if(match){selected=match;expanded=true;}}
     // Keep a sold-out original card visible until the guest explicitly chooses another departure.
     note.textContent="Future dates are shared group departures with 7 nights / 8 days and one rest day between batches. Choose Chandigarh or Delhi pickup and drop. Seasonal itinerary and exact reporting point are confirmed separately. Enquiry does not reserve seats.";
+    const calendar=root.querySelector("#departure-calendar"),list=calendar?.querySelector("[data-departure-calendar-list]");
+    if(list){
+      const visible=items.filter(item=>/^\d{4}-\d{2}-\d{2}$/.test(item.start)&&item.start>=today);
+      const grouped=new Map();
+      for(const item of visible){const month=new Intl.DateTimeFormat("en-IN",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(item.start+"T00:00:00Z"));if(!grouped.has(month))grouped.set(month,[]);grouped.get(month).push(item);}
+      const fragment=document.createDocumentFragment();
+      for(const [month,entries] of grouped){const h=document.createElement("h3");h.textContent=month+" Spiti Valley group tour departures";fragment.append(h);const ul=document.createElement("ul");ul.className="tour-info-list";for(const item of entries){const li=document.createElement("li");const a=document.createElement("a");a.href="?departure="+encodeURIComponent(item.start)+"#trip-dates";a.textContent=item.label+" · 7N/8D · from ₹17,000 per person";li.append(a,document.createTextNode(item.closed?" — departure closed":!item.known?" — check availability":item.seats>0?" — "+item.seats+" seats available":" — fully booked; choose another date"));ul.append(li);}fragment.append(ul);}
+      list.replaceChildren(fragment);
+      const status=calendar.querySelector("[data-calendar-status]");if(status)status.textContent="Dates updated from the current booking calendar. Confirm seats, room sharing and final price for your selected departure.";
+      try{const script=document.querySelector('script[type="application/ld+json"]');const graph=JSON.parse(script.textContent);const node=graph["@graph"]?.find(n=>n["@id"]===location.origin+location.pathname+"#departure-calendar");if(node){node.numberOfItems=visible.length;node.itemListElement=visible.map((item,index)=>({"@type":"ListItem",position:index+1,name:"Spiti Valley group tour "+item.label,url:location.origin+location.pathname+"?departure="+encodeURIComponent(item.start)+"#trip-dates"}));script.textContent=JSON.stringify(graph);}}catch(_){}
+    }
   }else note.textContent="Future departure availability could not be checked. Please retry or call our team.";
   render();
   if(location.hash==="#options"||location.hash==="#trip-dates")requestAnimationFrame(()=>root.querySelector(location.hash)?.scrollIntoView({block:"start",behavior:"auto"}));
