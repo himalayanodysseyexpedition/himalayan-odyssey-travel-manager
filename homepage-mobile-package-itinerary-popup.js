@@ -184,6 +184,8 @@
   document.addEventListener("click", function (event) {
     var link = event.target.closest && event.target.closest("a.package-itinerary-link");
     if (!link || !isMobile()) return;
+    // Dedicated tour detail links must navigate normally, including on tablets.
+    if (/^\/(?:shimla-kinnaur-valley-5-day-tour|shimla-narkanda-jibhi-5-day-tour|spiti-kinnaur-valley-7-day-tour|winter-spiti-valley-8-day-tour)\/$/.test(new URL(link.href, location.origin).pathname) || new URL(link.href, location.origin).pathname === "/tour-detail.html") return;
 
     var card = link.closest(".package-slide[data-package-id]");
     if (!card) return;
