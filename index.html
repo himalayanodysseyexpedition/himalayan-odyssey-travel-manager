@@ -2944,7 +2944,7 @@ function refresh(){
   const current=card.querySelector("a.mobile-departure-itinerary[href]")?.getAttribute("href");
   const path=urls[id]||current||record?.itinerary_url;
   if(!path)continue;
-  let destination;try{destination=new URL(path,location.origin);if(destination.origin!==location.origin)continue;destination.hash="options";}catch(_){continue;}
+  let destination;try{destination=new URL(path,location.origin);if(destination.origin!==location.origin)continue;destination.hash="";}catch(_){continue;}
   card.classList.add("hoe-date-card");
   const full=!!card.querySelector('[aria-disabled="true"].mobile-departure-cta')||(Number(record?.total_seats)>0&&Number(record.booked_count)>=Number(record.total_seats));
   let top=card.querySelector(".mobile-departure-topline");
@@ -2968,7 +2968,7 @@ function refresh(){
   const route=card.querySelector(".hoe-ticket-route");
   if(route&&!route.children.length&&!record){const stays=savedRoutes.get(id)||[];route.replaceChildren(...stays.map(stay=>{const li=document.createElement("li");li.textContent=stay;return li;}));route.hidden=!stays.length;}
   const heading=card.querySelector("h2");if(heading){for(const br of heading.querySelectorAll("br"))br.replaceWith(document.createTextNode(" "));}
-  const a=document.createElement("a");a.className="hoe-select-dates";a.href=destination.pathname+destination.search+(full?destination.hash:"");a.textContent=full?"Explore other dates →":"Explore & Customize Trip →";a.setAttribute("aria-label",(full?"Choose another departure for ":"Select departure dates for ")+(heading?.textContent||"this tour"));card.append(a);
+  const a=document.createElement("a");a.className="hoe-select-dates";a.href=destination.pathname+destination.search;a.textContent=full?"View Tour Details →":"Explore & Customize Trip →";a.setAttribute("aria-label",(full?"View tour details for ":"Explore tour details for ")+(heading?.textContent||"this tour"));card.append(a);
  }
 }
 refresh();
