@@ -183,7 +183,7 @@ if(commercialCTA){commercialCTA.innerHTML=canEnquire?'<p><strong>Starting price:
 const answerPrice=root.querySelector("#answer-price"),answerSeats=root.querySelector("#answer-seats"),answerDeparture=root.querySelector("#answer-departure");
 if(answerPrice)answerPrice.textContent=Number(price)>0?"Current published starting price: "+money(price)+" per person; two seats at this rate would be "+money(Number(price)*2)+" before any additional charges. Confirm the final quotation.":"Request a current quotation; the package price is not published.";
 if(answerSeats)answerSeats.textContent=availability+". An enquiry does not reserve a seat. Confirm live availability and written payment terms.";
-if(answerDeparture)answerDeparture.textContent=(fixedPromo?[dates,duration,fixedPickup+" pickup and drop"]: [dates,duration,...arr(p.facts)]).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(" · ")+". Confirm the exact meeting point.";
+if(answerDeparture)answerDeparture.textContent=fixedPromo?"Choose a 7-night / 8-day departure with Chandigarh or Delhi pickup and drop. Original advertised dates: "+dates+". Confirm the selected departure and reporting point.":[dates,duration,...arr(p.facts)].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(" · ")+". Confirm the exact meeting point.";
 const quickQuote=root.querySelector("#new-year-quick-quote");
 if(quickQuote){quickQuote.innerHTML=canEnquire?'<p><strong>'+esc(money(price))+' per person starting rate</strong> · '+esc(availability)+'</p><a class="btn enquiry" href="https://wa.me/919816929669">Enquire for New Year 2027</a><a class="btn alt" href="#options">Choose group size and departure</a>':'<p>'+esc(availability)+'</p><a class="btn alt" href="#related">Compare other departures</a>';}
 const form=document.querySelector("#prefs");
@@ -231,13 +231,11 @@ if(promo){
       const stops=days.map(d=>str(d.overnight_location).trim().replace(/\s*\(\d+(?:st|nd|rd|th)?\s+nights?\)\s*$/i,"")).filter(v=>v&&!/^(?:no overnight(?: stay)?|none|n\/a|not applicable|day trip)$/i.test(v));
       if(stops.length)trip.itinerary={"@type":"ItemList",name:"Published overnight stops",numberOfItems:stops.length,itemListElement:stops.map((name,i)=>({"@type":"ListItem",position:i+1,item:{"@type":"Place",name}}))};
       delete trip.offers;
-      if(original.known&&!original.closed&&canEnquire){
-        const stations=["Chandigarh","Delhi"];
-        trip.tripOrigin=stations.map(name=>({"@type":"Place",name}));
-        trip.offers=stations.flatMap(station=>["Triple","Double"].map(sharing=>({"@type":"Offer","@id":url+"#offer-"+station.toLowerCase()+"-"+sharing.toLowerCase(),name:station+" pickup and drop – "+sharing+" sharing",price:bookingRate(station,sharing),priceCurrency:"INR",availability:"https://schema.org/InStock",url:url+"#options",seller:{"@id":agency},description:"Per person; "+dates+"; request booking confirmation."})));
-      }else if(original.known&&full&&Number(price)>0){
-        trip.offers={"@type":"Offer","@id":url+"#original-offer",price:Number(price),priceCurrency:"INR",availability:"https://schema.org/SoldOut",url:url+"#options",seller:{"@id":agency},description:"Original departure fully booked; "+dates};
-      }
+      const stations=["Chandigarh","Delhi"];
+      trip.tripOrigin=stations.map(name=>({"@type":"Place",name}));
+      const bookable=items.some(item=>item.start>=today&&item.known&&!item.closed&&item.seats>0);
+      // The parent tour represents multiple departures; a full original batch must not mark the whole tour sold out.
+      trip.offers=stations.flatMap(station=>["Triple","Double"].map(sharing=>({"@type":"Offer","@id":url+"#offer-"+station.toLowerCase()+"-"+sharing.toLowerCase(),name:station+" pickup and drop – "+sharing+" sharing",price:bookingRate(station,sharing),priceCurrency:"INR",...(bookable?{availability:"https://schema.org/InStock"}:{}),url:url+"#trip-dates",seller:{"@id":agency},description:"Per person; choose an available departure and confirm final booking."})));
       script.textContent=JSON.stringify(graph);
     }catch(error){/* Preserve static schema. */}
   }
