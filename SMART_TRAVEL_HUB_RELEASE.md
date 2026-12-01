@@ -9,3 +9,5 @@ Public HTML and static JavaScript release automatically with the existing websit
 - Hotel results use published properties, rates and date-based inventory from the existing API. Missing room rates or stock are on request. Cab inventory is catalogue quantity, not a date-based reservation. No database changes or test customer records.
 - Verify API discovery, invalid input 400, packing, cab catalogue, hotel date filters, road notice, weather missing-key or configured response, MCP tool list and actual frontend 320/390px and desktop. Verify consent form without submitting; actual Calling Desk delivery needs an approved legitimate test enquiry (not a fake record).
 - Roll back source via scoped revert; Worker rollback to the previously recorded versions only with authorization. No DNS, domain, payment or authentication changes.
+
+CI candidate includes Chromium browser fixtures at 320px, 390px and 1440px, no external requests or customer writes. It opens the actual consent form with fixture trip selection and verifies service, travellers, pickup and date. Production delivery is deliberately not simulated as a successful CRM write.
