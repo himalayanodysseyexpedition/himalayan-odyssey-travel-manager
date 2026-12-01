@@ -85,6 +85,8 @@ jobs:
       - name: Live Smart Travel Hub read-only HTTP verification
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'smart-travel-live-http-qa-')
         run: python3 tests/verify_travel_hub_live.py
+      - name: Test phase 3 trip planning and route guide
+        run: node --test tests/travel-hub-phase3.test.mjs
       - name: Test Smart Travel Hub integrations
         run: node --test tests/travel-hub-integrations.test.mjs
       - name: Install Smart Travel Hub browser QA dependency
