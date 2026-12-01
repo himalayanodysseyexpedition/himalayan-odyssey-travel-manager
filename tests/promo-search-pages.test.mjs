@@ -14,7 +14,7 @@ test('all seasonal pages have server-delivered indexable content, unique canonic
  assert.ok(h.includes('rel="canonical" href="'+url+'"'));
  assert.ok(h.includes('name="hoe-promo-id" content="'+id+'"'));
  assert.equal((h.match(/<h1\b[^>]*>/gi)||[]).length,1);
- assert.ok(h.includes('Frequently asked questions'));
+ const faq=h.match(/<section\b[^>]*id="faq"[^>]*>([\s\S]*?)<\/section>/i)?.[1];assert.ok(faq,slug);assert.match(faq,/<h2\b[^>]*>[^<]*(?:FAQs|Frequently asked questions)/i);assert.ok((faq.match(/<summary\b[^>]*>/gi)||[]).length>=5,slug);
  assert.ok(h.includes('data-static-promo="true"'));
  assert.ok(!h.includes('https://wa.me/'));
  const graph=JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
