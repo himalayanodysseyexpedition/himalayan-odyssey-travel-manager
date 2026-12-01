@@ -14,6 +14,24 @@
     {id:"77a1d9fc-b6a7-4cb9-a34d-566bfd710264",path:"/new-year-winter-spiti-group-tour-2026-2027/",label:"New Year Spiti Group Tour — 25 Dec 2026–1 Jan 2027"}
   ];
   const currentPromo=promoPackages.find(p=>p.path===location.pathname);
+  const regularPackages=[
+    {id:"51870eb4-dfb5-442a-8cff-f99126ef77f6",label:"Shimla & Kinnaur Valley"},
+    {id:"e6989e7c-1bc6-464d-89a0-fc7ac97aa0f8",label:"Shimla, Narkanda & Jibhi"},
+    {id:"5aa6f2a4-96fa-4299-8238-7b41d420823b",label:"Spiti & Kinnaur Valley"},
+    {id:"c4ac062f-8b1f-4aa0-97dc-483966f1c55a",label:"Winter Spiti Valley"}
+  ];
+  const currentRegular=regularPackages.find(p=>p.id===(document.querySelector('meta[name="hoe-package-id"]')?.content||new URLSearchParams(location.search).get("package")));
+  function regularFormMarkup(){
+    return `<section class="hoe-lead-section" aria-labelledby="hoeLeadModalTitle"><div class="hoe-lead-card"><div class="hoe-lead-copy"><span class="hoe-lead-eyebrow">HIMALAYAN ODYSSEY EXPEDITION</span><h2 id="hoeLeadModalTitle">Travel Package Enquiry</h2><p>Select your package and share your travel details.</p></div><form class="hoe-lead-form" id="hoeWhatsAppLeadForm" data-regular-form="true"><div class="hoe-lead-grid">
+      <label>Guest name<input name="name" type="text" autocomplete="name" minlength="2" maxlength="100" required placeholder="Enter guest name"></label>
+      <label>WhatsApp number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" pattern="[6-9][0-9]{9}" required placeholder="10-digit WhatsApp number"></label>
+      <label class="hoe-promo-package-field">Select travel package<select name="destination" required>${regularPackages.map(p=>`<option value="${esc(p.label)}" ${p.id===currentRegular.id?"selected":""}>${esc(p.label)}</option>`).join("")}</select></label>
+      <label>Number of travellers<input name="persons" type="number" min="1" max="100" value="1" required></label>
+      <input type="hidden" name="service" value="Not decided">
+      </div><details class="hoe-lead-more"><summary>Optional details</summary><div class="hoe-lead-grid"><label>Starting city<input name="startCity" type="text" maxlength="100" placeholder="e.g. Delhi, Mumbai"></label><label>Tour duration (days)<input name="tourDays" type="number" min="1" max="60" placeholder="If decided"></label><label>Travel date<input name="travelDate" type="date"></label></div></details>
+      <label class="hoe-lead-consent"><input name="consent" type="checkbox" required><span>I agree that Himalayan Odyssey Expedition may contact me about this travel enquiry.</span></label><label class="hoe-lead-honeypot" aria-hidden="true">Leave this field empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      <button type="submit" class="hoe-lead-submit">Submit enquiry &amp; continue to WhatsApp</button><p class="hoe-lead-status" role="status" aria-live="polite">No payment is required to send an enquiry.</p></form></div></section>`;
+  }
   let promoCatalogue=null;
   async function loadPromoCatalogue(){
     const ids=promoPackages.map(p=>p.id).join(",");
@@ -102,6 +120,7 @@
   }
   function formMarkup(modal = false) {
     if(modal&&currentPromo)return promoFormMarkup();
+    if(modal&&currentRegular)return regularFormMarkup();
     const selected = selectedDestination();
     return `
       <section class="hoe-lead-section" aria-labelledby="${modal ? "hoeLeadModalTitle" : "hoeLeadTitle"}">
@@ -231,7 +250,7 @@
       const service = String(values.get("service") || "Not decided");
       const dropCity = String(values.get("dropCity") || "").trim();
       const requirements = String(values.get("requirements") || "").trim();
-      const context = String(formElement.dataset.enquiryContext || "").slice(0,1500);
+      const context = String(formElement.dataset.regularForm==="true"?"Travel package: "+destination:formElement.dataset.enquiryContext || "").slice(0,1500);
       const acquisition = window.HOEAnalytics?.getAcquisition?.() || { channel: "unknown", landing: "/" };
       const enquiryPath = /^\/[a-z0-9/_.-]{0,99}$/i.test(location.pathname) && !/\d{7,}/.test(location.pathname) ? location.pathname : "/";
       const sourceDetails = "Website lead form · Channel: " + acquisition.channel + " · Landing: " + acquisition.landing + " · Enquiry: " + enquiryPath;
@@ -349,6 +368,11 @@
     const f=dialog.querySelector("form");if(f.dataset.promoForm==="true"&&f.dataset.submitting==="true")return true;if(f.dataset.promoForm!=="true"&&f.querySelector("button[type=submit]").disabled)return true;
     f.reset();const more=f.querySelector(".hoe-lead-more");if(more)more.open=false;f.querySelector(".hoe-lead-fallback")?.remove();f.querySelector(".hoe-lead-status").textContent="No payment is required to send an enquiry.";f.querySelector(".hoe-lead-status").dataset.state="";f.querySelector("button[type=submit]").textContent="Submit enquiry & continue to WhatsApp";
     const message=String(url.searchParams.get("text")||"");
+    if(currentRegular&&f.dataset.regularForm==="true"){
+      const guests=Number(options.persons||message.match(/(?:travellers|guests|persons):\s*(\d{1,3})/i)?.[1]||1);if(Number.isInteger(guests)&&guests>=1&&guests<=100)f.elements.persons.value=String(guests);
+      const date=message.match(/Travel date:\s*(\d{4}-\d{2}-\d{2})/i)?.[1];if(date){f.elements.travelDate.value=date;if(more)more.open=true;}
+      if(!dialog.open)dialog.showModal();trackEnquiry("package_enquiry_open",{page_path:location.pathname,form_name:"regular_package_enquiry"});return true;
+    }
     if(currentPromo&&f.dataset.promoForm==="true"){
       const guests=Number(options.persons||message.match(/(?:travellers|guests|persons):\s*(\d{1,3})/i)?.[1]||1);if(Number.isInteger(guests)&&guests>=1&&guests<=100)f.elements.persons.value=String(guests);
       if(!dialog.open)dialog.showModal();
