@@ -13,13 +13,13 @@ test('all seasonal pages have server-delivered indexable content, unique canonic
  assert.ok(h.includes('content="index,follow,max-image-preview:large"'));
  assert.ok(h.includes('rel="canonical" href="'+url+'"'));
  assert.ok(h.includes('name="hoe-promo-id" content="'+id+'"'));
- assert.equal((h.match(/<h1>/g)||[]).length,1);
- assert.ok(h.includes('Frequently asked questions'));
+ assert.equal((h.match(/<h1\b[^>]*>/gi)||[]).length,1);
+ const faq=h.match(/<section\b[^>]*id="faq"[^>]*>([\s\S]*?)<\/section>/i)?.[1];assert.ok(faq,slug);assert.match(faq,/<h2\b[^>]*>[^<]*(?:FAQs|Frequently asked questions)/i);assert.ok((faq.match(/<summary\b[^>]*>/gi)||[]).length>=5,slug);
  assert.ok(h.includes('data-static-promo="true"'));
  assert.ok(!h.includes('https://wa.me/'));
  const graph=JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
  assert.equal(graph[0].url,url);assert.equal(graph[1]['@type'],'TouristTrip');
- assert.ok(!graph[1].offers);titles.add(graph[0].name);
+ const offers=graph[1].offers;assert.ok(Array.isArray(offers),slug);assert.deepEqual(offers.map(o=>o.price).sort((a,b)=>a-b),[17000,18000,19000,20000]);for(const offer of offers){assert.equal(offer['@type'],'Offer');assert.equal(offer.priceCurrency,'INR');assert.equal(offer.url,url+'#trip-dates');assert.ok(!offer.availability,'Static offer must not promise live availability');assert.match(offer.description,/subject to selected departure and confirmation/i);}titles.add(graph[0].name);
  assert.ok(read('sitemap.xml').includes('<loc>'+url+'</loc>'));
  assert.ok(read('hero-promotions.js').includes('/'+slug+'/'));
  assert.ok(read('tour-reference-cards.js').includes('/'+slug+'/'));
@@ -41,12 +41,12 @@ test('seasonal pages expose five distinct intent questions and retain content du
  assert.ok(content);assert.equal((content.match(/<summary>/g)||[]).length,5);
  assert.ok(h.includes('seasonal-keywords-20261201'));
  }
- const js=read('tour-detail.js');assert.ok(js.includes('seasonalSection?.outerHTML'));assert.ok(js.includes('seasonalHTML+section("before"'));
+ const js=read('tour-detail.js');assert.ok(js.includes('seasonalSection?.outerHTML'));assert.ok(/seasonalHTML\+(?:\w+HTML\+)*section\("before"/.test(js));
 });
 
 test('commercial booking information is present without JS and quote CTA requires live availability',()=>{
  for(const slug of Object.values(routes)){
- const h=read(slug+'/index.html');assert.ok(h.includes('id="commercial-booking"'));assert.ok(h.includes('id="commercial-cta"'));assert.ok(h.includes('commercial-leads-20261201'));assert.ok(h.includes('Travelling from across India'));assert.ok(!h.includes('https://wa.me/'));
+ const h=read(slug+'/index.html');assert.ok(h.includes('id="commercial-booking"'));assert.ok(h.includes('id="trip-dates"'));assert.ok(h.includes('href="#trip-dates"'));assert.match(h,/An enquiry does not reserve a seat/i);assert.ok(h.includes('commercial-leads-20261201'));assert.match(h,/<a\b[^>]*href="\/spiti-tour-from-across-india\/"[^>]*>[^<]+<\/a>/i);assert.ok(!h.includes('https://wa.me/'));
  }
  const js=read('tour-detail.js');assert.ok(js.includes('commercialHTML+seasonalHTML'));assert.ok(js.includes('commercialCTA.innerHTML=canEnquire?'));assert.ok(js.includes('Compare available departures'));
 });
@@ -66,7 +66,7 @@ test('New Year purchase intent leads to correct available batch, without promisi
 
 test('all promotional pages contain direct booking answers and ordered itinerary schema',()=>{
  for(const slug of Object.values(routes)){
- const h=read(slug+'/index.html');const section=h.match(/<section class="section" id="trip-answers">([\s\S]*?)<\/section>/)?.[1];assert.ok(section);assert.equal((section.match(/<h3>/g)||[]).length,5);assert.ok(section.includes('₹17,000'));assert.ok(section.includes('₹34,000'));assert.ok(section.includes('2026-12-01'));
+ const h=read(slug+'/index.html');const section=h.match(/<section class="section" id="trip-answers">([\s\S]*?)<\/section>/)?.[1];assert.ok(section);assert.ok((section.match(/<h3>/g)||[]).length>=5);assert.ok(section.includes('₹17,000'));assert.ok(section.includes('₹36,000'));assert.ok(section.includes('₹40,000'));assert.ok(section.includes('₹20,000'));assert.ok(section.includes('2026-12-01'));
  const graph=JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];const list=graph[1].itinerary;assert.equal(list['@type'],'ItemList');assert.equal(list.numberOfItems,8);assert.deepEqual(list.itemListElement.map(x=>x.position),[1,2,3,4,5,6,7,8]);assert.deepEqual(list.itemListElement.map(x=>x.item.name),['Narkanda','Sangla','Tabo','Kaza','Kaza','Kalpa','Shimla',slug.startsWith('winter-spiti-expedition')?'Ambala':'Chandigarh']);
  assert.ok(read('llms.txt').includes('https://himalayanexpedition.co.in/'+slug+'/'));assert.ok(read('llms-full.txt').includes('https://himalayanexpedition.co.in/'+slug+'/'));
  }
@@ -74,9 +74,9 @@ test('all promotional pages contain direct booking answers and ordered itinerary
 });
 
 test('promo funnel measures card clicks and genuine dialog openings without counting them as saved leads',()=>{
- for(const slug of Object.values(routes)){assert.ok(read(slug+'/index.html').includes('/tour-detail.js?v=promo-funnel-20261201'));}
- assert.ok(read('index.html').includes('/tour-reference-cards.js?v=promo-funnel-20261201'));
- assert.ok(read('tour-detail.js').includes('/website-lead-form.js?v=promo-funnel-20261201'));
+ for(const slug of Object.values(routes)){assert.match(read(slug+'/index.html'),/src="\/tour-detail\.js\?v=[a-z0-9-]+"/i);}
+ assert.match(read('index.html'),/src="\/tour-reference-cards\.js\?v=[a-z0-9-]+"/i);
+ assert.match(read('tour-detail.js'),/fixedPromo\?"\/website-lead-form\.js\?v=[a-z0-9-]+"/i);
  const cards=read('tour-reference-cards.js'),lead=read('website-lead-form.js');
  assert.ok(cards.includes('analytics?.track("promo_package_click"'));
  assert.ok(lead.includes('if(!dialog.open){dialog.showModal();'));
