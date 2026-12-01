@@ -705,3 +705,8 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 - Inspected live Supabase schema, active calling-desk-push Edge Function and pg_cron/pg_net infrastructure using read-only metadata queries. Added manual review SQL, reviewed Edge source copy and activation/rollback runbook. No changes to production schema, jobs or Edge Functions.
 - Read-only PostgreSQL synthetic eligibility test passed (owner and admin scope, latest non-dial outcome, archive/closed/future exclusion, device validity and per-device deduplication). EXPLAIN against existing production schema passed without reading customer data or executing the dispatch query. Full migration, delivery and device tests remain pending. No development branch exists; paid branch creation was not initiated.
 - Activation requires verified private backup/isolated restore, explicit production approval and dedicated test-device verification. Do not activate on merge. Existing device permission and plan quotas apply.
+
+
+## 2026-12-01 — Smart Travel Hub (review candidate)
+- Added public trip planner, advertised base-cost calculator, seat-aware matching, packing checklist, official IMD and district road links, and existing enquiry form links. Shared pure matching logic serves new read-only API routes and a public RLS catalogue fallback. Pickup/sharing remain quote preferences; no live weather feed or road verification claimed.
+- Seven synthetic checks passed for filters, dates, availability, cost and packing. Browser, API deployment and actual lead delivery not yet verified. No migrations, paid API, payments or customer record changes.
