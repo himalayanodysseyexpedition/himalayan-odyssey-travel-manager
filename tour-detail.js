@@ -29,7 +29,7 @@ const answerHTML=(fixedPromo||fixedPackage)?(root.querySelector("#trip-answers")
 const newYearIntentHTML=fixedPromo?(root.querySelector("#new-year-booking-intent")?.outerHTML||""):"";
 const seasonalTitle=seasonalSection||fixedPackage?root.querySelector("h1")?.textContent:"";
 const promoSections=fixedPromo?Object.fromEntries(["inclusions","exclusions","faq","policies"].map(id=>[id,root.querySelector("#"+id)?.outerHTML||""])):fixedPackage?Object.fromEntries(["faq","policies"].map(id=>[id,root.querySelector("#"+id)?.outerHTML||""])):{};
-const fixedPickup=fixedPromo?({"e24fe087-b29a-461a-868a-852c2651ed67":"Ambala","1d2b887f-e4dd-4216-a38f-e858e5a07201":"Chandigarh","77a1d9fc-b6a7-4cb9-a34d-566bfd710264":"Chandigarh"}[fixedPromo]||""):"";
+const fixedPickup=fixedPromo?({"e24fe087-b29a-461a-868a-852c2651ed67":"Ambala","1d2b887f-e4dd-4216-a38f-e858e5a07201":"Chandigarh","77a1d9fc-b6a7-4cb9-a34d-566bfd710264":"Chandigarh"}[fixedPromo]||"Chandigarh"):"";
 const listText=(v,missing)=>{if(!v)return plain("",missing);const lines=Array.isArray(v)?v:String(v).split(/\r?\n/);return '<ul class="tour-info-list">'+lines.filter(x=>String(x).trim()).map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'};
 
 function setupPromoScrollSpy(){
@@ -118,7 +118,7 @@ const seats=knownSeats?Math.max(0,Number(p.total_seats)-Number(p.booked_count)):
 // Promotional hero uses the exact same uploaded photo_path as the homepage card.
 const promoPhoto=promo&&typeof p?.photo_path==="string"&&p.photo_path.startsWith("hero-promotions/")?img("https://ynkoiuyjevclypumnyes.supabase.co/storage/v1/object/public/marketplace-service-photos/"+p.photo_path.split("/").map(encodeURIComponent).join("/")):"";
 const images=promoPhoto?[promoPhoto]:[...new Set([p?.image_url,p?.cover_image,it?.cover_image,...arr(p?.gallery_images),...arr(it?.gallery_images)].map(img).filter(Boolean))].slice(0,5);
-if(!images.length)images.push(fallback(title+" "+destination));
+if(!images.length)images.push(promo?(title.toLowerCase().includes("kinnaur")?"/kinnaur.jpg":"/spiti.jpg"):fallback(title+" "+destination));
 const availability=full?"Fully booked":fixedPromo&&!canEnquire&&seats!==null?"Departure closed":seats!==null?seats+" seats available":"Availability on request";
 const facts=fixedPromo?[duration||"7 Nights / 8 Days",str(dates),fixedPickup?fixedPickup+" Pickup & Drop":"", "Himachal Pradesh, India"].filter(Boolean):id?[duration,dates||"Travel dates on request","Pickup & Drop on request","Himachal Pradesh, India"].filter(Boolean):[duration,destination,dates,...arr(promo?p.facts:[])].filter(Boolean);
 const keyword=profile?.keyword||title;
@@ -173,7 +173,7 @@ if(defaultPickup&&form.elements.pickup&&!form.elements.pickup.value)form.element
 function update(){const f=new FormData(form),count=Math.max(1,Math.min(seats??99,Number(f.get("persons"))||1));root.querySelectorAll("a.enquiry").forEach(a=>{const msg=[a.dataset.callback?"Please arrange a callback.":"Hello, I would like to enquire about "+title,"Package: "+title,"Destination: "+destination,duration?"Duration: "+duration:"","Travellers: "+count,liveStart?"Travel date: "+liveStart:"",dates?"Dates: "+dates:"",id&&f.get("departure")?"Travel date: "+f.get("departure"):"",fixedPickup?"Scheduled pickup & drop: "+fixedPickup:"",...["pickup","vehicle","sharing"].map(k=>f.get(k)?k+": "+f.get(k):""),"Please confirm final price and availability."].filter(Boolean).join("\n");a.href="https://wa.me/919816929669?text="+encodeURIComponent(msg);a.dataset.hoePersons=String(count);if(id){a.dataset.hoePackage=title;a.dataset.hoeService="Private / custom tour";}if(promo){a.dataset.hoeService="Group tour";a.dataset.hoePickup=String(f.get("pickup")||defaultPickup||"");}})}
 if(id&&form.elements.departure?.type==="date")form.elements.departure.min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 form.addEventListener("input",update);form.addEventListener("change",update);update();
-const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=promo-enquiry-20261201-v3":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";document.body.append(lead);
+const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=weekly-spiti-20261201-v8":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";document.body.append(lead);
 }catch(e){console.error("Tour detail",e);fail()}
 })();
 })();
