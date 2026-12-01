@@ -13,7 +13,7 @@
     {id:"e24fe087-b29a-461a-868a-852c2651ed67",path:"/winter-spiti-expedition-december-2026/",label:"Winter Spiti Expedition — 26 Dec 2026–2 Jan 2027"},
     {id:"77a1d9fc-b6a7-4cb9-a34d-566bfd710264",path:"/new-year-winter-spiti-group-tour-2026-2027/",label:"New Year Spiti Group Tour — 25 Dec 2026–1 Jan 2027"}
   ];
-  promoPackages.push(...[{"id":"82612001-7a00-4d12-8a00-202612120001","path":"/winter-spiti-valley-group-tour-12-dec-2026/","label":"Winter Spiti Valley Group Tour — 12–19 Dec 2026"},{"id":"82612001-7a00-4d12-8a00-202701020002","path":"/january-winter-spiti-expedition-2-jan-2027/","label":"January Winter Spiti Expedition — 2–9 Jan 2027"},{"id":"82612001-7a00-4d12-8a00-202701090003","path":"/spiti-snow-season-tour-9-jan-2027/","label":"Spiti Valley Snow Season Tour — 9–16 Jan 2027"},{"id":"82612001-7a00-4d12-8a00-202701160004","path":"/winter-spiti-valley-road-trip-16-jan-2027/","label":"Winter Spiti Valley Road Trip — 16–23 Jan 2027"},{"id":"82612001-7a00-4d12-8a00-202701230005","path":"/kinnaur-spiti-winter-group-tour-23-jan-2027/","label":"Kinnaur & Spiti Winter Group Tour — 23–30 Jan 2027"},{"id":"82612001-7a00-4d12-8a00-202701300006","path":"/spiti-valley-winter-expedition-30-jan-2027/","label":"Spiti Valley Winter Expedition — 30 Jan–6 Feb 2027"}]);
+
   const currentPromo=promoPackages.find(p=>p.path===location.pathname);
   const regularPackages=[
     {id:"51870eb4-dfb5-442a-8cff-f99126ef77f6",label:"Shimla & Kinnaur Valley"},
