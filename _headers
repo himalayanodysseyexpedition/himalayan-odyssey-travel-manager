@@ -170,3 +170,24 @@
 
 /homepage-public-catalogue-20261129.js
   Cache-Control: public, max-age=0, must-revalidate
+
+/homepage-mobile-critical-20261129.css
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/homepage-mobile-render-20261129.css
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/homepage-desktop-render-part1-20261129.css
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/homepage-desktop-render-part2-20261129.css
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/hoe-global-card-system.css
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/floating-whatsapp.css
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/responsive-media/*
+  Cache-Control: public, max-age=604800, must-revalidate
