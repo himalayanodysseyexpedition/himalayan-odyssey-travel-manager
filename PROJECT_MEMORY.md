@@ -693,3 +693,9 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 - Calling Desk: all-month IST follow-up filters, rule-based priority scoring, suggested editable follow-up times, consent-confirmed manual WhatsApp drafts and logout cleanup in `calling-staff.html`.
 - Existing lead assignment, call history and database schema are unchanged. No API charges or automatic guest messaging introduced.
 - Inline JavaScript syntax and synthetic today/overdue/tomorrow/closed/priority/quiet-hours cases passed. Authenticated browser and production testing remain unverified; background notifications, dedicated opt-out records and conversion reporting are not implemented by this PR.
+
+
+## 2026-12-01 — Follow-up reminders and staff activity reporting
+- Added session-scoped due reminders, 24-hour escalation count, optional device notifications while Calling Desk runs, and monthly staff activity/first recorded Booked outcome indicators in `calling-staff.html`.
+- Uses existing authorized lead and call-log data; no schema, customer records, hosting, payment flows or existing background push configuration changed. Booked outcome indicator is not actual paid-booking conversion attribution; history excludes archived and inaccessible leads.
+- Inline JavaScript syntax and synthetic due/closed/deduplication, staff isolation, first-Booked attribution and report-rate tests passed. Authenticated browser tests and closed-app scheduled push remain pending.
