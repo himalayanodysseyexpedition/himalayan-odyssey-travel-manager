@@ -2842,6 +2842,8 @@ html body>header>#hoe-mobile-centered-header-inner>.header-menu-toggle{margin-le
       const places=items.filter(day=>day&&typeof day==="object").map(day=>normalizeStay(day.overnight_stay)).filter(place=>place&&!/^(none|n\/a|no overnight stay|no stay|drop|day trip)$/i.test(place));
       return places.filter((place,i)=>i===0||place.toLowerCase()!==places[i-1].toLowerCase());
     }
+    const existing=card.querySelector(".hoe-ticket-route");
+    if(existing){try{const cached=JSON.parse(existing.dataset.route||"[]");if(Array.isArray(cached)&&cached.length)return cached;}catch(_) {}}
     const title=card.querySelector("h2")?.textContent||"";
     if(!card.dataset.promoId && /spiti/i.test(title))return ["Narkanda","Sangla","Tabo","Kaza","Kalpa","Shimla"];
     return [];
