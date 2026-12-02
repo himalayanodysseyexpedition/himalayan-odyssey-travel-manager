@@ -121,6 +121,9 @@ private_names = re.compile(r'(?:^|/)(?:admin|calling[^/]*|staff[^/]*|auth[^/]*|l
 def sitewide_html(html, name):
     if not re.search(r'<head\b', html, re.I) or not re.search(r'<body\b', html, re.I):
         return html
+    # Source pages with the editorial first-paint shell already have navigation and CSS.
+    if 'data-hoe-first-render="v1"' in html:
+        return html
     private = bool(private_names.search(name))
     pilot = 'id="winter-pilot-header"' in html
     mode = "private" if private else "public"

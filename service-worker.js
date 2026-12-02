@@ -1,5 +1,5 @@
 /* Minimal offline shell cache. Never cache API, Supabase, booking or enquiry responses. */
-const CACHE='himalayan-odyssey-shell-v31';
+const CACHE='himalayan-odyssey-shell-v32';
 const SHELL=['/','/manifest.webmanifest','/logo.webp','/favicon.svg'];
 const ACTIVE=['/homepage-mobile-clean-20261202.css','/homepage-desktop-clean-20261202.css','/hoe-editorial-guest-v1.js','/hoe-editorial-guest-v1.css','/mobile-app-experience-v18.js','/site-navigation.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>Promise.all(SHELL.map(url=>cache.add(url).catch(()=>null)))).then(()=>self.skipWaiting()))});
