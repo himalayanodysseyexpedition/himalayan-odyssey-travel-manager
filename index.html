@@ -957,6 +957,22 @@ html body #winter-pilot-header .hoe-nav-swipe-button:focus-visible{outline:2px s
 @media(prefers-reduced-motion:reduce){html body #winter-pilot-header .hoe-nav-swipe-button{transition:none!important}}
 </style>
 <script src="/hoe-navigation-swipe-controls.js?v=3" defer></script>
+<style id="hoe-manual-promotions-only">
+/* Stable tour cards. Movement of the rails is controlled by the visitor only. */
+html:root[data-hoe-theme="home"][data-hoe-theme] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack,
+html:root[data-hoe-theme="home"][data-hoe-theme] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack .hero-promo-slide,
+html:root[data-hoe-theme="home"][data-hoe-theme] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack section.mobile-next-departure,
+html:root[data-hoe-theme="home"][data-hoe-theme] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack section.mobile-next-departure *,
+html:root[data-hoe-theme="home"][data-hoe-theme] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack section.mobile-next-departure::before,
+html:root[data-hoe-theme="home"][data-hoe-theme] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack section.mobile-next-departure::after,
+html:root[data-hoe-theme="home"][data-hoe-theme] body [data-destination-promotions] .hoe-destination-rail,
+html:root[data-hoe-theme="home"][data-hoe-theme] body [data-destination-promotions] .hoe-destination-card,
+html:root[data-hoe-theme="home"][data-hoe-theme] body [data-destination-promotions] .hoe-destination-card *,
+html:root[data-hoe-theme="home"][data-hoe-theme] body [data-destination-promotions] .hoe-destination-card::before,
+html:root[data-hoe-theme="home"][data-hoe-theme] body [data-destination-promotions] .hoe-destination-card::after{animation:none!important;transition:none!important}
+html:root[data-hoe-theme="home"][data-hoe-theme] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack :is(.hero-promo-slide,section.mobile-next-departure,img.hoe-promo-thumb),
+html:root[data-hoe-theme="home"][data-hoe-theme] body [data-destination-promotions] :is(.hoe-destination-card,.hoe-destination-photo img){transform:none!important;translate:none!important;scale:none!important}
+</style>
 </head>
 
 <body>
@@ -2487,10 +2503,10 @@ html body #winter-pilot-header .hoe-nav-swipe-button:focus-visible{outline:2px s
 
 
 <script src="/hero-promotions.js?v=spiti-seo-headlines-20261202-v8" defer></script>
-<script src="/homepage-destination-promotions.js?v=2-original-whatsapp" defer></script>
+<script src="/homepage-destination-promotions.js?v=manual-only-20261203" defer></script>
 <script src="/hero-promo-itinerary-modal.js?v=direct-navigation-20261202-v2" defer></script>
 
-<script src="/homepage-promotion-carousel.js?v=clean-20261202-v1" defer></script>
+<script src="/homepage-promotion-carousel.js?v=manual-only-20261203" defer></script>
 
 
 <script src="/mobile-scroll-indicators.js?v=4-perf20261128" data-rails="#heroPromoTrack,.packages-carousel,#galleryList,#featuredTravelTrack,.guides-carousel,.destinations-carousel,#itineraryList" defer></script>
