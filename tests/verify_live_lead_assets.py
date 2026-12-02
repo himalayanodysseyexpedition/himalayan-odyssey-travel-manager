@@ -10,16 +10,18 @@ SCRIPTS={
 def ref(html,name):
     match=re.search(rb'<script\s+[^>]*src=["\'](/?'+re.escape(name.encode())+rb'(?:\?[^"\']*)?)["\']',html,re.I)
     return match.group(1).decode().lstrip("/") if match else None
-def verify(fetch=retrieve,root=ROOT):
+def verify(fetch=retrieve,root=ROOT,*,commercial_only=False):
     rows=[]
-    for page,assets in SCRIPTS.items():
+    pages = {"/spiti-valley-tours/": ("website-lead-form.js",)} if commercial_only else SCRIPTS
+    for page,assets in pages.items():
         try:
             html,kind=fetch(page)
             if kind!="text/html":raise ValueError("Unexpected HTML")
         except (OSError,ValueError):
             rows.extend((name,"BLOCKED") for name in assets)
             continue
-        expected=(root/("index.html" if page=="/" else "admin.html")).read_bytes()
+        local_path = page.lstrip("/") + ("index.html" if page.endswith("/") else "")
+        expected = (root / local_path).read_bytes()
         for name in assets:
             a,b=ref(html,name),ref(expected,name)
             if not a or not b:rows.append((name,"FAIL"));continue
@@ -30,6 +32,8 @@ def verify(fetch=retrieve,root=ROOT):
                 else:state="PASS" if digest(body)==digest((root/name).read_bytes()) else "MISMATCH"
             except (OSError,ValueError):state="BLOCKED"
             rows.append((name,state))
+    if commercial_only:
+        return rows
     try:
         body,kind=fetch("/hoe-shared-header-scroll.js")
         expected=(root/"hoe-shared-header-scroll.js").read_bytes()
@@ -38,7 +42,7 @@ def verify(fetch=retrieve,root=ROOT):
     rows.append(("hoe-shared-header-scroll.js",state))
     return rows
 if __name__=="__main__":
-    rows=verify()
+    rows=verify(commercial_only="--commercial-only" in sys.argv[1:])
     for name,state in rows:print(f"{state}: {name} — live source comparison")
     print("Read-only assets only; no enquiry submitted, no login, no booking.")
     sys.exit(0 if all(state=="PASS" for _,state in rows) else 1)
