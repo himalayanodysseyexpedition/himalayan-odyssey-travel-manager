@@ -1,11 +1,11 @@
-/* Adds the diagonal masked image reveal only to Spiti Valley package cards. */
+/* Adds the diagonal masked image reveal to every homepage tour package card. */
 (() => {
   const selector = "#packageList .package-slide";
   const enhance = (card) => {
     if (card.dataset.spitiMaskReady === "true") return;
     const title = card.querySelector(".card-body h3");
     const image = card.querySelector(":scope > img");
-    if (!title || !image || !/spiti\s*valley/i.test(title.textContent || "")) return;
+    if (!title || !image) return;
     const frame = document.createElement("span");
     frame.className = "spiti-mask-frame";
     frame.setAttribute("aria-hidden", "true");
