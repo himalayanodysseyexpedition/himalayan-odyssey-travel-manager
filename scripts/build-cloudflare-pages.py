@@ -157,6 +157,55 @@ def sitewide_html(html, name):
         raise SystemExit("Missing document head: " + name)
     return html
 
+
+# Destination-first public navigation. Keep it in static HTML at first paint
+# (including pre-rendered pages), rather than replacing links after hydration.
+destination_items = (
+    ("/spiti-valley-tours/", "Spiti Valley", "Spiti Valley tour packages", "M2 19 9 5l5 9 3-5 5 10H2Z M6 11l3 2 3-2"),
+    ("/kinnaur-tours/", "Kinnaur", "Kinnaur tour packages", "M2 19 8 8l4 6 4-10 6 15H2Z M13 11l3 2 2-2"),
+    ("/#manali-tour-packages-home", "Manali", "Manali tour packages", "M2 19 8 7l6 12 M12 19l6-13 4 13H2 M5 13l3 2 3-2 M16 11l2 2 2-2"),
+    ("/narkanda-tours/", "Narkanda", "Narkanda tour packages", "M2 19 10 6l8 13H2 M7 11l3 2 3-2 M20 8v11 M17 14l3-6 3 6 M17 17l3-5 3 5"),
+    ("/#shimla-tour-packages-home", "Shimla", "Shimla tour packages", "M2 19 9 7l5 8 3-5 5 9H2 M5 13l4 2 2-2 M14 19v-3h4v3"),
+)
+destination_css = """<style id="hoe-mountain-navigation-v1">
+html body #winter-pilot-header nav.wp-dest-nav{box-sizing:border-box!important;display:flex!important;align-items:stretch!important;justify-content:safe center!important;gap:clamp(4px,1.4vw,18px)!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;padding:4px 12px 6px!important;white-space:nowrap!important;background:#f3ead9!important;border-top:1px solid #d8cbb5!important}
+html body #winter-pilot-header nav.wp-dest-nav>a{box-sizing:border-box!important;flex:0 0 auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-width:68px!important;min-height:44px!important;padding:3px 8px!important;border-radius:8px!important;background:transparent!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;text-decoration:none!important;font:650 12px/1.2 system-ui,sans-serif!important}
+html body #winter-pilot-header nav.wp-dest-nav>a svg{display:block!important;width:25px!important;height:25px!important;fill:none!important;stroke:#14283e!important;stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html body #winter-pilot-header nav.wp-dest-nav>a svg .hoe-sun{fill:#f28b45!important;stroke:none!important}
+html body #winter-pilot-header nav.wp-dest-nav>a:is(:hover,:focus-visible,[aria-current=page]){background:#f28b45!important;color:#14283e!important;outline-offset:-2px!important}
+html body #winter-pilot-header nav.wp-dest-nav>a:is(:hover,:focus-visible,[aria-current=page]) svg .hoe-sun{fill:#14283e!important}
+html body #manali-tour-packages-home,html body #shimla-tour-packages-home{scroll-margin-top:180px}
+@media(max-width:760px){html body #winter-pilot-header nav.wp-dest-nav{justify-content:flex-start!important;padding-inline:6px!important;gap:2px!important}html body #winter-pilot-header nav.wp-dest-nav>a{min-width:65px!important;padding-inline:5px!important;font-size:11px!important}}
+</style>"""
+def mountain_navigation(html, name):
+    if private_names.search(name):
+        return html
+    nav_pattern = r'<nav\b[^>]*class="wp-dest-nav"[^>]*>[\s\S]*?</nav>'
+    if not re.search(nav_pattern, html, re.I):
+        return html
+    current = "/" if name == "index.html" else "/" + name.removesuffix("index.html")
+    links = []
+    for href, label, description, mountains in destination_items:
+        is_current = ' aria-current="page"' if href == current else ''
+        links.append(f'<a href="{href}" aria-label="{description}"{is_current}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle class="hoe-sun" cx="19" cy="4" r="2.4"/><path d="{mountains}"/></svg><span>{label}<span class="hoe-nav-tours"> Tours</span></span></a>')
+    nav = '<nav class="wp-dest-nav" aria-label="Himachal mountain tour destinations">' + ''.join(links) + '</nav>'
+    html, replaced = re.subn(nav_pattern, lambda m: nav, html, count=1, flags=re.I)
+    if replaced != 1:
+        raise SystemExit("Missing destination navigation: " + name)
+    # Preserve full descriptive anchor text while keeping the mobile row compact.
+    style = destination_css.replace('</style>', '.hoe-nav-tours{display:inline!important}@media(max-width:760px){html body #winter-pilot-header .hoe-nav-tours{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}}</style>')
+    return re.sub(r'</head>', lambda m: style + m.group(0), html, count=1, flags=re.I)
+
+# Validate every destination against the tracked source, including exact section IDs.
+home_source = (root / "index.html").read_text(encoding="utf-8")
+for href, _, _, _ in destination_items:
+    parsed = urlsplit(href)
+    if parsed.fragment:
+        if f'id="{parsed.fragment}"' not in home_source:
+            raise SystemExit("Missing destination package section: " + href)
+    elif not (root / parsed.path.strip("/") / "index.html").is_file():
+        raise SystemExit("Missing destination landing page: " + href)
+
 # Shared CSS is generated, not copied from an unrelated theme; search JS is
 # extracted from the pilot unchanged. Dock menu opens the same new menu.
 dock_bridge = """
@@ -222,7 +271,7 @@ for name in filter(None, tracked):
             html, changed = re.subn(r'</head>', lambda m: link + m.group(0), html, count=1, flags=re.I)
             if changed != 1:
                 raise SystemExit(f"Missing head on themed page: {name}")
-        target.write_text(sitewide_html(html, name), encoding="utf-8")
+        target.write_text(mountain_navigation(sitewide_html(html, name), name), encoding="utf-8")
     elif path.suffix.lower() == ".css":
         target.write_text(recolor(source.read_text(encoding="utf-8")), encoding="utf-8")
     elif path.suffix.lower() == ".js" and name != "service-worker.js":
@@ -232,7 +281,7 @@ for name in filter(None, tracked):
         target.write_text(js, encoding="utf-8")
     elif name == "service-worker.js":
         js = source.read_text(encoding="utf-8")
-        js = re.sub(r"himalayan-odyssey-shell-v\d+", "himalayan-odyssey-shell-editorial-clean-20261202-v2", js, count=1)
+        js = re.sub(r"himalayan-odyssey-shell-v\d+", "himalayan-odyssey-shell-editorial-clean-20261203-v3", js, count=1)
         target.write_text(js, encoding="utf-8")
     else:
         shutil.copyfile(source, target)
