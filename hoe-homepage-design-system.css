@@ -1,0 +1,13 @@
+/* Homepage design tokens shared by public and private inner pages. */
+:root{--hoe-navy:#14283e;--hoe-sand:#f2ebdc;--hoe-light-sand:#fcf7ee;--hoe-tangerine:#f28b45;--hoe-border:#d8cbb5;--hoe-paper:#fff;--hoe-font:system-ui,-apple-system,Arial,sans-serif}
+html:not([data-hoe-theme="home"]){color-scheme:light;background:var(--hoe-sand)!important}
+html:not([data-hoe-theme="home"]) body{background:var(--hoe-sand)!important;background-image:none!important;color:var(--hoe-navy)!important;font-family:var(--hoe-font)!important}
+html:not([data-hoe-theme="home"]) body :is(h1,h2,h3,h4){font-family:var(--hoe-font)!important;letter-spacing:-.02em;color:var(--hoe-navy)!important;text-shadow:none!important}
+html:not([data-hoe-theme="home"]) body :is(.card,.panel,.item,.tour-card,.package-card,.guide-card,.faq-item,.booking-card,.stat-card,.info-box){background:var(--hoe-paper)!important;background-image:none!important;border-color:var(--hoe-border)!important;border-radius:10px!important;box-shadow:none!important;color:var(--hoe-navy)!important}
+html:not([data-hoe-theme="home"]) body :is(.btn,.cta-button,button[type="submit"]):not([disabled]):not(.danger){background:var(--hoe-tangerine)!important;background-image:none!important;color:var(--hoe-navy)!important;border-radius:8px!important;box-shadow:none!important}
+html:not([data-hoe-theme="home"]) body :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){background:var(--hoe-paper)!important;color:var(--hoe-navy)!important;border-color:var(--hoe-border)!important;border-radius:8px!important;font-family:var(--hoe-font)!important}
+html:not([data-hoe-theme="home"]) body :is(.hero,.page-hero){background-color:var(--hoe-light-sand)!important;border-color:var(--hoe-border)!important;box-shadow:none!important}
+html:not([data-hoe-theme="home"]) body :is(.site-foot,footer){background:var(--hoe-navy)!important;color:var(--hoe-light-sand)!important}
+html:not([data-hoe-theme="home"]) body :is(.site-foot,footer) :is(a,p,h2,h3,small){color:var(--hoe-light-sand)!important}
+html:not([data-hoe-theme="home"]) body :is(.card,.panel,.item){padding:clamp(12px,2vw,20px)}
+@media(max-width:760px){html:not([data-hoe-theme="home"]) body :is(.wrap,.container){max-width:100%;box-sizing:border-box}}
