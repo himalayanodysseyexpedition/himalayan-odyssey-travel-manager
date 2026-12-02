@@ -14,6 +14,7 @@ function mount(){
   return b;
  }
  const left=make('left'),right=make('right');
+ // The rail starts with its Explore link clear of the circular overlay.
  nav.before(shell);shell.append(left,nav,right);
  function refresh(){
   const end=Math.max(0,nav.scrollWidth-nav.clientWidth);
