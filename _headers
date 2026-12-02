@@ -191,3 +191,21 @@
 
 /responsive-media/*
   Cache-Control: public, max-age=604800, must-revalidate
+
+/homepage-mobile-clean-20261202.css
+  Cache-Control: public, max-age=300, must-revalidate
+
+/homepage-desktop-clean-20261202.css
+  Cache-Control: public, max-age=300, must-revalidate
+
+/hoe-editorial-guest-v1.css
+  Cache-Control: public, max-age=300, must-revalidate
+
+/hoe-editorial-guest-v1.js
+  Cache-Control: public, max-age=300, must-revalidate
+
+/service-worker.js
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=300, must-revalidate
