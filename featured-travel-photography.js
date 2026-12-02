@@ -81,7 +81,7 @@ function initDesktop(){
   }catch(e){console.info("Featured photography is not configured yet.",e.message);}
  })();
 }
-if(desktopImagesOnly){initDesktop();return;}
+// Shared ribbon on desktop and mobile.
 // Mobile only: seamless rightward photo ribbon, no timed slide jumps.
 const motion=matchMedia("(prefers-reduced-motion: reduce)");
 const mobileWidth=matchMedia("(max-width:760px)");
@@ -105,10 +105,9 @@ function renderRibbon(){
  section.classList.toggle("hoe-photo-single",photos.length===1);
  setPaused(false);
  // No pointer capture, scroll listener, or off-screen observer: vertical page scrolling never resets motion.
- carousel.addEventListener("click",()=>{if(mobileWidth.matches&&!motion.matches&&photos.length>1)setPaused(!paused);});
- carousel.addEventListener("keydown",e=>{if(mobileWidth.matches&&(e.key===" "||e.key==="Enter")&&!motion.matches&&photos.length>1){e.preventDefault();setPaused(!paused);}});
+ carousel.addEventListener("click",()=>{if(!motion.matches&&photos.length>1)setPaused(!paused);});
+ carousel.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!motion.matches&&photos.length>1){e.preventDefault();setPaused(!paused);}});
  // Preserve the desktop implementation on normal desktop loads; reinitialise on crossing layout breakpoint.
- mobileWidth.addEventListener?.("change",e=>{if(!e.matches){section.classList.remove("hoe-photo-ribbon","hoe-photo-paused","hoe-photo-single");track.replaceChildren();initDesktop();}},{once:true});
 }
 (async()=>{try{const client=window.supabase.createClient("https://ynkoiuyjevclypumnyes.supabase.co","sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-");const {data,error}=await client.from("featured_travel_photos").select("title,caption,alt_text,image_url,sort_order").eq("is_active",true).order("sort_order",{ascending:true});if(error)throw error;
  photos=(data||[]).filter(p=>p.image_url);if(!photos.length)return;renderRibbon();section.hidden=false;

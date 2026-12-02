@@ -84,6 +84,7 @@ function packageImageFor(pkg) {
 
 async function loadPackages() {
   const list = document.getElementById("packageList");
+  if (!list) return;
 
   if (!db) {
     showLoadingError(list,"Packages Temporarily Unavailable","The website connection could not be started.","Please share your available tour packages.");
@@ -777,7 +778,7 @@ if ("IntersectionObserver" in window) {
     [document.getElementById("gallery"), loadHotels]
   ]);
   if (mobileCatalogue) {
-    deferredSections.set(document.getElementById("packages"), loadPackages);
+    if (document.getElementById("packageList")) deferredSections.set(document.getElementById("packages"), loadPackages);
     deferredSections.set(document.getElementById("itineraries"), loadItineraries);
   }
   const catalogueObserver = new IntersectionObserver(entries => {
