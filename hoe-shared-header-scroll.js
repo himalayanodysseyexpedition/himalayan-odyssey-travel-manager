@@ -42,3 +42,6 @@
  const link=document.createElement('link');link.rel='stylesheet';link.href='/hoe-global-card-system.css?v=3';
  document.head.appendChild(link);
 })();
+
+/* Activate the public-only editorial theme after loading the existing application. */
+(()=>{if(document.querySelector('script[src*="hoe-editorial-guest-v1.js"]'))return;const script=document.createElement('script');script.src='/hoe-editorial-guest-v1.js?v=20261202';script.defer=true;document.head.appendChild(script)})();
