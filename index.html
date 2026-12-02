@@ -114,6 +114,42 @@ html[data-hoe-theme="home"] body :is(#packages,#cabs,#gallery,#travel-journal,#i
 html[data-hoe-theme="home"] body :is(#packages,#cabs,#gallery,#travel-journal,#itineraries,#odyssey-difference-mobile,#home,#contact,#instagram) :is(a.btn,button.btn,.mobile-departure-cta,.hoe-select-dates,.odyssey-difference-cta,.instagram-btn,.hoe-lead-submit):focus-visible{outline:2px solid #9a4215!important;outline-offset:2px!important}
 }
 </style>
+<style id="hoe-mobile-home-refinements-v3">
+@layer hoeHomeSand {
+@media(max-width:760px){
+html[data-hoe-theme="home"] body #home.hero .mobile-next-departure>.mobile-departure-price::before,html[data-hoe-theme="home"] body #home.hero .mobile-next-departure>.mobile-departure-price::after{content:none!important;display:none!important;background:none!important}
+html[data-hoe-theme="home"] body #home.hero .hoe-reference-destinations{display:none!important}
+html[data-hoe-theme="home"] body #featured-travel-photography .featured-travel-heading .hoe-photo-icon{display:none!important}
+html[data-hoe-theme="home"] body :is(#cabList,#galleryList) > :is(.cab-card,.hotel-card){border:1px solid #d8cbb5!important;border-radius:12px!important;box-shadow:none!important;background:#fcf9f2!important;overflow:hidden!important}
+html[data-hoe-theme="home"] body :is(#cabList,#galleryList) > :is(.cab-card,.hotel-card) > :is(img,figure,.image-fallback,div:not(.card-body)){border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important}
+html[data-hoe-theme="home"] body :is(#cabList,#galleryList) > :is(.cab-card,.hotel-card) > .card-body{border-top:0!important;box-shadow:none!important;background:#fcf9f2!important;color:#14283e!important}
+html[data-hoe-theme="home"] body :is(#cabList,#galleryList) > :is(.cab-card,.hotel-card)::after{border:0!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body #cabList .cab-card[data-price]::before{background:#f2ebdc!important;border:0!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body #home.hero #heroPromoCarousel :is(.hero-promo-arrow,.hero-promo-pagination,.mobile-carousel-scroll-indicator){display:none!important}
+html[data-hoe-theme="home"] body #home.hero #heroPromoCarousel .hoe-promo-swipe-symbol{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;margin:9px auto 0!important;padding:0!important;background:transparent!important;color:#f28b45!important;pointer-events:none!important}
+html[data-hoe-theme="home"] body #home.hero #heroPromoCarousel .hoe-promo-swipe-symbol svg{width:39px!important;height:19px!important;stroke:#f28b45!important;fill:none!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html[data-hoe-theme="home"] body #travel-journal .card .btn{background:#f28b45!important;background-image:none!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;border:0!important;border-radius:8px!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body #travel-journal .card .btn::before,html[data-hoe-theme="home"] body #travel-journal .card .btn::after{content:none!important;display:none!important;border:0!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body #featured-travel-photography :is(.featured-travel-arrow,.featured-travel-dots,.featured-travel-hint,.featured-travel-edge,.mobile-carousel-scroll-indicator){display:none!important}
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-ribbon .featured-travel-carousel{display:block!important;position:relative!important;overflow:hidden!important;height:auto!important;min-height:0!important;padding:0!important;perspective:none!important;touch-action:pan-y!important;mask-image:none!important;-webkit-mask-image:none!important}
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-ribbon .featured-travel-track{display:block!important;position:relative!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;transform:none!important;perspective:none!important;scroll-snap-type:none!important;touch-action:pan-y!important}
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-ribbon .hoe-photo-ribbon-motion{display:flex!important;width:max-content!important;max-width:none!important;align-items:stretch!important;gap:0!important;animation:hoeMobilePhotoRight var(--hoe-photo-seconds,65s) linear infinite!important;will-change:transform}
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-ribbon .hoe-photo-ribbon-group{display:flex!important;flex:0 0 auto!important;align-items:stretch!important;gap:9px!important;padding-right:9px!important;box-sizing:content-box!important}
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-ribbon .featured-travel-slide{display:block!important;position:relative!important;inset:auto!important;flex:0 0 clamp(150px,59vw,230px)!important;width:clamp(150px,59vw,230px)!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:3/4!important;margin:0!important;padding:0!important;border:0!important;border-radius:10px!important;overflow:hidden!important;background:#f2ebdc!important;box-shadow:none!important;opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important;transition:none!important}
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-ribbon .featured-travel-slide img{display:block!important;position:static!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;transform:none!important;filter:none!important;border:0!important;outline:0!important;opacity:1!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-ribbon .featured-travel-slide::before,html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-ribbon .featured-travel-slide::after{content:none!important;display:none!important}
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-paused .hoe-photo-ribbon-motion{animation-play-state:paused!important}
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-single .hoe-photo-ribbon-motion{animation:none!important}
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-single .hoe-photo-ribbon-group[aria-hidden=true]{display:none!important}
+}
+@keyframes hoeMobilePhotoRight{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-ribbon .hoe-photo-ribbon-motion{animation:none!important;transform:none!important;will-change:auto!important}
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-ribbon .hoe-photo-ribbon-group[aria-hidden=true]{display:none!important}
+html[data-hoe-theme="home"] body #featured-travel-photography.hoe-photo-ribbon .featured-travel-track{overflow-x:auto!important;touch-action:pan-x pan-y!important}
+}
+}
+</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preload" as="style" href="/homepage-mobile-critical-20261129.css" media="(max-width: 760px)" fetchpriority="high">
@@ -1145,6 +1181,7 @@ html[data-hoe-theme="home"] body section#odyssey-difference-mobile#odyssey-diffe
 <div class="mobile-departure-facts"><span>7 Nights / 8 Days</span><span>Chandigarh Pickup &amp; Drop</span></div><div class="mobile-departure-price">₹17,000 <small>/ person</small></div>
 <a class="mobile-departure-cta mobile-departure-itinerary" data-itinerary-promo="82612001-7a00-4d12-8a00-202701300006" href="/spiti-valley-winter-expedition-30-jan-2027/">VIEW TOUR DETAILS <span aria-hidden="true">→</span></a><a class="mobile-departure-cta" href="/spiti-valley-winter-expedition-30-jan-2027/#options">CHECK SEATS &amp; ENQUIRE <span aria-hidden="true">↗</span></a><ol class="hoe-ticket-route" aria-label="Overnight destinations in route order" data-route='["Narkanda","Sangla","Tabo","Kaza","Kalpa","Shimla"]'><li>Narkanda</li><li>Sangla</li><li>Tabo</li><li>Kaza</li><li>Kalpa</li><li>Shimla</li></ol></section></div>
 </div>
+      <div class="hoe-promo-swipe-symbol" style="display:none" aria-hidden="true"><svg viewBox="0 0 40 20"><path d="M3 10h34M8 5l-5 5 5 5m24-10 5 5-5 5"/></svg></div>
       <div class="hero-promo-pagination" aria-label="Choose a group departure">
         <button type="button" class="is-active" aria-label="Show Winter Spiti departure" aria-current="true"></button>
         <button type="button" aria-label="Show 19 December Kinnaur and Spiti departure"></button>
@@ -2621,7 +2658,7 @@ html[data-hoe-theme="home"] body section#odyssey-difference-mobile#odyssey-diffe
 
 
 
-<script src="/featured-travel-photography.js?v=16-responsive20261128" defer onerror="document.documentElement.classList.remove('hoe-gallery-pending')"></script>
+<script src="/featured-travel-photography.js?v=mobile-ribbon-20261202-v3" defer onerror="document.documentElement.classList.remove('hoe-gallery-pending')"></script>
 
 
 
