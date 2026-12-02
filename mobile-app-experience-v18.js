@@ -214,9 +214,10 @@
   if(document.documentElement.classList.contains('hoe-ios26-scroll-shell'))document.body.scrollTo(options);
   else window.scrollTo(options);
  },true);
- function init(){loadStyles();removeLegacy();mountDock();reveal();registerPwa()}
+ function init(){if(!document.documentElement.classList.contains('hoe-contact-ready')){loadStyles();removeLegacy();mountDock();reveal();}registerPwa()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
  window.addEventListener('resize',()=>{
+  if(document.documentElement.classList.contains('hoe-contact-ready'))return;
   const existing=document.querySelector('.mobile-app-dock,.desktop-app-dock');
   const expected=mobile()?'mobile-app-dock':'desktop-app-dock';
   if(!existing||!existing.classList.contains(expected)){existing?.remove();mountDock()}
