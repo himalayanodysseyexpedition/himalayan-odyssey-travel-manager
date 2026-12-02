@@ -160,6 +160,7 @@ html[data-hoe-theme="home"] body #featured-travel-photography{margin-top:24px!im
 html[data-hoe-theme="home"] body #featured-travel-photography+.journey-strip{margin-top:22px!important;margin-bottom:0!important}
 html[data-hoe-theme="home"] body #odyssey-difference-mobile .hoe-odyssey-ribbon{display:block!important;position:relative!important;overflow:hidden!important;width:100%!important;min-width:0!important;max-width:100%!important;grid-template-columns:none!important;gap:0!important;touch-action:pan-y!important}
 html[data-hoe-theme="home"] body #odyssey-difference-mobile .hoe-odyssey-motion{display:flex!important;width:max-content!important;max-width:none!important;align-items:stretch!important;gap:0!important;animation:hoeMobilePhotoRight var(--hoe-odyssey-duration,30s) linear infinite!important;will-change:transform}
+html[data-hoe-theme="home"] body #odyssey-difference-mobile .odyssey-experiences .hoe-odyssey-motion{animation-direction:reverse!important}
 html[data-hoe-theme="home"] body #odyssey-difference-mobile .hoe-odyssey-group{display:flex!important;flex:0 0 auto!important;align-items:stretch!important;gap:10px!important;padding-right:10px!important;box-sizing:content-box!important}
 html[data-hoe-theme="home"] body #odyssey-difference-mobile .hoe-odyssey-group>:is(.odyssey-place-card,.odyssey-experience-card){flex:0 0 clamp(220px,70vw,300px)!important;width:clamp(220px,70vw,300px)!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;box-sizing:border-box!important;align-self:stretch!important;transform:none!important;opacity:1!important;visibility:visible!important}
 html[data-hoe-theme="home"] body #odyssey-difference-mobile .hoe-odyssey-paused .hoe-odyssey-motion{animation-play-state:paused!important}
@@ -2809,7 +2810,7 @@ function mount(record){
  for(let i=1;i<repeats;i++)group.append(...originals.map(cloneCard));
  const copy=group.cloneNode(true);copy.setAttribute("aria-hidden","true");copy.querySelectorAll("img").forEach(img=>img.alt="");
  motion.append(group,copy);el.replaceChildren(motion);el.classList.add("hoe-odyssey-ribbon");el.style.setProperty("--hoe-odyssey-duration",(originals.length*repeats*5)+"s");
- el.tabIndex=0;el.setAttribute("aria-label","Himalayan cards moving left to right. Tap or press Space to pause or resume.");
+ el.tabIndex=0;el.setAttribute("aria-label","Himalayan cards moving "+(el.classList.contains("odyssey-experiences")?"right to left":"left to right")+". Tap or press Space to pause or resume.");
  record.handler=e=>{if(!reduced.matches&&!e.target.closest("a,button,input,select,textarea"))el.classList.toggle("hoe-odyssey-paused");};
  record.key=e=>{if(!reduced.matches&&(e.key===" "||e.key==="Enter")){e.preventDefault();el.classList.toggle("hoe-odyssey-paused");}};
  el.addEventListener("click",record.handler);el.addEventListener("keydown",record.key);record.mounted=true;
