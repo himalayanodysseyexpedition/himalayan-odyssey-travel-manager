@@ -448,7 +448,20 @@ html body:has(>main>#app:not([hidden])) #app[hidden],html body:has(>main>#app:no
  html body:has(>main>#app:not([hidden]))>header::after{background-image:url("/tibetan-header-flags-static.svg?v=1")!important;animation:none!important;transform:none!important}
 }
 </style>
-</head>
+<style id="hoe-admin-compact-theme">
+html:root{--forest:#14283f!important;--forest2:#244a66!important;--gold:#f28c28!important;--gold-light:#f4e9d8!important;--cream:#f4e9d8!important;--paper:#fff!important;--ink:#14283f!important;--muted:#526477!important;--line:#ded0bd!important;--admin-bg:#f4e9d8!important;--admin-ink:#14283f!important;--admin-surface:#fff!important;--admin-dark:#14283f!important;background:#f4e9d8!important}
+html body{background:#f4e9d8!important;background-image:none!important;color:#14283f!important;animation:none!important}
+html body>header,html body>header .admin-brand{background:#14283f!important;background-image:none!important;border-color:#f28c28!important}
+html body #app>nav{background:#14283f!important;background-image:none!important;border:1px solid #ded0bd!important;border-radius:12px!important;box-shadow:none!important;padding:7px!important}
+html body #app>nav button[data-tab].active{background:#f28c28!important;color:#14283f!important;-webkit-text-fill-color:#14283f!important;border-color:#f28c28!important}
+html body #app>.panel,html body>main{color:#14283f!important}
+html body #app>.panel :is(h1,h2,h3,h4,h5,h6),html body #app>.panel :is(p,small,.muted){color:#14283f!important;-webkit-text-fill-color:#14283f!important}
+html body :is(#app,#auth) :is(.stat,.card,article),html body>dialog{background:#fff!important;background-image:none!important;color:#14283f!important;border:1px solid #ded0bd!important;border-radius:12px!important;box-shadow:none!important}
+html body :is(#app,#auth,dialog) button:not(.danger):not([data-tab]){background:#f28c28!important;background-image:none!important;color:#14283f!important;-webkit-text-fill-color:#14283f!important;border:1px solid #f28c28!important;border-radius:8px!important;box-shadow:none!important}
+html body :is(#app,#auth,dialog) :is(input,select,textarea){border-color:#ded0bd!important;accent-color:#f28c28!important}
+html body #app .stat:after{border-color:#f28c28!important}
+html body #app>nav button[data-tab]{text-transform:none!important;letter-spacing:0!important}
+</style></head>
 
 <body>
 <header>
@@ -480,25 +493,24 @@ html body:has(>main>#app:not([hidden])) #app[hidden],html body:has(>main>#app:no
 
 <section id="app" hidden>
 <nav>
-  <button class="active" data-tab="dashboard">Dashboard</button>
+  <button class="active" data-tab="dashboard">Dashboard Overview</button>
   <button data-tab="aiControlCentre">AI Control Centre</button>
-  <button data-tab="packages">Packages</button>
-  <button data-tab="itineraries">Itineraries</button>
-  <button data-tab="destinations">Destinations</button>
-  <button data-tab="featuredPhotography">Featured Photos</button>
-  <button data-tab="groupDepartures">Group Departures</button>
+  <button data-tab="packages">Website Travel Packages</button>
+
+
+  <button data-tab="featuredPhotography">Featured Travel Photography</button>
+
   <button data-tab="hotels">Hotels & Properties</button>
-  <button data-tab="cabs">Cabs</button>
+  <button data-tab="cabs">Our Vehicles &amp; Cabs</button>
   <button data-tab="leads">Guest Leads</button>
-  <a href="/calling-staff.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#6536c7;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap">Calling Staff CRM ↗</a>
+  <a href="/calling-staff.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#14283f;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap">Calling Staff CRM ↗</a>
   <button data-tab="bookings">Bookings</button>
   <button data-tab="vendors">Vendors</button>
-  <button data-tab="suppliers">Supplier Network</button>
+
   <button data-tab="finance">Finance</button>
-  <button data-tab="whatsapp">WhatsApp Automation</button>
-  <a href="/admin-service-cards.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#fff;color:#000;font-weight:700;text-decoration:none;white-space:nowrap">Services Page Cards ↗</a>
-  <a href="/admin-hero-promotions.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#fff;color:#000;font-weight:700;text-decoration:none;white-space:nowrap">Hero Promotional Cards ↗</a>
-  <a href="/admin-marketplace.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#a9d8f2;color:#244a66;font-weight:700;text-decoration:none;white-space:nowrap">Service Marketplace ↗</a>
+
+
+
   <a href="research.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#a9d8f2;color:#244a66;font-weight:700;text-decoration:none;white-space:nowrap">Research Centre ↗</a>
 </nav>
 
@@ -672,8 +684,8 @@ html body:has(>main>#app:not([hidden])) #app[hidden],html body:has(>main>#app:no
 <section id="cabs" class="panel">
   <div class="topline">
     <div>
-      <h2>Cab Management</h2>
-      <small>Add your vehicles, passenger capacity, daily rental prices and photographs.</small>
+      <h2>Our Vehicles &amp; Cabs</h2>
+      <small>Manage vehicle names, seating capacity and photographs.</small>
     </div>
     <button id="newCab">+ Add Cab</button>
   </div>
