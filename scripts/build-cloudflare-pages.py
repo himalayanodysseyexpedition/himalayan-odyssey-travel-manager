@@ -194,6 +194,8 @@ def mountain_navigation(html, name):
         raise SystemExit("Missing destination navigation: " + name)
     # Preserve full descriptive anchor text while keeping the mobile row compact.
     style = destination_css.replace('</style>', '.hoe-nav-tours{display:inline!important}@media(max-width:760px){html body #winter-pilot-header .hoe-nav-tours{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}}</style>')
+    if 'id="hoe-mountain-navigation-v1"' in html:
+        return html
     return re.sub(r'</head>', lambda m: style + m.group(0), html, count=1, flags=re.I)
 
 # Validate every destination against the tracked source, including exact section IDs.
