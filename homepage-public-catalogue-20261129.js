@@ -400,7 +400,7 @@ async function loadHotels() {
 
             <h3>${safe(hotel.name || "Mountain Property")}</h3>
 
-            <p class="hotel-location">📍 ${safe(hotel.location || "Himachal Pradesh")}</p>
+            <p class="hotel-location"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>${safe(hotel.location || "Himachal Pradesh")}</span></p>
 
             ${facilities ? `<p class="hotel-facilities"><b>Facilities:</b> ${safe(facilities)}</p>` : ""}
 
@@ -456,7 +456,7 @@ function showHotelDetails(hotelId, trigger) {
 
     <h2>${safe(hotel.name || "Property Details")}</h2>
 
-    <p class="hotel-location">📍 ${safe(hotel.location || "Himachal Pradesh")}</p>
+    <p class="hotel-location"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>${safe(hotel.location || "Himachal Pradesh")}</span></p>
 
     <p style="line-height:1.9">${safe(hotel.description || "Please contact us for more information.")}</p>
 
