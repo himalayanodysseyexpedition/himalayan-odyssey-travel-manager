@@ -40,49 +40,7 @@ existing_hrefs = set(re.findall(r'href="([^"]+)"', pilot_markup))
 extra_results = []
 for url in re.findall(r'<loc>(.*?)</loc>', sitemap):
     p = urlsplit(url).path
-    if p == "/" or p in existing_hrefs or p == "/privacy-policy/" or re.search(r'/[a-z]{2}/for name in filter(None, tracked):
-    path = Path(name)
-    if any(part.startswith(".") for part in path.parts) or path.parts[0] in excluded or name.lower() == "readme.txt" or path.suffix.lower() not in extensions:
-        continue
-    source = root / path
-    if source.is_symlink() or not source.is_file():
-        raise SystemExit(f"Unexpected public file: {name}")
-    if source.stat().st_size > 25 * 1024 * 1024:
-        raise SystemExit(f"Asset exceeds Pages limit: {name}")
-    target = dist / path
-    target.parent.mkdir(parents=True, exist_ok=True)
-    if path.suffix.lower() == ".html":
-        html = source.read_text(encoding="utf-8")
-        # The existing desktop theme must be present before first paint, not
-        # injected by the deferred shared-header script after layout.
-        if 'data-hoe-theme="page"' in html and not re.search(r'<link\b[^>]*href=["\']/hoe-desktop-theme(?:-stable-20261128)?\.css\b', html, re.I):
-            link = '<link rel="stylesheet" href="/hoe-desktop-theme.css?v=1" media="(min-width: 761px)" data-hoe-desktop-theme="true">\n'
-            html, changed = re.subn(r'</head>', lambda m: link + m.group(0), html, count=1, flags=re.I)
-            if changed != 1:
-                raise SystemExit(f"Missing head on themed page: {name}")
-        target.write_text(sitewide_html(html, name), encoding="utf-8")
-    elif path.suffix.lower() == ".css":
-        target.write_text(recolor(source.read_text(encoding="utf-8")), encoding="utf-8")
-    elif path.suffix.lower() == ".js" and name != "service-worker.js":
-        # Only explicit injected CSS template literals, never program logic.
-        js = source.read_text(encoding="utf-8")
-        js = re.sub(r'((?:style|css|stylesheet)\.textContent\s*=\s*`)([^`]*)(`)', lambda m: m[1]+recolor(m[2])+m[3] if "{" in m[2] and "}" in m[2] and "${" not in m[2] else m[0], js)
-        target.write_text(js, encoding="utf-8")
-    elif name == "service-worker.js":
-        js = source.read_text(encoding="utf-8")
-        js = re.sub(r"himalayan-odyssey-shell-v\d+", "himalayan-odyssey-shell-editorial-20261202", js, count=1)
-        target.write_text(js, encoding="utf-8")
-    else:
-        shutil.copyfile(source, target)
-    count += 1
-for required in ["index.html", "404.html", "robots.txt", "sitemap.xml", "admin.html", "analytics-config.json", "website-lead-form.js"]:
-    if not (dist / required).is_file():
-        raise SystemExit(f"Missing required public file: {required}")
-if count > 19999:
-    raise SystemExit("Pages file count limit exceeded")
-(dist / "_headers").write_text("https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n", encoding="utf-8")
-print(f"Cloudflare Pages artifact: {count} public files plus _headers")
-, p):
+    if p == "/" or p in existing_hrefs or p == "/privacy-policy/" or re.search(r'/[a-z]{2}/$', p):
         continue
     slug = p.rstrip("/").split("/")[-1]
     title = slug.replace("-", " ").title()
@@ -167,6 +125,8 @@ def sitewide_html(html, name):
     pilot = 'id="winter-pilot-header"' in html
     mode = "private" if private else "public"
     html = re.sub(r'<html\b', '<html data-hoe-sitewide="' + mode + '"', html, count=1, flags=re.I)
+    if pilot and not private:
+        html = re.sub(r'(<div id="winter-pilot-header"[\s\S]*?</dialog>)', lambda m: pilot_markup, html, count=1, flags=re.I)
     if not pilot:
         html = re.sub(r'(<style\b[^>]*>)([\s\S]*?)(</style>)', lambda m: m[1] + recolor(m[2]) + m[3], html, flags=re.I)
         html = re.sub(r'(\bstyle\s*=\s*)(["\'])(.*?)\2', lambda m: m[1]+m[2]+recolor(m[3])+m[2], html, flags=re.I|re.S)
@@ -236,7 +196,18 @@ for name in filter(None, tracked):
             html, changed = re.subn(r'</head>', lambda m: link + m.group(0), html, count=1, flags=re.I)
             if changed != 1:
                 raise SystemExit(f"Missing head on themed page: {name}")
-        target.write_text(html, encoding="utf-8")
+        target.write_text(sitewide_html(html, name), encoding="utf-8")
+    elif path.suffix.lower() == ".css":
+        target.write_text(recolor(source.read_text(encoding="utf-8")), encoding="utf-8")
+    elif path.suffix.lower() == ".js" and name != "service-worker.js":
+        # Only explicit injected CSS template literals, never program logic.
+        js = source.read_text(encoding="utf-8")
+        js = re.sub(r'((?:style|css|stylesheet)\.textContent\s*=\s*`)([^`]*)(`)', lambda m: m[1]+recolor(m[2])+m[3] if "{" in m[2] and "}" in m[2] and "${" not in m[2] else m[0], js)
+        target.write_text(js, encoding="utf-8")
+    elif name == "service-worker.js":
+        js = source.read_text(encoding="utf-8")
+        js = re.sub(r"himalayan-odyssey-shell-v\d+", "himalayan-odyssey-shell-editorial-20261202", js, count=1)
+        target.write_text(js, encoding="utf-8")
     else:
         shutil.copyfile(source, target)
     count += 1
