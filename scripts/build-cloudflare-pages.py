@@ -157,6 +157,30 @@ def sitewide_html(html, name):
         raise SystemExit("Missing document head: " + name)
     return html
 
+
+# Preserve existing navigation links and extend pre-rendered public shells too.
+destination_nav = required_match(r'(<nav class="wp-dest-nav"[\s\S]*?</nav>)')
+destination_additions = re.findall(r'<a data-hoe-added-destination="[^"]+"[\s\S]*?</a>', destination_nav)
+destination_swipe_style = required_match(r'(<style id="hoe-destination-swipe-v1">[\s\S]*?</style>)')
+assert len(destination_additions) == 3
+def extend_destination_navigation(html, name):
+    if private_names.search(name):
+        return html
+    pattern = r'<nav class="wp-dest-nav"[\s\S]*?</nav>'
+    def extend(match):
+        nav = match[0]
+        missing = [a for a in destination_additions if re.search(r'data-hoe-added-destination="([^"]+)"', a)[0] not in nav]
+        marker = '<a href="/new-year-winter-spiti-group-tour-2026-2027/">'
+        if missing:
+            if marker in nav:
+                return nav.replace(marker, ''.join(missing) + marker, 1)
+            return nav[:-6] + ''.join(missing) + '</nav>'
+        return nav
+    html, count = re.subn(pattern, extend, html, count=1)
+    if count and 'id="hoe-destination-swipe-v1"' not in html:
+        html = re.sub(r'</head>', lambda m: destination_swipe_style + m[0], html, count=1, flags=re.I)
+    return html
+
 # Shared CSS is generated, not copied from an unrelated theme; search JS is
 # extracted from the pilot unchanged. Dock menu opens the same new menu.
 dock_bridge = """
@@ -222,7 +246,7 @@ for name in filter(None, tracked):
             html, changed = re.subn(r'</head>', lambda m: link + m.group(0), html, count=1, flags=re.I)
             if changed != 1:
                 raise SystemExit(f"Missing head on themed page: {name}")
-        target.write_text(sitewide_html(html, name), encoding="utf-8")
+        target.write_text(extend_destination_navigation(sitewide_html(html, name), name), encoding="utf-8")
     elif path.suffix.lower() == ".css":
         target.write_text(recolor(source.read_text(encoding="utf-8")), encoding="utf-8")
     elif path.suffix.lower() == ".js" and name != "service-worker.js":

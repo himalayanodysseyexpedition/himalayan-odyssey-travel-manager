@@ -116,3 +116,9 @@ html.hoe-compact-inner-search body #winter-pilot-header .wp-dest-nav{padding-blo
 }
 html[data-hoe-first-render] body > :is(#hoe-mobile-dock-host,.mobile-app-dock,.desktop-app-dock,#dockMenuPopup,.dock-menu-popup,#footerContactBar,.footer-contact-bar,nav.quick-nav-bar,nav.quick-nav,.hoe-mobile-utility-nav,.hoe-floating-whatsapp,.floating-whatsapp){display:none!important;visibility:hidden!important;pointer-events:none!important}
 html[data-hoe-first-render] body > #winter-pilot-header{background:#fcf7ee!important;color:#14283e!important}
+
+
+/* Keep the original navigation look; allow all destinations to scroll in one row. */
+html body #winter-pilot-header nav.wp-dest-nav{display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;justify-content:safe center!important;box-sizing:border-box!important;max-width:min(100%,1260px)!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+html body #winter-pilot-header nav.wp-dest-nav>a{flex:0 0 auto!important;scroll-snap-align:start}
+@media(max-width:760px){html body #winter-pilot-header nav.wp-dest-nav{justify-content:flex-start!important;gap:12px!important}}
