@@ -50,6 +50,44 @@ def verify_enquiry_reopen(browser, width, height):
         page.close()
     print(f"PASS: {width}x{height} package and promotional enquiry reopen", flush=True)
 
+def verify_hub_contact(browser, base, width, height):
+    mobile = width == 390
+    page = browser.new_page(viewport={"width": width, "height": height}, has_touch=mobile)
+    writes = []
+    whatsapp_navigation = []
+
+    def isolate(route):
+        request = route.request
+        if request.method != "GET":
+            writes.append(request.method)
+        if request.is_navigation_request() and request.url.startswith("https://wa.me/"):
+            whatsapp_navigation.append(True)
+        if request.method == "GET" and request.url.startswith(base + "/"):
+            route.continue_()
+        else:
+            route.abort()
+
+    page.route("**/*", isolate)
+    try:
+        page.goto(base + "/smart-travel-hub/", wait_until="domcontentloaded")
+        contact = page.get_by_role("link", name="Contact Himalayan Odyssey Expedition on WhatsApp", exact=True)
+        expect(contact).to_have_count(1)
+        expect(contact).to_be_visible()
+        dialog = page.locator("#hoeWhatsAppLeadDialog[open]")
+        expect(dialog).to_have_count(0)
+        if mobile:
+            contact.tap()
+        else:
+            contact.click()
+        expect(dialog).to_be_visible()
+        expect(dialog.get_by_role("button", name="Close enquiry")).to_be_visible()
+        assert not whatsapp_navigation, "Contact bypassed the enquiry dialog"
+        assert not writes, "Opening the enquiry attempted a write"
+        print(f"PASS: {width}x{height} Smart Travel Hub contact opens enquiry", flush=True)
+    finally:
+        page.close()
+
+
 def run():
     server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(ROOT)))
     threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -95,6 +133,7 @@ def run():
                 print(f"PASS: {width}x{height} — actual Chromium layout, fixture summary, task link and logout cleanup",flush=True)
                 page.close()
                 verify_enquiry_reopen(browser, width, height)
+                verify_hub_contact(browser, base, width, height)
             browser.close()
     finally:
         server.shutdown()
