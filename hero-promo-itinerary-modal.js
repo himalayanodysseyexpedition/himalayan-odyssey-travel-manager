@@ -338,6 +338,11 @@
   track.addEventListener("click", event => {
     const trigger = event.target.closest(".mobile-departure-itinerary");
     if (!trigger) return;
+    // Promotional package links must navigate natively, not open the legacy itinerary modal.
+    if (trigger.matches("a[href]")) {
+      const destination = new URL(trigger.href, location.href);
+      if (destination.origin === location.origin && /^\/(?:kinnaur-spiti-group-tour-december-2026|winter-spiti-expedition-december-2026|new-year-winter-spiti-group-tour-2026-2027)\/?$/.test(destination.pathname)) return;
+    }
     event.preventDefault();
     const card = trigger.closest(".mobile-next-departure");
     const id = card && card.dataset.promoId;
