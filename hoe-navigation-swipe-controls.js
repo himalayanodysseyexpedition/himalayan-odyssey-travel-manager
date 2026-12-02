@@ -18,11 +18,13 @@ function mount(){
  function refresh(){
   const end=Math.max(0,nav.scrollWidth-nav.clientWidth);
   const position=Math.max(0,Math.min(end,nav.scrollLeft));
-  // Preserve the grid gutters so hiding a control cannot change the scroll range.
+  // Overlay controls never resize the scrolling rail.
   left.disabled=end<=1||position<=1;
   right.disabled=end<=1||position>=end-1;
   left.setAttribute('aria-hidden',String(left.disabled));
   right.setAttribute('aria-hidden',String(right.disabled));
+  shell.dataset.scrollLeft=String(!left.disabled);
+  shell.dataset.scrollRight=String(!right.disabled);
  }
  function step(dir){
   nav.scrollBy({left:dir*Math.max(80,Math.floor(nav.clientWidth*.65)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
