@@ -28,6 +28,7 @@
   nav.classList.toggle('menu-open',opened);
  }
  function mountDock(){
+  if(document.documentElement.classList.contains('hoe-contact-ready'))return;
   removeLegacy();
   const expected=mobile()?'mobile-app-dock':'desktop-app-dock';
   document.querySelectorAll('.mobile-app-dock,.desktop-app-dock').forEach(existing=>{
