@@ -182,7 +182,7 @@ async function loadPackages() {
 
             ${p.departure_dates ? `<p class="package-dates">${safe(p.departure_dates)}</p>` : ""}
 
-            ${p.inclusions ? `<p>${safe(p.inclusions)}</p>` : ""}
+            
 
             ${p.price_per_person != null && p.price_per_person !== "" ? `
               <div class="price">${rupees(p.price_per_person)} <small>per person</small></div>
