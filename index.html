@@ -242,17 +242,28 @@ html[data-hoe-theme="home"] body #hoeDestinationCallback [data-close]{justify-se
 @media(max-width:760px){html[data-hoe-theme="home"] body .hoe-destination-card{flex-basis:95%!important}html[data-hoe-theme="home"] body .hoe-destination-controls button{display:none}html[data-hoe-theme="home"] body .hoe-destination-heading{margin-bottom:18px!important}}
 @media(prefers-reduced-motion:reduce){html[data-hoe-theme="home"] body .hoe-destination-rail{scroll-behavior:auto!important}}
 
-/* Use the same section rhythm after Spiti as between all destination sections. */
-html[data-hoe-theme="home"] body > #home.hero{height:auto!important;min-height:0!important;max-height:none!important;margin-bottom:0!important;padding-bottom:clamp(24px,4vw,48px)!important;justify-content:flex-start!important}
+/* All destination groups use one section spacing token. */
+html[data-hoe-theme="home"]{--hoe-promo-section-pad:clamp(24px,4vw,48px)}
+html[data-hoe-theme="home"] body .hoe-destination-promotions{padding-block:var(--hoe-promo-section-pad)!important}
+html[data-hoe-theme="home"] body > #home.hero{height:auto!important;min-height:0!important;max-height:none!important;margin-bottom:0!important;padding-bottom:var(--hoe-promo-section-pad)!important;justify-content:flex-start!important}
 html[data-hoe-theme="home"] body > #home.hero > .hero-content{height:auto!important;min-height:0!important;max-height:none!important;padding-bottom:0!important;margin-bottom:0!important;inset:auto!important;transform:none!important;justify-content:flex-start!important;row-gap:0!important;grid-template-rows:none!important}
 html[data-hoe-theme="home"] body > #home.hero > .hero-content > #heroPromoCarousel{height:auto!important;min-height:0!important;max-height:none!important;margin-bottom:0!important;padding-bottom:0!important}
 html[data-hoe-theme="home"] body #home.hero #heroPromoTrack{padding-bottom:4px!important;scrollbar-width:none!important}
 html[data-hoe-theme="home"] body #home.hero #heroPromoTrack::-webkit-scrollbar{display:none!important}
 @media(min-width:761px){
+/* Reset legacy desktop fullscreen hero geometry; only the heading and rail occupy layout space. */
+html:root[data-hoe-theme="home"] body > #home#home#home#home#home#home#home#home.hero{display:block!important;box-sizing:border-box!important;height:auto!important;block-size:auto!important;min-height:0!important;min-block-size:0!important;max-height:none!important;max-block-size:none!important;aspect-ratio:auto!important;padding-block:var(--hoe-promo-section-pad)!important;margin-block:0!important;gap:0!important}
+html:root[data-hoe-theme="home"] body > #home#home#home#home#home#home#home#home.hero::after{display:none!important;content:none!important}
+html:root[data-hoe-theme="home"] body > #home#home#home#home#home#home#home#home.hero > .hero-content{display:flex!important;flex-direction:column!important;flex:none!important;align-items:center!important;justify-content:flex-start!important;height:auto!important;block-size:auto!important;min-height:0!important;min-block-size:0!important;max-height:none!important;max-block-size:none!important;aspect-ratio:auto!important;padding:0!important;margin-block:0!important;gap:0!important;inset:auto!important;transform:none!important;grid-template:none!important}
+html:root[data-hoe-theme="home"] body > #home#home#home#home#home#home#home#home.hero > .hero-content > .hoe-promo-section-heading{flex:none!important;margin:0 auto 20px!important;padding:0 8px!important}
+html:root[data-hoe-theme="home"] body > #home#home#home#home#home#home#home#home.hero > .hero-content > :is(.mobile-tibetan-flag-line,.hero-animated-heading),html:root[data-hoe-theme="home"] body > #home#home#home#home#home#home#home#home.hero > :is(.hero-weather-motion,.hero-bottom-motion){position:absolute!important;width:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;pointer-events:none!important}
+html:root[data-hoe-theme="home"] body > #home#home#home#home#home#home#home#home.hero > .hero-content > #heroPromoCarousel#heroPromoCarousel{position:relative!important;flex:none!important;height:auto!important;block-size:auto!important;min-height:0!important;min-block-size:0!important;max-height:none!important;aspect-ratio:auto!important;margin:0 auto!important;padding:0!important;inset:auto!important;transform:none!important;gap:0!important}
+html:root[data-hoe-theme="home"] body > #home#home#home#home#home#home#home#home.hero > .hero-content > #heroPromoCarousel#heroPromoCarousel > #heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack{height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0 2px 4px!important;scrollbar-width:none!important;align-items:flex-start!important}
+html:root[data-hoe-theme="home"] body > #home#home#home#home#home#home#home#home.hero > .hero-content > #heroPromoCarousel#heroPromoCarousel > #heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack::-webkit-scrollbar{display:none!important}
+html:root[data-hoe-theme="home"] body > #home#home#home#home#home#home#home#home.hero > .hero-content > #heroPromoCarousel :is(.hero-promo-pagination,.hoe-promo-swipe-symbol,.mobile-carousel-scroll-indicator){display:none!important;height:0!important;margin:0!important;padding:0!important}
 html[data-hoe-theme="home"] body .hoe-destination-promotions .hoe-destination-controls{display:none!important}
 html[data-hoe-theme="home"] body .hoe-destination-promotions .hoe-destination-rail{scrollbar-width:none!important;padding-bottom:4px!important}
 html[data-hoe-theme="home"] body .hoe-destination-promotions .hoe-destination-rail::-webkit-scrollbar{display:none!important}
-html[data-hoe-theme="home"] body #home.hero #heroPromoCarousel :is(.hero-promo-pagination,.hoe-promo-swipe-symbol,.mobile-carousel-scroll-indicator){display:none!important}
 }
 }
 </style>
