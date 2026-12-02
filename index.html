@@ -1,6 +1,83 @@
 <!DOCTYPE html>
 <html data-hoe-theme="home" lang="en">
 <head>
+<style id="hoe-home-sand-theme-v1">
+/* Homepage-only palette. Important layered rules win over legacy mobile/desktop purple declarations. */
+@layer hoeHomeSand {
+html[data-hoe-theme="home"]{--hoe-bg:#f3ead9!important;--hoe-fg:#14283e!important;--hoe-accent:#9a4215!important;--hoe-ui-card:#fcf9f2!important;--hoe-ui-panel:#f2ebdc!important;--hoe-ui-primary:#f28b45!important;--hoe-ui-secondary:#14283e!important;--hoe-ui-text:#14283e!important;--hoe-ui-muted:#354759!important;--hoe-ui-border:#d8cbb5!important;--hoe-ui-font:system-ui,-apple-system,Arial,sans-serif!important;background:#f3ead9!important;color-scheme:light!important}
+html[data-hoe-theme="home"] body{background:#f3ead9!important;background-image:none!important;color:#14283e!important;font-family:system-ui,-apple-system,Arial,sans-serif!important}
+html[data-hoe-theme="home"] body #home.hero{background-color:#14283e!important;color:#fcf9f2!important;border-color:#d8cbb5!important}
+html[data-hoe-theme="home"] body #home.hero::before{background:linear-gradient(90deg,#14283edb,#14283e7a 60%,#14283e42),linear-gradient(0deg,#14283ee8,#14283e10 80%)!important}
+html[data-hoe-theme="home"] body #home.hero::after{background-image:none!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body #home.hero .hero-content{background-color:transparent!important;background-image:none!important;color:#fcf9f2!important}
+html[data-hoe-theme="home"] body #home.hero :is(.hero-animated-heading,.hero-heading-static,.hero-word-rotator,.hoe-reference-title,.hoe-reference-destinations,.hero-destination-track span,.hoe-desktop-ticker-group span){color:#fcf9f2!important;-webkit-text-fill-color:#fcf9f2!important;text-shadow:none!important}
+html[data-hoe-theme="home"] body #home.hero :is(.hoe-reference-eyebrow,.hoe-reference-destinations span,.hero-destination-track i,.hoe-desktop-ticker-group i){color:#f28b45!important;-webkit-text-fill-color:#f28b45!important;text-shadow:none!important}
+html[data-hoe-theme="home"] body #home.hero :is(.hero-destination-list,#hoeDesktopDestinationsTicker){background:#14283e!important;background-image:none!important;border-color:#d8cbb5!important}
+html[data-hoe-theme="home"] body #home.hero .hoe-reference-intro{margin-bottom:clamp(12px,2vw,22px)!important}
+html[data-hoe-theme="home"] body #home.hero .hero-promo-carousel{margin-top:0!important}
+html[data-hoe-theme="home"] body #home.hero .mobile-next-departure{background:#fcf9f2!important;background-image:none!important;border:1px solid #d8cbb5!important;border-radius:12px!important;color:#14283e!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body #home.hero .mobile-next-departure::before,html[data-hoe-theme="home"] body #home.hero .mobile-next-departure::after{background:none!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body #home.hero .mobile-next-departure :is(h2,h2 em,.mobile-departure-price,.mobile-departure-price small,.mobile-departure-date,.mobile-departure-facts span,.mobile-departure-topline,.mobile-departure-season,.mobile-departure-seats,.mobile-departure-seats span,.mobile-departure-seats strong,.hoe-ticket-route li){color:#14283e!important;-webkit-text-fill-color:#14283e!important;font-family:system-ui,-apple-system,Arial,sans-serif!important;text-shadow:none!important}
+html[data-hoe-theme="home"] body #home.hero .mobile-next-departure h2 em{color:#9a4215!important;-webkit-text-fill-color:#9a4215!important}
+html[data-hoe-theme="home"] body #home.hero .mobile-next-departure :is(.hoe-group-tour-label,.mobile-departure-date,.mobile-departure-season,.mobile-departure-facts span,.mobile-departure-price,.mobile-departure-seats){border-color:#d8cbb5!important;box-shadow:none!important;background:#f2ebdc!important}
+html[data-hoe-theme="home"] body #home.hero .mobile-next-departure .hoe-group-tour-label{background:#f28b45!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;border-color:#f28b45!important}
+html[data-hoe-theme="home"] body #home.hero .mobile-next-departure :is(.mobile-departure-cta,.hoe-select-dates){background:#f28b45!important;background-image:none!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;border:1px solid #c5682e!important;border-radius:8px!important;box-shadow:none!important;text-shadow:none!important;font-family:system-ui,-apple-system,Arial,sans-serif!important}
+html[data-hoe-theme="home"] body #home.hero .mobile-next-departure :is(.mobile-departure-cta,.hoe-select-dates) span{color:#14283e!important;-webkit-text-fill-color:#14283e!important}
+html[data-hoe-theme="home"] body #home.hero .mobile-next-departure .mobile-departure-track{background:#d8cbb5!important}
+html[data-hoe-theme="home"] body #home.hero .mobile-next-departure .mobile-departure-track span{background:#f28b45!important}
+html[data-hoe-theme="home"] body #home.hero .hero-promo-pagination button{background:#f2ebdc!important;border-color:#f2ebdc!important}
+html[data-hoe-theme="home"] body #home.hero .hero-promo-pagination button:is(.is-active,[aria-current=true]){background:#f28b45!important;border-color:#f28b45!important}
+html[data-hoe-theme="home"] body :is(section.content,#featured-travel-photography,#odyssey-difference-mobile,#journey-story,#packages,#itineraries,#cabs,#gallery,#more-than-tours,#instagram,#travel-journal,.journey-strip){background:#f3ead9!important;background-image:none!important;color:#14283e!important;border-color:#d8cbb5!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body :is(.section-title h2,.section-title small,.section-title,.intro){color:#14283e!important;-webkit-text-fill-color:#14283e!important;font-family:system-ui,-apple-system,Arial,sans-serif!important;text-shadow:none!important}
+html[data-hoe-theme="home"] body .section-title small{color:#9a4215!important;-webkit-text-fill-color:#9a4215!important}
+html[data-hoe-theme="home"] body .intro{color:#354759!important;-webkit-text-fill-color:#354759!important}
+html[data-hoe-theme="home"] body .intro a{color:#9a4215!important;-webkit-text-fill-color:#9a4215!important}
+html[data-hoe-theme="home"] body :is(.card,.group-departure-card,.destination-card,.odyssey-place-card,.odyssey-experience-card,.odyssey-flex-note,.info-box,.journey-item,.instagram-content,.featured-travel-slide,.hotel-empty){background:#fcf9f2!important;background-image:none!important;border:1px solid #d8cbb5!important;border-radius:12px!important;color:#14283e!important;box-shadow:none!important;text-shadow:none!important;outline:0!important}
+html[data-hoe-theme="home"] body :is(.card,.group-departure-card,.destination-card,.odyssey-place-card,.odyssey-experience-card,.odyssey-flex-note,.info-box,.journey-item,.instagram-content,.featured-travel-slide) :is(h2,h3,h4,p,small,b,strong,span,figcaption,li){color:#14283e!important;-webkit-text-fill-color:#14283e!important;font-family:system-ui,-apple-system,Arial,sans-serif!important;text-shadow:none!important}
+html[data-hoe-theme="home"] body :is(.card,.group-departure-card,.destination-card,.odyssey-place-card,.odyssey-experience-card,.odyssey-flex-note,.journey-item,.instagram-content) :is(p,li,small,figcaption){color:#354759!important;-webkit-text-fill-color:#354759!important}
+html[data-hoe-theme="home"] body :is(.card-body,.group-departure-body){background:#fcf9f2!important;background-image:none!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body :is(.price,.cab-details,.cab-capacity,.group-departure-date,.group-departure-meta,.group-occupancy-label,.group-departure-highlights,.hotel-facilities){background:#f2ebdc!important;background-image:none!important;border-color:#d8cbb5!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body :is(.price,.cab-capacity,.group-departure-meta) :is(span,strong,b,small){color:#14283e!important;-webkit-text-fill-color:#14283e!important}
+html[data-hoe-theme="home"] body :is(.btn,.package-itinerary-link,.package-enquire-link,.odyssey-difference-cta,.instagram-btn,.hoe-lead-submit,.hoe-quote-retry,.hoe-person-stepper button){background:#f28b45!important;background-image:none!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;border:1px solid #c5682e!important;border-radius:8px!important;font-family:system-ui,-apple-system,Arial,sans-serif!important;font-weight:750!important;text-shadow:none!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body :is(.btn,.package-itinerary-link,.package-enquire-link,.odyssey-difference-cta,.instagram-btn,.hoe-lead-submit) :is(span,strong,small){color:#14283e!important;-webkit-text-fill-color:#14283e!important}
+html[data-hoe-theme="home"] body :is(.btn.outline,.btn.secondary,.package-enquire-link){background:#14283e!important;color:#fcf9f2!important;-webkit-text-fill-color:#fcf9f2!important;border-color:#14283e!important}
+html[data-hoe-theme="home"] body :is(.btn.outline,.btn.secondary,.package-enquire-link) :is(span,strong,small){color:#fcf9f2!important;-webkit-text-fill-color:#fcf9f2!important}
+html[data-hoe-theme="home"] body .journey-strip .journey-item{border-left:3px solid #f28b45!important}
+html[data-hoe-theme="home"] body .journey-strip .journey-item>strong{font-weight:750!important}
+html[data-hoe-theme="home"] body .journey-strip .journey-item>span{color:#354759!important;-webkit-text-fill-color:#354759!important}
+html[data-hoe-theme="home"] body .journey-strip .journey-item .hoe-trust-icon{display:block!important;width:22px!important;height:22px!important;margin:0 auto 6px!important;fill:none!important;stroke:#9a4215!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html[data-hoe-theme="home"] body :is(.guide-arrow,.featured-travel-arrow,.desktop-hotel-carousel-prev,.desktop-hotel-carousel-next,.hero-promo-arrow){background:#f2ebdc!important;background-image:none!important;border:1px solid #f28b45!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;box-shadow:none!important;text-shadow:none!important;border-radius:8px!important}
+html[data-hoe-theme="home"] body :is(.guide-arrow,.featured-travel-arrow,.desktop-hotel-carousel-prev,.desktop-hotel-carousel-next,.hero-promo-arrow):is(:hover,:active,:focus-visible){background:#f28b45!important}
+html[data-hoe-theme="home"] body :is(.guide-arrow,.featured-travel-arrow,.desktop-hotel-carousel-prev,.desktop-hotel-carousel-next,.hero-promo-arrow) svg{stroke:#14283e!important;fill:none!important;filter:none!important}
+html[data-hoe-theme="home"] body :is(.guides-controls,.desktop-hotel-carousel-controls,.guides-swipe-hint,.featured-travel-hint,.guides-count,.desktop-hotel-carousel-status){color:#354759!important;-webkit-text-fill-color:#354759!important;background-color:transparent!important;text-shadow:none!important}
+html[data-hoe-theme="home"] body :is(.guides-count i,.guides-swipe-hint span){color:#9a4215!important;-webkit-text-fill-color:#9a4215!important}
+html[data-hoe-theme="home"] body :is(.guides-progress,.packages-progress,.scroll-progress){background:#d8cbb5!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body :is(.guides-progress,.packages-progress)>span{background:#f28b45!important;background-image:none!important}
+html[data-hoe-theme="home"] body .featured-travel-dots button{background:#d8cbb5!important;border-color:#d8cbb5!important}
+html[data-hoe-theme="home"] body .featured-travel-dots button:is(.active,.is-active,[aria-current=true]){background:#f28b45!important;border-color:#f28b45!important}
+html[data-hoe-theme="home"] body :is(#galleryList,#hotelDetailBody) .hotel-location{display:flex!important;align-items:center!important;gap:7px!important;background:#f2ebdc!important;background-image:none!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;border:1px solid #d8cbb5!important;border-left:3px solid #f28b45!important;border-radius:7px!important;padding:7px 9px!important;font:650 13px/1.4 system-ui,-apple-system,Arial,sans-serif!important;box-shadow:none!important;overflow-wrap:anywhere!important}
+html[data-hoe-theme="home"] body :is(#galleryList,#hotelDetailBody) .hotel-location svg{flex:0 0 17px!important;width:17px!important;height:17px!important;fill:none!important;stroke:#9a4215!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html[data-hoe-theme="home"] body :is(#contact,.hoe-lead-card,.hoe-checkout-quote,.hoe-lead-more){background:#f2ebdc!important;background-image:none!important;color:#14283e!important;border:1px solid #d8cbb5!important;border-radius:12px!important;box-shadow:none!important;text-shadow:none!important}
+html[data-hoe-theme="home"] body #contact{background:#f3ead9!important}
+html[data-hoe-theme="home"] body :is(#contact,.hoe-lead-card,.hoe-checkout-quote) :is(h2,h3,p,label,small,strong,span,summary){color:#14283e!important;-webkit-text-fill-color:#14283e!important;font-family:system-ui,-apple-system,Arial,sans-serif!important;text-shadow:none!important}
+html[data-hoe-theme="home"] body :is(#contact,.hoe-lead-card) :is(.hoe-lead-eyebrow,.hoe-quote-title,.hoe-quote-save){color:#9a4215!important;-webkit-text-fill-color:#9a4215!important}
+html[data-hoe-theme="home"] body .hoe-lead-copy h2{font:750 clamp(22px,3vw,30px)/1.2 system-ui,-apple-system,Arial,sans-serif!important}
+html[data-hoe-theme="home"] body .hoe-lead-copy p{color:#354759!important;-webkit-text-fill-color:#354759!important}
+html[data-hoe-theme="home"] body .hoe-lead-form :is(input:not([type=checkbox]):not([type=hidden]),select,textarea){background:#fcf9f2!important;background-image:none!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;border:1px solid #b7ad9b!important;border-radius:7px!important;font:400 14px/1.4 system-ui,-apple-system,Arial,sans-serif!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body .hoe-lead-form input[type=checkbox]{accent-color:#9a4215!important}
+html[data-hoe-theme="home"] body .hoe-lead-form :is(input,textarea)::placeholder{color:#647284!important;-webkit-text-fill-color:#647284!important;opacity:1!important}
+html[data-hoe-theme="home"] body .hoe-lead-form .hoe-lead-status[data-state=error]{color:#a13b32!important;-webkit-text-fill-color:#a13b32!important}
+html[data-hoe-theme="home"] body .hoe-lead-form .hoe-lead-status[data-state=success]{color:#24634a!important;-webkit-text-fill-color:#24634a!important}
+html[data-hoe-theme="home"] body :is(#hotelDetailModal,#promo-itinerary-modal,#guest-itinerary-popup,#hoeWhatsAppLeadDialog) :is(.hotel-detail-content,.hoe-property-popup-head,.promo-itinerary-head,.promo-itinerary-scroll,.hoe-lead-card){background:#fcf9f2!important;background-image:none!important;border-color:#d8cbb5!important;color:#14283e!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body :is(#promo-itinerary-modal,#guest-itinerary-popup,#hoeWhatsAppLeadDialog){background:#f2ebdc!important;background-image:none!important;color:#14283e!important;border-color:#d8cbb5!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body :is(#hotelDetailModal,#promo-itinerary-modal,#guest-itinerary-popup,#hoeWhatsAppLeadDialog) :is(h2,h3,h4,p,li,label,strong,small,span){color:#14283e!important;-webkit-text-fill-color:#14283e!important;font-family:system-ui,-apple-system,Arial,sans-serif!important;text-shadow:none!important}
+html[data-hoe-theme="home"] body #siteFooter{background:#14283e!important;background-image:none!important;color:#fcf9f2!important;-webkit-text-fill-color:#fcf9f2!important;border-top:3px solid #f28b45!important;font-family:system-ui,-apple-system,Arial,sans-serif!important;box-shadow:none!important;text-shadow:none!important}
+html[data-hoe-theme="home"] body #siteFooter :is(b,strong,p,span,nav){color:#fcf9f2!important;-webkit-text-fill-color:#fcf9f2!important;background-color:transparent!important;font-family:system-ui,-apple-system,Arial,sans-serif!important;text-shadow:none!important}
+html[data-hoe-theme="home"] body #siteFooter a{color:#f28b45!important;-webkit-text-fill-color:#f28b45!important;text-shadow:none!important}
+html[data-hoe-theme="home"] body #siteFooter .footer-whatsapp-contact{color:#f28b45!important;-webkit-text-fill-color:#f28b45!important}
+html[data-hoe-theme="home"] body :is(a,button,input,select,textarea):focus-visible{outline:2px solid #9a4215!important;outline-offset:2px!important}
+}
+</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preload" as="style" href="/homepage-mobile-critical-20261129.css" media="(max-width: 760px)" fetchpriority="high">
@@ -926,11 +1003,7 @@ html body>header>#hoe-mobile-centered-header-inner>.header-menu-toggle{margin-le
       <p class="hoe-reference-title">Himalayan<br> Expeditions</p>
       <p class="hoe-reference-destinations">Spiti <span>|</span> Kinnaur <span>|</span> Narkanda <span>|</span> More</p>
     </div>
-    <nav class="hoe-reference-services" aria-label="Explore travel services">
-      <a href="#heroPromoCarousel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m2 20 8-13 4 7 3-5 5 11H2Z"/><path d="m7 12 3 2 2-2"/></svg><span>Group<br>Tours</span></a>
-      <a href="#cabs"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 6 6h12l2 5 1 2v5H3v-5l1-2Zm0 0h16M3 18v2m18-2v2"/><path d="M7 15h1m8 0h1"/></svg><span>Cabs &amp;<br>Vehicles</span></a>
-      <a href="#gallery"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16m18-8v8M3 16h18M3 9h5a3 3 0 0 1 3 3v4m0-5h7a3 3 0 0 1 3 3v2"/></svg><span>Hotels &amp;<br>Homestays</span></a>
-    </nav>
+    
 
     <div class="hero-promo-carousel" id="heroPromoCarousel" role="region" aria-roledescription="carousel" aria-label="Upcoming group departures">
       <div class="hero-promo-track" id="heroPromoTrack">
@@ -1069,13 +1142,13 @@ html body>header>#hoe-mobile-centered-header-inner>.header-menu-toggle{margin-le
         <g class="journey-cloud"><ellipse cx="72" cy="37" rx="32" ry="5"/><ellipse cx="62" cy="34" rx="17" ry="6"/></g>
         <g class="journey-cloud second"><ellipse cx="278" cy="37" rx="29" ry="5"/><ellipse cx="288" cy="32" rx="15" ry="6"/></g>
         <path class="journey-ridge-back" d="M0 87 38 54 59 65 110 29 151 73 189 43 221 67 267 27 310 66 335 48 360 71V144H0Z"/>
-        <g fill="#e8e2ee" opacity=".68"><path d="m96 40 14-11 18 19-12-6-7 4-7-6Z"/><path d="m255 39 12-12 17 16-10-5-6 4-5-5Z"/></g>
+        <g fill="#f2ebdc" opacity=".68"><path d="m96 40 14-11 18 19-12-6-7 4-7-6Z"/><path d="m255 39 12-12 17 16-10-5-6 4-5-5Z"/></g>
         <path class="journey-ridge-front" d="M0 106 50 77 86 88 131 57 166 86 210 61 252 87 301 64 360 102V144H0Z"/>
         <g class="journey-contours"><path d="M-8 120Q45 94 82 108T169 98 244 105 370 89"/><path d="M-8 128Q45 102 82 116T169 106 244 113 370 97"/><path d="M-8 137Q45 110 82 124T169 114 244 121 370 105"/><path d="M0 91 39 60 59 73 110 37 151 81 190 50 222 75 267 34 311 74 335 56 360 79"/></g>
-        <g class="journey-orchard" fill="#d3baff" opacity=".6"><path d="M51 89v13m-8-13a8 8 0 1 0 16 0 8 8 0 1 0-16 0M75 85v13m-7-13a7 7 0 1 0 14 0 7 7 0 1 0-14 0" stroke="#9b81b5" stroke-width="1"/></g>
-        <g class="journey-pines" fill="#a695bd"><path d="m50 64-8 17h5l-7 10h20l-7-10h5Zm27 9-6 14h4l-6 9h16l-5-9h4Z"/></g>
+        <g class="journey-orchard" fill="#f2ebdc" opacity=".6"><path d="M51 89v13m-8-13a8 8 0 1 0 16 0 8 8 0 1 0-16 0M75 85v13m-7-13a7 7 0 1 0 14 0 7 7 0 1 0-14 0" stroke="#d8cbb5" stroke-width="1"/></g>
+        <g class="journey-pines" fill="#354759"><path d="m50 64-8 17h5l-7 10h20l-7-10h5Zm27 9-6 14h4l-6 9h16l-5-9h4Z"/></g>
         <g class="journey-snow" stroke-linecap="round"><g class="journey-flake"><path d="m56 39 3 3m0-3-3 3"/></g><g class="journey-flake"><path d="m183 38 3 3m0-3-3 3"/></g><g class="journey-flake"><path d="m315 42 3 3m0-3-3 3"/></g></g>
-        <g class="journey-celebration"><path d="M49 62v-8m-4 4h8m-17-21v-6m-3 3h6m274 16v-8m-4 4h8" stroke="#e7d4ff" stroke-linecap="round"/><g transform="translate(298 75)"><path d="M-8 6 8 10M-8 10 8 6" stroke="#fff" stroke-width="2"/><path class="journey-flame" d="M0 7C-7 2-2-2-2-7 4-3 7 1 0 7Z" fill="#dbb6ff"/></g></g>
+        <g class="journey-celebration"><path d="M49 62v-8m-4 4h8m-17-21v-6m-3 3h6m274 16v-8m-4 4h8" stroke="#fcf9f2" stroke-linecap="round"/><g transform="translate(298 75)"><path d="M-8 6 8 10M-8 10 8 6" stroke="#fff" stroke-width="2"/><path class="journey-flame" d="M0 7C-7 2-2-2-2-7 4-3 7 1 0 7Z" fill="#f28b45"/></g></g>
         <path class="journey-route-glow" d="M32 105C52 105 72 81 92 81S132 103 152 103S192 81 212 81S252 105 272 105S312 81 332 81"/>
         <path class="journey-route" d="M32 105C52 105 72 81 92 81S132 103 152 103S192 81 212 81S252 105 272 105S312 81 332 81"/>
         <g class="journey-marker"><circle cx="32" cy="105" r="3.2"/><text x="32" y="119">Chandigarh</text></g>
@@ -1084,7 +1157,7 @@ html body>header>#hoe-mobile-centered-header-inner>.header-menu-toggle{margin-le
         <g class="journey-marker"><circle cx="212" cy="81" r="3.2"/><text x="212" y="70">Kalpa</text></g>
         <g class="journey-marker"><circle cx="272" cy="105" r="3.2"/><text x="272" y="119">Tabo</text></g>
         <g class="journey-marker"><circle cx="332" cy="81" r="3.2"/><text x="332" y="70">Kaza</text></g>
-        <g class="journey-vehicle" transform="translate(32 105)"><path d="M-10-10h14l5 5v5h-21v-8Z" fill="#fff" stroke="#9b68ee" stroke-width=".8"/><path d="M-8-8h10v4H-8Zm12 1 3 3H4Z" fill="#48316b"/><circle cx="-7" cy="0" r="2.4" fill="#111" stroke="#ddd" stroke-width=".7"/><circle cx="5" cy="0" r="2.4" fill="#111" stroke="#ddd" stroke-width=".7"/></g>
+        <g class="journey-vehicle" transform="translate(32 105)"><path d="M-10-10h14l5 5v5h-21v-8Z" fill="#fff" stroke="#f28b45" stroke-width=".8"/><path d="M-8-8h10v4H-8Zm12 1 3 3H4Z" fill="#14283e"/><circle cx="-7" cy="0" r="2.4" fill="#111" stroke="#ddd" stroke-width=".7"/><circle cx="5" cy="0" r="2.4" fill="#111" stroke="#ddd" stroke-width=".7"/></g>
         <g transform="translate(180 132)"><g class="journey-stamp"><rect x="-46" y="-7" width="92" height="14" rx="2"/><text x="0" y="2.6">CHANDIGARH</text></g></g>
       </svg>
     </div>
@@ -1137,9 +1210,9 @@ html body>header>#hoe-mobile-centered-header-inner>.header-menu-toggle{margin-le
 </section>
 <!-- QUICK TRUST / SERVICE STRIP -->
 <div class="journey-strip" aria-label="Himalayan Odyssey travel services">
-  <div class="journey-item"><strong>Local Roots</strong><span>Based in Narkanda, Himachal</span></div>
-  <div class="journey-item"><strong>Made for You</strong><span>Group and private trip enquiries</span></div>
-  <div class="journey-item"><strong>Direct Support</strong><span>Speak with our team on WhatsApp</span></div>
+  <div class="journey-item"><svg class="hoe-trust-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><strong>Local Roots</strong><span>Based in Narkanda, Himachal</span></div>
+  <div class="journey-item"><svg class="hoe-trust-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 19 7-12 4 6 3-4 4 10H3Z"/><path d="m7 12 3 2 2-2"/></svg><strong>Made for You</strong><span>Group and private trip enquiries</span></div>
+  <div class="journey-item"><svg class="hoe-trust-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H5l1.5-4A8 8 0 1 1 20 11Z"/><path d="M9 10h6m-6 3h4"/></svg><strong>Direct Support</strong><span>Speak with our team on WhatsApp</span></div>
 </div>
 
 
@@ -1443,7 +1516,7 @@ html body>header>#hoe-mobile-centered-header-inner>.header-menu-toggle{margin-le
 </section>
 
 <!-- FOOTER -->
-<footer id="siteFooter" style="background:#000000!important;background-color:#000000!important;background-image:none!important;border-top-color:#000000!important;">
+<footer id="siteFooter">
 
   <b>HIMALAYAN ODYSSEY EXPEDITION</b><br>
 
@@ -3029,22 +3102,22 @@ function layout(){
   const itin=child(".mobile-departure-itinerary-details")||child("a.mobile-departure-itinerary");
   const original=child("a.mobile-departure-cta:not(.mobile-departure-itinerary):not(.hoe-select-dates)")||child("span.mobile-departure-cta[aria-disabled='true']");
   const cta=choose||itin||original;
-  set(card,{"display":"grid","grid-template-areas":"none","grid-template-columns":"minmax(0,1fr)","grid-template-rows":"auto auto minmax(0,1fr) auto auto auto auto","grid-auto-columns":"0px","grid-auto-flow":"row","align-content":"start","align-items":"stretch","justify-items":"stretch","width":"100%","min-width":"0","max-width":"100%","height":"auto","min-height":"0","max-height":"none","padding":"10px","gap":"6px","box-sizing":"border-box","background":"#100d15","border":"1px solid #9670d5","border-radius":"16px","overflow":"hidden","flex":"1 1 auto"});
+  set(card,{"display":"grid","grid-template-areas":"none","grid-template-columns":"minmax(0,1fr)","grid-template-rows":"auto auto minmax(0,1fr) auto auto auto auto","grid-auto-columns":"0px","grid-auto-flow":"row","align-content":"start","align-items":"stretch","justify-items":"stretch","width":"100%","min-width":"0","max-width":"100%","height":"auto","min-height":"0","max-height":"none","padding":"10px","gap":"6px","box-sizing":"border-box","background":"#fcf9f2","border":"1px solid #d8cbb5","border-radius":"16px","overflow":"hidden","flex":"1 1 auto"});
   place(child("img.hoe-promo-thumb"),"1","1",{"display":"block","height":desktop.matches?"clamp(165px,16vw,225px)":"clamp(175px,52vw,230px)","min-height":"0","max-height":"none","object-fit":"cover","object-position":"center","aspect-ratio":"auto","border-radius":"10px","filter":"none","opacity":"1"});
   set(card,{"position":"relative"});
-  set(child(".hoe-group-tour-label"),{"position":"absolute","inset":"18px auto auto 18px","grid-area":"auto","transform":"none","z-index":"20","margin":"0","width":"max-content","max-width":"calc(100% - 36px)","min-width":"0","display":"inline-flex","align-items":"center","justify-content":"center","justify-self":"start","align-self":"start","background":"#5b21b6","color":"#fff","-webkit-text-fill-color":"#fff","border":"1px solid #c4a5ff","border-radius":"6px","padding":"6px 10px","font-size":"11px","font-weight":"850","line-height":"1.25","white-space":"nowrap","pointer-events":"none","box-shadow":"0 2px 8px #0005"});
+  set(child(".hoe-group-tour-label"),{"position":"absolute","inset":"18px auto auto 18px","grid-area":"auto","transform":"none","z-index":"20","margin":"0","width":"max-content","max-width":"calc(100% - 36px)","min-width":"0","display":"inline-flex","align-items":"center","justify-content":"center","justify-self":"start","align-self":"start","background":"#f28b45","color":"#14283e","-webkit-text-fill-color":"#14283e","border":"1px solid #f28b45","border-radius":"6px","padding":"6px 10px","font-size":"11px","font-weight":"850","line-height":"1.25","white-space":"nowrap","pointer-events":"none","box-shadow":"none"});
   place(child(".mobile-departure-topline"),"2","1",{"display":"flex","flex-wrap":"wrap","justify-content":"space-between","align-items":"center","gap":"4px","font-size":"10px","line-height":"1.4","min-height":"0","padding":"2px 0"});
   set(child(".mobile-departure-kicker"),{"display":"none"});
   place(child("h2"),"3","1",{"display":"block","font-size":desktop.matches?"clamp(17px,1.55vw,23px)":"clamp(19px,5vw,23px)","min-height":desktop.matches?"2.4em":"0","line-height":"1.15","white-space":"normal","overflow-wrap":"break-word","text-align":"left","padding":"3px 0","align-self":"start"});
-  place(child(".mobile-departure-date"),"4","1",{"display":"flex","justify-content":"flex-start","align-items":"center","text-align":"left","padding":"0","min-height":"0","height":"auto","font-size":"12px","line-height":"1.4","background":"transparent","border":"0","box-shadow":"none","color":"#e2cfff","-webkit-text-fill-color":"#e2cfff"});
+  place(child(".mobile-departure-date"),"4","1",{"display":"flex","justify-content":"flex-start","align-items":"center","text-align":"left","padding":"0","min-height":"0","height":"auto","font-size":"12px","line-height":"1.4","background":"transparent","border":"0","box-shadow":"none","color":"#354759","-webkit-text-fill-color":"#354759"});
   const facts=child(".mobile-departure-facts");
   place(facts,"5","1",{"display":"flex","flex-wrap":"wrap","justify-content":"flex-start","align-items":"center","gap":"4px 10px","min-height":"0","padding":"0","background":"transparent","border":"0"});
-  for(const span of facts?.children||[])set(span,{"min-width":"0","max-width":"100%","width":"auto","flex":"0 1 auto","box-sizing":"border-box","padding":"0","white-space":"normal","text-align":"left","font-size":"11px","line-height":"1.4","background":"transparent","border":"0","border-radius":"0","box-shadow":"none","color":"#fff","-webkit-text-fill-color":"#fff"});
+  for(const span of facts?.children||[])set(span,{"min-width":"0","max-width":"100%","width":"auto","flex":"0 1 auto","box-sizing":"border-box","padding":"0","white-space":"normal","text-align":"left","font-size":"11px","line-height":"1.4","background":"transparent","border":"0","border-radius":"0","box-shadow":"none","color":"#14283e","-webkit-text-fill-color":"#14283e"});
   for(const selector of [".hoe-ticket-route",".mobile-departure-seats",".mobile-departure-track"])set(child(selector),{"display":"none"});
   place(child(".mobile-departure-price"),"6","1",{"display":"flex","flex-wrap":"wrap","align-content":"center","align-items":"baseline","gap":"4px","font-size":"24px","min-height":"0","padding":"5px 0","line-height":"1.1","border":"0","text-align":"left"});
   if(itin&&itin!==cta)set(itin,{"display":"none"});
   if(original&&original!==cta)set(original,{"display":"none"});
-  place(cta,"7","1",{"display":"flex","align-items":"center","justify-content":"center","min-height":"44px","height":"auto","max-height":"none","white-space":"normal","overflow-wrap":"break-word","text-align":"center","font-size":"13px","line-height":"1.2","padding":"10px","background":"#5b21b6","color":"#fff","-webkit-text-fill-color":"#fff","border":"1px solid #a987e2","border-radius":"9px","text-decoration":"none"});
+  place(cta,"7","1",{"display":"flex","align-items":"center","justify-content":"center","min-height":"44px","height":"auto","max-height":"none","white-space":"normal","overflow-wrap":"break-word","text-align":"center","font-size":"13px","line-height":"1.2","padding":"10px","background":"#f28b45","color":"#14283e","-webkit-text-fill-color":"#14283e","border":"1px solid #c5682e","border-radius":"9px","text-decoration":"none"});
  }
 }
 layout();
