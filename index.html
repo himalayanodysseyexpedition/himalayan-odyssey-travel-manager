@@ -408,7 +408,7 @@ html[data-hoe-theme="home"] body #odyssey-difference-mobile .hoe-odyssey-group[a
 
 
 
-<script src="/hero-atmosphere.js?v=6-native20261128" defer></script>
+
 
 
 
@@ -2831,6 +2831,9 @@ function unmount(record){
 function sync(){records.forEach(mobile.matches?mount:unmount);}
 sync();if(mobile.addEventListener)mobile.addEventListener("change",sync);else mobile.addListener(sync);
 })();
+</script>
+<script id="hoe-mobile-journey-story-order">
+(()=>{const story=document.getElementById("journey-story"),contact=document.getElementById("contact");if(!story||!contact)return;const marker=document.createComment("Desktop journey story position");story.before(marker);const mobile=matchMedia("(max-width:760px)");function sync(){if(mobile.matches)contact.after(story);else marker.after(story);}sync();if(mobile.addEventListener)mobile.addEventListener("change",sync);else mobile.addListener(sync);})();
 </script>
 </body>
 
