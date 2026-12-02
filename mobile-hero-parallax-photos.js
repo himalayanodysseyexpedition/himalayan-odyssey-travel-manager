@@ -30,10 +30,10 @@
         img = document.createElement("img");
         img.className = "hoe-promo-thumb";
         img.decoding = "async";
-        img.loading = mobile.matches && index > 0 ? "lazy" : "eager";
+        img.loading = index >= (mobile.matches ? 1 : 3) ? "lazy" : "eager";
         card.prepend(img);
       }
-      img.loading = mobile.matches && index > 0 ? "lazy" : "eager";
+      img.loading = index >= (mobile.matches ? 1 : 3) ? "lazy" : "eager";
       img.fetchPriority = "low";
       if (img.dataset.hoePhotoSource !== src) {
         img.dataset.hoePhotoSource = src;
