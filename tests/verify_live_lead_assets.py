@@ -12,26 +12,30 @@ def ref(html,name):
     return match.group(1).decode().lstrip("/") if match else None
 def verify(fetch=retrieve,root=ROOT,*,commercial_only=False):
     rows=[]
-    pages = {"/spiti-valley-tours/": ("website-lead-form.js",)} if commercial_only else SCRIPTS
+    pages = {
+        "/spiti-valley-tours/": ("website-lead-form.js",),
+        "/smart-travel-hub/": ("hoe-editorial-guest-v1.js", "website-lead-form.js"),
+    } if commercial_only else SCRIPTS
     for page,assets in pages.items():
         try:
             html,kind=fetch(page)
             if kind!="text/html":raise ValueError("Unexpected HTML")
         except (OSError,ValueError):
-            rows.extend((name,"BLOCKED") for name in assets)
+            rows.extend((f"{page} {name}" if commercial_only else name, "BLOCKED") for name in assets)
             continue
         local_path = page.lstrip("/") + ("index.html" if page.endswith("/") else "")
         expected = (root / local_path).read_bytes()
         for name in assets:
+            label = f"{page} {name}" if commercial_only else name
             a,b=ref(html,name),ref(expected,name)
-            if not a or not b:rows.append((name,"FAIL"));continue
-            if a!=b:rows.append((name,"MISMATCH"));continue
+            if not a or not b:rows.append((label,"FAIL"));continue
+            if a!=b:rows.append((label,"MISMATCH"));continue
             try:
                 body,kind=fetch("/"+a)
                 if kind not in ("text/javascript","application/javascript","application/x-javascript"):state="FAIL"
                 else:state="PASS" if digest(body)==digest((root/name).read_bytes()) else "MISMATCH"
             except (OSError,ValueError):state="BLOCKED"
-            rows.append((name,state))
+            rows.append((label,state))
     if commercial_only:
         return rows
     try:
