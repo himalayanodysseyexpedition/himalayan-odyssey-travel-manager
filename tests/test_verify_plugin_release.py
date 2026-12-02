@@ -28,8 +28,9 @@ class VerificationTests(unittest.TestCase):
                 return fixture() + b"<!-- previous release -->", "text/html"
             return self.fetch(path)
 
-        self.assertEqual([row[1] for row in verify(fetch, self.root)],
-                         ["MISMATCH", "PASS", "PASS"])
+        rows = verify(fetch, self.root)
+        self.assertEqual([row[1] for row in rows], ["MISMATCH", "PASS", "PASS"])
+        self.assertRegex(rows[0][2], r"live=[0-9a-f]{64} expected=[0-9a-f]{64}$")
 
     def test_different_script_bytes(self):
         def fetch(path):

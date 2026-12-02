@@ -52,7 +52,8 @@ def verify(fetch=retrieve, root=ROOT):
         if digest(live) == digest(source_html):
             add("Admin HTML", "PASS", "Normalized SHA-256 matches source")
         else:
-            add("Admin HTML", "MISMATCH", "Served HTML differs from source")
+            add("Admin HTML", "MISMATCH",
+                f"Normalized SHA-256 live={digest(live)} expected={digest(source_html)}")
         expected=script_refs(source_html)
         actual=script_refs(live)
         for name in ASSETS:
