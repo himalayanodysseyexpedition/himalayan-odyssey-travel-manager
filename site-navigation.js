@@ -244,4 +244,4 @@
 })();
 
 /* Activate the public-only editorial theme after loading the existing application. */
-(()=>{if(document.querySelector('script[src*="hoe-editorial-guest-v1.js"]'))return;const script=document.createElement('script');script.src='/hoe-editorial-guest-v1.js?v=20261202-contact1';script.defer=true;document.head.appendChild(script)})();
+(()=>{if(document.querySelector('script[src*="hoe-editorial-guest-v1.js"]'))return;const script=document.createElement('script');script.src='/hoe-editorial-guest-v1.js?v=20261202-contact2';script.defer=true;document.head.appendChild(script)})();
