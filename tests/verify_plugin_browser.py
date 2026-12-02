@@ -95,13 +95,20 @@ def verify_hub_contact(browser, base, width, height):
             (page.locator("#results a"), "Group tour"),
             (planner.locator("#custom"), "Private / custom tour"),
         ]:
-            link.tap() if mobile else link.click()
+            if mobile:
+                link.tap()
+            else:
+                link.click()
             expect(dialog.locator("[name=destination]")).to_have_value("Spiti Valley")
             expect(dialog.locator("[name=startCity]")).to_have_value("Shimla")
             expect(dialog.locator("[name=service]")).to_have_value(service)
             expect(dialog.locator("[name=persons]")).to_have_value("2")
             expect(dialog.locator("[name=consent]")).not_to_be_checked()
             dialog.get_by_role("button", name="Close enquiry").click()
+        planner.locator("[name=destination]").select_option("Manali")
+        planner.locator("#custom").click()
+        expect(dialog.locator("[name=destination]")).to_have_value("Manali")
+        expect(dialog.locator("[name=startCity]")).to_have_value("Shimla")
         assert not whatsapp_navigation, "Contact bypassed the enquiry dialog"
         assert not writes, "Opening the enquiry attempted a write"
         print(f"PASS: {width}x{height} Travel Hub contact and planner destination/pickup", flush=True)
