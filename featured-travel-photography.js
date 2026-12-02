@@ -1,7 +1,7 @@
 (()=>{"use strict";const section=document.getElementById("featured-travel-photography"),carousel=document.getElementById("featuredTravelCarousel"),track=document.getElementById("featuredTravelTrack"),dots=document.getElementById("featuredTravelDots"),prev=document.getElementById("featuredTravelPrev"),next=document.getElementById("featuredTravelNext");if(!section||!carousel||!track)return;const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));let photos=[],index=0,startX=0,lastX=0,dragging=false,timer=null;const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,desktopImagesOnly=matchMedia("(min-width: 761px)").matches;
 let galleryVisible=typeof IntersectionObserver==="undefined";
 const watchGallery=(start,stop)=>{if(typeof IntersectionObserver==="undefined"){start();return;}const observer=new IntersectionObserver(entries=>{galleryVisible=entries.some(entry=>entry.isIntersecting);if(galleryVisible)start();else stop();},{threshold:0});observer.observe(carousel);};
-if(desktopImagesOnly){
+function initDesktop(){
  // Desktop renders only the current three photos, without 3D layers or autoplay.
  let active=0, drag=null, near=false;
  const slots=new Map();
@@ -80,8 +80,8 @@ if(desktopImagesOnly){
    }else{near=true;renderDesktop();}
   }catch(e){console.info("Featured photography is not configured yet.",e.message);}
  })();
- return;
 }
+if(desktopImagesOnly){initDesktop();return;}
 // Mobile only: seamless rightward photo ribbon, no timed slide jumps.
 const motion=matchMedia("(prefers-reduced-motion: reduce)");
 const mobileWidth=matchMedia("(max-width:760px)");
@@ -100,15 +100,15 @@ function renderRibbon(){
    item.appendChild(img);group.appendChild(item);
   });return group;
  };
- track.replaceChildren(makeGroup(false),makeGroup(true));
+ const ribbon=document.createElement("div");ribbon.className="hoe-photo-ribbon-motion";ribbon.append(makeGroup(false),makeGroup(true));track.replaceChildren(ribbon);
  track.style.setProperty("--hoe-photo-seconds",Math.max(12,photos.length*5)+"s");
  section.classList.toggle("hoe-photo-single",photos.length===1);
  setPaused(false);
  // No pointer capture, scroll listener, or off-screen observer: vertical page scrolling never resets motion.
- carousel.addEventListener("click",()=>{if(!motion.matches&&photos.length>1)setPaused(!paused);});
- carousel.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!motion.matches&&photos.length>1){e.preventDefault();setPaused(!paused);}});
+ carousel.addEventListener("click",()=>{if(mobileWidth.matches&&!motion.matches&&photos.length>1)setPaused(!paused);});
+ carousel.addEventListener("keydown",e=>{if(mobileWidth.matches&&(e.key===" "||e.key==="Enter")&&!motion.matches&&photos.length>1){e.preventDefault();setPaused(!paused);}});
  // Preserve the desktop implementation on normal desktop loads; reinitialise on crossing layout breakpoint.
- mobileWidth.addEventListener?.("change",e=>{if(!e.matches){section.classList.remove("hoe-photo-ribbon");track.replaceChildren(...Array.from(track.firstElementChild?.children||[]).slice(0,3));section.classList.add("featured-travel-lightweight");}});
+ mobileWidth.addEventListener?.("change",e=>{if(!e.matches){section.classList.remove("hoe-photo-ribbon","hoe-photo-paused","hoe-photo-single");track.replaceChildren();initDesktop();}},{once:true});
 }
 (async()=>{try{const client=window.supabase.createClient("https://ynkoiuyjevclypumnyes.supabase.co","sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-");const {data,error}=await client.from("featured_travel_photos").select("title,caption,alt_text,image_url,sort_order").eq("is_active",true).order("sort_order",{ascending:true});if(error)throw error;
  photos=(data||[]).filter(p=>p.image_url);if(!photos.length)return;renderRibbon();section.hidden=false;
