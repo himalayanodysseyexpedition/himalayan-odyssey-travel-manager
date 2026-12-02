@@ -2,7 +2,7 @@
 window.heroPromotionsReady=(async()=>{
  const db=window.HOEPublicCatalogue;if(!db)return;
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const{data,error}=await db.from("site_hero_promotions").select("*").eq("is_active",true).order("sort_order").order("created_at");
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),6000);let result;try{result=await db.from("site_hero_promotions").select("*").eq("is_active",true).order("sort_order").order("created_at").abortSignal(controller.signal);}catch(_){return;}finally{clearTimeout(timeout);}const{data,error}=result;
  if(error||!data?.length)return;
  const carousel=document.getElementById("heroPromoCarousel"),track=document.getElementById("heroPromoTrack");if(!carousel||!track)return;
  const cards=data;
@@ -54,7 +54,7 @@ window.heroPromotionsReady=(async()=>{
        img.fetchPriority = "low";
        img.decoding = "async";
        const spiti = title.includes("spiti") && !title.includes("kinnaur");
-       img.src = spiti ? "/spiti.jpg" : "/kinnaur.jpg";
+       img.src = spiti ? "/responsive-media/spiti-640.webp" : "/responsive-media/kinnaur-640.webp";
        img.width = spiti ? 1350 : 1200;
        img.height = spiti ? 1800 : 1600;
        card.prepend(img);
@@ -92,5 +92,5 @@ window.heroPromotionsReady=(async()=>{
    }
  }
  const dots=cards.map((c,i)=>'<button type="button" '+(i===0?'class="is-active" aria-current="true"':'')+' aria-label="Show '+esc(c.title_line1+' '+c.title_emphasis+' '+c.title_line2)+'"></button>').join("");
- let pagination=carousel.querySelector(".hero-promo-pagination");if(!pagination){pagination=document.createElement("div");pagination.className="hero-promo-pagination";pagination.setAttribute("aria-label","Choose a group departure");carousel.appendChild(pagination);}pagination.innerHTML=dots;
+ let pagination=carousel.querySelector(".hero-promo-pagination");if(!pagination){pagination=document.createElement("div");pagination.className="hero-promo-pagination";pagination.setAttribute("aria-label","Choose a group departure");carousel.appendChild(pagination);}pagination.innerHTML=dots;track.dispatchEvent(new Event("hoe:promotions-refreshed"));
 })();

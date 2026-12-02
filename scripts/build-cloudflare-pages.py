@@ -178,8 +178,31 @@ assert 'const normalize=' in pilot_js
 (dist / "hoe-editorial-sitewide-20261202.css").write_text(pilot_css + "\n" + global_css, encoding="utf-8")
 (dist / "hoe-editorial-navigation-20261202.js").write_text(pilot_js + "\n" + dock_bridge, encoding="utf-8")
 
+# Retire only obsolete mobile shell versions that no deployed document or
+# script names. Keep source history and all referenced files for rollback.
+# Do not infer that an old filename is unused simply from its date.
+legacy_shells = {name for name in tracked if re.fullmatch(r"mobile-app-experience(?:-v(?:[1-9]|1[0-7]))?\.js", name)}
+reference_text = []
+for name in filter(None, tracked):
+    path = Path(name)
+    if name in legacy_shells or any(part.startswith(".") for part in path.parts) or path.parts[0] in excluded:
+        continue
+    if path.suffix.lower() in {".html", ".css", ".js", ".json", ".webmanifest", ".txt", ".xml"} and (root / path).is_file():
+        reference_text.append((root / path).read_text(encoding="utf-8", errors="replace"))
+references = "\n".join(reference_text)
+retired = {name for name in legacy_shells if name not in references}
+# Preserve dependencies of any retained legacy shell as well.
+while True:
+    retained_text = "\n".join((root / name).read_text(encoding="utf-8", errors="replace") for name in legacy_shells - retired)
+    needed = {name for name in retired if name in retained_text}
+    if not needed:
+        break
+    retired -= needed
+print("Unused legacy public shells omitted:", ", ".join(sorted(retired)) or "none")
 count = 0
 for name in filter(None, tracked):
+    if name in retired:
+        continue
     path = Path(name)
     if any(part.startswith(".") for part in path.parts) or path.parts[0] in excluded or name.lower() == "readme.txt" or path.suffix.lower() not in extensions:
         continue
@@ -209,7 +232,7 @@ for name in filter(None, tracked):
         target.write_text(js, encoding="utf-8")
     elif name == "service-worker.js":
         js = source.read_text(encoding="utf-8")
-        js = re.sub(r"himalayan-odyssey-shell-v\d+", "himalayan-odyssey-shell-editorial-20261202", js, count=1)
+        js = re.sub(r"himalayan-odyssey-shell-v\d+", "himalayan-odyssey-shell-editorial-clean-20261202-v2", js, count=1)
         target.write_text(js, encoding="utf-8")
     else:
         shutil.copyfile(source, target)
