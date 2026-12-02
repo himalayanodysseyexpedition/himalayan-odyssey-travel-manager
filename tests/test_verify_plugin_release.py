@@ -1,7 +1,7 @@
 import unittest
 import tempfile
 from pathlib import Path
-from verify_plugin_release import ASSETS, verify
+from verify_plugin_release import ASSETS, difference_summary, verify
 
 def fixture(version="1"):
     return ('<section id="app" hidden><section id="aiControlCentre"></section>'+''.join(f'<script src="{name}?v={version}"></script>' for name in ASSETS)).encode()
@@ -31,6 +31,17 @@ class VerificationTests(unittest.TestCase):
         rows = verify(fetch, self.root)
         self.assertEqual([row[1] for row in rows], ["MISMATCH", "PASS", "PASS"])
         self.assertRegex(rows[0][2], r"live=[0-9a-f]{64} expected=[0-9a-f]{64}$")
+
+    def test_difference_spans_and_privacy(self):
+        source = b"public\r\n|old|end"
+        live = b"public\n|<script src='/cdn-cgi/example'>secret</script>|end"
+        detail = difference_summary(source, live)
+        self.assertEqual(detail, f"source_line=2 source_span=[8,11) "
+                                 f"live_span=[8,{len(live) - 4}) live_span_markers=cdn-cgi")
+
+    def test_insertion_and_deletion_do_not_overlap_suffix(self):
+        self.assertIn("source_span=[2,2) live_span=[2,3)", difference_summary(b"aa", b"aaa"))
+        self.assertIn("source_span=[0,1) live_span=[0,0)", difference_summary(b"Xend", b"end"))
 
     def test_different_script_bytes(self):
         def fetch(path):
