@@ -1,5 +1,5 @@
 /* Minimal offline shell cache. Never cache API, Supabase, booking or enquiry responses. */
-const CACHE='himalayan-odyssey-shell-v30';
+const CACHE='himalayan-odyssey-shell-v31';
 const SHELL=['/','/manifest.webmanifest','/logo.webp','/favicon.svg'];
 const ACTIVE=['/homepage-mobile-clean-20261202.css','/homepage-desktop-clean-20261202.css','/hoe-editorial-guest-v1.js','/hoe-editorial-guest-v1.css','/mobile-app-experience-v18.js','/site-navigation.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>Promise.all(SHELL.map(url=>cache.add(url).catch(()=>null)))).then(()=>self.skipWaiting()))});
@@ -15,5 +15,5 @@ self.addEventListener('fetch',event=>{
  if(['/mobile-app-experience-v18.js','/himalayan-bottom-navigation-blue-glass.css'].includes(url.pathname)){
   event.respondWith(fetch(req,{cache:'no-cache'}).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(req,copy)).catch(()=>null))}return response}).catch(async()=> (await caches.match(req))||(await caches.match(url.pathname))||new Response('',{status:503})));return;
  }
- if(SHELL.includes(url.pathname)||ACTIVE.includes(url.pathname)){event.respondWith(fetch(req,{cache:'no-cache'}).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(req,copy)).catch(()=>null))}return response}).catch(async()=> (await caches.match(req))||(await caches.match(url.pathname))||new Response('',{status:503})));return;}
+ if(SHELL.includes(url.pathname)||ACTIVE.includes(url.pathname)){const cacheMode=url.pathname.endsWith('.css')&&ACTIVE.includes(url.pathname)?'default':'no-cache';event.respondWith(fetch(req,{cache:cacheMode}).then(response=>{if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(req,copy)).catch(()=>null))}return response}).catch(async()=> (await caches.match(req))||(await caches.match(url.pathname))||new Response('',{status:503})));return;}
 });
