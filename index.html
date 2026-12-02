@@ -184,6 +184,24 @@ html[data-hoe-theme="home"] body #odyssey-difference-mobile .hoe-odyssey-group[a
 }
 }
 </style>
+<style id="hoe-desktop-odyssey-ribbon-20261202">
+@layer hoeHomeSand {
+@media(min-width:761px){
+html[data-hoe-theme="home"] body #itineraries .hoe-odyssey-ribbon{display:block!important;position:relative!important;overflow:hidden!important;width:100%!important;min-width:0!important;max-width:100%!important;grid-template-columns:none!important;gap:0!important}
+html[data-hoe-theme="home"] body #itineraries .hoe-odyssey-motion{display:flex!important;width:max-content!important;max-width:none!important;align-items:stretch!important;gap:0!important;animation:hoeMobilePhotoRight var(--hoe-odyssey-duration,30s) linear infinite!important;will-change:transform}
+html[data-hoe-theme="home"] body #itineraries .odyssey-experiences .hoe-odyssey-motion{animation-direction:reverse!important}
+html[data-hoe-theme="home"] body #itineraries .hoe-odyssey-group{display:flex!important;flex:0 0 auto!important;align-items:stretch!important;gap:16px!important;padding-right:16px!important;box-sizing:content-box!important}
+html[data-hoe-theme="home"] body #itineraries .hoe-odyssey-group>:is(.odyssey-place-card,.odyssey-experience-card){flex:0 0 clamp(240px,24vw,300px)!important;width:clamp(240px,24vw,300px)!important;min-width:0!important;max-width:none!important;height:auto!important;margin:0!important;box-sizing:border-box!important;align-self:stretch!important;transform:none!important;opacity:1!important;visibility:visible!important}
+html[data-hoe-theme="home"] body #itineraries .hoe-odyssey-paused .hoe-odyssey-motion{animation-play-state:paused!important}
+html[data-hoe-theme="home"] body #itineraries .hoe-odyssey-ribbon:focus-visible{outline:2px solid #9a4215!important;outline-offset:2px!important}
+}
+@media(min-width:761px) and (prefers-reduced-motion:reduce){
+html[data-hoe-theme="home"] body #itineraries .hoe-odyssey-ribbon{overflow-x:auto!important}
+html[data-hoe-theme="home"] body #itineraries .hoe-odyssey-motion{animation:none!important;transform:none!important;will-change:auto!important}
+html[data-hoe-theme="home"] body #itineraries .hoe-odyssey-group[aria-hidden=true],html[data-hoe-theme="home"] body #itineraries [data-hoe-ribbon-copy]{display:none!important}
+}
+}
+</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -2470,21 +2488,21 @@ html:root[data-hoe-theme="home"] body #home#home#home#home#home#home.hero #heroP
 "use strict";
 const mobile=matchMedia("(max-width:760px)");
 const reduced=matchMedia("(prefers-reduced-motion:reduce)");
-const section=document.getElementById("odyssey-difference-mobile");if(!section)return;
-const records=[...section.querySelectorAll(".odyssey-place-grid,.odyssey-experiences")].map(el=>({el,originals:[...el.children],tab:el.getAttribute("tabindex"),label:el.getAttribute("aria-label"),mounted:false,handler:null,key:null}));
+const sections=[document.getElementById("odyssey-difference-mobile"),document.getElementById("itineraries")].filter(Boolean);
+const records=sections.flatMap(section=>[...section.querySelectorAll(".odyssey-place-grid,.odyssey-experiences")].map(el=>({el,desktop:section.id==="itineraries",originals:[...el.children],tab:el.getAttribute("tabindex"),label:el.getAttribute("aria-label"),mounted:false,handler:null,key:null})));
 function cloneCard(card){const node=card.cloneNode(true);node.setAttribute("aria-hidden","true");node.setAttribute("data-hoe-ribbon-copy","");node.removeAttribute("id");node.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));node.querySelectorAll("a,button,input,select,textarea,[tabindex]").forEach(n=>n.tabIndex=-1);node.querySelectorAll("img").forEach(img=>img.alt="");return node;}
 function mount(record){
  const {el,originals}=record;if(record.mounted||originals.length<2)return;
  const motion=document.createElement("div");motion.className="hoe-odyssey-motion";
  const group=document.createElement("div");group.className="hoe-odyssey-group";group.append(...originals);
  // Keep a complete group wider than the largest mobile viewport; no empty gap at the loop seam.
- const repeats=Math.max(1,Math.ceil(4/originals.length));
+ const repeats=Math.max(1,Math.ceil((record.desktop?6:4)/originals.length));
  for(let i=1;i<repeats;i++)group.append(...originals.map(cloneCard));
- const copy=group.cloneNode(true);copy.setAttribute("aria-hidden","true");copy.querySelectorAll("img").forEach(img=>img.alt="");
+ const copy=group.cloneNode(true);copy.setAttribute("aria-hidden","true");copy.inert=true;copy.querySelectorAll("img").forEach(img=>img.alt="");
  motion.append(group,copy);el.replaceChildren(motion);el.classList.add("hoe-odyssey-ribbon");el.style.setProperty("--hoe-odyssey-duration",(originals.length*repeats*5)+"s");
  el.tabIndex=0;el.setAttribute("aria-label","Himalayan cards moving "+(el.classList.contains("odyssey-experiences")?"right to left":"left to right")+". Tap or press Space to pause or resume.");
  record.handler=e=>{if(!reduced.matches&&!e.target.closest("a,button,input,select,textarea"))el.classList.toggle("hoe-odyssey-paused");};
- record.key=e=>{if(!reduced.matches&&(e.key===" "||e.key==="Enter")){e.preventDefault();el.classList.toggle("hoe-odyssey-paused");}};
+ record.key=e=>{if(e.target===el&&!reduced.matches&&(e.key===" "||e.key==="Enter")){e.preventDefault();el.classList.toggle("hoe-odyssey-paused");}};
  el.addEventListener("click",record.handler);el.addEventListener("keydown",record.key);record.mounted=true;
 }
 function unmount(record){
@@ -2492,7 +2510,7 @@ function unmount(record){
  el.replaceChildren(...originals);el.classList.remove("hoe-odyssey-ribbon","hoe-odyssey-paused");el.style.removeProperty("--hoe-odyssey-duration");
  for(const [key,value] of [["tabindex",record.tab],["aria-label",record.label]]){if(value===null)el.removeAttribute(key);else el.setAttribute(key,value);}record.mounted=false;
 }
-function sync(){records.forEach(mobile.matches?mount:unmount);}
+function sync(){records.forEach(record=>(record.desktop?!mobile.matches:mobile.matches)?mount(record):unmount(record));}
 sync();if(mobile.addEventListener)mobile.addEventListener("change",sync);else mobile.addListener(sync);
 })();
 </script>
