@@ -202,6 +202,15 @@ if(id&&form.elements.departure?.type==="date")form.elements.departure.min=new Da
 form.addEventListener("input",update);form.addEventListener("change",update);update();
 
 if(promo){
+  // Lock the existing booking control to the viewport, not the scrolling content.
+  const fixedBar=root.querySelector(":scope > .mobile-bar");
+  if(fixedBar){
+    const doc=document.documentElement;doc.classList.add("hoe-promo-fixed-bottom");
+    if(!document.getElementById("hoe-promo-fixed-bottom-v1")){const fixedStyle=document.createElement("style");fixedStyle.id="hoe-promo-fixed-bottom-v1";fixedStyle.textContent="@layer hoeTourSand{\n@media(max-width:760px){\nhtml.hoe-tour-sand.hoe-promo-fixed-bottom,html.hoe-tour-sand.hoe-promo-fixed-bottom body,html.hoe-tour-sand.hoe-promo-fixed-bottom body>main,html.hoe-tour-sand.hoe-promo-fixed-bottom body #tour{transform:none!important;translate:none!important;filter:none!important;perspective:none!important;contain:none!important;will-change:auto!important}\nhtml.hoe-tour-sand.hoe-promo-fixed-bottom body #tour>.mobile-bar{position:fixed!important;inset:auto 0 0 0!important;bottom:0!important;left:0!important;right:0!important;top:auto!important;display:flex!important;z-index:1650!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))!important;transform:none!important;translate:none!important;transition:none!important;animation:none!important;background:#14283e!important;align-items:center!important}\nhtml.hoe-tour-sand.hoe-promo-fixed-bottom body{padding-bottom:calc(var(--hoe-promo-bar-height,122px) + 12px)!important}\nhtml.hoe-tour-sand.hoe-promo-fixed-bottom body>main{padding-bottom:16px!important}\nhtml.hoe-tour-sand.hoe-promo-fixed-bottom,html.hoe-tour-sand.hoe-promo-fixed-bottom body{scroll-padding-bottom:calc(var(--hoe-promo-bar-height,122px) + 12px)!important}\nhtml.hoe-tour-sand.hoe-promo-fixed-bottom.hoe-contact-ready body>#hoe-whatsapp-contact-v1{inset:auto max(12px,env(safe-area-inset-right,0px)) calc(var(--hoe-promo-bar-height,122px) + 10px) auto!important}\nhtml.hoe-tour-sand.hoe-promo-fixed-bottom body:has(dialog[open]) #tour>.mobile-bar{visibility:hidden!important;pointer-events:none!important}\n}\n}";document.head.append(fixedStyle);}
+    const measure=()=>{const height=Math.ceil(fixedBar.getBoundingClientRect().height);if(height>0)doc.style.setProperty("--hoe-promo-bar-height",height+"px");};
+    if("ResizeObserver"in window){const observer=new ResizeObserver(measure);observer.observe(fixedBar);}
+    requestAnimationFrame(measure);window.addEventListener("resize",measure,{passive:true});
+  }
   // The promotional checkout replaces enquiry labels; keep only the primary sidebar CTA.
   root.querySelectorAll("aside a.enquiry[data-callback]").forEach(a=>a.remove());
   const highlights=root.querySelector("#highlights");if(highlights)highlights.classList.add("hoe-compact-highlights");
