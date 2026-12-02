@@ -9,6 +9,7 @@ function mount(){
   const b=document.createElement('button');b.type='button';b.className='hoe-nav-swipe-button';b.dataset.direction=direction;
   b.setAttribute('aria-label',direction==='left'?'Scroll destinations left':'Scroll destinations right');
   b.setAttribute('aria-controls',nav.id);
+  b.disabled=true;b.setAttribute('aria-hidden','true');
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+(direction==='left'?'m15 5-7 7 7 7':'m9 5 7 7-7 7')+'"/></svg>';
   return b;
  }
@@ -16,8 +17,12 @@ function mount(){
  nav.before(shell);shell.append(left,nav,right);
  function refresh(){
   const end=Math.max(0,nav.scrollWidth-nav.clientWidth);
-  left.disabled=nav.scrollLeft<=1;
-  right.disabled=nav.scrollLeft>=end-1;
+  const position=Math.max(0,Math.min(end,nav.scrollLeft));
+  // Preserve the grid gutters so hiding a control cannot change the scroll range.
+  left.disabled=end<=1||position<=1;
+  right.disabled=end<=1||position>=end-1;
+  left.setAttribute('aria-hidden',String(left.disabled));
+  right.setAttribute('aria-hidden',String(right.disabled));
  }
  function step(dir){
   nav.scrollBy({left:dir*Math.max(80,Math.floor(nav.clientWidth*.65)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});

@@ -180,7 +180,7 @@ def extend_destination_navigation(html, name):
     if count and 'id="hoe-destination-swipe-v1"' not in html:
         html = re.sub(r'</head>', lambda m: destination_swipe_style + m[0], html, count=1, flags=re.I)
     if count and 'hoe-navigation-swipe-controls.js' not in html:
-        html = re.sub(r'</head>', lambda m: '<script src="/hoe-navigation-swipe-controls.js?v=1" defer></script>' + m[0], html, count=1, flags=re.I)
+        html = re.sub(r'</head>', lambda m: '<script src="/hoe-navigation-swipe-controls.js?v=2" defer></script>' + m[0], html, count=1, flags=re.I)
     return html
 
 # Shared CSS is generated, not copied from an unrelated theme; search JS is
@@ -258,7 +258,7 @@ for name in filter(None, tracked):
         target.write_text(js, encoding="utf-8")
     elif name == "service-worker.js":
         js = source.read_text(encoding="utf-8")
-        js = re.sub(r"himalayan-odyssey-shell-v\d+", "himalayan-odyssey-shell-editorial-nav-swipe-20261203-v1", js, count=1)
+        js = re.sub(r"himalayan-odyssey-shell-v\d+", "himalayan-odyssey-shell-editorial-nav-swipe-20261203-v2", js, count=1)
         target.write_text(js, encoding="utf-8")
     else:
         shutil.copyfile(source, target)
