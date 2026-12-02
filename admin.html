@@ -127,11 +127,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold-light);outline
 
 \n.wa-info{border-left:3px solid var(--gold);max-width:900px}.wa-info p{font-size:13px;color:var(--muted);margin:8px 0}.wa-template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wa-template-card{display:block;margin:0}.wa-template-card h3{margin:0 0 10px}.wa-template-card textarea{min-height:130px;resize:vertical}.wa-template-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}.wa-template-actions small{width:100%}@media(max-width:760px){.wa-template-grid{grid-template-columns:1fr}}\n</style>
 <link rel="stylesheet" href="/manrope-body.css?v=1">
-<link rel="stylesheet" href="/arctic-prestige-sitewide.css?v=5">
-<link rel="stylesheet" href="/admin-arctic.css?v=1">
-<link rel="stylesheet" href="/admin-monochrome.css?v=20261112-1">
 
-<link rel="stylesheet" href="/windows-fluent-monochrome-mobile.css?v=1">
+
+
+
+
 
 <style id="cab-photo-cropper-styles">
 #cabCropDialog{
@@ -1090,5 +1090,16 @@ Publish this cab on the guest website
 <script>if(location.hash==="#calling-leads"){const target=document.getElementById("app");const openLead=()=>{if(!target.hidden&&getComputedStyle(target).display!=="none"){document.querySelector('[data-tab="leads"]')?.click();document.querySelector('[data-open="leadDialog"]')?.click();history.replaceState(null,"",location.pathname);return true}return false};if(!openLead()){const observer=new MutationObserver(()=>{if(openLead())observer.disconnect()});observer.observe(target,{attributes:true,attributeFilter:["hidden","style","class"]})}}</script>
 <script src="whatsapp-automation.js?v=5-cancellation"></script>
 <script src="/mobile-scroll-indicators.js?v=2" defer></script>
-</body>
+<style id="hoe-admin-final-palette">
+html body,html body main,html body #app,html body #auth{background:#f4e9d8!important;background-image:none!important;color:#14283f!important}
+html body header,html body header .topline,html body #app>nav{background:#14283f!important;background-image:none!important;color:white!important}
+html body header :is(h2,p,a),html body #app>nav :is(button,a){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app>nav :is(button,a){background:#14283f!important;background-image:none!important;border:1px solid #f4e9d8!important;border-radius:8px!important;box-shadow:none!important}
+html body #app>nav button.active{background:#f28c28!important;color:#14283f!important;-webkit-text-fill-color:#14283f!important;border-color:#f28c28!important}
+html body #app .panel,html body #auth .card,html body #app :is(.card,.stat,.ai-module,.ai-box),html body dialog{background:#fff!important;background-image:none!important;color:#14283f!important;border:1px solid #ded0bd!important;border-radius:12px!important;box-shadow:none!important}
+html body #app .panel :is(h1,h2,h3,h4,p,label,small,li),html body #auth :is(h2,label),html body dialog :is(h2,h3,label){color:#14283f!important;-webkit-text-fill-color:#14283f!important}
+html body #app :is(input,select,textarea),html body #auth input,html body dialog :is(input,select,textarea){background:#fff!important;color:#14283f!important;-webkit-text-fill-color:#14283f!important;border-color:#ded0bd!important;accent-color:#f28c28!important}
+html body #app .panel button:not(.danger),html body #auth button,html body dialog button:not(.danger),html body #app .ai-link{background:#f28c28!important;background-image:none!important;color:#14283f!important;-webkit-text-fill-color:#14283f!important;border-color:#f28c28!important;box-shadow:none!important}
+html body #app :is(table,thead,tbody,tr,td,th){border-color:#ded0bd!important;color:#14283f!important;background-image:none!important}html body #app th{background:#f4e9d8!important}
+</style></body>
 </html>
