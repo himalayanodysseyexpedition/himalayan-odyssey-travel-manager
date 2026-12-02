@@ -997,6 +997,7 @@ html body #winter-pilot-header .hoe-nav-swipe-button:focus-visible{outline:2px s
     <div class="hoe-reference-intro hoe-promo-section-heading"><h2 class="hoe-promo-section-title"><span class="hoe-promo-section-headline">Spiti Valley</span></h2></div>
     
 
+    <span id="packages" aria-hidden="true" style="display:block;height:0;scroll-margin-top:180px"></span>
     <div class="hero-promo-carousel" id="heroPromoCarousel" role="region" aria-roledescription="carousel" aria-label="Upcoming group departures">
       <div class="hero-promo-track" id="heroPromoTrack">
         <div class="hero-promo-slide" role="group" aria-roledescription="slide" aria-label="1 of 9">
@@ -1163,30 +1164,7 @@ html body #winter-pilot-header .hoe-nav-swipe-button:focus-visible{outline:2px s
 
 
 
-<!-- PACKAGES -->
-<section class="content info" id="packages">
-  <div class="section-inner">
 
-    <div class="section-title reveal">
-      <small>FIND YOUR NEXT JOURNEY</small>
-      <h2>Our Travel Packages</h2>
-    </div>
-
-    <p class="intro reveal">Compare our <a href="/spiti-valley-tours/">Spiti Valley tour packages</a>, <a href="/winter-spiti-tours/">Winter Spiti expedition packages</a> and <a href="/kinnaur-tours/">Kinnaur tour packages</a> to find the Himalayan journey that suits your dates.</p>
-
-    <div id="packageList" class="packages-carousel" tabindex="0" aria-label="Travel packages carousel">
-      <p id="packageMessage">Loading available packages...</p>
-    </div>
-    <div class="guides-controls packages-controls" aria-label="Travel package carousel controls">
-      <span class="guides-count" id="packagesCount" aria-live="polite">01 <i>/</i> 01</span>
-      <button type="button" class="guide-arrow" id="packagesPrev" aria-label="Previous travel packages">←</button>
-      <button type="button" class="guide-arrow" id="packagesNext" aria-label="Next travel packages">→</button>
-    </div>
-    <div class="guides-progress packages-progress" aria-hidden="true"><span id="packagesProgress"></span></div>
-    <p class="guides-swipe-hint">SWIPE TO EXPLORE <span>·</span> OR USE THE ARROWS</p>
-
-  </div>
-</section>
 
 
 
@@ -1401,18 +1379,7 @@ html body #winter-pilot-header .hoe-nav-swipe-button:focus-visible{outline:2px s
 
 </div>
 
-<!-- INTRODUCTION -->
-<section class="content" id="journey-story">
-  <div class="section-inner reveal">
-    <div class="section-title">
-      <small>TRAVEL WITH US</small>
-      <h2>Where Every Journey Becomes a Story</h2>
-    </div>
 
-    <p class="intro">Explore Himachal Pradesh and Spiti Valley with Himalayan Odyssey Expedition, a Narkanda-based travel company offering thoughtfully planned Himalayan journeys. Discover Spiti Valley road trips, Winter Spiti expeditions, Kinnaur, Shimla and customised group and private tours. Our team can help you plan routes, accommodation, transportation and a journey that fits your travel dates, group size and preferences.</p>
-  </div>
-
-</section>
 
 <!-- FREQUENTLY ASKED QUESTIONS -->
 <!-- Removed the previously rejected homepage FAQ block; primary booking sections remain above. -->
@@ -1508,7 +1475,7 @@ html body #winter-pilot-header .hoe-nav-swipe-button:focus-visible{outline:2px s
 <script src="/public-media-map.js?v=1" defer></script>
 <script>window.hoePublicMedia=window.hoePublicMedia||function(value){return value};</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-<script src="/homepage-public-catalogue-20261129.js?v=compact-package-cards-20261202" defer></script>
+<script src="/homepage-public-catalogue-20261129.js?v=remove-home-package-rail-20261203" defer></script>
 
 
 
@@ -2622,9 +2589,7 @@ function sync(){records.forEach(record=>(record.desktop?!mobile.matches:mobile.m
 sync();if(mobile.addEventListener)mobile.addEventListener("change",sync);else mobile.addListener(sync);
 })();
 </script>
-<script id="hoe-mobile-journey-story-order">
-(()=>{const story=document.getElementById("journey-story"),contact=document.getElementById("contact");if(!story||!contact)return;const marker=document.createComment("Desktop journey story position");story.before(marker);const mobile=matchMedia("(max-width:760px)");function sync(){if(mobile.matches)contact.after(story);else marker.after(story);}sync();if(mobile.addEventListener)mobile.addEventListener("change",sync);else mobile.addListener(sync);})();
-</script>
+
 <script id="hoe-promo-contact-controller-v3">(()=>{const track=document.getElementById("heroPromoTrack");if(!track)return;const phone="919816929669";const icon=(kind)=>kind==="call"?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2a14 14 0 0 0 6 6l2-3 5 2v4c0 2-2 2-3 2C10 20 4 14 3 6c0-2 0-3 2-3z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.074-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.496.099-.199.05-.372-.025-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.273.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.693.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.377l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.002-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.82 9.82 0 0 1 2.893 6.994c-.003 5.45-4.437 9.883-9.885 9.883M20.464 3.488A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.88 11.88 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 0 0-3.48-8.413z"/></svg>';function enhance(){for(const card of track.querySelectorAll("section.mobile-next-departure")){const price=card.querySelector(".mobile-departure-price");if(price&&!price.querySelector(".hoe-save")){price.innerHTML='₹17,000 <s>₹20,000</s><span class="hoe-save">Save ₹3,000</span><small>/ person</small>';}if(card.querySelector(".hoe-contact-row"))continue;const title=card.querySelector("h2")?.textContent.trim()||"Spiti group tour";const route=card.querySelector(".hoe-ticket-route");const stays=Array.from(route?.querySelectorAll("li")||[]).map(x=>x.textContent.trim());const summary=document.createElement("div");summary.className="hoe-stay-summary";summary.textContent=stays.length?stays.slice(0,3).join(" · ")+(stays.length>3?" · +"+(stays.length-3)+" stays":""):"Overnight route: see itinerary";card.append(summary);const row=document.createElement("div");row.className="hoe-contact-row";const call=document.createElement("a");call.href="tel:+"+phone;call.setAttribute("aria-label","Call about "+title);call.innerHTML=icon("call");const wa=document.createElement("a");wa.href="https://wa.me/"+phone+"?text="+encodeURIComponent("Hello, I am interested in "+title);wa.setAttribute("aria-label","WhatsApp about "+title);wa.innerHTML=icon("wa");const btn=document.createElement("button");btn.type="button";btn.textContent="Request Callback";btn.addEventListener("click",()=>open(card,title));row.append(call,wa,btn);card.append(row);}}let selected;function open(card,title){selected={title,id:card.dataset.promoId};let d=document.getElementById("hoeCallbackDialog");if(!d){d=document.createElement("dialog");d.id="hoeCallbackDialog";d.innerHTML='<form><button type="button" aria-label="Close">Close</button><h2>Request a callback</h2><p class="hoe-callback-tour"></p><label>Name <input name="name" autocomplete="name" required maxlength="100"></label><label>Mobile number <input name="phone" type="tel" autocomplete="tel" required pattern="[+0-9 ()-]{10,18}"></label><button type="submit">Request Callback</button><p role="status"></p></form>';document.body.append(d);d.querySelector("button").onclick=()=>d.close();d.querySelector("form").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector("[type=submit]"),status=f.querySelector("[role=status]");if(b.disabled)return;b.disabled=true;status.textContent="Submitting…";try{const v=new FormData(f);const response=await fetch("https://ynkoiuyjevclypumnyes.supabase.co/functions/v1/submit-website-enquiry",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-"},body:JSON.stringify({name:String(v.get("name")).trim(),phone:String(v.get("phone")).trim(),destination:"Spiti Valley",persons:1,travelDate:"",budget:null,sourceDetails:"Website · Promotional card callback",notes:"Callback requested for "+selected.title+" · Package "+selected.id,website:""})});const result=await response.json();if(!response.ok||result.saved!==true)throw Error("save");status.textContent="Callback request received.";b.textContent="Submitted";}catch(_){status.textContent="Could not save request. Please retry or call us.";b.disabled=false;}};}d.querySelector("form").reset();d.querySelector("[role=status]").textContent="";const b=d.querySelector("[type=submit]");b.disabled=false;b.textContent="Request Callback";d.querySelector(".hoe-callback-tour").textContent=title;d.showModal();}enhance();track.addEventListener("hoe:promotions-refreshed",enhance);new MutationObserver(enhance).observe(track,{childList:true,subtree:true,characterData:true});})();</script></body>
 
 
