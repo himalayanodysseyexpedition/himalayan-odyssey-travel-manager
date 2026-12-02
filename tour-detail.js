@@ -38,6 +38,7 @@ const listText=(v,missing)=>{if(!v)return plain("",missing);const lines=Array.is
 
 function setupPromoScrollSpy(){
   if(!premiumDetail||!root)return;
+  if(!document.getElementById("hoe-tour-sticky-tabs-v2")){const style=document.createElement("style");style.id="hoe-tour-sticky-tabs-v2";style.textContent="@layer hoeTourSand{\nhtml.hoe-tour-sand body #tour :is(.layout,.content){overflow:visible!important;contain:none!important}\nhtml.hoe-tour-sand body #tour .content>.tabs,html.hoe-tour-sand body #tour .content>.hoe-selected-trip-sticky{position:sticky!important;top:var(--hoe-tour-visible-header,0px)!important;z-index:1200!important;margin-top:0!important;background:#fcf9f2!important;box-shadow:none!important}\nhtml.hoe-tour-sand body #tour .hoe-selected-trip-sticky>.tabs{position:static!important;top:auto!important;z-index:auto!important}\nhtml.hoe-tour-sand body #tour .tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:thin!important;scrollbar-color:#f28b45 #f2ebdc!important;overscroll-behavior-x:contain!important;padding:6px 0 8px!important;gap:6px!important}\nhtml.hoe-tour-sand body #tour .tabs::-webkit-scrollbar{height:4px!important}\nhtml.hoe-tour-sand body #tour .tabs::-webkit-scrollbar-track{background:#f2ebdc!important}\nhtml.hoe-tour-sand body #tour .tabs::-webkit-scrollbar-thumb{background:#f28b45!important;border-radius:99px!important}\nhtml.hoe-tour-sand body #tour .tabs a{flex:0 0 auto!important;min-height:40px!important;white-space:nowrap!important;box-shadow:none!important}\nhtml.hoe-tour-sand body #tour .tabs a:is(.is-active,[aria-current=location]){background:#f28b45!important;border-color:#f28b45!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;font-weight:750!important}\nhtml.hoe-tour-sand body #tour .content>section[id],html.hoe-tour-sand body #tour #trip-dates{scroll-margin-top:calc(var(--hoe-tour-visible-header,0px) + var(--hoe-tour-tabs-height,52px) + 12px)!important}\n}";document.head.append(style);}
   const content=root.querySelector(".content");
   if(!content)return;
   let tabs=content.querySelector(".tabs");
@@ -52,12 +53,20 @@ function setupPromoScrollSpy(){
   if(tabs.dataset.scrollSpy==="true")return;
   tabs.dataset.scrollSpy="true";
   const links=[...tabs.querySelectorAll('a[href^="#"]')];
-  const entries=links.map(link=>({link,section:document.getElementById(link.hash.slice(1))})).filter(x=>x.section&&root.contains(x.section));
+  const entries=links.map(link=>({link,section:document.getElementById(link.hash.slice(1))})).filter(x=>x.section&&root.contains(x.section)).sort((a,b)=>a.section.compareDocumentPosition(b.section)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
   if(!entries.length)return;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-  const header=document.querySelector("body > header");
-  let active=null,frame=0;
-  const offset=()=>Math.max(0,header?.getBoundingClientRect().bottom||0)+(tabs.closest(".hoe-selected-trip-sticky")||tabs).getBoundingClientRect().height+12;
+  let active=null,frame=0,lastHeader=-1,lastTabs=-1,observedHeader=null;
+  const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(()=>schedule()):null;
+  function offset(){
+    const header=document.querySelector("body > #winter-pilot-header")||document.querySelector("body > header");
+    if(header!==observedHeader){if(observedHeader)observer?.unobserve(observedHeader);observedHeader=header;if(header)observer?.observe(header);}
+    const height=Math.max(0,Math.ceil(header?.getBoundingClientRect().bottom||0));
+    const barHeight=Math.ceil((tabs.closest(".hoe-selected-trip-sticky")||tabs).getBoundingClientRect().height);
+    if(height!==lastHeader){root.style.setProperty("--hoe-tour-visible-header",height+"px");lastHeader=height;}
+    if(barHeight!==lastTabs){root.style.setProperty("--hoe-tour-tabs-height",barHeight+"px");lastTabs=barHeight;}
+    return height+barHeight+12;
+  }
   function reveal(link){
     const outer=tabs.getBoundingClientRect(),inner=link.getBoundingClientRect();
     const left=tabs.scrollLeft+(inner.left+inner.width/2)-(outer.left+outer.width/2);
@@ -93,7 +102,8 @@ function setupPromoScrollSpy(){
   window.addEventListener("resize",schedule,{passive:true});
   window.addEventListener("pageshow",schedule);
   root.addEventListener("toggle",schedule,true);
-  if(typeof ResizeObserver!=="undefined"){const observer=new ResizeObserver(schedule);observer.observe(content);observer.observe(tabs)}
+  observer?.observe(content);observer?.observe(tabs);
+  const headerWatch=new MutationObserver(schedule);headerWatch.observe(document.body,{childList:true});
   schedule();
 }
 function fail(){if(root.dataset.staticPromo==="true"||root.dataset.staticPackage==="true"){const status=document.getElementById("tour-live-status");if(status)status.textContent="Live tour information is temporarily unavailable. Check current departures before making a booking.";setupPromoScrollSpy();return;}root.innerHTML='<div class="error"><h1>Tour details unavailable</h1><p>We could not verify this package. Please return to the current tour catalogue.</p><a class="btn" href="/#packages">Explore available tours</a></div>'}
