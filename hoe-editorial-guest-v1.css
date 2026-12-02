@@ -141,7 +141,7 @@ html body #winter-pilot-header .hoe-nav-swipe-button:focus-visible{outline:2px s
 @media(max-width:760px){html body #winter-pilot-header .hoe-nav-swipe-shell>.hoe-nav-swipe-button{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;max-width:28px!important;max-height:28px!important;left:3px!important}html body #winter-pilot-header .hoe-nav-swipe-shell>.hoe-nav-swipe-button[data-direction="right"]{left:auto!important;right:3px!important}html body #winter-pilot-header .hoe-nav-swipe-shell[data-scroll-left="true"]>nav.wp-dest-nav{--hoe-fade-left:42px}html body #winter-pilot-header .hoe-nav-swipe-shell[data-scroll-right="true"]>nav.wp-dest-nav{--hoe-fade-right:42px}}
 @media(prefers-reduced-motion:reduce){html body #winter-pilot-header .hoe-nav-swipe-button{transition:none!important}}
 /* Keep the first and last icons fully clear of the overlay controls at the ends. */
-html body #winter-pilot-header .hoe-nav-swipe-shell>nav.wp-dest-nav{padding-inline:44px!important;scroll-padding-inline:44px;box-sizing:border-box!important}
+html body #winter-pilot-header .hoe-nav-swipe-shell>nav.wp-dest-nav{padding-inline:30px 44px!important;scroll-padding-inline:30px 44px;box-sizing:border-box!important}
 html body #winter-pilot-header .hoe-nav-swipe-shell[data-scroll-left="false"][data-scroll-right="false"]>nav.wp-dest-nav{-webkit-mask-image:none!important;mask-image:none!important}
-@media(max-width:760px){html body #winter-pilot-header .hoe-nav-swipe-shell>nav.wp-dest-nav{padding-inline:38px!important;scroll-padding-inline:38px}}
+@media(max-width:760px){html body #winter-pilot-header .hoe-nav-swipe-shell>nav.wp-dest-nav{padding-inline:24px 38px!important;scroll-padding-inline:24px 38px}}
 
