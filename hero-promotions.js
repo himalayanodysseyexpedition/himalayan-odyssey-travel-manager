@@ -6,7 +6,7 @@ window.heroPromotionsReady=(async()=>{
  if(error||!data?.length)return;
  const carousel=document.getElementById("heroPromoCarousel"),track=document.getElementById("heroPromoTrack");if(!carousel||!track)return;
  // Public card headlines are keyed by stable promotion IDs, not by mutable catalogue names.
- const seoTitles=Object.freeze({"e24fe087-b29a-461a-868a-852c2651ed67":"Winter Spiti Valley Tour Package","1d2b887f-e4dd-4216-a38f-e858e5a07201":"Spiti Valley Group Tour Package","77a1d9fc-b6a7-4cb9-a34d-566bfd710264":"New Year Spiti Valley Group Tour"});
+ const seoTitles=Object.freeze({"e24fe087-b29a-461a-868a-852c2651ed67":"Winter Spiti Valley Tour Package","1d2b887f-e4dd-4216-a38f-e858e5a07201":"Spiti Valley Group Tour Package","77a1d9fc-b6a7-4cb9-a34d-566bfd710264":"New Year Spiti Valley Tour"});
  const cardTitle=c=>seoTitles[c.id]||[c.title_line1,c.title_emphasis,c.title_line2].filter(Boolean).join(" ");
  const cards=data;
  window.heroPromoRecords=cards;
@@ -64,7 +64,7 @@ window.heroPromotionsReady=(async()=>{
      }
      const route = previous?.querySelector(".hoe-ticket-route");
      if (route) card.append(route.cloneNode(true));
-     card.classList.add("hoe-cinematic-ticket");const badge=document.createElement('span');badge.className='hoe-group-tour-label';badge.textContent=/\bgroup\s+tour\b/i.test(card.querySelector('h2').innerText||card.querySelector('h2').textContent)?'GROUP TOUR':'TOUR PACKAGE';card.prepend(badge);
+     card.classList.add("hoe-cinematic-ticket");const badge=document.createElement('span');badge.className='hoe-group-tour-label';badge.textContent=card.dataset.promoId==='1d2b887f-e4dd-4216-a38f-e858e5a07201'?'GROUP TOUR':'TOUR PACKAGE';card.prepend(badge);
    }
    const next = Array.from(template.content.children);
    const current = Array.from(track.children);
