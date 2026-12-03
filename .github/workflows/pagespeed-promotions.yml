@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 90
     env:
       PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
-      AUDIT_SCOPE: promotions
+      AUDIT_SCOPE: post-release-home-and-promotions
     steps:
       - uses: actions/checkout@v4
       - name: Run Google PageSpeed Insights and report metrics
@@ -32,7 +32,7 @@ jobs:
               raise SystemExit("Missing repository secret PAGESPEED_API_KEY")
           base = "https://himalayanexpedition.co.in/"
           scope = os.environ.get("AUDIT_SCOPE", "home")
-          urls = [base + p for p in ("kinnaur-spiti-group-tour-december-2026/", "new-year-winter-spiti-group-tour-2026-2027/", "winter-spiti-expedition-december-2026/")]
+          urls = [base] + [base + p for p in ("kinnaur-spiti-group-tour-december-2026/", "new-year-winter-spiti-group-tour-2026-2027/", "winter-spiti-expedition-december-2026/")]
           if scope == "sample":
               urls += [base + p for p in ("privacy-policy/", "spiti-valley-tours/", "winter-spiti-tours/", "kinnaur-tours/", "spiti-tour-from-chandigarh/", "narkanda-tours/", "himachal-b2b-tour-operator/", "about-us/", "spiti-tour-from-across-india/")]
           if scope == "all":
@@ -99,7 +99,7 @@ jobs:
                   # For the homepage, ensure the new CSS was actually observed on the live site.
                   if url == base and strategy == "mobile":
                       request_items = audits.get("network-requests", {}).get("details", {}).get("items", [])
-                      expected_assets = ("homepage-mobile-critical-20261129.css", "homepage-mobile-render-20261129.css", "responsive-media/kinnaur-", "hero-promotions.js")
+                      expected_assets = ("homepage-mobile-clean-20261202.css", "hero-promotions.js", "featured-travel-photography.js")
                       observed = [urllib.parse.urlsplit(str(item.get("url",""))).path for item in request_items]
                       row["asset_verification"] = {asset: any(asset in path for path in observed) for asset in expected_assets}
                       row["new_css_verified"] = all(row["asset_verification"].values())
