@@ -20,6 +20,7 @@
     return ["/kinnaur.jpg","Himalayan mountains in Kinnaur",1200,1600];
   };
   function refreshCards() {
+    if(document.documentElement.classList.contains("hoe-live-hero-pending"))return;
     for (const [index, card] of Array.from(track.querySelectorAll("section.mobile-next-departure")).entries()) {
       const title = card.querySelector("h2")?.textContent || card.getAttribute("aria-label") || "";
       const [src,alt,width,height] = pick(title);
@@ -74,6 +75,7 @@
   }
   function resize() { refreshCards(); if (mobile.matches) schedule(); else update(); }
   if ("MutationObserver" in window) new MutationObserver(refreshCards).observe(track,{childList:true});
+  track.addEventListener("hoe:promotions-refreshed",refreshCards);
   refreshCards();
   update();
   // Avoid per-frame photo layout reads during vertical scrolling. Static photo remains unchanged.

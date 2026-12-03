@@ -7,7 +7,7 @@ const promoTable=()=>selectedSection()==="spiti"?"site_hero_promotions":"site_de
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function load(){const scope=selectedSection();let query=db.from(promoTable()).select("*");if(scope!=="spiti")query=query.eq("destination",scope);const{data,error}=await query.order("sort_order").order("created_at");if(scope!==selectedSection())return;if(error)throw error;cards=data||[];$("cardList").innerHTML=cards.length?cards.map(c=>{const pct=c.total_seats?Math.min(100,Math.round(c.booked_count/c.total_seats*100)):0;return '<article class="promo"><div><span class="pill">'+(c.is_active?"PUBLISHED":"HIDDEN")+'</span><h3>'+esc(c.title_line1+" "+c.title_emphasis+" "+c.title_line2)+'</h3><p>'+esc(c.date_label)+' · ₹'+Number(c.price_per_person).toLocaleString("en-IN")+' / person'+(Number(c.original_price_per_person)>Number(c.price_per_person)?' · Original <s>₹'+Number(c.original_price_per_person).toLocaleString("en-IN")+'</s> · Save ₹'+(Number(c.original_price_per_person)-Number(c.price_per_person)).toLocaleString("en-IN"):'')+'</p><p>'+esc(c.top_label)+' · '+(c.duration_days?esc(c.duration_days-1)+'N / '+esc(c.duration_days)+'D · ':'')+(c.package_guest_count?esc(c.package_guest_count)+' guests · ':'')+(c.top_label==="GROUP TOUR"?esc(c.booked_count)+' of '+esc(c.total_seats)+' booked · ':'')+'Order '+esc(c.sort_order)+'</p>'+(c.top_label==="GROUP TOUR"&&c.total_seats?'<div class="previewbar"><span style="width:'+pct+'%"></span></div>':'')+'</div><div><button data-edit="'+c.id+'">Edit</button><button class="secondary" data-toggle="'+c.id+'">'+(c.is_active?"Hide":"Publish")+'</button><button class="danger" data-delete="'+c.id+'">Delete</button></div></article>';}).join(""):'<p class="muted">No promotional cards yet. Use Add Promotional Card to create one.</p>';}
 
-const PHOTO_BUCKET="marketplace-service-photos",PHOTO_LIMIT=250*1024;
+const PHOTO_BUCKET="marketplace-service-photos",PHOTO_LIMIT=120*1024;
 let photoBlob=null,photoPath=null,photoDirty=false,photoBusy=false,photoVersion=0,previewObjectUrl=null,webpEncoderPromise=null;
 function photoControls(){
  const locked=photoBusy||$("saveBtn").disabled;sectionSelect.disabled=locked;
@@ -65,7 +65,7 @@ function cropReset(){
 }
 async function optimizeCrop(image,b){
  const canvas=document.createElement("canvas");
- let units=Math.max(1,Math.min(75,Math.floor(b.sw/16)));
+ let units=Math.max(1,Math.min(60,Math.floor(b.sw/16)));
  try{
   for(let attempt=0;attempt<5;attempt++){
    canvas.width=units*16;canvas.height=units*9;
@@ -79,7 +79,7 @@ async function optimizeCrop(image,b){
    }
    units=Math.max(1,Math.floor(units*.78));
   }
-  throw Error("Could not compress this photo under 250 KB. Choose another photo.");
+  throw Error("Could not compress this photo under 120 KB. Choose another photo.");
  }finally{canvas.width=1;canvas.height=1;}
 }
 $("promoPhoto").onchange=async()=>{

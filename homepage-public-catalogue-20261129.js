@@ -11,7 +11,7 @@ if (!window.supabase) {
 
 // Public catalogue reads must never inherit staff or admin authentication.
 const db = window.supabase
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'hoe-public-catalogue-v1'}})
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'hoe-public-catalogue-v1'},global:{fetch:(input,init)=>fetch(input,{...init,cache:'no-store'})}})
   : null;
 window.HOEPublicCatalogue = db;
 
@@ -69,17 +69,17 @@ function packageImageFor(pkg) {
   const destination = String(pkg.destination || "").toLowerCase();
   const details = [pkg.name,pkg.destination,pkg.description,pkg.Description,pkg.itinerary].filter(Boolean).join(" ").toLowerCase();
   const photos = [
-    {keys:["spiti","kaza","tabo","pin valley","dhankar","langza","kibber"],src:"/spiti.jpg",alt:"Spiti Valley Himalayan landscape"},
-    {keys:["kinnaur","sangla","chitkul","kalpa","reckong"],src:"/kinnaur.jpg",alt:"Kinnaur mountain valley"},
-    {keys:["narkanda","hatu peak","theog"],src:"/narkanda.jpg",alt:"Narkanda mountain landscape"},
-    {keys:["manali","solang","atal tunnel","sissu"],src:"/manali.jpg",alt:"Manali Himalayan mountain landscape"},
+    {keys:["spiti","kaza","tabo","pin valley","dhankar","langza","kibber"],src:"/responsive-media/spiti-640.webp",alt:"Spiti Valley Himalayan landscape"},
+    {keys:["kinnaur","sangla","chitkul","kalpa","reckong"],src:"/responsive-media/kinnaur-640.webp",alt:"Kinnaur mountain valley"},
+    {keys:["narkanda","hatu peak","theog"],src:"/responsive-media/narkanda-640.webp",alt:"Narkanda mountain landscape"},
+    {keys:["manali","solang","atal tunnel","sissu"],src:"/responsive-media/manali-640.webp",alt:"Manali Himalayan mountain landscape"},
     {keys:["kasol","parvati","manikaran","pulga","tosh"],src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/The_Parbati_River%2C_Kasol%2C_Himachal_Pradesh.jpg/960px-The_Parbati_River%2C_Kasol%2C_Himachal_Pradesh.jpg",alt:"Parvati River in Kasol"},
     {keys:["jibhi","tirthan","jalori","serolsar"],src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Jibhi_Waterfall%2C_Jibhi%2C_Himachal_Pradesh.jpg/960px-Jibhi_Waterfall%2C_Jibhi%2C_Himachal_Pradesh.jpg",alt:"Jibhi forest waterfall"},
     {keys:["shimla","kufri","mall road"],src:"https://staticimg.amarujala.com/assets/images/2021/02/17/christ-church-shimla_1613564278.jpeg",alt:"Shimla heritage town"}
   ];
   const match = photos.find(photo => photo.keys.some(key => destination.includes(key))) ||
     photos.find(photo => photo.keys.some(key => details.includes(key)));
-  return match || {src:"/spiti.jpg",alt:"Himalayan mountain journey"};
+  return match || {src:"/responsive-media/spiti-640.webp",alt:"Himalayan mountain journey"};
 }
 
 async function loadPackages() {
