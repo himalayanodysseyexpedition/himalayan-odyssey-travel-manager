@@ -400,8 +400,22 @@ html[data-hoe-theme="home"] body .hoe-destination-promotions .hoe-destination-ra
 }
 </script>
 
-<link rel="stylesheet" href="/homepage-mobile-clean-20261202.css?v=2" media="(max-width:760px)">
-<link rel="stylesheet" href="/homepage-desktop-clean-20261202.css?v=2" media="(min-width:761px)">
+<script>
+/* Load only the applicable breakpoint stylesheet during the initial parse.
+   Retain both positions in the cascade and load the other on breakpoint changes. */
+(function(){
+  var mobile=window.matchMedia("(max-width:760px)"),desktop=window.matchMedia("(min-width:761px)");
+  var sheets=[["hoe-mobile-breakpoint-css","/homepage-mobile-clean-20261202.css?v=2",mobile],["hoe-desktop-breakpoint-css","/homepage-desktop-clean-20261202.css?v=2",desktop]];
+  sheets.forEach(function(s){document.write('<link id="'+s[0]+'" rel="stylesheet" media="'+s[2].media+'"'+(s[2].matches?' href="'+s[1]+'"':'')+'>')});
+  sheets.forEach(function(s){
+    function load(){var link=document.getElementById(s[0]);if(s[2].matches&&link&&!link.hasAttribute("href"))link.href=s[1]}
+    if(s[2].addEventListener)s[2].addEventListener("change",load);else s[2].addListener(load);
+    load();
+  });
+})();
+</script>
+<noscript><link rel="stylesheet" href="/homepage-mobile-clean-20261202.css?v=2" media="(max-width:760px)">
+<link rel="stylesheet" href="/homepage-desktop-clean-20261202.css?v=2" media="(min-width:761px)"></noscript>
 
 
 
