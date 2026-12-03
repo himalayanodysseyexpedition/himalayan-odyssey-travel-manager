@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
 const $=id=>document.getElementById(id),n=v=>Number(v)||0,rupee=v=>"₹"+Math.round(v).toLocaleString("en-IN");
-const stays={Shimla:1400,Narkanda:1400,Sangla:1500,Tabo:1500,Kaza:1500,Kalpa:1500,Manali:1400,Kasol:1400,Kufri:1400};
+const stays={Shimla:1400,Narkanda:1400,Sangla:1500,Tabo:1500,Kaza:1500,Kalpa:1500,Manali:1400,Kasol:1400,Kufri:1400,Jibhi:1500};
 const vehicles={"Safari":[7000,6],"Traveller 17-seater":[9500,17],"Ertiga":[6000,6],"Jimny":[7000,3],"Traveller 12-seater":[8500,12],"Ignis":[4500,4],"Dzire":[5500,4]};
 const opts=(el,items)=>{el.replaceChildren(...items.map(([v,label])=>new Option(label,v)));};
 opts($("simpleDuration"),Array.from({length:31},(_,i)=>[i+1,i+" Nights / "+(i+1)+" Days"]));
