@@ -2943,7 +2943,7 @@ const fallbacks=new Map([["top",null],["heroPromoCarousel","/spiti-valley-tours/
 const root=document.documentElement;
 let active="",generation=0,timer=0,frame=0;
 function scroller(){return root.classList.contains("hoe-ios26-scroll-shell")?document.body:document.scrollingElement||root;}
-function scrollToY(y){const s=scroller();s.scrollTop=Math.max(0,Math.round(y));}
+function scrollToY(y){const s=scroller(),top=Math.max(0,Math.round(y));try{s.scrollTo({top,behavior:"instant"});}catch(_){s.scrollTop=top;}}
 function headerHeight(){let bottom=0;for(const el of document.querySelectorAll("#winter-pilot-header,body > header")){const cs=getComputedStyle(el),r=el.getBoundingClientRect();if(cs.display!=="none"&&cs.visibility!=="hidden"&&r.height>0&&(cs.position==="sticky"||cs.position==="fixed")){const top=Number.parseFloat(cs.top)||0;bottom=Math.max(bottom,top+r.height);}}return Math.ceil(bottom);}
 function sectionFor(id){return document.getElementById(id==="packages"?"heroPromoCarousel":id);}
 function anchor(id){const section=sectionFor(id);if(!section||section.hidden||!section.getClientRects().length)return null;const rail=id==="heroPromoCarousel"||id==="packages"?section.querySelector("#heroPromoTrack"):section.querySelector(".hoe-destination-rail");if(!rail)return section;const bounds=rail.getBoundingClientRect();const cards=[...rail.querySelectorAll(".mobile-next-departure,.hoe-destination-card")];return cards.find(c=>{const r=c.getBoundingClientRect();return r.width>0&&r.right>bounds.left+8&&r.left<bounds.right-8;})||rail;}
