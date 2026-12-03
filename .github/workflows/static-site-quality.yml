@@ -188,8 +188,6 @@ jobs:
                               req = route.request
                               if req.method != "GET" or any(x in req.url for x in ["google-analytics.com","googletagmanager.com","doubleclick.net","facebook.com/tr","wa.me/"]):
                                   route.abort()
-                              elif target == "local_candidate" and not req.url.startswith(local+"/"):
-                                  route.abort()
                               else:
                                   route.continue_()
                           ctx.route("**/*", intercept)
@@ -202,14 +200,14 @@ jobs:
                           cdp.send("DOM.enable")
                           cdp.send("CSS.enable")
                           cdp.send("CSS.startRuleUsageTracking")
-                          page.add_init_script("""window.__hoePerf={lcp:0,cls:0};try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__hoePerf.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.__hoePerf.cls+=e.value}).observe({type:'layout-shift',buffered:true})}catch(e){}""")
+                          page.add_init_script("""window.__hoePerf={lcp:0,cls:0,shifts:[]};try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__hoePerf.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput){window.__hoePerf.cls+=e.value;window.__hoePerf.shifts.push({value:e.value,time:Math.round(e.startTime),nodes:e.sources.map(s=>({tag:s.node?.tagName,id:s.node?.id||null,classes:typeof s.node?.className==="string"?s.node.className.slice(0,180):null,previousY:Math.round(s.previousRect.y),currentY:Math.round(s.currentRect.y)}))})}}).observe({type:'layout-shift',buffered:true})}catch(e){}""")
                           try:
-                              response=page.goto(base+path,wait_until="domcontentloaded",timeout=18000)
+                              response=page.goto(base+path,wait_until="domcontentloaded",timeout=30000)
                               if not response or not response.ok: raise RuntimeError(f"HTTP {response.status if response else 'unavailable'}")
                               page.wait_for_timeout(3500)
-                              data=page.evaluate("""()=>({title:document.title,h1:document.querySelector('h1')?.innerText,lcp_ms:Math.round(window.__hoePerf?.lcp||0),cls:window.__hoePerf?.cls||0,dom_ms:Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0),transfer_bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0),horizontal_overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),images:document.images.length})""")
+                              data=page.evaluate("""()=>({title:document.title,h1:document.querySelector('h1')?.innerText,lcp_ms:Math.round(window.__hoePerf?.lcp||0),cls:window.__hoePerf?.cls||0,shift_sources:(window.__hoePerf?.shifts||[]).sort((a,b)=>b.value-a.value).slice(0,5),dom_ms:Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0),transfer_bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0),horizontal_overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),images:document.images.length})""")
                               coverage=cdp.send("CSS.stopRuleUsageTracking")["ruleUsage"]
-                              data.update({"target":target,"path":path,"width":width,"throttled":throttle,"status":response.status,"css_rules_observed":len(coverage),"css_rules_used":sum(1 for x in coverage if x["used"])})
+                              data.update({"target":target,"path":path,"width":width,"throttled":throttle,"status":response.status,"css_usage_entries_reported":len(coverage),"css_usage_entries_used":sum(1 for x in coverage if x["used"])})
                               print("PERF_RESULT "+json.dumps(data),flush=True)
                           except Exception as e:
                               print("PERF_BLOCKER "+json.dumps({"target":target,"path":path,"width":width,"error":str(e)[:300]}),flush=True)
