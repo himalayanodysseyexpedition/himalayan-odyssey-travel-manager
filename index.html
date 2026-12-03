@@ -1051,8 +1051,8 @@ html[data-hoe-theme="home"] body #itineraries#itineraries .odyssey-card-photo{as
       <p class="mobile-departure-kicker">HIMALAYAN ODYSSEY PRESENTS</p>
       <h2>Winter Spiti Valley Tour Package</h2>
       
-      <div class="mobile-departure-facts"><span>7 Nights / 8 Days</span><span>Chandigarh / Delhi · Pickup &amp; drop</span></div>
-      <div class="mobile-departure-price">₹17,000 <small>/ person</small></div>
+      <div class="mobile-departure-facts"><span>7 Nights / 8 Days</span><span>Chandigarh / Delhi · Pickup &amp; drop</span><span>4 travellers · ₹88,000 total</span></div>
+      <div class="mobile-departure-price">₹22,000 <s>₹25,000</s> <small>/ person</small></div>
       
       
       <a class="hoe-select-dates" href="/winter-spiti-expedition-december-2026/" aria-label="View the Winter Spiti itinerary">Explore &amp; Customize Trip →</a>
@@ -2864,11 +2864,11 @@ function refresh(){
   }
 
   const price=card.querySelector(".mobile-departure-price");
-  if(price){price.replaceChildren(document.createTextNode("₹17,000 "));const small=document.createElement("small");small.textContent="/ person";price.append(small);price.setAttribute("aria-label","Starting from 17,000 rupees per person");}
+  if(price){const first=card.dataset.promoId==="e24fe087-b29a-461a-868a-852c2651ed67";const amount=first?22000:17000;price.replaceChildren(document.createTextNode("₹"+amount.toLocaleString("en-IN")+" "));if(first){const old=document.createElement("s");old.textContent="₹25,000";price.append(old);}const small=document.createElement("small");small.textContent="/ person";price.append(small);price.setAttribute("aria-label","Starting from "+amount+" rupees per person");}
   const facts=card.querySelector(".mobile-departure-facts");
   if(facts&&/spiti/i.test(card.querySelector("h2")?.textContent||"")){
     const values=["7 Nights / 8 Days","Chandigarh / Delhi","Pickup & drop included"];
-    facts.replaceChildren(...values.slice(0,2).map((v,i)=>{const span=document.createElement("span");span.textContent=i?v+" · Pickup & drop":v;return span;}));
+    facts.replaceChildren(...values.slice(0,2).map((v,i)=>{const span=document.createElement("span");span.textContent=i?v+" · Pickup & drop":v;return span;}));if(card.dataset.promoId==="e24fe087-b29a-461a-868a-852c2651ed67"){const span=document.createElement("span");span.textContent="4 travellers · ₹88,000 total";facts.append(span);}
   }
   const route=card.querySelector(".hoe-ticket-route");
   if(route&&!route.children.length&&!record){const stays=savedRoutes.get(id)||[];route.replaceChildren(...stays.map(stay=>{const li=document.createElement("li");li.textContent=stay;return li;}));route.hidden=!stays.length;}
