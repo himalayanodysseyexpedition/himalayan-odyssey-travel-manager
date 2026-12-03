@@ -61,7 +61,11 @@ def click_nav(page, label):
     link.click(timeout=6000)
 
 def check_target(page, target, selector):
-    page.wait_for_function("""([id,sel])=>{const s=document.getElementById(id),a=s?.querySelector(sel);if(!a)return false;const r=a.getBoundingClientRect(),h=document.getElementById('winter-pilot-header').getBoundingClientRect();return r.top>=h.bottom-8&&r.top<=h.bottom+55&&r.bottom<=innerHeight+8;}""",arg=[target,selector],timeout=8000)
+    try:
+        page.wait_for_function("""([id,sel])=>{const s=document.getElementById(id),a=s?.querySelector(sel);if(!a)return false;const r=a.getBoundingClientRect(),h=document.getElementById('winter-pilot-header').getBoundingClientRect();return r.top>=h.bottom-8&&r.top<=h.bottom+55&&r.bottom<=innerHeight+8;}""",arg=[target,selector],timeout=8000)
+    except Exception:
+        print("NAV_FAILURE",page.evaluate("""([id,sel])=>{const a=document.getElementById(id)?.querySelector(sel),h=document.getElementById('winter-pilot-header');return {hash:location.hash,card:a?.getBoundingClientRect().toJSON(),header:h?.getBoundingClientRect().toJSON(),windowY:scrollY,bodyY:document.body.scrollTop,rootY:document.documentElement.scrollTop,viewport:innerHeight,rootClass:document.documentElement.className,nav:[...document.querySelectorAll('.wp-dest-nav a')].map(a=>({label:a.innerText,href:a.getAttribute('href'),selected:a.getAttribute('aria-current')}))}}""",[target,selector]),flush=True)
+        raise
     assert page.evaluate("location.hash")=="#"+target
 
 try:
@@ -81,6 +85,7 @@ try:
                 left.click()
                 page.wait_for_function("document.querySelector('.wp-dest-nav').scrollLeft<5")
             for label,(target,selector) in targets.items():
+                print(f"CHECK {width} ios={ios} {label}",flush=True)
                 click_nav(page,label)
                 check_target(page,target,selector)
             click_nav(page,"Explore")
