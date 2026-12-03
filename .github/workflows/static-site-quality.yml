@@ -165,6 +165,40 @@ jobs:
           assert.equal(offline.headers.get('Cache-Control'),'no-store');
           JS
 
+      - name: Verify responsive stylesheet requests and resize behavior
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
+        timeout-minutes: 3
+        run: |
+          python3 - <<'PY'
+          import functools, http.server, threading, pathlib
+          from playwright.sync_api import sync_playwright
+          class Quiet(http.server.SimpleHTTPRequestHandler):
+              def log_message(self,*args): pass
+          server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(pathlib.Path.cwd())))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f"http://127.0.0.1:{server.server_port}"
+          with sync_playwright() as p:
+              browser=p.chromium.launch(channel="chrome",headless=True,args=["--no-sandbox"])
+              for width,other in [(390,1440),(1440,390)]:
+                  page=browser.new_page(viewport={"width":width,"height":900},service_workers="block")
+                  requests=[]
+                  page.on("request",lambda req: requests.append(req.url))
+                  page.route("**/*",lambda route: route.continue_() if route.request.method=="GET" and route.request.url.startswith(base+"/") else route.abort())
+                  page.goto(base+"/",wait_until="domcontentloaded",timeout=25000)
+                  first="mobile" if width<=760 else "desktop"
+                  second="desktop" if first=="mobile" else "mobile"
+                  page.wait_for_function("(name)=>document.querySelector('#hoe-'+name+'-breakpoint-css').sheet!==null",arg=first)
+                  assert any("homepage-"+first+"-clean-20261202.css" in url for url in requests)
+                  assert not any("homepage-"+second+"-clean-20261202.css" in url for url in requests), "Inactive breakpoint CSS downloaded"
+                  page.set_viewport_size({"width":other,"height":900})
+                  page.wait_for_function("(name)=>document.querySelector('#hoe-'+name+'-breakpoint-css').sheet!==null",arg=second)
+                  assert any("homepage-"+second+"-clean-20261202.css" in url for url in requests)
+                  print(f"PASS {width}: initial {first} CSS only; {second} CSS loaded after resize",flush=True)
+                  page.close()
+              browser.close()
+          server.shutdown()
+          PY
+
       - name: Performance diagnostics for public pages
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
         timeout-minutes: 8
