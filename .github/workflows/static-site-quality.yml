@@ -299,4 +299,50 @@ jobs:
           assert len(candidate)==3, "Missing candidate homepage measurements"
           assert statistics.median(row["lcp_ms"] for row in candidate)<=2500, "Candidate mobile LCP exceeds 2.5 seconds"
           assert statistics.median(row["cls"] for row in candidate)<=0.1, "Candidate mobile CLS exceeds 0.1"
+          live=homepage_samples.get("live_baseline",[])
+          assert len(live)==3, "Missing live homepage measurements"
+          assert statistics.median(row["lcp_ms"] for row in live)<=2500, "Live mobile LCP exceeds 2.5 seconds"
+          assert statistics.median(row["cls"] for row in live)<=0.1, "Live mobile CLS exceeds 0.1"
+          PY
+
+  live_release_parity:
+    if: github.event_name == 'pull_request' && github.head_ref == 'perf/live-release-9782e73'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify optimized public assets exactly match released main
+        run: |
+          python3 - <<'PY'
+          import urllib.request, gzip, hashlib, pathlib, concurrent.futures, json
+          base="https://himalayanexpedition.co.in"
+          assets=[
+            "/hero-promotions.js?v=independent-render-20261203-v4",
+            "/homepage-mobile-critical-20261203.css?v=1",
+            "/homepage-mobile-clean-20261202.css?v=3",
+            "/homepage-lower-catalogue-20261203.css?v=1",
+            "/homepage-lower-photography-20261203.css?v=1",
+          ]
+          def get(path):
+              req=urllib.request.Request(base+path,headers={"Accept-Encoding":"gzip","Cache-Control":"no-cache","User-Agent":"HOE-release-verification/1.0"})
+              with urllib.request.urlopen(req,timeout=25) as response:
+                  wire=response.read()
+                  decoded=gzip.decompress(wire) if response.headers.get("Content-Encoding")=="gzip" else wire
+                  return decoded, {"status":response.status,"wire_bytes":len(wire),"cache":response.headers.get("CF-Cache-Status"),"sha256":hashlib.sha256(decoded).hexdigest()}
+          def check(path):
+              try:
+                  decoded,details=get(path)
+                  original=pathlib.Path(path.split("?")[0].lstrip("/")).read_bytes()
+                  details.update(path=path,same_bytes=decoded==original)
+                  return details
+              except Exception as error:
+                  return {"path":path,"error":str(error),"same_bytes":False}
+          with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+              results=list(pool.map(check,assets))
+          for item in results:
+              print("LIVE_ASSET "+json.dumps(item),flush=True)
+          html,details=get("/")
+          missing=[path for path in assets if path not in html.decode("utf-8",errors="replace")]
+          details.update(missing_versioned_refs=missing)
+          print("LIVE_HOME "+json.dumps(details),flush=True)
+          assert not missing and all(item["same_bytes"] for item in results), "Optimized production release not yet verified"
           PY
