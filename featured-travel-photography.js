@@ -1,6 +1,5 @@
-(()=>{"use strict";const section=document.getElementById("featured-travel-photography"),carousel=document.getElementById("featuredTravelCarousel"),track=document.getElementById("featuredTravelTrack"),dots=document.getElementById("featuredTravelDots"),prev=document.getElementById("featuredTravelPrev"),next=document.getElementById("featuredTravelNext");if(!section||!carousel||!track)return;const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));let photos=[],index=0,startX=0,lastX=0,dragging=false,timer=null;const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,desktopImagesOnly=matchMedia("(min-width: 761px)").matches;
-let galleryVisible=typeof IntersectionObserver==="undefined";
-const watchGallery=(start,stop)=>{if(typeof IntersectionObserver==="undefined"){start();return;}const observer=new IntersectionObserver(entries=>{galleryVisible=entries.some(entry=>entry.isIntersecting);if(galleryVisible)start();else stop();},{threshold:0});observer.observe(carousel);};
+(()=>{"use strict";const section=document.getElementById("featured-travel-photography"),carousel=document.getElementById("featuredTravelCarousel"),track=document.getElementById("featuredTravelTrack"),dots=document.getElementById("featuredTravelDots"),prev=document.getElementById("featuredTravelPrev"),next=document.getElementById("featuredTravelNext");if(!section||!carousel||!track)return;let photos=[],index=0,startX=0,lastX=0,dragging=false,timer=null;const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,desktopImagesOnly=matchMedia("(min-width: 761px)").matches;
+
 function initDesktop(){
  // Desktop renders only the current three photos, without 3D layers or autoplay.
  let active=0, drag=null, near=false;
@@ -84,7 +83,6 @@ function initDesktop(){
 // Shared ribbon on desktop and mobile.
 // Mobile only: seamless rightward photo ribbon, no timed slide jumps.
 const motion=matchMedia("(prefers-reduced-motion: reduce)");
-const mobileWidth=matchMedia("(max-width:760px)");
 let paused=false;
 function setPaused(value){paused=value;section.classList.toggle("hoe-photo-paused",paused);carousel.setAttribute("aria-label",paused?"Travel photographs, motion paused. Tap or press Space to resume.":"Travel photographs, moving left to right. Tap or press Space to pause.");}
 function renderRibbon(){
