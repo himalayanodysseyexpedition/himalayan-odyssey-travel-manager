@@ -2853,7 +2853,7 @@ function refresh(){
   const season=record?.season_label||top.querySelector(".mobile-departure-season")?.textContent||(/JAN\s+2027/i.test(card.querySelector(".mobile-departure-date")?.textContent||"")&&/DEC\s+2026/i.test(card.querySelector(".mobile-departure-date")?.textContent||"")?"WINTER 2026–27":/JAN/i.test(card.querySelector(".mobile-departure-date")?.textContent||"")?"JANUARY 2027":"DECEMBER 2026");
   card.setAttribute("aria-label",(card.querySelector("h2")?.textContent||"Himalayan tour").trim()+" · Group tour");
   const month=document.createElement("span");month.className="mobile-departure-season";month.textContent=season;
-  const kind=document.createElement("span");kind.className="hoe-group-tour-label";kind.textContent="GROUP TOUR";
+  const kind=document.createElement("span");kind.className="hoe-group-tour-label";kind.textContent=card.dataset.promoId==="1d2b887f-e4dd-4216-a38f-e858e5a07201"?"GROUP TOUR":"TOUR PACKAGE";
   top.replaceChildren(month);
   card.querySelectorAll(".hoe-group-tour-label").forEach(el=>el.remove());
   card.prepend(kind);
