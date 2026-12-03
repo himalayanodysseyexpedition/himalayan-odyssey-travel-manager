@@ -193,7 +193,7 @@
   const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('app-reveal','is-visible');io.unobserve(e.target)}}),{threshold:.08});
   candidates.forEach(el=>{if(!el.classList.contains('app-reveal')){el.classList.add('app-reveal');io.observe(el)}});
  }
- function registerPwa(){if('serviceWorker'in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js?build=24',{updateViaCache:'none'}).then(registration=>registration.update()).catch(()=>{}),{once:true})}}
+ function registerPwa(){if('serviceWorker'in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js?build=20261203-fresh',{updateViaCache:'none'}).then(registration=>registration.update()).catch(()=>{}),{once:true})}}
  // Keep the mobile Home shortcut independent; Menu taps reach the popup's own click handler.
  document.addEventListener('click',event=>{
   if(!mobile())return;
