@@ -104,10 +104,8 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import ast
           import json
           import pathlib
-          import re
           import xml.etree.ElementTree as ET
 
           root = pathlib.Path(".")
@@ -119,21 +117,9 @@ jobs:
           ET.parse(root / "sitemap.xml")
           ET.parse(root / "favicon.svg")
 
-          worker = (root / "service-worker.js").read_text()
-          def listed_assets(name):
-              match = re.search(rf"^const {name}\s*=\s*(\[[^\]]*\]);", worker, re.MULTILINE)
-              assert match, f"Missing service worker list: {name}"
-              return set(ast.literal_eval(match.group(1)))
-
-          shell = listed_assets("SHELL")
-          active = listed_assets("ACTIVE")
-          assert {"/", "/manifest.webmanifest", "/logo.webp", "/favicon.svg"} <= shell
-          assert {"/homepage-mobile-clean-20261202.css", "/homepage-desktop-clean-20261202.css",
-                  "/hoe-editorial-guest-v1.js", "/hoe-editorial-guest-v1.css",
-                  "/mobile-app-experience-v18.js", "/site-navigation.js"} <= active
-          for asset in shell | active:
-              target = root / asset.lstrip("/")
-              assert target.is_file() or asset == "/", f"Offline shell asset missing: {asset}"
-
-          print("Manifest, sitemap, favicon and offline shell checks passed.")
+          for asset in ["logo.webp", "favicon.svg", "homepage-mobile-clean-20261202.css",
+                        "homepage-desktop-clean-20261202.css", "hoe-editorial-guest-v1.js",
+                        "hoe-editorial-guest-v1.css", "mobile-app-experience-v18.js", "site-navigation.js"]:
+              assert (root / asset).is_file(), f"Missing site asset: {asset}"
           PY
+          node --test tests/service-worker-online.test.mjs

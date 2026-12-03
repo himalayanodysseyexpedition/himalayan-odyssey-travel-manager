@@ -2533,8 +2533,8 @@ html[data-hoe-theme="home"] body #itineraries#itineraries .odyssey-card-photo{as
 
 
 
-<script src="/hero-promotions.js?v=-price-fix-20261203-v7" defer></script>
-<script src="/homepage-destination-promotions.js?v=fresh-images-20261203" defer></script>
+<script src="/hero-promotions.js?v=-rolling-dates-20261203" defer></script>
+<script src="/homepage-destination-promotions.js?v=-rolling-dates-20261203" defer></script>
 <script src="/hero-promo-itinerary-modal.js?v=direct-navigation-20261202-v2" defer></script>
 
 <script src="/homepage-promotion-carousel.js?v=manual-only-20261203" defer></script>
@@ -2853,7 +2853,7 @@ function refresh(){
   const season=record?.season_label||top.querySelector(".mobile-departure-season")?.textContent||(/JAN\s+2027/i.test(card.querySelector(".mobile-departure-date")?.textContent||"")&&/DEC\s+2026/i.test(card.querySelector(".mobile-departure-date")?.textContent||"")?"WINTER 2026–27":/JAN/i.test(card.querySelector(".mobile-departure-date")?.textContent||"")?"JANUARY 2027":"DECEMBER 2026");
   card.setAttribute("aria-label",(card.querySelector("h2")?.textContent||"Himalayan tour").trim()+(card.dataset.promoId==="1d2b887f-e4dd-4216-a38f-e858e5a07201"?" · Group tour":" · Tour package"));
   const month=document.createElement("span");month.className="mobile-departure-season";month.textContent=season;
-  const kind=document.createElement("span");kind.className="hoe-group-tour-label";kind.textContent=card.dataset.promoId==="1d2b887f-e4dd-4216-a38f-e858e5a07201"?"GROUP TOUR":"TOUR PACKAGE";
+  const kind=document.createElement("span");kind.className="hoe-group-tour-label";kind.textContent=record?(record.top_label==="GROUP TOUR"?"GROUP TOUR":"TOUR PACKAGE"):(card.querySelector(".hoe-group-tour-label")?.textContent||"TOUR PACKAGE");
   top.replaceChildren(month);
   card.querySelectorAll(".hoe-group-tour-label").forEach(el=>el.remove());
   card.prepend(kind);
@@ -2864,11 +2864,9 @@ function refresh(){
   }
 
   const price=card.querySelector(".mobile-departure-price");
-  if(price){const first=card.dataset.promoId==="e24fe087-b29a-461a-868a-852c2651ed67";const amount=first?22000:card.dataset.promoId==="77a1d9fc-b6a7-4cb9-a34d-566bfd710264"?19000:17000;price.replaceChildren(document.createTextNode("₹"+amount.toLocaleString("en-IN")+" "));if(first){const old=document.createElement("s");old.textContent="₹25,000";price.append(old);const saving=document.createElement("span");saving.className="hoe-save";saving.textContent="Save ₹3,000";price.append(saving);}else {const third=card.dataset.promoId==="77a1d9fc-b6a7-4cb9-a34d-566bfd710264";const old=document.createElement("s");old.textContent=third?"₹22,000":"₹20,000";price.append(old);const saving=document.createElement("span");saving.className="hoe-save";saving.textContent="Save ₹3,000";price.append(saving);}const small=document.createElement("small");small.textContent="/ person";price.append(small);price.setAttribute("aria-label","Starting from "+amount+" rupees per person");}
+  if(price&&record){const amount=Number(record.price_per_person),original=Number(record.original_price_per_person);price.replaceChildren(document.createTextNode(amount>0?"₹"+amount.toLocaleString("en-IN")+" ":"Price on request"));if(amount>0&&original>amount){const old=document.createElement("s");old.textContent="₹"+original.toLocaleString("en-IN");price.append(old);const saving=document.createElement("span");saving.className="hoe-save";saving.textContent="Save ₹"+(original-amount).toLocaleString("en-IN");price.append(saving);}if(amount>0){const small=document.createElement("small");small.textContent="/ person";price.append(small);}}
   const facts=card.querySelector(".mobile-departure-facts");
-  if(facts&&/spiti/i.test(card.querySelector("h2")?.textContent||"")){
-    const id=card.dataset.promoId;const values=id==="e24fe087-b29a-461a-868a-852c2651ed67"?["7 Nights / 8 Days","4 guests · ₹88,000 total"]:id==="77a1d9fc-b6a7-4cb9-a34d-566bfd710264"?["6 Nights / 7 Days","4 guests · ₹76,000 total"]:["7 Nights / 8 Days","Chandigarh / Delhi · Pickup & drop"];facts.replaceChildren(...values.map(v=>{const span=document.createElement("span");span.textContent=v;return span;}));
-  }
+  if(facts&&record&&Array.isArray(record.facts)){const values=record.facts.map(x=>record.top_label!=="GROUP TOUR"&&record.package_guest_count&&/\d+\s*guests?\b/i.test(x)?record.package_guest_count+" guests · ₹"+(Number(record.price_per_person)*record.package_guest_count).toLocaleString("en-IN")+" total":x);facts.replaceChildren(...values.map(v=>{const span=document.createElement("span");span.textContent=v;return span;}));}
   const route=card.querySelector(".hoe-ticket-route");
   if(route&&!route.children.length&&!record){const stays=savedRoutes.get(id)||[];route.replaceChildren(...stays.map(stay=>{const li=document.createElement("li");li.textContent=stay;return li;}));route.hidden=!stays.length;}
   const heading=card.querySelector("h2");if(heading){for(const br of heading.querySelectorAll("br"))br.replaceWith(document.createTextNode(" "));}
