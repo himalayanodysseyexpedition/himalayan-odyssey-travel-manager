@@ -1082,8 +1082,8 @@ html[data-hoe-theme="home"] body #itineraries#itineraries .odyssey-card-photo{as
             <p class="mobile-departure-kicker">HIMALAYAN ODYSSEY PRESENTS</p>
             <h2>New Year Spiti Valley Tour</h2>
             
-            <div class="mobile-departure-facts"><span>6 Nights / 7 Days</span><span>4 guests · ₹74,000 total</span></div>
-            <div class="mobile-departure-price">₹18,500 <small>/ person</small></div>
+            <div class="mobile-departure-facts"><span>6 Nights / 7 Days</span><span>4 guests · ₹76,000 total</span></div>
+            <div class="mobile-departure-price">₹19,000 <s>₹21,000</s><span class="hoe-save">Save ₹2,000</span><small>/ person</small></div>
             
             
             <a class="hoe-select-dates" href="/new-year-winter-spiti-group-tour-2026-2027/" data-itinerary-promo="77a1d9fc-b6a7-4cb9-a34d-566bfd710264">Explore &amp; Customize Trip →</a>
@@ -2533,7 +2533,7 @@ html[data-hoe-theme="home"] body #itineraries#itineraries .odyssey-card-photo{as
 
 
 
-<script src="/hero-promotions.js?v=-price-fix-20261203-v5" defer></script>
+<script src="/hero-promotions.js?v=-price-fix-20261203-v6" defer></script>
 <script src="/homepage-destination-promotions.js?v=fresh-images-20261203" defer></script>
 <script src="/hero-promo-itinerary-modal.js?v=direct-navigation-20261202-v2" defer></script>
 
@@ -2864,10 +2864,10 @@ function refresh(){
   }
 
   const price=card.querySelector(".mobile-departure-price");
-  if(price){const first=card.dataset.promoId==="e24fe087-b29a-461a-868a-852c2651ed67";const amount=first?22000:card.dataset.promoId==="77a1d9fc-b6a7-4cb9-a34d-566bfd710264"?18500:17000;price.replaceChildren(document.createTextNode("₹"+amount.toLocaleString("en-IN")+" "));if(first){const old=document.createElement("s");old.textContent="₹25,000";price.append(old);const saving=document.createElement("span");saving.className="hoe-save";saving.textContent="Save ₹3,000";price.append(saving);}else if(card.dataset.promoId!== "77a1d9fc-b6a7-4cb9-a34d-566bfd710264"){const old=document.createElement("s");old.textContent="₹20,000";price.append(old);const saving=document.createElement("span");saving.className="hoe-save";saving.textContent="Save ₹3,000";price.append(saving);}const small=document.createElement("small");small.textContent="/ person";price.append(small);price.setAttribute("aria-label","Starting from "+amount+" rupees per person");}
+  if(price){const first=card.dataset.promoId==="e24fe087-b29a-461a-868a-852c2651ed67";const amount=first?22000:card.dataset.promoId==="77a1d9fc-b6a7-4cb9-a34d-566bfd710264"?19000:17000;price.replaceChildren(document.createTextNode("₹"+amount.toLocaleString("en-IN")+" "));if(first){const old=document.createElement("s");old.textContent="₹25,000";price.append(old);const saving=document.createElement("span");saving.className="hoe-save";saving.textContent="Save ₹3,000";price.append(saving);}else {const third=card.dataset.promoId==="77a1d9fc-b6a7-4cb9-a34d-566bfd710264";const old=document.createElement("s");old.textContent=third?"₹21,000":"₹20,000";price.append(old);const saving=document.createElement("span");saving.className="hoe-save";saving.textContent=third?"Save ₹2,000":"Save ₹3,000";price.append(saving);}const small=document.createElement("small");small.textContent="/ person";price.append(small);price.setAttribute("aria-label","Starting from "+amount+" rupees per person");}
   const facts=card.querySelector(".mobile-departure-facts");
   if(facts&&/spiti/i.test(card.querySelector("h2")?.textContent||"")){
-    const id=card.dataset.promoId;const values=id==="e24fe087-b29a-461a-868a-852c2651ed67"?["7 Nights / 8 Days","4 guests · ₹88,000 total"]:id==="77a1d9fc-b6a7-4cb9-a34d-566bfd710264"?["6 Nights / 7 Days","4 guests · ₹74,000 total"]:["7 Nights / 8 Days","Chandigarh / Delhi · Pickup & drop"];facts.replaceChildren(...values.map(v=>{const span=document.createElement("span");span.textContent=v;return span;}));
+    const id=card.dataset.promoId;const values=id==="e24fe087-b29a-461a-868a-852c2651ed67"?["7 Nights / 8 Days","4 guests · ₹88,000 total"]:id==="77a1d9fc-b6a7-4cb9-a34d-566bfd710264"?["6 Nights / 7 Days","4 guests · ₹76,000 total"]:["7 Nights / 8 Days","Chandigarh / Delhi · Pickup & drop"];facts.replaceChildren(...values.map(v=>{const span=document.createElement("span");span.textContent=v;return span;}));
   }
   const route=card.querySelector(".hoe-ticket-route");
   if(route&&!route.children.length&&!record){const stays=savedRoutes.get(id)||[];route.replaceChildren(...stays.map(stay=>{const li=document.createElement("li");li.textContent=stay;return li;}));route.hidden=!stays.length;}
