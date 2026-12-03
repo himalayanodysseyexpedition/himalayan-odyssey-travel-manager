@@ -406,6 +406,6 @@ if(promo){
 }
 
 const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=all-promo-enquiry-20261201-v6":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";document.body.append(lead);
-}catch(e){console.error("Tour detail",e);fail()}
+}catch(e){console.error("Tour detail",e);fail()}finally{document.documentElement.classList.remove("hoe-live-tour-pending");}
 })();
 })();
