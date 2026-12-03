@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html data-hoe-theme="home" lang="en" class="hoe-editorial-guest hoe-editorial-header-ready" data-hoe-first-render="v1">
 <head>
-<noscript><style>img[data-hoe-deferred-photo]{display:none!important}</style></noscript>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<noscript><style>img[data-hoe-deferred-photo]{display:none!important}</style></noscript>
 <link rel="preconnect" href="https://ynkoiuyjevclypumnyes.supabase.co">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <script id="hoe-hero-catalogue-prefetch">
@@ -12,7 +12,7 @@
  window.HOEHeroCataloguePrefetch=fetch("https://ynkoiuyjevclypumnyes.supabase.co/rest/v1/site_hero_promotions?"+query,{headers:{apikey:"sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-",Accept:"application/json"},cache:"no-store",signal:controller.signal}).then(async response=>{if(!response.ok)throw Error("Catalogue request failed");const data=await response.json();return Array.isArray(data)?{data,error:null}:null;}).catch(()=>null).finally(()=>clearTimeout(timer));
 })();
 </script>
-<link rel="preload" as="style" href="/homepage-mobile-clean-20261202.css?v=2" media="(max-width:760px)">
+<link rel="preload" as="style" href="/homepage-mobile-clean-20261202.css?v=3" media="(max-width:760px)">
 <link rel="preload" as="style" href="/homepage-desktop-clean-20261202.css?v=2" media="(min-width:761px)">
 <script>(function(){var h=document.documentElement;h.classList.add("hoe-live-hero-pending","hoe-live-dest-pending");setTimeout(function(){if(h.classList.contains("hoe-live-hero-pending")||h.classList.contains("hoe-live-dest-pending"))h.classList.add("hoe-catalogue-delayed")},10000)})();</script>
 
@@ -420,7 +420,7 @@ html[data-hoe-theme="home"] body .hoe-destination-promotions .hoe-destination-ra
    Retain both positions in the cascade and load the other on breakpoint changes. */
 (function(){
   var mobile=window.matchMedia("(max-width:760px)"),desktop=window.matchMedia("(min-width:761px)");
-  var sheets=[["hoe-mobile-breakpoint-css","/homepage-mobile-clean-20261202.css?v=2",mobile],["hoe-desktop-breakpoint-css","/homepage-desktop-clean-20261202.css?v=2",desktop]];
+  var sheets=[["hoe-mobile-breakpoint-css","/homepage-mobile-clean-20261202.css?v=3",mobile],["hoe-desktop-breakpoint-css","/homepage-desktop-clean-20261202.css?v=2",desktop]];
   sheets.forEach(function(s){document.write('<link id="'+s[0]+'" rel="stylesheet" media="'+s[2].media+'"'+(s[2].matches?' href="'+s[1]+'"':'')+'>')});
   sheets.forEach(function(s){
     function load(){var link=document.getElementById(s[0]);if(s[2].matches&&link&&!link.hasAttribute("href"))link.href=s[1]}
@@ -429,7 +429,7 @@ html[data-hoe-theme="home"] body .hoe-destination-promotions .hoe-destination-ra
   });
 })();
 </script>
-<noscript><link rel="stylesheet" href="/homepage-mobile-clean-20261202.css?v=2" media="(max-width:760px)">
+<noscript><link rel="stylesheet" href="/homepage-mobile-clean-20261202.css?v=3" media="(max-width:760px)">
 <link rel="stylesheet" href="/homepage-desktop-clean-20261202.css?v=2" media="(min-width:761px)"></noscript>
 
 
