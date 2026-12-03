@@ -35,7 +35,7 @@
         card.prepend(img);
       }
       img.loading = index >= (mobile.matches ? 1 : 3) ? "lazy" : "eager";
-      img.fetchPriority = "low";
+      img.fetchPriority = index === 0 ? "high" : index < (mobile.matches ? 1 : 3) ? "auto" : "low";
       if (img.dataset.hoePhotoSource !== src) {
         img.dataset.hoePhotoSource = src;
         const local = /^\/(?:spiti|kinnaur|narkanda|manali)\.jpg$/.test(src);
