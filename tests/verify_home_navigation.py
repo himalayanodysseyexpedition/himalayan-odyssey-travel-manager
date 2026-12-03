@@ -58,13 +58,13 @@ def click_nav(page, label):
     link=rail(page).locator("a").filter(has=page.locator("span",has_text=re.compile("^"+re.escape(label)+"$"))).first
     link.evaluate("""a=>{const n=a.closest('nav');const r=a.getBoundingClientRect(),b=n.getBoundingClientRect();n.scrollLeft+=r.left-b.left-(n.clientWidth-r.width)/2;}""")
     page.wait_for_timeout(250)
-    link.click(timeout=6000)
+    link.tap(timeout=6000) if page.viewport_size["width"]<=760 else link.click(timeout=6000)
 
 def check_target(page, target, selector):
     try:
-        page.wait_for_function("""([id,sel])=>{const s=document.getElementById(id),a=s?.querySelector(sel);if(!a)return false;const r=a.getBoundingClientRect(),h=document.getElementById('winter-pilot-header').getBoundingClientRect();return r.top>=h.bottom-8&&r.top<=h.bottom+55&&r.bottom<=innerHeight+8;}""",arg=[target,selector],timeout=8000)
+        page.wait_for_function("""([id,sel])=>{const s=document.getElementById(id),a=s?.querySelector(sel);if(!a)return false;const r=a.getBoundingClientRect(),h=document.getElementById('winter-pilot-header').getBoundingClientRect();if(innerWidth<=760){const title=id==="heroPromoCarousel"?document.querySelector("#home .hoe-promo-section-heading"):s.querySelector(".hoe-destination-heading");if(!title)return false;const t=title.getBoundingClientRect();return t.height>0&&t.top>=h.bottom-2&&t.top<=h.bottom+24&&t.bottom<=r.top+2&&r.top>=h.bottom&&r.top<innerHeight&&r.bottom<=innerHeight+8;}return r.top>=h.bottom-8&&r.top<=h.bottom+55&&r.bottom<=innerHeight+8;}""",arg=[target,selector],timeout=8000)
     except Exception:
-        print("NAV_FAILURE",page.evaluate("""([id,sel])=>{const a=document.getElementById(id)?.querySelector(sel),h=document.getElementById('winter-pilot-header');return {hash:location.hash,card:a?.getBoundingClientRect().toJSON(),header:h?.getBoundingClientRect().toJSON(),windowY:scrollY,bodyY:document.body.scrollTop,rootY:document.documentElement.scrollTop,viewport:innerHeight,rootClass:document.documentElement.className,bodyOverflow:getComputedStyle(document.body).overflow,headerPosition:getComputedStyle(h).position,nav:[...document.querySelectorAll('.wp-dest-nav a')].map(a=>({label:a.innerText,href:a.getAttribute('href'),selected:a.getAttribute('aria-current')}))}}""",[target,selector]),flush=True)
+        print("NAV_FAILURE",page.evaluate("""([id,sel])=>{const a=document.getElementById(id)?.querySelector(sel),h=document.getElementById('winter-pilot-header');return {hash:location.hash,card:a?.getBoundingClientRect().toJSON(),heading:(id==="heroPromoCarousel"?document.querySelector("#home .hoe-promo-section-heading"):document.getElementById(id)?.querySelector(".hoe-destination-heading"))?.getBoundingClientRect().toJSON(),header:h?.getBoundingClientRect().toJSON(),windowY:scrollY,bodyY:document.body.scrollTop,rootY:document.documentElement.scrollTop,viewport:innerHeight,rootClass:document.documentElement.className,bodyOverflow:getComputedStyle(document.body).overflow,headerPosition:getComputedStyle(h).position,nav:[...document.querySelectorAll('.wp-dest-nav a')].map(a=>({label:a.innerText,href:a.getAttribute('href'),selected:a.getAttribute('aria-current')}))}}""",[target,selector]),flush=True)
         raise
     assert page.evaluate("location.hash")=="#"+target
 
