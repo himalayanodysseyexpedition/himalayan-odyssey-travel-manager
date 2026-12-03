@@ -201,10 +201,10 @@ jobs:
 
       - name: Performance diagnostics for public pages
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: |
           python3 - <<'PY'
-          import functools, http.server, threading, pathlib, json, gzip, io, os
+          import functools, http.server, threading, pathlib, json, gzip, io, os, statistics
           from playwright.sync_api import sync_playwright
           class Quiet(http.server.SimpleHTTPRequestHandler):
               def log_message(self, *args): pass
@@ -226,11 +226,12 @@ jobs:
           threading.Thread(target=server.serve_forever, daemon=True).start()
           local = f"http://127.0.0.1:{server.server_port}"
           paths = ["/", "/kinnaur-spiti-group-tour-december-2026/", "/winter-spiti-expedition-december-2026/", "/new-year-winter-spiti-group-tour-2026-2027/"]
+          homepage_samples = {}
           with sync_playwright() as p:
               browser = p.chromium.launch(channel="chrome", headless=True, args=["--no-sandbox"])
               for target, base in [("local_candidate", local), ("live_baseline", "https://himalayanexpedition.co.in")]:
                   for width, height, throttle in [(390,844,True),(1440,900,False)]:
-                      for path in paths:
+                      for path in (paths + ["/", "/"] if throttle else paths):
                           ctx = browser.new_context(viewport={"width":width,"height":height}, is_mobile=throttle, has_touch=throttle, service_workers="block")
                           def intercept(route):
                               req = route.request
@@ -248,19 +249,33 @@ jobs:
                           cdp.send("DOM.enable")
                           cdp.send("CSS.enable")
                           cdp.send("CSS.startRuleUsageTracking")
-                          page.add_init_script("""window.__hoePerf={lcp:0,cls:0,shifts:[]};try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__hoePerf.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput){window.__hoePerf.cls+=e.value;window.__hoePerf.shifts.push({value:e.value,time:Math.round(e.startTime),nodes:e.sources.map(s=>({tag:s.node?.tagName,id:s.node?.id||null,classes:typeof s.node?.className==="string"?s.node.className.slice(0,180):null,previousY:Math.round(s.previousRect.y),currentY:Math.round(s.currentRect.y)}))})}}).observe({type:'layout-shift',buffered:true})}catch(e){}""")
+                          page.add_init_script("""window.__hoePerf={lcp:0,cls:0,shifts:[]};try{new PerformanceObserver(l=>{for(const e of l.getEntries()){window.__hoePerf.lcp=e.startTime;window.__hoePerf.lcpElement={tag:e.element?.tagName||null,id:e.element?.id||null,classes:typeof e.element?.className==='string'?e.element.className.slice(0,180):null}}}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput){window.__hoePerf.cls+=e.value;window.__hoePerf.shifts.push({value:e.value,time:Math.round(e.startTime),nodes:e.sources.map(s=>({tag:s.node?.tagName,id:s.node?.id||null,classes:typeof s.node?.className==="string"?s.node.className.slice(0,180):null,previousY:Math.round(s.previousRect.y),currentY:Math.round(s.currentRect.y)}))})}}).observe({type:'layout-shift',buffered:true})}catch(e){}""")
                           try:
                               response=page.goto(base+path,wait_until="domcontentloaded",timeout=30000)
                               if not response or not response.ok: raise RuntimeError(f"HTTP {response.status if response else 'unavailable'}")
                               page.wait_for_timeout(3500)
-                              data=page.evaluate("""()=>({title:document.title,h1:document.querySelector('h1')?.innerText,lcp_ms:Math.round(window.__hoePerf?.lcp||0),cls:window.__hoePerf?.cls||0,shift_sources:(window.__hoePerf?.shifts||[]).sort((a,b)=>b.value-a.value).slice(0,5),dom_ms:Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0),transfer_bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0),slow_resources:performance.getEntriesByType("resource").filter(r=>r.duration>0).sort((a,b)=>b.duration-a.duration).slice(0,8).map(r=>({url:r.name.split("?")[0],type:r.initiatorType,ms:Math.round(r.duration),bytes:r.transferSize})),largest_resources:performance.getEntriesByType("resource").sort((a,b)=>b.transferSize-a.transferSize).slice(0,5).map(r=>({url:r.name.split("?")[0],bytes:r.transferSize})),html_transfer_bytes:performance.getEntriesByType("navigation")[0]?.transferSize,horizontal_overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),images:document.images.length})""")
+                              data=page.evaluate("""()=>({title:document.title,h1:document.querySelector('h1')?.innerText,lcp_ms:Math.round(window.__hoePerf?.lcp||0),lcp_element:window.__hoePerf?.lcpElement||null,cls:window.__hoePerf?.cls||0,shift_sources:(window.__hoePerf?.shifts||[]).sort((a,b)=>b.value-a.value).slice(0,5),dom_ms:Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0),transfer_bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0),slow_resources:performance.getEntriesByType("resource").filter(r=>r.duration>0).sort((a,b)=>b.duration-a.duration).slice(0,8).map(r=>({url:r.name.split("?")[0],type:r.initiatorType,ms:Math.round(r.duration),bytes:r.transferSize})),largest_resources:performance.getEntriesByType("resource").sort((a,b)=>b.transferSize-a.transferSize).slice(0,5).map(r=>({url:r.name.split("?")[0],bytes:r.transferSize})),html_transfer_bytes:performance.getEntriesByType("navigation")[0]?.transferSize,horizontal_overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),images:document.images.length})""")
                               coverage=cdp.send("CSS.stopRuleUsageTracking")["ruleUsage"]
                               data.update({"target":target,"path":path,"width":width,"throttled":throttle,"status":response.status,"css_usage_entries_reported":len(coverage),"css_usage_entries_used":sum(1 for x in coverage if x["used"])})
                               print("PERF_RESULT "+json.dumps(data),flush=True)
+                              if throttle and path == "/" and data["lcp_ms"] > 0 and data["dom_ms"] > 0:
+                                  homepage_samples.setdefault(target, []).append(data)
                           except Exception as e:
                               print("PERF_BLOCKER "+json.dumps({"target":target,"path":path,"width":width,"error":str(e)[:300]}),flush=True)
                           finally:
                               ctx.close()
               browser.close()
           server.shutdown()
+          for target in ("local_candidate", "live_baseline"):
+              rows = homepage_samples.get(target, [])
+              summary = {"target":target,"samples":len(rows),"expected_samples":3}
+              if len(rows) == 3:
+                  for key in ("lcp_ms","cls","dom_ms"):
+                      values = [row[key] for row in rows]
+                      summary[key] = {"median":statistics.median(values),"min":min(values),"max":max(values)}
+                  summary["lcp_target_met"] = summary["lcp_ms"]["median"] <= 2500
+                  summary["cls_target_met"] = summary["cls"]["median"] <= 0.1
+              else:
+                  summary["incomplete"] = True
+              print("PERF_HOMEPAGE_SUMMARY "+json.dumps(summary),flush=True)
           PY
