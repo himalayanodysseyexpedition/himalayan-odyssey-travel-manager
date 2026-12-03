@@ -1,10 +1,26 @@
 "use strict";
 window.heroPromotionsReady=(async()=>{
+ if(window.HOEHeroDOMReady)await window.HOEHeroDOMReady;
  const carousel=document.getElementById("heroPromoCarousel"),track=document.getElementById("heroPromoTrack");if(!carousel||!track)return;
  const unavailable=()=>{window.heroPromoRecords=[];const msg=document.createElement("p");msg.setAttribute("role","status");msg.textContent="Current tour packages are temporarily unavailable. Please contact our team.";track.replaceChildren(msg);carousel.querySelector(".hero-promo-pagination")?.replaceChildren();track.dispatchEvent(new Event("hoe:promotions-refreshed"));};
- const db=window.HOEPublicCatalogue;if(!db){unavailable();return;}
+
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),6000);let result;try{result=await db.from("site_hero_promotions").select("*").eq("is_active",true).order("sort_order").order("created_at").abortSignal(controller.signal);}catch(_){unavailable();return;}finally{clearTimeout(timeout);}const{data,error}=result;
+ // The homepage begins this public, uncached read before loading the SDK.
+ let result=await (window.HOEHeroCataloguePrefetch||Promise.resolve(null));
+ if(!result||result.error||!Array.isArray(result.data)){
+   // Only the error path needs the SDK; never wait for it on a successful public prefetch.
+   if(!window.HOEPublicCatalogue&&document.readyState==="loading"){
+     await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
+   }else if(!window.HOEPublicCatalogue&&window.HOEPublicCatalogueReady){
+     await window.HOEPublicCatalogueReady;
+   }
+   const db=window.HOEPublicCatalogue;
+   if(!db){unavailable();return;}
+   const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),6000);
+   try{result=await db.from("site_hero_promotions").select("*").eq("is_active",true).order("sort_order").order("created_at").abortSignal(controller.signal);}
+   catch(_){unavailable();return;}finally{clearTimeout(timeout);}
+ }
+ const{data,error}=result;
  if(error||!Array.isArray(data)){unavailable();return;}
  if(!data.length){unavailable();track.firstElementChild.textContent="No current group departures are listed. Contact our team for a custom tour.";return;}
  // Public card headlines are keyed by stable promotion IDs, not by mutable catalogue names.
