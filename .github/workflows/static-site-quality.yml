@@ -279,3 +279,5 @@ jobs:
                   summary["incomplete"] = True
               print("PERF_HOMEPAGE_SUMMARY "+json.dumps(summary),flush=True)
           PY
+
+# Isolated post-merge QA rerun; no production code changes.
