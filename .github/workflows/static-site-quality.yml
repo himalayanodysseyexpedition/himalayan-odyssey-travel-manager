@@ -246,17 +246,15 @@ jobs:
                           if throttle:
                               cdp.send("Network.emulateNetworkConditions", {"offline":False,"latency":150,"downloadThroughput":200000,"uploadThroughput":93750,"connectionType":"cellular4g"})
                               cdp.send("Emulation.setCPUThrottlingRate", {"rate":4})
-                          cdp.send("DOM.enable")
-                          cdp.send("CSS.enable")
-                          cdp.send("CSS.startRuleUsageTracking")
+                          # CSS coverage instrumentation adds CPU overhead to timing runs.
+                          # Compare candidate and live with identical uninstrumented paint observers.
                           page.add_init_script("""window.__hoePerf={lcp:0,cls:0,shifts:[]};try{new PerformanceObserver(l=>{for(const e of l.getEntries()){window.__hoePerf.lcp=e.startTime;window.__hoePerf.lcpElement={tag:e.element?.tagName||null,id:e.element?.id||null,classes:typeof e.element?.className==='string'?e.element.className.slice(0,180):null}}}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput){window.__hoePerf.cls+=e.value;window.__hoePerf.shifts.push({value:e.value,time:Math.round(e.startTime),nodes:e.sources.map(s=>({tag:s.node?.tagName,id:s.node?.id||null,classes:typeof s.node?.className==="string"?s.node.className.slice(0,180):null,previousY:Math.round(s.previousRect.y),currentY:Math.round(s.currentRect.y)}))})}}).observe({type:'layout-shift',buffered:true})}catch(e){}""")
                           try:
                               response=page.goto(base+path,wait_until="domcontentloaded",timeout=30000)
                               if not response or not response.ok: raise RuntimeError(f"HTTP {response.status if response else 'unavailable'}")
                               page.wait_for_timeout(3500)
                               data=page.evaluate("""()=>({title:document.title,h1:document.querySelector('h1')?.innerText,lcp_ms:Math.round(window.__hoePerf?.lcp||0),lcp_element:window.__hoePerf?.lcpElement||null,cls:window.__hoePerf?.cls||0,shift_sources:(window.__hoePerf?.shifts||[]).sort((a,b)=>b.value-a.value).slice(0,5),dom_ms:Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0),transfer_bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0),slow_resources:performance.getEntriesByType("resource").filter(r=>r.duration>0).sort((a,b)=>b.duration-a.duration).slice(0,8).map(r=>({url:r.name.split("?")[0],type:r.initiatorType,ms:Math.round(r.duration),bytes:r.transferSize})),largest_resources:performance.getEntriesByType("resource").sort((a,b)=>b.transferSize-a.transferSize).slice(0,5).map(r=>({url:r.name.split("?")[0],bytes:r.transferSize})),html_transfer_bytes:performance.getEntriesByType("navigation")[0]?.transferSize,horizontal_overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),images:document.images.length})""")
-                              coverage=cdp.send("CSS.stopRuleUsageTracking")["ruleUsage"]
-                              data.update({"target":target,"path":path,"width":width,"throttled":throttle,"status":response.status,"css_usage_entries_reported":len(coverage),"css_usage_entries_used":sum(1 for x in coverage if x["used"])})
+                              data.update({"target":target,"path":path,"width":width,"throttled":throttle,"status":response.status,"css_coverage_enabled":False})
                               print("PERF_RESULT "+json.dumps(data),flush=True)
                               if throttle and path == "/" and data["lcp_ms"] > 0 and data["dom_ms"] > 0:
                                   homepage_samples.setdefault(target, []).append(data)
@@ -278,4 +276,8 @@ jobs:
               else:
                   summary["incomplete"] = True
               print("PERF_HOMEPAGE_SUMMARY "+json.dumps(summary),flush=True)
+          candidate=homepage_samples.get("local_candidate",[])
+          assert len(candidate)==3, "Missing candidate homepage measurements"
+          assert statistics.median(row["lcp_ms"] for row in candidate)<=2500, "Candidate mobile LCP exceeds 2.5 seconds"
+          assert statistics.median(row["cls"] for row in candidate)<=0.1, "Candidate mobile CLS exceeds 0.1"
           PY
