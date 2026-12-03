@@ -1,10 +1,26 @@
 "use strict";
 window.heroPromotionsReady=(async()=>{
+ if(window.HOEHeroDOMReady)await window.HOEHeroDOMReady;
  const carousel=document.getElementById("heroPromoCarousel"),track=document.getElementById("heroPromoTrack");if(!carousel||!track)return;
  const unavailable=()=>{window.heroPromoRecords=[];const msg=document.createElement("p");msg.setAttribute("role","status");msg.textContent="Current tour packages are temporarily unavailable. Please contact our team.";track.replaceChildren(msg);carousel.querySelector(".hero-promo-pagination")?.replaceChildren();track.dispatchEvent(new Event("hoe:promotions-refreshed"));};
- const db=window.HOEPublicCatalogue;if(!db){unavailable();return;}
+
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),6000);let result;try{result=await db.from("site_hero_promotions").select("*").eq("is_active",true).order("sort_order").order("created_at").abortSignal(controller.signal);}catch(_){unavailable();return;}finally{clearTimeout(timeout);}const{data,error}=result;
+ // The homepage begins this public, uncached read before loading the SDK.
+ let result=await (window.HOEHeroCataloguePrefetch||Promise.resolve(null));
+ if(!result||result.error||!Array.isArray(result.data)){
+   // Only the error path needs the SDK; never wait for it on a successful public prefetch.
+   if(!window.HOEPublicCatalogue&&document.readyState==="loading"){
+     await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
+   }else if(!window.HOEPublicCatalogue&&window.HOEPublicCatalogueReady){
+     await window.HOEPublicCatalogueReady;
+   }
+   const db=window.HOEPublicCatalogue;
+   if(!db){unavailable();return;}
+   const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),6000);
+   try{result=await db.from("site_hero_promotions").select("*").eq("is_active",true).order("sort_order").order("created_at").abortSignal(controller.signal);}
+   catch(_){unavailable();return;}finally{clearTimeout(timeout);}
+ }
+ const{data,error}=result;
  if(error||!Array.isArray(data)){unavailable();return;}
  if(!data.length){unavailable();track.firstElementChild.textContent="No current group departures are listed. Contact our team for a custom tour.";return;}
  // Public card headlines are keyed by stable promotion IDs, not by mutable catalogue names.
@@ -21,7 +37,6 @@ window.heroPromotionsReady=(async()=>{
   const progress=c.top_label==='GROUP TOUR'&&c.total_seats?'<div class="mobile-departure-track" role="progressbar" aria-label="Tour seats booked" aria-valuemin="0" aria-valuemax="'+Number(c.total_seats)+'" aria-valuenow="'+Number(c.booked_count)+'"><span style="width:'+pct+'% !important"></span></div>':'';
   const itinerary='<a class="mobile-departure-cta mobile-departure-itinerary" href="'+esc(({"1d2b887f-e4dd-4216-a38f-e858e5a07201":"/kinnaur-spiti-group-tour-december-2026/","e24fe087-b29a-461a-868a-852c2651ed67":"/winter-spiti-expedition-december-2026/","77a1d9fc-b6a7-4cb9-a34d-566bfd710264":"/new-year-winter-spiti-group-tour-2026-2027/"})[c.id]||("/travel-package.html?section=spiti&id="+encodeURIComponent(c.id)))+'" data-itinerary-promo="'+esc(c.id)+'">'+esc(c.itinerary_label)+' <span aria-hidden="true">→</span></a>';
   const booking=full?'<span class="mobile-departure-cta" role="status" aria-disabled="true" style="cursor:default;pointer-events:none">FULLY BOOKED</span>':'<a class="mobile-departure-cta" href="'+esc(c.cta_url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.cta_label)+' <span aria-hidden="true">↗</span></a>';
-  const seatsArea=seats?'price seats':'price price';
   return '<div class="hero-promo-slide" role="group" aria-roledescription="slide" aria-label="'+(i+1)+' of '+cards.length+'"><section class="mobile-next-departure'+(i>0?' mobile-departure-secondary':'')+'" aria-label="'+esc(cardTitle(c))+'" data-promo-id="'+esc(c.id)+'"><div class="mobile-departure-topline"><span class="mobile-departure-live-dot" aria-hidden="true"></span> '+esc(c.top_label==='GROUP TOUR'?'GROUP TOUR':'TOUR PACKAGE')+' <span class="mobile-departure-season">'+esc(c.season_label)+'</span></div><p class="mobile-departure-kicker">'+esc(c.kicker)+'</p><h2>'+(seoTitles[c.id]?esc(cardTitle(c)):(esc(c.title_line1)+' '+(c.title_emphasis?'<em>'+esc(c.title_emphasis)+'</em>':'')+(c.title_line2?'<br>'+esc(c.title_line2):'')))+'</h2><div class="mobile-departure-date">'+esc(c.date_label)+'</div><div class="mobile-departure-facts">'+facts+'</div><div class="mobile-departure-price">'+(Number(c.price_per_person)>0?'<strong>₹'+Number(c.price_per_person).toLocaleString("en-IN")+'</strong>'+(Number(c.original_price_per_person)>Number(c.price_per_person)?' <s>₹'+Number(c.original_price_per_person).toLocaleString("en-IN")+'</s><span class="hoe-save">Save ₹'+(Number(c.original_price_per_person)-Number(c.price_per_person)).toLocaleString("en-IN")+'</span>':'')+'<small>/ person</small>':'<strong>Price on request</strong>')+'</div>'+seats+progress+itinerary+booking+'</section></div>';
  }).join("");
  // Render photos from the current record only.

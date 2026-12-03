@@ -55,10 +55,10 @@ jobs:
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-browser-qa-spiti-enquiry-release-')
         run: python3 tests/verify_live_lead_assets.py --commercial-only
       - name: Install browser QA dependency
-        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-browser-qa-')
+        if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'plugin-browser-qa-') || startsWith(github.head_ref, 'perf/'))
         run: python3 -m pip install --disable-pip-version-check playwright==1.51.0
       - name: Verify desktop and mobile browser fixture
-        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-browser-qa-')
+        if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'plugin-browser-qa-') || startsWith(github.head_ref, 'perf/'))
         run: python3 tests/verify_plugin_browser.py
       - name: Rehearse safe plugin recovery
         run: python3 -m unittest discover -s tests -p test_plugin_recovery.py -v
@@ -100,7 +100,7 @@ jobs:
         run: python3 tests/verify_travel_hub_browser.py
       - name: Test promotional tour search pages
         run: node --test tests/promo-search-pages.test.mjs
-      - name: Validate site metadata and offline shell
+      - name: Validate site metadata and online-first service worker
         shell: bash
         run: |
           python3 - <<'PY'
@@ -118,12 +118,229 @@ jobs:
           ET.parse(root / "favicon.svg")
 
           worker = (root / "service-worker.js").read_text()
-          for asset in ["/", "/manifest.webmanifest", "/logo.webp", "/favicon.svg",
-                        "/mobile-app-experience.css", "/mobile-app-experience.js", "/himalayan-bottom-navigation.css",
-                        "/arctic-prestige-motion.css", "/arctic-prestige-motion.js"]:
-              assert asset in worker, f"Offline shell does not list {asset}"
-              target = root / asset.lstrip("/")
-              assert target.is_file() or asset == "/", f"Offline shell asset missing: {asset}"
+          assert "skipWaiting" in worker and "clients.claim" in worker
+          assert "caches.delete" in worker and "caches.open" not in worker, "Do not revive stale offline shell"
+          assert "You are offline" in worker and "status:503" in worker
+          print("Manifest, sitemap, favicon and online-first worker metadata checks passed.")
+          PY
 
-          print("Manifest, sitemap, favicon and offline shell checks passed.")
+      - name: Test online-first worker and public asset HTTP cache
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import vm from 'node:vm';
+          const handlers = {};
+          const deleted = [];
+          let fail = false, lastOptions;
+          const context = {
+            self: {location: {origin: 'https://example.test'}, addEventListener: (name, fn) => handlers[name] = fn, skipWaiting: async () => {}, clients: {claim: async () => {}}},
+            caches: {keys: async () => ['hoe-old','himalayan-odyssey-old','unrelated'], delete: async k => deleted.push(k)},
+            URL, Response,
+            fetch: async (r, opts) => {lastOptions = opts; if(fail) throw Error('offline'); return new Response('live');}
+          };
+          vm.runInNewContext(fs.readFileSync('service-worker.js','utf8'), context);
+          let activation;
+          handlers.activate({waitUntil: p => activation = p});
+          await activation;
+          assert.deepEqual(deleted.sort(), ['himalayan-odyssey-old','hoe-old']);
+          function request(path, mode='cors', method='GET') {
+            let result;
+            handlers.fetch({request:{url:'https://example.test'+path, mode, method},respondWith:p=>result=p});
+            return result;
+          }
+          assert.equal(request('/public-media/test.webp'), undefined);
+          assert.equal(request('/responsive-media/test.webp'), undefined);
+          assert.equal(request('/guest.js?v=20261203'), undefined);
+          assert.ok(request('/admin.js?v=20261203'));
+          assert.equal(lastOptions.cache,'no-cache');
+          assert.ok(request('/api/data.json'));
+          assert.equal(lastOptions.cache,'no-cache');
+          assert.equal(request('/api/enquiry','cors','POST'),undefined);
+          assert.equal(await (await request('/','navigate')).text(),'live');
+          assert.equal(lastOptions.cache,'no-cache');
+          fail = true;
+          const offline = await request('/','navigate');
+          assert.equal(offline.status,503);
+          assert.equal(offline.headers.get('Cache-Control'),'no-store');
+          JS
+
+      - name: Install search browser test dependency
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'fix/search-single-border-')
+        run: python3 -m pip install --disable-pip-version-check playwright==1.51.0
+
+      - name: Verify single search border on mobile and desktop
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'fix/search-single-border-')
+        timeout-minutes: 3
+        run: |
+          python3 - <<'PY'
+          import functools, http.server, threading, pathlib
+          from playwright.sync_api import sync_playwright, expect
+          class Quiet(http.server.SimpleHTTPRequestHandler):
+              def log_message(self,*args): pass
+          server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(pathlib.Path.cwd())))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f"http://127.0.0.1:{server.server_port}"
+          with sync_playwright() as p:
+              browser=p.chromium.launch(channel="chrome",headless=True,args=["--no-sandbox"])
+              for width in [390,1440]:
+                  for path in ["/","/blog/","/winter-spiti-tours/"]:
+                      page=browser.new_page(viewport={"width":width,"height":900},service_workers="block")
+                      page.route("**/*",lambda route: route.continue_() if route.request.method=="GET" and route.request.url.startswith(base+"/") else route.abort())
+                      page.goto(base+path,wait_until="domcontentloaded",timeout=25000)
+                      if width==390 and path=="/":
+                          page.wait_for_function("document.documentElement.dataset.hoeMobileCss==='full'",timeout=12000)
+                      page.locator("#winter-pilot-header .wp-search-open").click()
+                      q=page.locator("#wp-query")
+                      expect(q).to_be_visible()
+                      q.click()
+                      q.fill("Spiti")
+                      actual=q.evaluate("""e=>{const i=getComputedStyle(e),o=getComputedStyle(e.parentElement);return {innerBorder:i.borderTopWidth,innerOutline:i.outlineStyle,innerShadow:i.boxShadow,outerBorder:o.borderTopWidth,outerStyle:o.borderTopStyle,outerOutline:o.outlineStyle,outerShadow:o.boxShadow,focused:document.activeElement===e}}""")
+                      print(f"SEARCH_BORDER {width} {path} {actual}",flush=True)
+                      assert actual["focused"] and actual["innerBorder"]=="0px" and actual["innerOutline"]=="none" and actual["innerShadow"]=="none"
+                      assert actual["outerBorder"]!="0px" and actual["outerStyle"]=="solid" and actual["outerOutline"]=="none" and actual["outerShadow"]=="none"
+                      page.close()
+              browser.close()
+          server.shutdown()
+          PY
+
+      - name: Verify generated mobile critical CSS is current
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
+        run: node scripts/build-homepage-critical-css.mjs --check
+
+      - name: Verify all homepage navigation actions and iOS scroll shell
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/navigation-')
+        timeout-minutes: 4
+        run: python3 tests/verify_home_navigation.py
+
+      - name: Verify responsive stylesheet requests and resize behavior
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
+        timeout-minutes: 3
+        run: |
+          python3 - <<'PY'
+          import functools, http.server, threading, pathlib
+          from playwright.sync_api import sync_playwright
+          class Quiet(http.server.SimpleHTTPRequestHandler):
+              def log_message(self,*args): pass
+          server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(pathlib.Path.cwd())))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f"http://127.0.0.1:{server.server_port}"
+          with sync_playwright() as p:
+              browser=p.chromium.launch(channel="chrome",headless=True,args=["--no-sandbox"])
+              for width,other in [(390,1440),(1440,390)]:
+                  page=browser.new_page(viewport={"width":width,"height":900},service_workers="block")
+                  requests=[]
+                  page.on("request",lambda req: requests.append(req.url))
+                  page.route("**/*",lambda route: route.continue_() if route.request.method=="GET" and route.request.url.startswith(base+"/") else route.abort())
+                  page.goto(base+"/",wait_until="domcontentloaded",timeout=25000)
+                  first="mobile" if width<=760 else "desktop"
+                  second="desktop" if first=="mobile" else "mobile"
+                  page.wait_for_function("(name)=>document.querySelector('#hoe-'+name+'-breakpoint-css').sheet!==null",arg=first)
+                  critical="homepage-mobile-critical-20261203.css"
+                  full="homepage-mobile-clean-20261202.css"
+                  desktop="homepage-desktop-clean-20261202.css"
+                  files={"mobile":critical,"desktop":desktop}
+                  assert any(files[first] in url for url in requests)
+                  assert not any(files[second] in url for url in requests), "Inactive breakpoint CSS downloaded"
+                  if first=="desktop":
+                      assert not any(full in url for url in requests), "Full mobile CSS loaded on desktop"
+                  def verify_mobile():
+                      page.wait_for_function("document.documentElement.dataset.hoeMobileCss==='full'",timeout=12000)
+                      assert page.evaluate("matchMedia(document.querySelector('#hoe-mobile-full-css').media).matches && document.querySelector('#hoe-mobile-full-css').sheet!==null")
+                      assert page.locator("#hoe-mobile-breakpoint-css").get_attribute("media")=="not all"
+                      assert next(i for i,u in enumerate(requests) if critical in u)<next(i for i,u in enumerate(requests) if full in u), "Full CSS started before critical CSS"
+                  if first=="mobile":
+                      verify_mobile()
+                  page.set_viewport_size({"width":other,"height":900})
+                  page.wait_for_function("(name)=>document.querySelector('#hoe-'+name+'-breakpoint-css').sheet!==null",arg=second)
+                  assert any(files[second] in url for url in requests)
+                  if second=="mobile":
+                      verify_mobile()
+                  print(f"PASS {width}: initial {first} only; correct breakpoint on resize; complete mobile cascade restored",flush=True)
+                  page.close()
+              browser.close()
+          server.shutdown()
+          PY
+
+      - name: Performance diagnostics for public pages
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
+        timeout-minutes: 12
+        run: |
+          python3 - <<'PY'
+          import functools, http.server, threading, pathlib, json, gzip, io, os, statistics
+          from playwright.sync_api import sync_playwright
+          class Quiet(http.server.SimpleHTTPRequestHandler):
+              def log_message(self, *args): pass
+              def send_head(self):
+                  path = pathlib.Path(self.translate_path(self.path))
+                  if path.is_dir():
+                      path = path / "index.html"
+                  if path.is_file() and path.suffix in {".html",".css",".js",".json",".svg",".webmanifest"} and "gzip" in self.headers.get("Accept-Encoding",""):
+                      body = gzip.compress(path.read_bytes(), compresslevel=5)
+                      self.send_response(200)
+                      self.send_header("Content-Type", self.guess_type(str(path)))
+                      self.send_header("Content-Encoding", "gzip")
+                      self.send_header("Vary", "Accept-Encoding")
+                      self.send_header("Content-Length", str(len(body)))
+                      self.end_headers()
+                      return io.BytesIO(body)
+                  return super().send_head()
+          server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(pathlib.Path.cwd())))
+          threading.Thread(target=server.serve_forever, daemon=True).start()
+          local = f"http://127.0.0.1:{server.server_port}"
+          paths = ["/", "/kinnaur-spiti-group-tour-december-2026/", "/winter-spiti-expedition-december-2026/", "/new-year-winter-spiti-group-tour-2026-2027/"]
+          homepage_samples = {}
+          with sync_playwright() as p:
+              browser = p.chromium.launch(channel="chrome", headless=True, args=["--no-sandbox"])
+              for target, base in [("local_candidate", local), ("live_baseline", "https://himalayanexpedition.co.in")]:
+                  for width, height, throttle in [(390,844,True),(1440,900,False)]:
+                      for path in (paths + ["/", "/"] if throttle else paths):
+                          ctx = browser.new_context(viewport={"width":width,"height":height}, is_mobile=throttle, has_touch=throttle, service_workers="block")
+                          def intercept(route):
+                              req = route.request
+                              if req.method != "GET" or any(x in req.url for x in ["google-analytics.com","googletagmanager.com","doubleclick.net","facebook.com/tr","wa.me/"]):
+                                  route.abort()
+                              else:
+                                  route.continue_()
+                          ctx.route("**/*", intercept)
+                          page = ctx.new_page()
+                          cdp = ctx.new_cdp_session(page)
+                          cdp.send("Network.enable")
+                          if throttle:
+                              cdp.send("Network.emulateNetworkConditions", {"offline":False,"latency":150,"downloadThroughput":200000,"uploadThroughput":93750,"connectionType":"cellular4g"})
+                              cdp.send("Emulation.setCPUThrottlingRate", {"rate":4})
+                          # CSS coverage instrumentation adds CPU overhead to timing runs.
+                          # Compare candidate and live with identical uninstrumented paint observers.
+                          page.add_init_script("""window.__hoePerf={lcp:0,cls:0,shifts:[]};try{new PerformanceObserver(l=>{for(const e of l.getEntries()){window.__hoePerf.lcp=e.startTime;window.__hoePerf.lcpElement={tag:e.element?.tagName||null,id:e.element?.id||null,classes:typeof e.element?.className==='string'?e.element.className.slice(0,180):null}}}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput){window.__hoePerf.cls+=e.value;window.__hoePerf.shifts.push({value:e.value,time:Math.round(e.startTime),nodes:e.sources.map(s=>({tag:s.node?.tagName,id:s.node?.id||null,classes:typeof s.node?.className==="string"?s.node.className.slice(0,180):null,previousY:Math.round(s.previousRect.y),currentY:Math.round(s.currentRect.y)}))})}}).observe({type:'layout-shift',buffered:true})}catch(e){}""")
+                          try:
+                              response=page.goto(base+path,wait_until="domcontentloaded",timeout=30000)
+                              if not response or not response.ok: raise RuntimeError(f"HTTP {response.status if response else 'unavailable'}")
+                              page.wait_for_timeout(3500)
+                              data=page.evaluate("""()=>({title:document.title,h1:document.querySelector('h1')?.innerText,lcp_ms:Math.round(window.__hoePerf?.lcp||0),lcp_element:window.__hoePerf?.lcpElement||null,cls:window.__hoePerf?.cls||0,shift_sources:(window.__hoePerf?.shifts||[]).sort((a,b)=>b.value-a.value).slice(0,5),dom_ms:Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0),transfer_bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0),slow_resources:performance.getEntriesByType("resource").filter(r=>r.duration>0).sort((a,b)=>b.duration-a.duration).slice(0,8).map(r=>({url:r.name.split("?")[0],type:r.initiatorType,ms:Math.round(r.duration),bytes:r.transferSize})),largest_resources:performance.getEntriesByType("resource").sort((a,b)=>b.transferSize-a.transferSize).slice(0,5).map(r=>({url:r.name.split("?")[0],bytes:r.transferSize})),html_transfer_bytes:performance.getEntriesByType("navigation")[0]?.transferSize,horizontal_overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),images:document.images.length})""")
+                              data.update({"target":target,"path":path,"width":width,"throttled":throttle,"status":response.status,"css_coverage_enabled":False})
+                              print("PERF_RESULT "+json.dumps(data),flush=True)
+                              if throttle and path == "/" and data["lcp_ms"] > 0 and data["dom_ms"] > 0:
+                                  homepage_samples.setdefault(target, []).append(data)
+                          except Exception as e:
+                              print("PERF_BLOCKER "+json.dumps({"target":target,"path":path,"width":width,"error":str(e)[:300]}),flush=True)
+                          finally:
+                              ctx.close()
+              browser.close()
+          server.shutdown()
+          for target in ("local_candidate", "live_baseline"):
+              rows = homepage_samples.get(target, [])
+              summary = {"target":target,"samples":len(rows),"expected_samples":3}
+              if len(rows) == 3:
+                  for key in ("lcp_ms","cls","dom_ms"):
+                      values = [row[key] for row in rows]
+                      summary[key] = {"median":statistics.median(values),"min":min(values),"max":max(values)}
+                  summary["lcp_target_met"] = summary["lcp_ms"]["median"] <= 2500
+                  summary["cls_target_met"] = summary["cls"]["median"] <= 0.1
+              else:
+                  summary["incomplete"] = True
+              print("PERF_HOMEPAGE_SUMMARY "+json.dumps(summary),flush=True)
+          candidate=homepage_samples.get("local_candidate",[])
+          assert len(candidate)==3, "Missing candidate homepage measurements"
+          assert statistics.median(row["lcp_ms"] for row in candidate)<=2500, "Candidate mobile LCP exceeds 2.5 seconds"
+          assert statistics.median(row["cls"] for row in candidate)<=0.1, "Candidate mobile CLS exceeds 0.1"
           PY
