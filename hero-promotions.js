@@ -96,4 +96,4 @@ window.heroPromotionsReady=(async()=>{
  }
  const dots=cards.map((c,i)=>'<button type="button" '+(i===0?'class="is-active" aria-current="true"':'')+' aria-label="Show '+esc(cardTitle(c))+'"></button>').join("");
  let pagination=carousel.querySelector(".hero-promo-pagination");if(!pagination){pagination=document.createElement("div");pagination.className="hero-promo-pagination";pagination.setAttribute("aria-label","Choose a group departure");carousel.appendChild(pagination);}pagination.innerHTML=dots;track.dispatchEvent(new Event("hoe:promotions-refreshed"));
-})();
+})().finally(()=>document.documentElement.classList.remove("hoe-live-hero-pending"));
