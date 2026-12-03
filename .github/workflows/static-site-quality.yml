@@ -278,6 +278,55 @@ jobs:
               else:
                   summary["incomplete"] = True
               print("PERF_HOMEPAGE_SUMMARY "+json.dumps(summary),flush=True)
+              if target == "live_baseline":
+                  assert len(rows) == 3 and summary.get("lcp_target_met") and summary.get("cls_target_met"), "Live mobile homepage performance target not verified"
+          PY
+
+
+  live_release_parity:
+    if: github.event_name == 'pull_request' && github.head_ref == 'perf/post-merge-qa-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare deployed public assets with the tested revision
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, gzip, hashlib, json, pathlib, re, urllib.request
+          base = "https://himalayanexpedition.co.in"
+          root = pathlib.Path(".")
+          refs = [
+              "/homepage-mobile-clean-20261202.css?v=2",
+              "/homepage-desktop-clean-20261202.css?v=2",
+              "/homepage-public-catalogue-20261129.js?v=fresh-catalogue-20261203-v1",
+              "/featured-travel-photography.js?v=shared-ribbon-20261203-v6",
+              "/hero-promotions.js?v=cleanup-20261203-v2",
+              "/homepage-destination-promotions.js?v=fresh-catalogue-20261203-v1",
+              "/mobile-hero-parallax-photos.js?v=visible-priority-20261203-v2",
+              "/service-worker.js"
+          ]
+          def get(path):
+              req = urllib.request.Request(base+path, headers={"User-Agent":"Mozilla/5.0 HOE read-only QA", "Accept-Encoding":"gzip"})
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  raw = response.read()
+                  data = gzip.decompress(raw) if response.headers.get("Content-Encoding") == "gzip" else raw
+                  return data, {"status":response.status, "final_url":response.geturl(), "encoding":response.headers.get("Content-Encoding"), "cache":response.headers.get("CF-Cache-Status"), "cache_control":response.headers.get("Cache-Control"), "age":response.headers.get("Age"), "wire_bytes":len(raw), "decoded_bytes":len(data)}
+          def check(ref):
+              try:
+                  expected=(root/ref.split("?")[0].lstrip("/")).read_bytes()
+                  data, meta=get(ref)
+                  result={"path":ref, **meta, "match":data==expected, "expected_sha256":hashlib.sha256(expected).hexdigest(), "live_sha256":hashlib.sha256(data).hexdigest()}
+              except Exception as exc:
+                  result={"path":ref,"match":False,"error":str(exc)}
+              print("LIVE_ASSET "+json.dumps(result), flush=True)
+              return result["match"]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              matches=list(pool.map(check,refs))
+          html,meta=get("/")
+          text=html.decode("utf-8",errors="replace")
+          missing=[ref for ref in refs[:-1] if ref not in text]
+          print("LIVE_HTML "+json.dumps({**meta,"missing_versioned_refs":missing,"same_bytes":html==(root/"index.html").read_bytes()}),flush=True)
+          assert all(matches) and not missing, "Live release parity not verified; investigate cache/origin or transformations before declaring success."
           PY
 
 # Isolated post-merge QA rerun; no production code changes.
