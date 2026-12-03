@@ -106,12 +106,26 @@ test('promo funnel measures clicks, dialog openings and only genuinely saved lea
  assert.match(read('index.html'),/src="\/tour-reference-cards\.js\?v=[a-z0-9-]+"/i);
  const cards=read('tour-reference-cards.js'),js=read('destination-package-parity.js'),lead=read('website-lead-form.js');
  assert.ok(cards.includes('analytics?.track("promo_package_click"'));
- assert.match(js,/if\(!dialog\.open\)\{dialog\.showModal\(\);window\.HOEAnalytics\?\.track\?\.\("promo_enquiry_open"/);
- assert.match(js,/if\(!res\.ok\|\|data\.saved!==true\)throw Error\("save failed"\);window\.HOEAnalytics\?\.track\?\.\("generate_lead"/);
+ assert.match(js,/if\(!dialog\.open\)\{dialog\.showModal\(\);trackPackageEvent\("promo_enquiry_open"/);
+ assert.match(js,/if\(!res\.ok\|\|data\.saved!==true\)throw Error\("save failed"\);trackPackageEvent\("generate_lead"/);
  assert.equal((js.match(/"generate_lead"/g)||[]).length,1);
  assert.ok(lead.includes('if(!dialog.open){dialog.showModal();'));
  assert.ok(lead.includes('trackEnquiry("promo_enquiry_open"'));
  assert.ok(lead.includes('if (saved && !String(values.get("website") || "").trim()) trackEnquiry("generate_lead"'));
+});
+
+test('optional package tracking preserves enquiry continuation',()=>{
+ const source=read('destination-package-parity.js');
+ const start=source.indexOf('function trackPackageEvent(');
+ const end=source.indexOf('function review(ev)',start);
+ assert.ok(start>=0 && end>start);
+ const track=Function('window', source.slice(start,end)+';return trackPackageEvent;');
+ const payload={service:'tour_package'};
+ const events=[];
+ track({HOEAnalytics:{track:(...args)=>events.push(args)}})('generate_lead',payload);
+ assert.deepEqual(events,[['generate_lead',payload]]);
+ assert.doesNotThrow(()=>track({})('generate_lead',payload));
+ assert.doesNotThrow(()=>track({HOEAnalytics:{track(){throw Error('tracking unavailable');}}})('generate_lead',payload));
 });
 
 test('every sitemap entry resolves to unique indexable HTML with a self canonical and mobile viewport',()=>{
