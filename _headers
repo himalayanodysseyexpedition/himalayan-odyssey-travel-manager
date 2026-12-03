@@ -1,8 +1,6 @@
 /*
   Cache-Control: no-cache, max-age=0, must-revalidate
 
-/public-media/*
-/public-media-map.js
 /favicon.png
   Content-Type: image/png
 /favicon.ico
