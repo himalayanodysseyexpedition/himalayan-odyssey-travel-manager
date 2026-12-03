@@ -40,4 +40,26 @@ root.classList.add('hoe-editorial-header-ready')}catch(e){document.getElementByI
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 if(!document.querySelector('script[src*="hoe-navigation-swipe-controls.js"]')){const controls=document.createElement('script');controls.src='/hoe-navigation-swipe-controls.js?v=4';controls.defer=true;document.head.appendChild(controls);}
 
+
+/* Universal guest-card touch feedback, without changing navigation or swipe behaviour. */
+function mountCardPress(){
+ if(!document.body||document.getElementById("hoe-card-press-style-v1"))return;
+ const style=document.createElement("style");style.id="hoe-card-press-style-v1";
+ style.textContent='html.hoe-editorial-guest body .hoe-card-press-active{outline:2px solid #f28b45!important;outline-offset:-2px!important;filter:brightness(.94)!important;} @media(prefers-reduced-motion:reduce){html.hoe-editorial-guest body .hoe-card-press-active{filter:none!important}}';
+ document.head.append(style);
+ const selector=".mobile-next-departure,.hoe-destination-card,.card,.destination-card,.featured-travel-slide,.odyssey-place-card,.odyssey-experience-card,.journey-item,.journal-card,.article-card,.guide-card,.tour-card,.package-card,.trip-card,.hotel-card,.cab-card,.blog-card,.service-card,.wp-result";
+ let pressed=null,gesture=null,timer=0;
+ function find(target){const card=target?.closest?.(selector);return card&&!card.closest("[aria-hidden=true],[hidden],[inert]")?card:null;}
+ function clear(){clearTimeout(timer);pressed?.classList.remove("hoe-card-press-active");pressed=null;gesture=null;}
+ function show(card){if(pressed!==card){clear();pressed=card;}card.classList.add("hoe-card-press-active");}
+ document.addEventListener("pointerdown",e=>{clear();if(!e.isPrimary||e.button!==0)return;const card=find(e.target);if(!card)return;show(card);gesture={id:e.pointerId,x:e.clientX,y:e.clientY};},{capture:true,passive:true});
+ document.addEventListener("pointermove",e=>{if(gesture&&gesture.id===e.pointerId&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>8)clear();},{capture:true,passive:true});
+ document.addEventListener("pointerup",e=>{if(gesture?.id!==e.pointerId)return;gesture=null;timer=setTimeout(clear,180);},{capture:true,passive:true});
+ document.addEventListener("pointercancel",clear,{capture:true,passive:true});
+ document.addEventListener("scroll",()=>{if(gesture)clear();},{capture:true,passive:true});
+ document.addEventListener("click",e=>{if(!e.isTrusted||e.detail!==0)return;const card=find(e.target);if(card){show(card);timer=setTimeout(clear,180);}},{capture:true,passive:true});
+ window.addEventListener("blur",clear);
+ window.addEventListener("pagehide",clear);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountCardPress,{once:true});else mountCardPress();
 })();
