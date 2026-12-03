@@ -165,6 +165,10 @@ jobs:
           assert.equal(offline.headers.get('Cache-Control'),'no-store');
           JS
 
+      - name: Verify generated mobile critical CSS is current
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
+        run: node scripts/build-homepage-critical-css.mjs --check
+
       - name: Verify responsive stylesheet requests and resize behavior
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
         timeout-minutes: 3
@@ -188,12 +192,27 @@ jobs:
                   first="mobile" if width<=760 else "desktop"
                   second="desktop" if first=="mobile" else "mobile"
                   page.wait_for_function("(name)=>document.querySelector('#hoe-'+name+'-breakpoint-css').sheet!==null",arg=first)
-                  assert any("homepage-"+first+"-clean-20261202.css" in url for url in requests)
-                  assert not any("homepage-"+second+"-clean-20261202.css" in url for url in requests), "Inactive breakpoint CSS downloaded"
+                  critical="homepage-mobile-critical-20261203.css"
+                  full="homepage-mobile-clean-20261202.css"
+                  desktop="homepage-desktop-clean-20261202.css"
+                  files={"mobile":critical,"desktop":desktop}
+                  assert any(files[first] in url for url in requests)
+                  assert not any(files[second] in url for url in requests), "Inactive breakpoint CSS downloaded"
+                  if first=="desktop":
+                      assert not any(full in url for url in requests), "Full mobile CSS loaded on desktop"
+                  def verify_mobile():
+                      page.wait_for_function("document.documentElement.dataset.hoeMobileCss==='full'",timeout=12000)
+                      assert page.evaluate("matchMedia(document.querySelector('#hoe-mobile-full-css').media).matches && document.querySelector('#hoe-mobile-full-css').sheet!==null")
+                      assert page.locator("#hoe-mobile-breakpoint-css").get_attribute("media")=="not all"
+                      assert next(i for i,u in enumerate(requests) if critical in u)<next(i for i,u in enumerate(requests) if full in u), "Full CSS started before critical CSS"
+                  if first=="mobile":
+                      verify_mobile()
                   page.set_viewport_size({"width":other,"height":900})
                   page.wait_for_function("(name)=>document.querySelector('#hoe-'+name+'-breakpoint-css').sheet!==null",arg=second)
-                  assert any("homepage-"+second+"-clean-20261202.css" in url for url in requests)
-                  print(f"PASS {width}: initial {first} CSS only; {second} CSS loaded after resize",flush=True)
+                  assert any(files[second] in url for url in requests)
+                  if second=="mobile":
+                      verify_mobile()
+                  print(f"PASS {width}: initial {first} only; correct breakpoint on resize; complete mobile cascade restored",flush=True)
                   page.close()
               browser.close()
           server.shutdown()
