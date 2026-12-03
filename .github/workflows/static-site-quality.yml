@@ -169,6 +169,11 @@ jobs:
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
         run: node scripts/build-homepage-critical-css.mjs --check
 
+      - name: Verify all homepage navigation actions and iOS scroll shell
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/navigation-')
+        timeout-minutes: 4
+        run: python3 tests/verify_home_navigation.py
+
       - name: Verify responsive stylesheet requests and resize behavior
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
         timeout-minutes: 3

@@ -2939,24 +2939,32 @@ track.addEventListener("click",e=>{
 
 <script id="hoe-destination-scroll-align-20261203">(()=>{
 "use strict";
-const targets=new Set(["top","heroPromoCarousel","kinnaur-tour-packages-home","shimla-tour-packages-home","manali-tour-packages-home","narkanda-tour-packages-home"]);
-let active="",generation=0,timer=0;
+const fallbacks=new Map([["top",null],["heroPromoCarousel","/spiti-valley-tours/"],["packages","/spiti-valley-tours/"],["kinnaur-tour-packages-home","/kinnaur-tours/"],["shimla-tour-packages-home","/shimla-tour-package/"],["manali-tour-packages-home","/manali-tour-package/"],["narkanda-tour-packages-home","/narkanda-tours/"],["cabs",null],["gallery",null]]);
 const root=document.documentElement;
+let active="",generation=0,timer=0,frame=0;
+function scroller(){return root.classList.contains("hoe-ios26-scroll-shell")?document.body:document.scrollingElement||root;}
+function scrollToY(y){const s=scroller(),top=Math.max(0,Math.round(y));try{s.scrollTo({top,behavior:"instant"});}catch(_){s.scrollTop=top;}}
 function headerHeight(){let bottom=0;for(const el of document.querySelectorAll("#winter-pilot-header,body > header")){const cs=getComputedStyle(el),r=el.getBoundingClientRect();if(cs.display!=="none"&&cs.visibility!=="hidden"&&r.height>0&&(cs.position==="sticky"||cs.position==="fixed")){const top=Number.parseFloat(cs.top)||0;bottom=Math.max(bottom,top+r.height);}}return Math.ceil(bottom);}
-function anchor(id){const section=document.getElementById(id);if(!section)return null;const rail=id==="heroPromoCarousel"?section.querySelector("#heroPromoTrack"):section.querySelector(".hoe-destination-rail");if(!rail)return section;const cards=[...rail.querySelectorAll(id==="heroPromoCarousel"?".mobile-next-departure":".hoe-destination-card")];const bounds=rail.getBoundingClientRect();return cards.find(c=>{const r=c.getBoundingClientRect();return r.width>0&&r.right>bounds.left+8&&r.left<bounds.right-8;})||rail;}
-function align(id){if(id==="top"){window.scrollTo({top:0,behavior:"instant"});return;}const card=anchor(id);if(!card||!card.getClientRects().length)return;const r=card.getBoundingClientRect(),header=headerHeight();const top=header+2;const y=Math.max(0,window.scrollY+r.top-top);window.scrollTo({top:Math.round(y),behavior:"instant"});}
-function cancel(){active="";generation++;clearTimeout(timer);}
-function start(id){if(!targets.has(id))return;cancel();active=id;const token=generation;align(id);requestAnimationFrame(()=>{if(token===generation&&active===id)align(id);});timer=setTimeout(()=>{if(token===generation){align(id);cancel();}},10500);}
-function refresh(){if(!active)return;const token=generation,id=active;requestAnimationFrame(()=>{if(token===generation&&active===id){align(id);if(!root.classList.contains("hoe-live-hero-pending")&&!root.classList.contains("hoe-live-dest-pending")){clearTimeout(timer);timer=setTimeout(()=>{if(token===generation){align(id);cancel();}},250);}}});}
-document.addEventListener("click",e=>{const a=e.target.closest?.("#winter-pilot-header nav.wp-dest-nav a[href]");if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const url=new URL(a.href,location.href),id=url.hash.slice(1);if(url.origin!==location.origin||url.pathname!=="/"||!targets.has(id))return;e.preventDefault();if(location.hash!==url.hash)history.pushState(null,"",url.hash);start(id);refresh();},true);
-window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(targets.has(id)){start(id);refresh();}else cancel();});
+function sectionFor(id){return document.getElementById(id==="packages"?"heroPromoCarousel":id);}
+function anchor(id){const section=sectionFor(id);if(!section||section.hidden||!section.getClientRects().length)return null;const rail=id==="heroPromoCarousel"||id==="packages"?section.querySelector("#heroPromoTrack"):section.querySelector(".hoe-destination-rail");if(!rail)return section;const bounds=rail.getBoundingClientRect();const cards=[...rail.querySelectorAll(".mobile-next-departure,.hoe-destination-card")];return cards.find(c=>{const r=c.getBoundingClientRect();return r.width>0&&r.right>bounds.left+8&&r.left<bounds.right-8;})||rail;}
+function pending(){return root.classList.contains("hoe-live-hero-pending")||root.classList.contains("hoe-live-dest-pending");}
+function align(id){if(id==="top"){scrollToY(0);return true;}const card=anchor(id);if(!card||!card.getClientRects().length)return false;const s=scroller(),r=card.getBoundingClientRect();const header=headerHeight();scrollToY(s.scrollTop+r.top-header-2);return true;}
+function cancel(){active="";generation++;clearTimeout(timer);cancelAnimationFrame(frame);}
+function finish(id){if(!align(id)&&fallbacks.get(id)){const url=fallbacks.get(id);cancel();location.assign(url);return;}cancel();}
+function refresh(){if(!active)return;const token=generation,id=active;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(token!==generation||active!==id)return;align(id);if(!pending()){clearTimeout(timer);timer=setTimeout(()=>{if(token===generation)finish(id);},350);}});}
+function start(id){if(!fallbacks.has(id))return;cancel();active=id;align(id);const token=generation;timer=setTimeout(()=>{if(token===generation)finish(id);},10500);refresh();}
+function selected(id){for(const a of document.querySelectorAll("#winter-pilot-header nav.wp-dest-nav a[href]")){const hash=new URL(a.href,location.href).hash.slice(1);if(hash===id)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current");}}
+document.addEventListener("click",e=>{const a=e.target.closest?.("#winter-pilot-header nav a[href],#winter-pilot-header a.wp-wordmark");if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==="_blank")return;const url=new URL(a.href,location.href);if(url.origin!==location.origin||url.pathname!=="/")return;const id=url.hash.slice(1)||"top";if(!fallbacks.has(id))return;e.preventDefault();const menu=a.closest("details");if(menu)menu.open=false;const next=url.pathname+url.search+(id==="top"&&!url.hash?"":url.hash);if(location.pathname+location.search+location.hash!==next)history.pushState(null,"",next);selected(id);start(id);},true);
+function sync(){const id=location.hash.slice(1)||"top";if(fallbacks.has(id)){selected(id);start(id);}else cancel();}
+window.addEventListener("hashchange",sync);
+window.addEventListener("popstate",sync);
 for(const event of ["wheel","touchstart","pointerdown","keydown"])window.addEventListener(event,()=>{if(active)cancel();},{passive:true,capture:true});
 document.getElementById("heroPromoTrack")?.addEventListener("hoe:promotions-refreshed",refresh);
 for(const section of document.querySelectorAll(".hoe-destination-promotions"))section.addEventListener("hoe:destination-render",refresh);
-if("MutationObserver"in window)new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:["class"]});
+if("MutationObserver"in window)new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:["class","data-hoe-mobile-css"]});
 window.addEventListener("load",refresh,{once:true});
 if(document.fonts?.ready)document.fonts.ready.then(refresh);
-const id=location.hash.slice(1);if(targets.has(id)){start(id);refresh();}
+if(location.hash)sync();
 })();</script>
 
 <script id="hoe-destination-whole-card-open">(()=>{"use strict";
