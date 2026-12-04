@@ -326,6 +326,29 @@ def package_search_html(html, name):
             itinerary["itemListOrder"] = "https://schema.org/ItemListOrderAscending"
         return m[1] + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + m[3]
     html = re.sub(r'(<script type="application/ld\+json">)([\s\S]*?)(</script>)', enrich_trip_graph, html)
+    # Destination-specific guidance and related package links, derived from the existing catalogue.
+    if 'id="hoe-destination-guide"' not in html:
+        if spiti:
+            advice = "For winter departures via Kinnaur, confirm NH5 access, heated stays and daylight driving. High villages may be inaccessible; allow acclimatisation and a flexible return. Carry insulated layers, gloves, sun protection and offline maps."
+            related = [p for p in PACKAGE_SEARCH if "spiti" in p and p != name]
+        elif "kinnaur" in name:
+            advice = "Allow extra time on the Sutlej and Baspa valley roads. Sangla, Chitkul and Kalpa access varies by weather; confirm the actual overnight base and alternate stops. Carry warm layers and cash."
+            related = [p for p in PACKAGE_SEARCH if "kinnaur" in p and "spiti" not in p and p != name]
+        elif "manali" in name:
+            advice = "Confirm seasonal access to Solang and other high viewpoints, local traffic restrictions and activity charges. Pack layers and walking shoes; families should check hotel access and suitable sightseeing."
+            related = [p for p in PACKAGE_SEARCH if "manali" in p and p != name]
+        elif "narkanda" in name:
+            advice = "Winter snow and ice can restrict Hatu Peak and forest roads. Ask about safe alternate viewpoints, heating and parking. For Jibhi extensions, confirm the actual route and driving time."
+            related = [p for p in PACKAGE_SEARCH if "narkanda" in p and p != name]
+        else:
+            advice = "Allow time for Shimla traffic, pedestrian-only areas and hotel access. Confirm Kufri road conditions, parking and optional activity fees. Carry layers and comfortable walking shoes."
+            related = [p for p in PACKAGE_SEARCH if "shimla" in p and p != name]
+        related = related[:4]
+        related_html = "".join('<li><a href="/' + escape(p.removesuffix("index.html"), quote=True) + '">' + escape(PACKAGE_SEARCH[p][0]) + '</a></li>' for p in related)
+        guide = '<div id="hoe-destination-guide"><h3>Destination travel tips</h3><p>' + escape(advice) + '</p><h3>Compare related tour packages</h3><ul>' + related_html + '</ul></div>'
+        html, count = re.subn(r'(<section\b[^>]*\bid="trip"[^>]*>[\s\S]*?)(</section>)', lambda m: m[1] + guide + m[2], html, count=1)
+        if count != 1:
+            raise SystemExit("Missing destination guide: " + name)
     package_search_applied.add(name)
     return html
 
@@ -371,6 +394,17 @@ for name in filter(None, tracked):
 if package_search_applied != set(PACKAGE_SEARCH):
     raise SystemExit("Package SEO coverage incomplete: " + str(set(PACKAGE_SEARCH) - package_search_applied))
 print(f"Package SEO: {len(package_search_applied)} pages enhanced")
+for name in PACKAGE_SEARCH:
+    output = (dist / name).read_text(encoding="utf-8")
+    for marker in ("hoe-traveller-planning-20261204", "hoe-package-booking-guide", "hoe-destination-guide"):
+        if output.count('id="' + marker + '"') != 1:
+            raise SystemExit("Missing or duplicate package content: " + name + " " + marker)
+    graphs = [json.loads(m) for m in re.findall(r'<script type="application/ld\+json">([\s\S]*?)</script>', output)]
+    nodes = [n for g in graphs for n in (g.get("@graph", [g]) if isinstance(g, dict) else g) if isinstance(n, dict)]
+    trip = next((n for n in nodes if n.get("@type") == "TouristTrip"), None)
+    if not trip or not trip.get("mainEntityOfPage") or not trip.get("itinerary", {}).get("numberOfItems"):
+        raise SystemExit("Incomplete trip schema: " + name)
+print("Package content and schema checks passed:", len(PACKAGE_SEARCH))
 for required in ["index.html", "404.html", "robots.txt", "sitemap.xml", "admin.html", "analytics-config.json", "website-lead-form.js"]:
     if not (dist / required).is_file():
         raise SystemExit(f"Missing required public file: {required}")
