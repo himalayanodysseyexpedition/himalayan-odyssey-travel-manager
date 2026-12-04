@@ -225,6 +225,78 @@ while True:
         break
     retired -= needed
 print("Unused legacy public shells omitted:", ", ".join(sorted(retired)) or "none")
+
+# Package search-intent and traveller planning layer, generated as crawlable HTML.
+# Keep live pricing, booking code, canonical URLs and original itinerary unchanged.
+import json
+PACKAGE_SEARCH = json.loads(r'''[["winter-spiti-expedition-december-2026","Winter Spiti Valley Tour Package 2026–27 | 8 Days","Plan an eight-day winter Spiti journey via Kinnaur, Tabo and Kaza. Compare pickup, room arrangements, route and the starting quote.","What should four travellers confirm for winter Spiti?","Ask for the total quote for four people, room occupancy, vehicle type, heated-room arrangements and the cost of extra nights if weather interrupts travel."],["kinnaur-spiti-group-tour-december-2026","Spiti Valley Group Tour 2026–27 | 8 Days","Compare an 8-day Spiti Valley group tour via Narkanda, Sangla, Tabo, Kaza and Kalpa. See starting price, sightseeing and pickup options.","Can I join this Spiti group tour alone?","Ask whether individual seats are available for your preferred date, how room sharing works and whether a single-room supplement applies."],["new-year-winter-spiti-group-tour-2026-2027","New Year Spiti Valley Tour 2027 | 7 Days","Plan a seven-day New Year Spiti Valley holiday via Kinnaur and Kaza. Compare route, winter stays, pickup and starting price before requesting dates.","Is a New Year celebration included?","Confirm the overnight stop on 31 December and whether any celebration or special meal is included in the written quotation. Weather and local restrictions can change plans."],["winter-spiti-valley-group-tour-12-dec-2026","December Winter Spiti Group Tour 2026 | 8 Days","Explore the December winter Spiti group itinerary from Chandigarh via Kinnaur, Tabo and Kaza. Check current departure dates and travel options.","Can I travel to Spiti in December?","Winter access depends on current road and weather conditions. Check the Shimla–Kinnaur approach and confirm the date before arranging onward travel."],["january-winter-spiti-expedition-2-jan-2027","January Winter Spiti Expedition 2027 | 8 Days","Plan an early-January winter Spiti trip via Kinnaur and Kaza. Review the eight-day itinerary, accommodation and current departure calendar.","Is Spiti open in January 2027?","The Shimla–Kinnaur approach may be usable, but snow, ice and administrative closures can interrupt access. Check official road updates and confirm your departure."],["spiti-snow-season-tour-9-jan-2027","Spiti Valley Snow Season Tour January 2027 | 8 Days","Explore a January snow-season Spiti itinerary from Chandigarh. Check Kaza sightseeing, winter stay preparation and available dates.","Will I definitely see snowfall in Spiti in January?","Snowfall and snow cover vary by altitude and weather. No snowfall, frozen river or particular viewpoint can be guaranteed; choose flexible sightseeing and verify access."],["winter-spiti-valley-road-trip-16-jan-2027","Winter Spiti Valley Road Trip January 2027 | 8 Days","Compare a January Spiti road trip via Narkanda, Sangla, Tabo, Kaza and Kalpa. Check driving stages, road access and dates.","How should I plan a winter Spiti road trip?","Confirm a winter-suitable vehicle, experienced driver, realistic driving stages, a weather buffer and an alternate plan if a high-village road is closed."],["kinnaur-spiti-winter-group-tour-23-jan-2027","Kinnaur and Spiti Winter Group Tour 2027 | 8 Days","Plan a late-January Kinnaur and Spiti group journey via Sangla, Tabo, Kaza and Kalpa. Compare route and current departure options.","Is Chitkul included in a winter Kinnaur–Spiti trip?","Chitkul is a possible side trip only when road, weather and daylight allow. Check whether the detour is included before departure."],["spiti-valley-winter-expedition-30-jan-2027","Late January Spiti Winter Expedition 2027 | 8 Days","Explore a late-January winter Spiti expedition from Chandigarh via Kinnaur. Check route, stay preparation and current travel dates.","What should I pack for late-January Spiti?","Pack thermal layers, an insulated jacket, gloves, warm socks, grippy footwear, sun protection and personal medication. Confirm room heating and carry a flexible return plan."],["kinnaur-valley-tour-package","Kinnaur Valley Group Tour Package | 6 Days","Compare a six-day Kinnaur Valley group trip, pickup options, sightseeing, stays and a written quote from a local Himachal operator.","Can I combine Kinnaur with Spiti?","Compare the Kinnaur itinerary with the longer Spiti group itinerary; extending the route requires additional nights and road-access checks."],["kinnaur-sangla-chitkul-tour","Sangla Chitkul Kinnaur Tour Package | 6 Days","Plan a six-day Sangla and Chitkul Kinnaur holiday. Review overnight stops, pickup options and road-dependent sightseeing before requesting a quote.","Can we visit Chitkul in winter?","Access can be restricted by snow and road conditions. Ask whether Sangla is the overnight base and what alternate sightseeing is planned if Chitkul is inaccessible."],["kinnaur-kalpa-tour-package","Kalpa Kinnaur Tour Package | 5 Days","Compare a five-day Kalpa and Kinnaur trip, driving schedule, mountain viewpoints and pickup options. Request current dates and a quote.","Will we see Kinner Kailash from Kalpa?","Mountain visibility depends on clouds and weather. Ask about the stay location and whether the itinerary leaves daylight time for viewpoints."],["manali-tour-package","Manali Group Tour Package | 5 Days","Explore a five-day Manali group trip from Delhi or Chandigarh. Check sightseeing, transport, accommodation and current travel dates.","Are Solang Valley activities included?","Check the written inclusions; adventure activities, equipment and access fees are separate unless explicitly included."],["manali-family-tour-package","Manali Family Tour Package | 5 Days","Plan a five-day Manali family holiday with pickup, stay and sightseeing options. Request a quote based on adults, children and rooms.","How should families plan Manali sightseeing?","Share children's ages and mobility needs before booking. Confirm hotel access, meal arrangements, vehicle seating and suitable optional sightseeing."],["manali-adventure-tour","Manali Adventure Tour Package | 6 Days","Explore a six-day Manali adventure trip with sightseeing and travel arrangements. Check activity access, pickup and final inclusions.","Are adventure activities guaranteed?","No. Activities depend on weather, operator rules, participant eligibility and local restrictions. Confirm costs, equipment and safety arrangements."],["narkanda-tour-package","Narkanda Group Tour Package | 4 Days","Plan a four-day Narkanda tour via Shimla. Compare mountain sightseeing, stays, group transport and pickup from Delhi or Chandigarh.","Is Hatu Peak accessible on this Narkanda trip?","Hatu access depends on road conditions and the planned itinerary; ask about a safe alternative when snow blocks the road."],["narkanda-snow-tour","Narkanda Snow Tour Package | 4-Day Winter Trip","Explore a four-day winter Narkanda holiday via Shimla. Check snow-season sightseeing, road access, stay and pickup options.","Does Narkanda get snow in January?","Snow is possible in winter, but timing, depth and accessible viewpoints vary. Check weather and local road information shortly before travel."],["narkanda-weekend-getaway","Narkanda Weekend Getaway | 3 Days","Plan a three-day Narkanda weekend trip with accommodation, local sightseeing and pickup on request. Compare dates and a current quote.","Is a weekend enough for Narkanda?","A two-night trip allows time for local scenery if travel time is manageable. Confirm pickup, return timing and season-dependent side trips."],["shimla-tour-package","Shimla Group Tour Package | 4 Days","Explore a four-day Shimla group trip with Kufri and Narkanda itinerary details. Check stays, sightseeing, pickup and a current quote.","What should I plan for Shimla and Kufri sightseeing?","Allow for traffic, walking and weather-dependent access. Check included stops and ask about parking or optional activity fees."],["shimla-family-tour-package","Shimla Family Tour Package | 5 Days","Plan a five-day Shimla family holiday with Narkanda, accommodation and transport options. Request a quote based on your family size.","Can we customise the Shimla family itinerary?","Ask for suitable room occupancy, meal preferences, comfortable travel stages and sightseeing alternatives for children or older travellers."],["shimla-weekend-tour","Shimla Weekend Tour Package | 4 Days","Plan a short Shimla and Narkanda holiday with a four-day itinerary. Compare pickup, accommodation and sightseeing before requesting dates.","How much time should I allow for the return journey?","Confirm pickup and return point and allow for hill traffic, weather delays and onward rail or flight connections."],["winter-spiti-valley-8-day-tour","Winter Spiti Valley 8-Day Tour | Itinerary & Cost","Compare the seven-night winter Spiti itinerary, daily route, stays and current booking options via Kinnaur and Kaza.","Why allow eight days for winter Spiti?","The longer itinerary spreads the mountain drive across several overnight stops. Retain a weather buffer and confirm daily travel times."],["spiti-kinnaur-valley-7-day-tour","Spiti Kinnaur 7-Day Tour Package | Route & Cost","Compare the six-night Spiti and Kinnaur itinerary, sightseeing, overnight stops and booking details with longer winter tours.","Is seven days enough for Spiti and Kinnaur?","Compare driving stages and altitude gain with the eight-day option. Choose a longer trip if you need more rest or flexibility for weather delays."],["shimla-kinnaur-valley-5-day-tour","Shimla Kinnaur 5-Day Tour Package | Route & Price","Plan a four-night Shimla and Kinnaur tour with day-wise stops, accommodation and booking options. Review road access before travel.","Should I add Spiti to a five-day Kinnaur trip?","A Spiti extension normally needs extra travel days and altitude planning. Compare a dedicated Spiti itinerary instead of compressing high-altitude driving."],["shimla-narkanda-jibhi-5-day-tour","Shimla Narkanda Jibhi Tour Package | 5-Day Itinerary","Compare a five-day Shimla, Narkanda and Jibhi holiday with driving stages, stays and trip options. Request a written quote.","Can I visit Jibhi and Narkanda in five days?","Review driving stages and allow for weather, traffic and arrival times; prioritise fewer stops if conditions make the full itinerary impractical."]]''')
+PACKAGE_SEARCH = {r[0] + "/index.html": r[1:] for r in PACKAGE_SEARCH}
+package_search_applied = set()
+
+def package_search_html(html, name):
+    if name not in PACKAGE_SEARCH:
+        return html
+    title, description, question, answer = PACKAGE_SEARCH[name]
+    original_title = re.search(r"<title>(.*?)</title>", html, re.S)
+    if not original_title:
+        raise SystemExit("Missing package title: " + name)
+    # Reuse only the price already published in the source title, never invent a price.
+    price = re.search(r"₹[\d,]+", original_title[1])
+    if price:
+        title += " from " + price[0]
+    html = re.sub(r"<title>[\s\S]*?</title>", lambda m: "<title>" + escape(title) + "</title>", html, count=1)
+    for pattern, value in [
+        (r'(<meta name="description" content=")[^"]*(")', description),
+        (r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*(")', title),
+        (r'(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*(")', description),
+    ]:
+        html = re.sub(pattern, lambda m: m[1] + escape(value, quote=True) + m[2], html)
+    def update_schema(m):
+        try:
+            data = json.loads(m[2])
+        except ValueError:
+            return m[0]
+        nodes = data.get("@graph", [data]) if isinstance(data, dict) else data
+        changed = False
+        for node in nodes:
+            if isinstance(node, dict) and node.get("@type") == "WebPage":
+                node["name"], node["description"] = title, description
+                changed = True
+        return m[1] + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + m[3] if changed else m[0]
+    html = re.sub(r'(<script type="application/ld\+json">)([\s\S]*?)(</script>)', update_schema, html)
+    spiti = "spiti" in name
+    if spiti:
+        preparation = ("Allow time to acclimatise and discuss altitude suitability with a clinician. "
+            "If symptoms worsen, stop ascending and seek medical help; severe symptoms require urgent care and descent when safe. "
+            "Confirm room heating, bedding, toilets, water, vehicle suitability, network limitations and a weather buffer. "
+            "Carry photo ID; foreign nationals should check applicable inner-line permit requirements for the Kinnaur approach.")
+        links = [("/spiti-valley-tours/", "Compare Spiti tour packages"), ("/spiti-tour-from-delhi/", "Delhi pickup"), ("/spiti-tour-from-chandigarh/", "Chandigarh pickup"), ("/blog/winter-spiti-stay-checklist-2027/", "Winter stay checklist"), ("/blog/spiti-valley-tour-cost-2027-guide/", "Trip cost guide"), ("https://hplahaulspiti.nic.in/road-status/", "Official road status"), ("https://hplahaulspiti.nic.in/travel-advisory/", "District travel advisory")]
+    else:
+        preparation = ("Check weather, road access, hotel approach and parking. Carry photo ID, warm layers, personal medicines and cash for areas with unreliable connectivity. Tell the team about accessibility or dietary requirements.")
+        links = [("/packages/", "Compare Himachal tour packages"), ("/smart-travel-hub/", "Travel planner")]
+        if "kinnaur" in name:
+            links += [("/kinnaur-tours/", "Kinnaur tours"), ("/blog/best-time-visit-kinnaur-2027/", "Season guide"), ("https://himachaltourism.gov.in/destination/kinnaur/", "Official Kinnaur tourism")]
+        elif "manali" in name:
+            links += [("https://himachaltourism.gov.in/destination/manali/", "Official Manali tourism")]
+        elif "narkanda" in name:
+            links += [("/narkanda-tours/", "Narkanda tours"), ("/blog/narkanda-winter-travel-guide-2027/", "Narkanda winter guide"), ("https://himachaltourism.gov.in/destination/shimla/", "Official Shimla district tourism")]
+        else:
+            links += [("https://himachaltourism.gov.in/destination/shimla/", "Official Shimla tourism")]
+    link_html = " · ".join('<a href="' + escape(url, quote=True) + '">' + escape(label) + '</a>' for url, label in links)
+    markup = ('<div id="hoe-traveller-planning-20261204"><h3>Traveller questions and booking checklist</h3>'
+        '<details open><summary>' + escape(question) + '</summary><p>' + escape(answer) + '</p></details>'
+        '<details><summary>What affects the final package cost?</summary><p>Check the price for your dates, number of travellers, pickup point, room sharing and vehicle. Request an itemised written quote including accommodation, meals, taxes where applicable, sightseeing and additional costs. Do not arrange non-refundable onward travel until your booking is confirmed.</p></details>'
+        '<details><summary>What should I confirm before departure?</summary><p>' + escape(preparation) + '</p></details>'
+        '<p><strong>Plan and compare:</strong> ' + link_html + '.</p>'
+        '<p><a href="#options">Check package options and request your preferred travel dates</a>.</p></div>')
+    if 'id="hoe-traveller-planning-20261204"' not in html:
+        html, count = re.subn(r'(<section\b[^>]*\bid="trip"[^>]*>[\s\S]*?)(</section>)', lambda m: m[1] + markup + m[2], html, count=1)
+        if count != 1:
+            raise SystemExit("Missing package trip section: " + name)
+    package_search_applied.add(name)
+    return html
+
+
 count = 0
 for name in filter(None, tracked):
     if name in retired:
@@ -248,7 +320,7 @@ for name in filter(None, tracked):
             html, changed = re.subn(r'</head>', lambda m: link + m.group(0), html, count=1, flags=re.I)
             if changed != 1:
                 raise SystemExit(f"Missing head on themed page: {name}")
-        target.write_text(extend_destination_navigation(sitewide_html(html, name), name), encoding="utf-8")
+        target.write_text(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name), encoding="utf-8")
     elif path.suffix.lower() == ".css":
         target.write_text(recolor(source.read_text(encoding="utf-8")), encoding="utf-8")
     elif path.suffix.lower() == ".js" and name != "service-worker.js":
@@ -263,6 +335,9 @@ for name in filter(None, tracked):
     else:
         shutil.copyfile(source, target)
     count += 1
+if package_search_applied != set(PACKAGE_SEARCH):
+    raise SystemExit("Package SEO coverage incomplete: " + str(set(PACKAGE_SEARCH) - package_search_applied))
+print(f"Package SEO: {len(package_search_applied)} pages enhanced")
 for required in ["index.html", "404.html", "robots.txt", "sitemap.xml", "admin.html", "analytics-config.json", "website-lead-form.js"]:
     if not (dist / required).is_file():
         raise SystemExit(f"Missing required public file: {required}")
