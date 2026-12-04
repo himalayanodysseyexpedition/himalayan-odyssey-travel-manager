@@ -293,6 +293,16 @@ def package_search_html(html, name):
         html, count = re.subn(r'(<section\b[^>]*\bid="trip"[^>]*>[\s\S]*?)(</section>)', lambda m: m[1] + markup + m[2], html, count=1)
         if count != 1:
             raise SystemExit("Missing package trip section: " + name)
+    if 'id="hoe-package-booking-guide"' not in html:
+        guide = ('<div id="hoe-package-booking-guide"><h3>Practical travel and booking guide</h3>'
+            '<dl><dt>What is the total trip cost?</dt><dd>Confirm the quote for your dates, group size, pickup and drop, room sharing, vehicle, meals, applicable taxes and optional activities.</dd>'
+            '<dt>How long are the daily drives?</dt><dd>Review the day-wise route and overnight stops above. Ask for estimated kilometres and driving hours for your departure; mountain traffic, snow and road works can change timings.</dd>'
+            '<dt>What are the accommodation arrangements?</dt><dd>Confirm property names, room occupancy, bathroom facilities, meal plan and any heating charges in writing.</dd>'
+            '<dt>Can families, couples and solo travellers book?</dt><dd>Share ages, group size, mobility requirements and room preferences to check whether shared or private travel suits your group.</dd>'
+            '<dt>What should I check before paying?</dt><dd>Request written inclusions, exclusions, payment schedule, cancellation terms, weather contingency and emergency contact. Confirm your booking before arranging non-refundable onward travel.</dd></dl></div>')
+        html, count = re.subn(r'(<section\b[^>]*\bid="trip"[^>]*>[\s\S]*?)(</section>)', lambda m: m[1] + guide + m[2], html, count=1)
+        if count != 1:
+            raise SystemExit("Missing booking guide section: " + name)
     package_search_applied.add(name)
     return html
 
