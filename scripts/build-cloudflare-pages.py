@@ -303,6 +303,29 @@ def package_search_html(html, name):
         html, count = re.subn(r'(<section\b[^>]*\bid="trip"[^>]*>[\s\S]*?)(</section>)', lambda m: m[1] + guide + m[2], html, count=1)
         if count != 1:
             raise SystemExit("Missing booking guide section: " + name)
+    # Connect the visible booking guidance to the existing trip entity without inventing offers.
+    def enrich_trip_graph(m):
+        try:
+            data = json.loads(m[2])
+        except ValueError:
+            return m[0]
+        nodes = data.get("@graph", [data]) if isinstance(data, dict) else data
+        if not isinstance(nodes, list):
+            return m[0]
+        trip = next((n for n in nodes if isinstance(n, dict) and n.get("@type") == "TouristTrip"), None)
+        page = next((n for n in nodes if isinstance(n, dict) and n.get("@type") == "WebPage"), None)
+        if not trip or not page or not trip.get("@id") or not page.get("url"):
+            return m[0]
+        page["mainEntity"] = {"@id": trip["@id"]}
+        page["about"] = {"@id": trip["@id"]}
+        page["inLanguage"] = "en-IN"
+        trip["mainEntityOfPage"] = {"@id": page.get("@id", page["url"])}
+        itinerary = trip.get("itinerary")
+        if isinstance(itinerary, dict) and isinstance(itinerary.get("itemListElement"), list):
+            itinerary["numberOfItems"] = len(itinerary["itemListElement"])
+            itinerary["itemListOrder"] = "https://schema.org/ItemListOrderAscending"
+        return m[1] + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") + m[3]
+    html = re.sub(r'(<script type="application/ld\+json">)([\s\S]*?)(</script>)', enrich_trip_graph, html)
     package_search_applied.add(name)
     return html
 
