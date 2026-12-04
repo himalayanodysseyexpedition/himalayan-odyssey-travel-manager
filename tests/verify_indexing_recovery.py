@@ -85,7 +85,7 @@ def browser():
     base = "http://127.0.0.1:"+str(server.server_port)
     try:
         with sync_playwright() as p:
-            chromium = p.chromium.launch(headless=True, args=["--no-sandbox"])
+            chromium = p.chromium.launch(channel="chrome", headless=True, args=["--no-sandbox"])
             for width in (390,1440):
                 page = chromium.new_page(viewport={"width":width,"height":900},service_workers="block")
                 page.route("**/*",lambda route: route.continue_() if route.request.method=="GET" and route.request.url.startswith(base+"/") else route.abort())

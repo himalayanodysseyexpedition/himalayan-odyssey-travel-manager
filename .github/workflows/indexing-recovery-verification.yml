@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +20,6 @@ jobs:
       - name: Install browser
         run: |
           python -m pip install playwright==1.51.0
-          python -m playwright install chromium
+          google-chrome --version
       - name: Verify production indexing recovery and local browser enquiry flow
         run: python tests/verify_indexing_recovery.py
