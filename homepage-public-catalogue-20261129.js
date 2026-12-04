@@ -45,6 +45,15 @@ function rupees(value) {
   return "₹" + Number(value || 0).toLocaleString("en-IN");
 }
 
+// Use the dedicated noindex enquiry page, not a parameter variant of the homepage.
+function catalogueEnquiryUrl(values) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) {
+    if (["package","itinerary","topic"].includes(key) && value != null && String(value).trim()) params.set(key, String(value).trim());
+  }
+  return "/build-your-trip/" + (params.size ? "?" + params.toString() : "");
+}
+
 function whatsappLink(message) {
   return "https://wa.me/919816929669?text=" + encodeURIComponent(message);
 }
@@ -190,7 +199,7 @@ async function loadPackages() {
             ` : ""}
 
             <div class="package-card-actions">
-              <a class="btn package-enquire-link" href="/?package=${encodeURIComponent(p.id)}">Enquire About This Package</a>
+              <a class="btn package-enquire-link" rel="nofollow" href="${safe(catalogueEnquiryUrl({package:p.id,topic:"Package enquiry: "+(p.name||"Himalayan tour")}))}">Enquire About This Package</a>
               <a class="btn package-itinerary-link" href="${safe(({"51870eb4-dfb5-442a-8cff-f99126ef77f6":"/shimla-kinnaur-valley-5-day-tour/","e6989e7c-1bc6-464d-89a0-fc7ac97aa0f8":"/shimla-narkanda-jibhi-5-day-tour/","5aa6f2a4-96fa-4299-8238-7b41d420823b":"/spiti-kinnaur-valley-7-day-tour/","c4ac062f-8b1f-4aa0-97dc-483966f1c55a":"/winter-spiti-valley-8-day-tour/"})[p.id] || ("/tour-detail.html?package="+encodeURIComponent(p.id)))}">View Tour Details</a>
             </div>
 
@@ -226,7 +235,7 @@ async function loadItineraries() {
       const cover=item.cover_image||(gallery[0]&&gallery[0].url)||"";
       const pageUrl="/itinerary.html?id="+encodeURIComponent(item.id);
       const coverHtml=cover?'<img src="'+safe(window.hoePublicMedia(cover))+'" alt="'+safe(item.title||"Himalayan tour")+'" loading="lazy" decoding="async" fetchpriority="low">':'<div class="itinerary-cover-placeholder"><span>✧</span><b>HIMALAYAN ODYSSEY EXPEDITION</b><small>CURATED HIMALAYAN JOURNEY</small></div>';
-      return '<article class="card package-slide itinerary-slide reveal"><a class="itinerary-cover-link" href="'+safe(pageUrl)+'"><div class="itinerary-cover">'+coverHtml+'</div></a><div class="card-body"><h3>'+safe(item.title||"Himalayan Tour")+'</h3><p>'+safe(item.destination||"Himalayan Tour")+'</p>'+(duration?'<p class="itinerary-meta">'+safe(duration)+'</p>':"")+'<div class="itinerary-card-actions"><a class="btn" href="'+safe(pageUrl)+'">Explore Full Itinerary</a><a class="btn" href="/?itinerary='+encodeURIComponent(item.id)+'&topic='+encodeURIComponent("Itinerary enquiry: "+(item.title||"Himalayan tour"))+'">Enquire About This Itinerary</a></div></div></article>';
+      return '<article class="card package-slide itinerary-slide reveal"><a class="itinerary-cover-link" href="'+safe(pageUrl)+'"><div class="itinerary-cover">'+coverHtml+'</div></a><div class="card-body"><h3>'+safe(item.title||"Himalayan Tour")+'</h3><p>'+safe(item.destination||"Himalayan Tour")+'</p>'+(duration?'<p class="itinerary-meta">'+safe(duration)+'</p>':"")+'<div class="itinerary-card-actions"><a class="btn" href="'+safe(pageUrl)+'">Explore Full Itinerary</a><a class="btn" rel="nofollow" href="'+safe(catalogueEnquiryUrl({itinerary:item.id,topic:"Itinerary enquiry: "+(item.title||"Himalayan tour")}))+'"'>Enquire About This Itinerary</a></div></div></article>';
     }).join("");
     observeReveals();
   }catch(error){console.error("Itinerary loading error:",error);showLoadingError(list,"Itineraries Temporarily Unavailable","Please contact us on WhatsApp for current tour details.","Please share your tour itineraries.");}
@@ -412,7 +421,7 @@ async function loadHotels() {
                     data-view-hotel="${safe(hotel.id)}">View Property</button>
 
             <a class="btn${String(hotel.name || "").toLowerCase().includes("survi") ? " hotel-survi-action-btn" : ""}"
-               href="/?topic=${encodeURIComponent("Property enquiry: "+(hotel.name||"Accommodation"))}">Enquire Now</a>
+               rel="nofollow" href="${safe(catalogueEnquiryUrl({topic:"Property enquiry: "+(hotel.name||"Accommodation")}))}">Enquire Now</a>
 
           </div>
         </article>`;
@@ -473,7 +482,7 @@ function showHotelDetails(hotelId, trigger) {
 
     <div style="margin-top:25px">
       <a class="btn"
-         href="/?topic=${encodeURIComponent("Property enquiry: "+(hotel.name||"Accommodation"))}">Enquire About This Property</a>
+         rel="nofollow" href="${safe(catalogueEnquiryUrl({topic:"Property enquiry: "+(hotel.name||"Accommodation")}))}">Enquire About This Property</a>
     </div>
   `;
 
