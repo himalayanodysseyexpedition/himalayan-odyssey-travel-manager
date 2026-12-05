@@ -23,3 +23,36 @@ test('earlier user notes cannot override final marketing block',()=>{const h=har
 test('RPC failure never falls back to direct booking or lead deletion',async()=>{const h=harness({rpcError:Error('transaction failed')});await h.run();assert.deepEqual(h.writes,['rpc']);assert.match(h.alerts[0],/transaction failed/);assert.equal(h.order.length,0);});
 test('declined private booking confirmation makes no writes',async()=>{const h=harness({confirmations:[false,false]});await h.run();assert.deepEqual(h.writes,[]);assert.equal(h.order.length,0);});
 test('cancelled or invalid conversion has no database writes',async()=>{for(const prompts of [[null],['0'],['2','-1'],['2','1000','-5'],['2','1000','','', '-1']]){const h=harness({prompts});await h.run();assert.equal(h.writes.length,0);}});
+
+
+test('Calling Desk indexes call history without changing ordering or retaining revoked lead results',()=>{
+ const html=fs.readFileSync(new URL('../calling-staff.html',import.meta.url),'utf8');
+ const start=html.indexOf('let historySource=null,historyByLead='),end=html.indexOf('function latestOutcome',start);
+ assert.ok(start>=0&&end>start);
+ const ctx=vm.createContext({setTimeout,clearTimeout,render:()=>{}});
+ vm.runInContext('let logs=[];'+html.slice(start,end)+';function replaceLogs(value){logs=value}',ctx);
+ const sample=Array.from({length:10000},(_,i)=>({lead_id:'lead-'+(i%100),outcome:i%2?'Called':'Dial opened',sequence:i}));
+ ctx.replaceLogs(sample);
+ assert.equal(ctx.historyFor('lead-9').length,100);
+ assert.deepEqual(Array.from(ctx.historyFor('lead-9'),x=>x.sequence),sample.filter(x=>x.lead_id==='lead-9').map(x=>x.sequence));
+ ctx.replaceLogs(sample.filter(x=>x.lead_id!=='lead-9'));
+ assert.equal(ctx.historyFor('lead-9').length,0);
+ ctx.replaceLogs([]);
+ ctx.clearHistoryCache();
+ assert.equal(ctx.historyFor('lead-8').length,0);
+ assert.match(html,/function reset\(\)\{clearTimeout\(searchRenderTimer\);searchRenderTimer=0;clearHistoryCache\(\);/);
+});
+
+test('Calling Desk coalesces rapid search keystrokes while other filters remain immediate',()=>{
+ const html=fs.readFileSync(new URL('../calling-staff.html',import.meta.url),'utf8');
+ const start=html.indexOf('let historySource=null,historyByLead='),end=html.indexOf('function latestOutcome',start);
+ let renderCount=0,serial=0;const tasks=new Map();
+ const ctx=vm.createContext({render:()=>renderCount++,setTimeout:(fn,ms)=>{assert.equal(ms,120);tasks.set(++serial,fn);return serial},clearTimeout:id=>tasks.delete(id)});
+ vm.runInContext('let logs=[];'+html.slice(start,end),ctx);
+ for(let i=0;i<20;i++)ctx.scheduleSearchRender();
+ assert.equal(tasks.size,1);assert.equal(renderCount,0);
+ for(const fn of tasks.values())fn();
+ assert.equal(renderCount,1);
+ assert.ok(html.includes("for(const id of ['month','view','filter'])$(id).addEventListener('input',render);"));
+ assert.ok(html.includes("$('search').addEventListener('input',scheduleSearchRender);"));
+});
