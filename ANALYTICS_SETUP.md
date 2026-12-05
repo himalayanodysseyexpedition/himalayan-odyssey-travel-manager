@@ -1,27 +1,17 @@
-# Google Analytics 4 setup
+# Google Analytics 4 measurement and AI discovery baseline
 
-The website now includes optional event tracking for:
-- `whatsapp_click` — a visitor clicks a WhatsApp enquiry link.
-- `generate_lead` — a valid trip enquiry form is submitted.
+GA4 is configured for the production website through `analytics-config.json`. The website and CRM must continue working when analytics is unavailable. The measurement script is not a booking confirmation system.
 
-**Tracking is intentionally inactive until a real GA4 Measurement ID is added.** No placeholder ID is sent to Google, and the website enquiry form, Supabase CRM save and WhatsApp flow work without analytics.
+## Verification and interpretation
 
-## Activate tracking
+Use GA4 Realtime and the event reports to verify page views and enquiry events. Test events must not contain real customer personal information. A WhatsApp or phone click is a contact intent, not a confirmed enquiry or booking. `generate_lead` is a successful enquiry event, not a paid booking. Check the actual CRM or booking records separately.
 
-1. Open Google Analytics at https://analytics.google.com/ and create or select the property for Himalayan Odyssey Expedition.
-2. Add a Web data stream for `https://himalayanexpedition.co.in`.
-3. Copy its Measurement ID. It starts with `G-`.
-4. Edit `analytics-config.json` and replace the empty value with the real ID, for example:
+## AI referral measurement (free)
 
-   ```json
-   {
-     "measurementId": "G-XXXXXXXXXX"
-   }
-   ```
+In GA4 Traffic acquisition, use Session source / medium, Sessions and Key events. Match recognizable assistant sources such as chatgpt.com and Perplexity; inspect Landing page in a separate breakdown. Compare complete, equal periods and retain the original source labels. Referrers and UTM tags can be incomplete or misclassified. Google AI Overview and AI Mode traffic is not separately identified by this method; Search Console conversational wording is not proof of AI usage. Referrals are not citation counts.
 
-5. Commit the change to the website's production branch after reviewing the privacy notice and any consent requirements that apply to the business.
-6. In GA4 Realtime, open the website in a private browser window and verify that page views arrive. Then click a WhatsApp link and submit a test enquiry to verify the `whatsapp_click` and `generate_lead` events. Do not use real customer personal information for test events.
+Baseline from connected Windsor GA4, 5 Nov–2 Dec 2026: 321 sessions in the source/medium breakdown; 68 ChatGPT-labelled and 1 Perplexity-labelled sessions, 14 key events across those rows. This is a historical analytics observation, not a claim about current rankings, independent citations or bookings. Do not add test traffic to the baseline or claim incremental causal impact.
 
 ## Events and privacy
 
-The event payloads intentionally exclude guest names and phone numbers. Destination, travel month, group size and page path may be sent as event parameters. Review the GA4 property settings and applicable privacy/consent requirements before activating measurement. The current `analytics-config.json` is blank by design.
+The website tracks WhatsApp contact intent, phone contact intent, successful enquiry events and supported guide/package interactions. Event payloads intentionally exclude guest names and phone numbers. Keep privacy and consent settings under review; avoid sending raw form values or URLs containing personal information. Do not purchase analytics or AI visibility services without approval.
