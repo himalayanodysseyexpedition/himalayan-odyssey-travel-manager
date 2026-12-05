@@ -28,26 +28,20 @@ function validArgs(tool,args){
  return Object.entries(args).every(([k,v])=>{const f=p[k];if(f.type==="string")return typeof v==="string"&&(!f.maxLength||v.length<=f.maxLength)&&(!f.pattern||new RegExp(f.pattern).test(v))&&(!f.enum||f.enum.includes(v));return typeof v==="number"&&Number.isFinite(v)&&(f.type!=="integer"||Number.isInteger(v))&&v>=f.minimum&&v<=f.maximum;});
 }
 
-// Explicit aliases for confirmed matching promotional and departure records.
-// Never combine capacity or bookings; disagreement requires manual confirmation.
-const departureAliases={
- "departure-82e4a3e3-bf56-425f-aa70-0695492c2299":"promotion-1d2b887f-e4dd-4216-a38f-e858e5a07201",
- "departure-dbd70bd1-c625-467c-9ae0-977214d8e762":"promotion-e24fe087-b29a-461a-868a-852c2651ed67"
-};
+// Fixed departures and promotional quotes are independent inventory sources.
+// Never hide a fixed departure behind an on-request promotion or merge bookings.
 const normalizeDateLabel=v=>{const months=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];const a=[...String(v??"").toUpperCase().matchAll(/(\d{1,2})\s+([A-Z]{3})\s+(\d{4})/g)].map(m=>{const mo=months.indexOf(m[2])+1;return mo?m[3]+"-"+String(mo).padStart(2,"0")+"-"+m[1].padStart(2,"0"):null});return a.length===2?a:[];};
 function canonicalGroups(rows){
- const map=new Map(rows.map(x=>[x.id,x]));const out=[];
+ const out=[];const seen=new Set();
  for(const row of rows){
-  if(departureAliases[row.id]&&map.has(departureAliases[row.id]))continue;
+  if(seen.has(row.id))continue;seen.add(row.id);
   const dates=row.start_date&&row.end_date?[row.start_date,row.end_date]:normalizeDateLabel(row.date_label);
   const span=dates.length===2?(Date.parse(dates[1])-Date.parse(dates[0]))/86400000+1:NaN;
-  const alias=Object.keys(departureAliases).find(k=>departureAliases[k]===row.id&&map.has(k));const other=alias?map.get(alias):null;
-  const conflicting=!!other&&(other.start_date!==dates[0]||other.end_date!==dates[1]||other.price_per_person!==row.price_per_person||other.available_seats!==row.available_seats||other.capacity!==row.capacity||other.status!==row.status);
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const declared=row.duration_days??Number(String(row.duration??"").match(/(\d+)\s*days?/i)?.[1]||0);
   const valid=Number.isInteger(span)&&span>0&&span<=60&&dates[0]>=today&&(!declared||declared===span)&&(!row.departure_anchor||row.departure_anchor===dates[0]);
-  if(!valid||conflicting){out.push({...row,aliases:alias?[alias]:[],start_date:dates[0]??null,end_date:dates[1]??null,date_validation:valid?"conflict":"unverified",status:"on_request",available_seats:null,enquiry_url:null});continue;}
-  out.push({...row,aliases:alias?[alias]:[],start_date:dates[0],end_date:dates[1],duration_days:span,date_validation:"verified_format"});
+  if(!valid){out.push({...row,aliases:[],start_date:dates[0]??null,end_date:dates[1]??null,date_validation:"unverified",status:"on_request",available_seats:null,enquiry_url:null});continue;}
+  out.push({...row,aliases:[],start_date:dates[0],end_date:dates[1],duration_days:span,date_validation:"verified_format"});
  }return out;
 }
 function packageMatch(p,args,isGroup){
@@ -132,7 +126,7 @@ async function selfTest(env){
  const hs=await invoke("tools/call",{name:"find_hotels_and_homestays",arguments:{destination:"spiti",type:"homestay"}});
  const detail=properties[0]?await invoke("tools/call",{name:"get_property_details",arguments:{property_id:properties[0].id}}):null;
  const badHotel=await invoke("tools/call",{name:"find_hotels_and_homestays",arguments:{guests:0}});
- const tests={hotel_catalogue:properties.length>0,property_photos:properties.every(p=>p.photo_count>0),homestay_filter:hs.result?.structuredContent?.count>0&&hs.result.structuredContent.data.every(p=>p.region==="Spiti Valley"&&p.property_type==="homestay"),property_detail:!!properties[0]&&detail?.result?.structuredContent?.data?.id===properties[0].id,hotel_enquiry:properties.every(p=>p.enquiry_url?.startsWith("https://wa.me/")),hotel_availability_disclaimer:properties.length>0&&properties.every(p=>p.availability_status==="on_request"&&Array.isArray(p.room_categories)&&(!p.room_categories.length?p.nightly_rate_inr===null:p.room_categories.every(c=>Number.isFinite(c.nightly_rate_inr)&&c.nightly_rate_inr>0&&c.guest_capacity>0&&c.availability_status==="on_request"))),invalid_hotel_guests:badHotel.error?.code===-32602,budget_filter:smart.result?.structuredContent?.count>0&&smart.result.structuredContent.data.every(x=>x.estimated_total_inr<=31000&&x.estimated_total_inr===2*x.price_per_person),solo_filter:solo.result?.structuredContent?.data?.every(x=>x.traveller_type==="solo"&&x.available_seats>=1&&x.status==="available")===true,capacity_filter:huge.result?.structuredContent?.count===0,invalid_travellers:invalidBudget.error?.code===-32602,canonical_groups:(g.result?.structuredContent?.data||[]).every(x=>!Object.keys(departureAliases).includes(x.id)),initialize:init.result?.serverInfo?.name==="himalayan-odyssey-travel",tools_list:list.result?.tools?.length===tools.length,spiti_filter:packages.length>0&&packages.every(p=>/spiti/i.test(p.name+" "+p.destination)),itinerary:!!itin?.result?.structuredContent?.days?.length,group_list:!!g.result?.structuredContent?.data?.length,fully_booked:av?.result?.structuredContent?.data?.available_seats===0,invalid_input:invalid.error?.code===-32602,missing_package:missing.result?.isError===true};
+ const tests={hotel_catalogue:properties.length>0,property_photos:properties.every(p=>p.photo_count>0),homestay_filter:hs.result?.structuredContent?.count>0&&hs.result.structuredContent.data.every(p=>p.region==="Spiti Valley"&&p.property_type==="homestay"),property_detail:!!properties[0]&&detail?.result?.structuredContent?.data?.id===properties[0].id,hotel_enquiry:properties.every(p=>p.enquiry_url?.startsWith("https://wa.me/")),hotel_availability_disclaimer:properties.length>0&&properties.every(p=>p.availability_status==="on_request"&&Array.isArray(p.room_categories)&&(!p.room_categories.length?p.nightly_rate_inr===null:p.room_categories.every(c=>Number.isFinite(c.nightly_rate_inr)&&c.nightly_rate_inr>0&&c.guest_capacity>0&&c.availability_status==="on_request"))),invalid_hotel_guests:badHotel.error?.code===-32602,budget_filter:smart.result?.structuredContent?.count>0&&smart.result.structuredContent.data.every(x=>x.estimated_total_inr<=31000&&x.estimated_total_inr===2*x.price_per_person),solo_filter:solo.result?.structuredContent?.data?.every(x=>x.traveller_type==="solo"&&x.available_seats>=1&&x.status==="available")===true,capacity_filter:huge.result?.structuredContent?.count===0,invalid_travellers:invalidBudget.error?.code===-32602,canonical_groups:new Set((g.result?.structuredContent?.data||[]).map(x=>x.id)).size===(g.result?.structuredContent?.data||[]).length,initialize:init.result?.serverInfo?.name==="himalayan-odyssey-travel",tools_list:list.result?.tools?.length===tools.length,spiti_filter:packages.length>0&&packages.every(p=>/spiti/i.test(p.name+" "+p.destination)),itinerary:!!itin?.result?.structuredContent?.days?.length,group_list:!!g.result?.structuredContent?.data?.length,fully_booked:av?.result?.structuredContent?.data?.available_seats===0,invalid_input:invalid.error?.code===-32602,missing_package:missing.result?.isError===true};
  return json({status:Object.values(tests).every(Boolean)?"pass":"partial",tests,counts:{tools:tools.length,properties:properties.length,property_photos:properties.reduce((sum,p)=>sum+p.photo_count,0),spiti:packages.length,days:itin?.result?.structuredContent?.days?.length??0,groups:g.result?.structuredContent?.count??0}});
 }
 export default {async fetch(request,env){
