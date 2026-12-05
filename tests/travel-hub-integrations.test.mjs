@@ -20,3 +20,11 @@ test("canonical group catalogue rejects mismatched configured duration and depar
  const r=await worker.fetch(new Request("https://example.test/api/v1/group-tours/catalogue"),{TRAVEL_API:{fetch:async()=>new Response(JSON.stringify({data:rows}))}});
  assert.equal(r.status,200);const {data}=await r.json();assert.equal(data.find(x=>x.id==="fixed").date_validation,"verified_format");for(const id of ["bad-duration","bad-anchor"]){const row=data.find(x=>x.id===id);assert.equal(row.status,"on_request");assert.equal(row.available_seats,null);assert.equal(row.enquiry_url,null);}
 });
+
+
+test("fixed December departure is retained independently of an on-request promotion",async()=>{
+ const {default:worker}=await import("../cloudflare/travel-api-mcp-worker.js");
+ const rows=[{id:"departure-82e4a3e3-bf56-425f-aa70-0695492c2299",source:"group_departures",start_date:"2099-12-19",end_date:"2099-12-26",duration:"7 Nights / 8 Days",price_per_person:17000,status:"available",available_seats:8},{id:"promotion-1d2b887f-e4dd-4216-a38f-e858e5a07201",source:"site_hero_promotions",date_label:"19 DEC 2099 — 26 DEC 2099",duration_days:8,departure_anchor:"2099-12-12",price_per_person:15999,status:"on_request",available_seats:null}];
+ const response=await worker.fetch(new Request("https://example.test/api/v1/group-tours/catalogue"),{TRAVEL_API:{fetch:async()=>new Response(JSON.stringify({data:rows}))}});
+ const {data}=await response.json();assert.equal(data.length,2);assert.equal(data[0].available_seats,8);assert.equal(data[0].date_validation,"verified_format");assert.equal(data[1].status,"on_request");assert.equal(data[1].available_seats,null);assert.equal(data[1].date_validation,"unverified");assert.deepEqual(data[0].aliases,[]);assert.deepEqual(data[1].aliases,[]);
+});
