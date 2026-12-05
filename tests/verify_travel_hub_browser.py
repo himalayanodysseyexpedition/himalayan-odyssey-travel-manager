@@ -47,7 +47,18 @@ def run():
                     else:
                         route.continue_()
                 page.route("**/*",intercept)
+                page.add_init_script("""window.__hubCLS=0;try{new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__hubCLS+=e.value}).observe({type:'layout-shift',buffered:true})}catch(_){}""")
                 page.goto(base+"/smart-travel-hub/",wait_until="domcontentloaded")
+                expect(page.locator("#winter-pilot-header")).to_be_visible()
+                expect(page.locator("#winter-pilot-header")).to_have_count(1)
+                page.evaluate("document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))")
+                initial_cls=page.evaluate("window.__hubCLS")
+                assert initial_cls <= 0.1, f"Initial hub CLS {initial_cls} at {width}px"
+                page.locator("#winter-pilot-header .wp-search-open").click()
+                expect(page.locator("#winter-search-dialog")).to_be_visible()
+                page.locator("#winter-search-dialog .wp-close").click()
+                expect(page.locator("#winter-search-dialog")).to_be_hidden()
+                print(f"Initial hub CLS: {initial_cls:.4f} at {width}px",flush=True)
                 expect(page.locator("#planner")).to_be_visible()
                 page.locator('#planner [name="pickup"]').select_option("Delhi")
                 page.locator('#planner [name="sharing"]').select_option("Double")
@@ -88,8 +99,10 @@ def run():
                 expect(page.locator("#sampleResults li")).to_have_count(8)
                 page.locator("#routeSearch button").click()
                 expect(page.locator("#routeResult")).to_contain_text("412 km")
-                assert page.locator("header").evaluate("e=>getComputedStyle(e).backgroundColor")== "rgb(8, 8, 8)"
-                assert page.locator("#weatherLoad").evaluate("e=>getComputedStyle(e).backgroundColor")== "rgb(87, 32, 168)"
+                expect(page.locator("header")).to_be_hidden()
+                expect(page.locator("#winter-pilot-header")).to_be_visible()
+                page.mouse.move(1,1)
+                assert page.locator("#weatherLoad").evaluate("e=>getComputedStyle(e).backgroundColor")== "rgb(242, 139, 69)"
                 page.locator("#roadLoad").click()
                 expect(page.locator("#roadResult")).to_contain_text("not a confirmed road-condition timestamp")
                 expect(page.locator("#packing li")).to_have_count(6)
