@@ -101,7 +101,8 @@ def run():
                 expect(page.locator("#routeResult")).to_contain_text("412 km")
                 expect(page.locator("header")).to_be_hidden()
                 expect(page.locator("#winter-pilot-header")).to_be_visible()
-                assert page.locator("#weatherLoad").evaluate("e=>getComputedStyle(e).getPropertyValue('--purple').trim()")== "#f28b45"
+                page.mouse.move(1,1)
+                assert page.locator("#weatherLoad").evaluate("e=>getComputedStyle(e).backgroundColor")== "rgb(242, 139, 69)"
                 page.locator("#roadLoad").click()
                 expect(page.locator("#roadResult")).to_contain_text("not a confirmed road-condition timestamp")
                 expect(page.locator("#packing li")).to_have_count(6)
