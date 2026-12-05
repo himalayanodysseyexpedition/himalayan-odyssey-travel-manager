@@ -44,7 +44,8 @@ function canonicalGroups(rows){
   const alias=Object.keys(departureAliases).find(k=>departureAliases[k]===row.id&&map.has(k));const other=alias?map.get(alias):null;
   const conflicting=!!other&&(other.start_date!==dates[0]||other.end_date!==dates[1]||other.price_per_person!==row.price_per_person||other.available_seats!==row.available_seats||other.capacity!==row.capacity||other.status!==row.status);
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-  const valid=Number.isInteger(span)&&span>0&&span<=60&&dates[0]>=today;
+  const declared=row.duration_days??Number(String(row.duration??"").match(/(\d+)\s*days?/i)?.[1]||0);
+  const valid=Number.isInteger(span)&&span>0&&span<=60&&dates[0]>=today&&(!declared||declared===span)&&(!row.departure_anchor||row.departure_anchor===dates[0]);
   if(!valid||conflicting){out.push({...row,aliases:alias?[alias]:[],start_date:dates[0]??null,end_date:dates[1]??null,date_validation:valid?"conflict":"unverified",status:"on_request",available_seats:null,enquiry_url:null});continue;}
   out.push({...row,aliases:alias?[alias]:[],start_date:dates[0],end_date:dates[1],duration_days:span,date_validation:"verified_format"});
  }return out;
