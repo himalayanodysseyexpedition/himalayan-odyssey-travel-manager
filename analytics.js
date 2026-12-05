@@ -94,11 +94,21 @@
     if (!link || event.defaultPrevented) return;
     let url;
     try { url = new URL(link.href, window.location.href); } catch (_) { return; }
+    // Telephone clicks are intent, not completed calls or bookings. Never send the phone number.
+    if (url.protocol === "tel:") {
+      track("phone_click", {
+        page_path: safeLandingPath(window.location.pathname),
+        enquiry_service: pageService(window.location.pathname),
+        acquisition_channel: acquisition.channel,
+        acquisition_landing: acquisition.landing
+      });
+      return;
+    }
     // Measure guide-to-booking navigation separately from actual WhatsApp enquiries.
     if (url.origin === window.location.origin && /^\/blog\//.test(window.location.pathname)) {
       const commercialPaths = new Set([
         "/kinnaur-spiti-group-tour-december-2026/", "/new-year-winter-spiti-group-tour-2026-2027/", "/winter-spiti-expedition-december-2026/",
-        "/spiti-valley-tours/", "/winter-spiti-tours/", "/spiti-tour-from-chandigarh/",
+        "/spiti-valley-tours/", "/winter-spiti-tours/", "/spiti-tour-from-chandigarh/", "/spiti-tour-from-delhi/", "/packages/",
         "/kinnaur-tours/", "/narkanda-tours/", "/summer-spiti-tour/",
         "/chandigarh-to-spiti-valley-taxi/", "/delhi-to-spiti-valley-taxi/",
         "/spiti-valley-hotels-homestays/", "/spiti-valley-taxi-service/",
