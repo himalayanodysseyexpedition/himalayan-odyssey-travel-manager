@@ -35,6 +35,17 @@ function canonicalGroups(rows){
  const out=[];const seen=new Set();
  for(const row of rows){
   if(seen.has(row.id))continue;seen.add(row.id);
+  // The website uses departure_anchor and duration_days for planned promotion dates.
+  // A promotion is a quotation option, not a fixed departure or seat inventory.
+  if(row.source==="site_hero_promotions"&&row.departure_anchor){
+   const anchor=String(row.departure_anchor),duration=Number(row.duration_days),ms=Date.parse(anchor+"T00:00:00Z");
+   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+   if(/^\d{4}-\d{2}-\d{2}$/.test(anchor)&&Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===anchor&&Number.isInteger(duration)&&duration>0&&duration<=60){
+    const step=Math.max(7,duration+1),first=Math.max(0,Math.ceil((Date.parse(today+"T00:00:00Z")-ms)/(86400000*step)));
+    const planned_departures=Array.from({length:12},(_,i)=>{const start=ms+(first+i)*step*86400000;return {start_date:new Date(start).toISOString().slice(0,10),end_date:new Date(start+(duration-1)*86400000).toISOString().slice(0,10)};});
+    out.push({...row,aliases:[],date_label:null,start_date:null,end_date:null,duration_days:duration,planned_departures,date_validation:"planned_only",status:"on_request",booked:null,capacity:null,available_seats:null,enquiry_url:null,notice:"Planned promotional date options follow the website calendar. Confirm the final date and quotation directly; no seat availability is established."});continue;
+   }
+  }
   const dates=row.start_date&&row.end_date?[row.start_date,row.end_date]:normalizeDateLabel(row.date_label);
   const span=dates.length===2?(Date.parse(dates[1])-Date.parse(dates[0]))/86400000+1:NaN;
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
