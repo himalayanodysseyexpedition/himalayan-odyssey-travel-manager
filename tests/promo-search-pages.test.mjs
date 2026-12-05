@@ -166,3 +166,57 @@ test('every sitemap entry resolves to unique indexable HTML with a self canonica
  assert.deepEqual(errors,[],'Sitemap integrity regressions:\n'+errors.join('\n'));
  console.log('Verified '+locs.length+' sitemap entries against repository HTML (not a live crawl).');
 });
+
+
+test('GEO reference files resolve key answer anchors and refer to current catalogue',()=>{
+ const origin='https://himalayanexpedition.co.in';
+ const targets=[
+ ['blog/is-spiti-open-in-winter-2027/','january-booking-decision'],
+ ['blog/winter-vs-summer-spiti-2027/','choose-spiti-by-traveller'],
+ ['about-us/','editorial-information']
+ ];
+ for(const file of ['llms.txt','llms-full.txt']){
+  const content=read(file);
+  assert.ok(content.includes(origin+'/api/v1/group-tours/catalogue'),file);
+  assert.ok(!content.includes('Catalogue checked 1 December 2026:'),file+' contains superseded inventory snapshot');
+  for(const [path,anchor] of targets){
+   assert.ok(content.includes(origin+'/'+path+'#'+anchor),file+' missing answer reference');
+   const html=read(path+'index.html');
+   assert.ok(html.includes('id="'+anchor+'"'),path+' missing answer anchor');
+   assert.ok(html.includes('rel="canonical" href="'+origin+'/'+path+'"'),path);
+  }
+ }
+});
+
+test('GEO seasonal enquiry answers never revive conflicting fixed-departure claims',()=>{
+ const slugs=['winter-spiti-valley-group-tour-12-dec-2026','january-winter-spiti-expedition-2-jan-2027','spiti-snow-season-tour-9-jan-2027','winter-spiti-valley-road-trip-16-jan-2027','kinnaur-spiti-winter-group-tour-23-jan-2027','spiti-valley-winter-expedition-30-jan-2027'];
+ for(const slug of slugs){
+  const h=read(slug+'/index.html');
+  const note=h.match(/<p id="hoe-date-confirmation-note">([\s\S]*?)<\/p>/)?.[1];
+  assert.ok(note,slug);
+  assert.match(note,/not a confirmed departure/i,slug);
+  const services=h.match(/<section\b[^>]*id="hoe-origin-route-services"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(services,slug);
+  assert.match(services,/not a confirmed group departure/i,slug);
+  assert.ok(services.includes('/winter-spiti-expedition-december-2026/#departure-calendar'),slug);
+  assert.doesNotMatch(services,/This fixed 7-night\/8-day group tour/i,slug);
+ }
+});
+
+test('GEO canonical business identity agrees across homepage and About page',()=>{
+ const origin='https://himalayanexpedition.co.in';
+ const getAgency=path=>{
+  const html=read(path);
+  const nodes=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap(m=>{const j=JSON.parse(m[1]);return j['@graph']??[j];});
+  return nodes.find(n=>n['@type']==='TravelAgency'&&n['@id']===origin+'/#travelagency');
+ };
+ const a=getAgency('index.html'),b=getAgency('about-us/index.html');
+ assert.ok(a&&b);
+ for(const key of ['@id','name','url','telephone','hasMap'])assert.equal(a[key],b[key],key);
+ assert.equal(a.hasMap,'https://maps.google.com/maps?cid=3907406288341631942');
+ for(const agency of [a,b]){
+  assert.ok(agency.sameAs.includes(agency.hasMap));
+  assert.equal(agency.address.addressLocality,'Narkanda');
+  assert.equal(agency.address.addressRegion,'Himachal Pradesh');
+ }
+});
