@@ -411,4 +411,8 @@ for required in ["index.html", "404.html", "robots.txt", "sitemap.xml", "admin.h
 if count > 19999:
     raise SystemExit("Pages file count limit exceeded")
 (dist / "_headers").write_text("https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n", encoding="utf-8")
+# Preserve explicit legacy URL redirects in the deployed static artifact.
+redirect_file = root / "_redirects"
+if redirect_file.is_file():
+    shutil.copyfile(redirect_file, dist / "_redirects")
 print(f"Cloudflare Pages artifact: {count} public files plus _headers")
