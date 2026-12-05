@@ -220,3 +220,16 @@ test('GEO canonical business identity agrees across homepage and About page',()=
   assert.equal(agency.address.addressRegion,'Himachal Pradesh');
  }
 });
+
+
+test('multilingual GEO booking answers are visible, correctly language-tagged and link existing canonical pages',()=>{
+ const h=read('winter-spiti-tours/index.html');
+ const section=h.match(/<section id="winter-spiti-hindi-booking" lang="hi">([\s\S]*?)<\/section>/)?.[1];
+ assert.ok(section);
+ assert.match(section,/स्पीति वैली जाने का खर्च कितना होगा/);
+ for(const path of ['spiti-tour-from-delhi','spiti-tour-from-chandigarh','spiti-valley-solo-trip','spiti-valley-couple-tour','spiti-valley-private-tour','blog/winter-spiti-stay-checklist-2027','blog/is-spiti-open-in-winter-2027','about-us']){
+  assert.ok(section.includes('href="/'+path+'/"'),path);
+  assert.ok(read(path+'/index.html').includes('rel="canonical" href="https://himalayanexpedition.co.in/'+path+'/"'),path);
+ }
+ assert.ok(!/₹[\d,]+/.test(section),'Avoid hardcoded live rates');
+});
