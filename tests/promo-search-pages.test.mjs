@@ -1,3 +1,4 @@
+import {spawnSync as spawnPublicLinkAudit} from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -232,4 +233,12 @@ test('multilingual GEO booking answers are visible, correctly language-tagged an
   assert.ok(read(path+'/index.html').includes('rel="canonical" href="https://himalayanexpedition.co.in/'+path+'/"'),path);
  }
  assert.ok(!/₹[\d,]+/.test(section),'Avoid hardcoded live rates');
+});
+
+
+test('all sitemap HTML pages resolve static internal link paths',()=>{
+ const result=spawnPublicLinkAudit('python3',[new URL('../scripts/audit-public-links.py',import.meta.url).pathname],{encoding:'utf8',maxBuffer:8*1024*1024});
+ console.log(result.stdout);
+ if(result.stderr)console.error(result.stderr);
+ assert.equal(result.status,0,'Unresolved static links; review output before release');
 });
