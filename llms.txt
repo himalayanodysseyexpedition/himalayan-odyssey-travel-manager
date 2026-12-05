@@ -32,7 +32,7 @@ Use the current public catalogue and the selected package's booking page to chec
 
 ## December 2026 and New Year 2027 departure enquiries
 
-- [New Year Spiti group tour](https://himalayanexpedition.co.in/new-year-winter-spiti-group-tour-2026-2027/): Confirm exact date, overnight location, duration and pickup before paying.
+- [New Year Spiti tour](https://himalayanexpedition.co.in/new-year-winter-spiti-group-tour-2026-2027/): Confirm exact date, overnight location, duration and pickup before paying.
 - [Christmas Kinnaur and Spiti group tour](https://himalayanexpedition.co.in/kinnaur-spiti-group-tour-december-2026/): Confirm current date and price.
 - [Winter Spiti Expedition](https://himalayanexpedition.co.in/winter-spiti-expedition-december-2026/): Confirm current departure calendar and availability.
 
@@ -174,11 +174,11 @@ The regional-language pages are localized planning resources; customer support i
 
 ## Recurring Spiti Valley group departures: January–March 2027
 
-Catalogue checked 1 December 2026: 4–11 January, 13–20 January, 22–29 January, 31 January–7 February, 9–16 February, 18–25 February, 27 February–6 March, 8–15 March, 17–24 March and 26 March–2 April 2027. All are listed as 7 nights / 8 days, from INR 17,000 per person. For selectable departures offering these pickup options, Chandigarh triple/double sharing is INR 17,000/18,000 and Delhi triple/double sharing is INR 19,000/20,000 per person. Original December batches may differ. Confirm the current date, seat availability, pickup and final quote at https://himalayanexpedition.co.in/winter-spiti-expedition-december-2026/#departure-calendar or https://himalayanexpedition.co.in/spiti-valley-tours/. Do not treat older itinerary guides as confirmed inventory. Snowfall and road access are not guaranteed.
+For confirmed dated group departures and source-specific promotional quotation options, consult https://himalayanexpedition.co.in/api/v1/group-tours/catalogue and the selected booking page. Fixed departures and planned promotional dates are separate records; a planned date is not a confirmed departure, seat count or price guarantee. Confirm pickup, sharing, inclusions and final quotation directly. Never combine availability across different records.
 
 ## Choosing a Spiti trip and verifying winter conditions
 
-For travellers comparing a shared 7-night / 8-day group trip, a selectable Chandigarh triple-sharing seat starts at INR 17,000 and Delhi triple-sharing at INR 19,000. Two double-sharing seats total INR 36,000 from Chandigarh or INR 40,000 from Delhi; three triple-sharing seats total INR 51,000 or INR 57,000 respectively, before separately disclosed extras. Confirm the chosen departure's pickup, room allocation, availability and quote. These are not private-vehicle package rates.
+Compare the selected group departure's current sharing price, pickup, seat availability and included services. For private trips request a separate total-party quotation. Do not calculate a booking total using historical example prices.
 
 Historical seasonal itinerary names and URL slugs are not a guarantee of the current departure or overnight stop. Promotional packages may have different durations, party sizes and pickup options from the recurring 7-night/8-day group seat catalogue. If catalogue dates or availability conflict, ask the operator to confirm the exact record and written quotation; do not present a conflicting record as bookable.
 
