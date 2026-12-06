@@ -39,6 +39,18 @@ body{font-size:14px;line-height:1.45}header{padding:12px max(14px,calc((100vw - 
 .guest-fields .guest-field-wide{flex-basis:100%}.guest-requirements .guest-note{font-size:12px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0;padding:4px 0 0;border-top:1px solid var(--border)}
 .guest-requirements .guest-note strong{display:inline;color:var(--rust);font-size:11px}.guest-requirements .guest-note strong:after{content:": "}.guest-requirements .muted{font-size:11px;margin:3px 0 0}
 #list .lead:has(.guest-requirements) .lead-quick{margin-top:5px}#list .lead:has(.guest-requirements) .lead-fold{margin-top:4px}
+
+/* Keep iOS form focus at the current zoom; retain accessible pinch zoom. */
+@media (max-width: 820px), (pointer: coarse) {
+  html body input:not([type="checkbox"]):not([type="radio"]),
+  html body select,
+  html body textarea {font-size:16px!important;min-width:0;max-width:100%;box-sizing:border-box}
+  html body .compact-filters input,
+  html body .compact-filters select {font-size:16px!important;min-height:40px;width:100%}
+  html body input[type="date"],html body input[type="month"],html body input[type="datetime-local"],html body input[type="time"] {min-width:0;max-width:100%;width:100%}
+  html body button,html body .button,html body summary,html body label,
+  html body input,html body select,html body textarea {touch-action:manipulation}
+}
 </style><script defer src="/calling-desk-install.js?v=2"></script><link rel="stylesheet" href="/hoe-homepage-design-system.css?v=20261203-v2"></head><body>
 <header><div><small>HIMALAYAN ODYSSEY EXPEDITION</small><h1>Calling Desk</h1></div><div class="row"><span id="connection" class="muted"></span><div id="leadBellWrap" hidden><button id="leadBell" type="button" aria-label="New lead notifications" aria-expanded="false" aria-controls="leadInbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="leadBellBadge" hidden aria-hidden="true"></span></button><section id="leadInbox" aria-label="Unread lead notifications" hidden><h3>Lead notifications</h3><div id="leadInboxStatus" class="muted" role="status">Waiting for lead sync.</div><div id="leadInboxItems"></div><button id="leadInboxView" type="button" disabled>View available leads</button></section></div><button id="notifications" hidden class="secondary">Enable alerts</button><a id="adminLink" hidden href="/admin.html" class="button secondary">Admin dashboard</a><button id="logout" hidden class="secondary">Sign out</button></div></header>
 <main><details id="installHelp" class="card install-app-card"><summary id="installDesk"><span aria-hidden="true">↓</span> Download / Install Calling Desk App</summary><div id="installInstructions"><p><strong>Android:</strong> Open this page in Chrome, tap the three-dot menu, then Install app or Add to Home screen.</p><p><strong>iPhone:</strong> Open in Safari, tap Share, then Add to Home Screen.</p><p>Using WhatsApp or another in-app browser? Open this page in Chrome or Safari first.</p></div><p class="muted">The app opens your private Calling Desk. Internet and staff login are still required.</p></details><div id="alert" hidden class="notice" role="status"><span id="alertText"></span> <button id="dismiss" class="secondary">Dismiss</button></div><div id="status" role="status" aria-live="polite"></div>
