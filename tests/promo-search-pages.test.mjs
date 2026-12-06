@@ -70,16 +70,27 @@ test('all custom package pages have dropdown quote controls, no fixed dates or s
  assert.doesNotMatch(js,/renderDates\(|rolling\(|persons\.value=String\(r\.package_guest_count\)/);
  assert.ok(js.includes('Website save unavailable; you can still send all details on WhatsApp.'));
 });
-test('fixed group departures use published inventory and validate seats before WhatsApp',()=>{
- const js=read('fixed-group-departures.js'),home=read('index.html'),page=read('group-departures/index.html');
- assert.ok(home.includes('id="group-departures"'));
- assert.ok(page.includes('data-hoe-fixed-departures'));
+test('fixed departures are separate from homepage and have matching card actions and live seats',()=>{
+ const js=read('fixed-group-departures.js'),home=read('index.html'),page=read('group-departures/index.html'),header=read('hoe-editorial-guest-v1.js');
+ assert.ok(!home.includes('id="group-departures"'));
+ assert.ok(!home.includes('src="/fixed-group-departures.js'));
+ const nav=home.match(/<nav class="wp-dest-nav"[\s\S]*?<\/nav>/)?.[0];
+ assert.ok(nav);
+ assert.deepEqual([...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(x=>x[1]),['Explore','Fixed Group Departures','Spiti Valley','Kinnaur','Shimla','Manali','Narkanda','New Year Trips','Travel Journal']);
+ assert.ok(nav.includes('href="/group-departures/"'));
+ assert.ok(header.includes('"Fixed Group Departures":"/group-departures/"'));
+ assert.ok(page.includes('data-hoe-fixed-departures data-limit="3"'));
+ assert.ok(page.includes('hoe-destination-rail'));
+ for(const name of ['hoe-destination-card','hoe-destination-photo','hoe-destination-facts','hoe-destination-price','hoe-destination-details','hoe-destination-actions','hoe-destination-wa','Request Callback','Explore & Customize Trip','Number of travellers','Pickup & drop','Total guests'])assert.ok(js.includes(name),name);
  assert.ok(js.includes('r.source==="group_departures"'));
  assert.ok(js.includes('r.start_date>=today()'));
  assert.ok(js.includes('info.available_seats<n'));
  assert.ok(js.includes('/availability'));
  assert.ok(js.includes('for(let n=1;n<=Math.min(99,r.available_seats);n++)'));
  assert.ok(read('sitemap.xml').includes('https://himalayanexpedition.co.in/group-departures/'));
+ const locations=['Kinnaur Valley Tour Packages','Shimla Tour Packages','Manali Tour Packages','Narkanda Tour Packages'];
+ for(const h of locations)assert.ok(home.includes('>'+h+'</h2>'),h);
+ assert.equal((home.match(/class="hoe-destination-description"/g)||[]).length,4);
 });
 
 test('organic guide traffic reaches the two available departure pages and retains acquisition context',()=>{
