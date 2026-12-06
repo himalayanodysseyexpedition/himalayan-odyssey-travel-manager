@@ -21,7 +21,7 @@ targets = {
     "Manali": ("manali-tour-packages-home", ".hoe-destination-card"),
     "Narkanda": ("narkanda-tour-packages-home", ".hoe-destination-card"),
 }
-routes = {"Winter Spiti": "/winter-spiti-tours/", "New Year Trips": "/new-year-winter-spiti-group-tour-2026-2027/", "Travel Journal": "/blog/"}
+routes = {"Fixed Group Departures": "/group-departures/", "New Year Trips": "/new-year-winter-spiti-group-tour-2026-2027/", "Travel Journal": "/blog/"}
 iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1"
 
 def route_fixture(route):
@@ -62,7 +62,7 @@ def click_nav(page, label):
 
 def check_target(page, target, selector):
     try:
-        page.wait_for_function("""([id,sel])=>{const s=document.getElementById(id),a=s?.querySelector(sel);if(!a)return false;const r=a.getBoundingClientRect(),h=document.getElementById('winter-pilot-header').getBoundingClientRect();if(innerWidth<=760){const title=id==="heroPromoCarousel"?document.querySelector("#home .hoe-promo-section-heading"):s.querySelector(".hoe-destination-heading");if(!title)return false;const t=title.getBoundingClientRect();return t.height>0&&t.top>=h.bottom-2&&t.top<=h.bottom+24&&t.bottom<=r.top+2&&r.top>=h.bottom&&r.top<innerHeight&&r.bottom<=innerHeight+8;}return r.top>=h.bottom-8&&r.top<=h.bottom+55&&r.bottom<=innerHeight+8;}""",arg=[target,selector],timeout=8000)
+        page.wait_for_function("""([id,sel])=>{const s=document.getElementById(id),a=s?.querySelector(sel);if(!a)return false;const r=a.getBoundingClientRect(),h=document.getElementById('winter-pilot-header').getBoundingClientRect();if(innerWidth<=760){const title=id==="heroPromoCarousel"?document.querySelector("#home .hoe-promo-section-heading"):s.querySelector(".hoe-destination-heading");if(!title)return false;const t=title.getBoundingClientRect();return t.height>0&&t.top>=h.bottom-2&&t.top<=h.bottom+24&&t.bottom<=r.top+2&&r.top>=h.bottom&&r.top<innerHeight&&r.bottom<=innerHeight+8;}const title=id==="heroPromoCarousel"?document.querySelector("#home .hoe-promo-section-heading"):s.querySelector(".hoe-destination-heading");const t=title?.getBoundingClientRect();return !!t&&t.top>=h.bottom-8&&t.top<=h.bottom+55&&t.bottom<=r.top+2&&r.top<innerHeight&&r.bottom<=innerHeight+8;}""",arg=[target,selector],timeout=8000)
     except Exception:
         print("NAV_FAILURE",page.evaluate("""([id,sel])=>{const a=document.getElementById(id)?.querySelector(sel),h=document.getElementById('winter-pilot-header');return {hash:location.hash,card:a?.getBoundingClientRect().toJSON(),heading:(id==="heroPromoCarousel"?document.querySelector("#home .hoe-promo-section-heading"):document.getElementById(id)?.querySelector(".hoe-destination-heading"))?.getBoundingClientRect().toJSON(),header:h?.getBoundingClientRect().toJSON(),windowY:scrollY,bodyY:document.body.scrollTop,rootY:document.documentElement.scrollTop,viewport:innerHeight,rootClass:document.documentElement.className,bodyOverflow:getComputedStyle(document.body).overflow,headerPosition:getComputedStyle(h).position,nav:[...document.querySelectorAll('.wp-dest-nav a')].map(a=>({label:a.innerText,href:a.getAttribute('href'),selected:a.getAttribute('aria-current')}))}}""",[target,selector]),flush=True)
         raise
@@ -75,6 +75,8 @@ try:
             page=setup(browser,width,ios)
             nav=rail(page)
             assert nav.locator("a").count()==9
+            assert nav.locator("a span").all_text_contents()==["Explore","Fixed Group Departures","Spiti Valley","Kinnaur","Shimla","Manali","Narkanda","New Year Trips","Travel Journal"]
+            assert page.locator("#group-departures").count()==0
             if width<761:
                 right=page.locator(".hoe-nav-swipe-button[data-direction=right]")
                 left=page.locator(".hoe-nav-swipe-button[data-direction=left]")
