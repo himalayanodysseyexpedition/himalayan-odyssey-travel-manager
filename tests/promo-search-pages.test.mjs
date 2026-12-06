@@ -49,24 +49,37 @@ test('seasonal pages provide five unique booking answers in static HTML and reta
  assert.ok(!js.includes('root.innerHTML='),'Hydration must not replace all static content');
 });
 
-test('commercial booking information is static and enquiry requires live catalogue and valid selection',()=>{
- for(const slug of Object.values(routes)){
-  const h=read(slug+'/index.html');
-  for(const id of ['trip-dates','destination-options','destination-quote-dialog','tour-live-status'])assert.ok(h.includes('id="'+id+'"'),slug);
-  assert.ok(h.includes('href="#trip-dates"'));assert.match(h,/An enquiry does not reserve a seat/i);
-  assert.match(h,/<a\b[^>]*href="\/spiti-tour-from-across-india\/"[^>]*>[^<]+<\/a>/i);
-  const dialog=h.match(/<dialog\b[^>]*id="destination-quote-dialog"[^>]*>[\s\S]*?<\/dialog>/)?.[0];assert.ok(dialog,slug);assert.ok(!dialog.includes('https://wa.me/'));assert.match(dialog,/data-wa hidden/);
-  const price=Number(h.match(/<strong data-live-price>₹([\d,]+)<\/strong>/)?.[1]?.replaceAll(',',''));
-  const count=Number(h.match(/name="persons" value="(\d+)"/)?.[1]);
-  const total=Number(h.match(/<strong data-live-total>₹([\d,]+)<\/strong>/)?.[1]?.replaceAll(',',''));
-  assert.ok(price>0&&count>0,slug);assert.equal(total,price*count,slug);
+test('all custom package pages have dropdown quote controls, no fixed dates or seat inventory',()=>{
+ const slugs=[...Object.values(routes),'kinnaur-valley-tour-package','kinnaur-sangla-chitkul-tour','kinnaur-kalpa-tour-package','manali-tour-package','manali-family-tour-package','manali-adventure-tour','narkanda-tour-package','narkanda-snow-tour','narkanda-weekend-getaway','shimla-tour-package','shimla-family-tour-package','shimla-weekend-tour'];
+ for(const path of [...slugs.map(s=>s+'/index.html'),'travel-package.html']){
+  const h=read(path);
+  for(const id of ['trip-dates','destination-options','destination-quote-dialog','tour-live-status'])assert.ok(h.includes('id="'+id+'"'),path);
+  const form=h.match(/<form\b[^>]*id="destination-options"[^>]*>([\s\S]*?)<\/form>/)?.[1];assert.ok(form,path);
+  for(const name of ['persons','duration','month','day','vehicle','pickup','sharing'])assert.match(form,new RegExp('<select[^>]*name="'+name+'"'),path);
+  const people=form.match(/<select name="persons"[^>]*>([\s\S]*?)<\/select>/)?.[1];assert.ok(people,path);
+  assert.deepEqual([...people.matchAll(/<option value="(\d+)">/g)].map(m=>Number(m[1])),Array.from({length:99},(_,i)=>i+1),path);
+  assert.doesNotMatch(form,/type="date"|data-seats|data-live-total|name="date"/,path);
+  assert.ok(h.includes('/group-departures/'),path);
+  const dialog=h.match(/<dialog\b[^>]*id="destination-quote-dialog"[^>]*>[\s\S]*?<\/dialog>/)?.[0];assert.ok(dialog,path);assert.ok(!dialog.includes('https://wa.me/'));assert.match(dialog,/data-wa hidden/);
  }
  const js=read('destination-package-parity.js');
- assert.ok(js.includes('!live||!form.reportValidity()'));
- assert.ok(js.includes('publishedDates.length&&!publishedDates.includes(date.value)'));
- assert.ok(js.includes('live=false;available=false;sync()'));
- assert.ok(js.includes('if(!r||!r.is_active){available=false;sync();return;}'));
+ assert.ok(js.includes('if(!form.reportValidity())return'));
+ assert.ok(js.includes('Preferred vehicle: '));
+ assert.ok(js.includes('Preferred travel date: '));
  assert.ok(js.includes('if(!res.ok||data.saved!==true)throw Error("save failed")'));
+ assert.doesNotMatch(js,/renderDates\(|rolling\(|persons\.value=String\(r\.package_guest_count\)/);
+ assert.ok(js.includes('Website save unavailable; you can still send all details on WhatsApp.'));
+});
+test('fixed group departures use published inventory and validate seats before WhatsApp',()=>{
+ const js=read('fixed-group-departures.js'),home=read('index.html'),page=read('group-departures/index.html');
+ assert.ok(home.includes('id="group-departures"'));
+ assert.ok(page.includes('data-hoe-fixed-departures'));
+ assert.ok(js.includes('r.source==="group_departures"'));
+ assert.ok(js.includes('r.start_date>=today()'));
+ assert.ok(js.includes('info.available_seats<n'));
+ assert.ok(js.includes('/availability'));
+ assert.ok(js.includes('for(let n=1;n<=Math.min(99,r.available_seats);n++)'));
+ assert.ok(read('sitemap.xml').includes('https://himalayanexpedition.co.in/group-departures/'));
 });
 
 test('organic guide traffic reaches the two available departure pages and retains acquisition context',()=>{
@@ -83,7 +96,7 @@ test('New Year planning links resolve to the correct package and celebrations re
   if(slug!==main.slice(1,-1))assert.ok(h.includes('href="'+main+'"'),slug);
   else {assert.match(h,/Any New Year celebration depends on the actual selected departure date and confirmed arrangements/i);assert.ok(!/guaranteed New Year celebration in Kaza/i.test(h));assert.ok(h.includes('id="destination-quote-dialog"'));}
  }
- const js=read('destination-package-parity.js');assert.ok(js.includes('subject to confirmation'));assert.ok(js.includes('publishedDates.includes(date.value)'));
+ const js=read('destination-package-parity.js');assert.ok(js.includes('subject to confirmation'));assert.ok(js.includes('Final quote requested (not a fixed departure)'));
 });
 
 test('all promotional pages contain day-wise itinerary matching current package duration and ordered schema',()=>{
@@ -98,7 +111,7 @@ test('all promotional pages contain day-wise itinerary matching current package 
   assert.equal((h.match(/<details class="hoe-route-day"/g)||[]).length,days,slug);
   assert.ok(read('llms.txt').includes(url));assert.ok(read('llms-full.txt').includes(url));
  }
- const js=read('destination-package-parity.js');assert.ok(js.includes('money(price*count)'));assert.ok(js.includes('[data-live-total]'));assert.ok(js.includes('[data-seats]'));
+ const js=read('destination-package-parity.js');assert.ok(js.includes('Custom trip · '));assert.ok(js.includes('[data-live-total]'));assert.ok(js.includes('[data-seats]'));
 });
 
 test('promo funnel measures clicks, dialog openings and only genuinely saved leads',()=>{
