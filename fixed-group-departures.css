@@ -107,3 +107,22 @@ html[data-hoe-theme="page"] body main.hoe-individual-departure .hoe-destination-
 html[data-hoe-theme="page"] body main.hoe-individual-departure .hoe-destination-card .hoe-destination-details{min-height:44px!important;width:100%!important;border:0!important;cursor:pointer}
 html[data-hoe-theme="page"] body main.hoe-individual-departure .hoe-destination-card .hoe-fixed-status:empty{display:none!important}
 @media(max-width:480px){html[data-hoe-theme="page"] body main.hoe-individual-departure #booking{padding:10px!important;margin:12px 0!important}html[data-hoe-theme="page"] body main.hoe-individual-departure .hoe-destination-card .hoe-destination-facts>span{font-size:11px!important;padding:5px 6px!important}}
+
+/* Compact itinerary and guest information, scoped to dated fixed departure pages. */
+html body main.hoe-individual-departure .hoe-trip-jump{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:12px 0!important}
+html body main.hoe-individual-departure .hoe-trip-jump>a{padding:5px 9px!important;border:1px solid #d8cbb5!important;border-radius:6px!important;text-decoration:none!important;font:650 12px/1.4 system-ui,sans-serif!important;color:#14283e!important;background:#fcf9f2!important}
+html body main.hoe-individual-departure section[id]{scroll-margin-top:170px}
+html body main.hoe-individual-departure .hoe-trip-timeline{list-style:none!important;padding:0!important;margin:12px 0!important}
+html body main.hoe-individual-departure .hoe-trip-timeline>li{display:grid!important;grid-template-columns:25px minmax(0,1fr)!important;gap:8px!important;align-items:start!important;margin:0 0 10px!important;padding:0!important}
+html body main.hoe-individual-departure .hoe-trip-day-number{width:24px!important;height:24px!important;display:grid!important;place-items:center!important;background:#14283e!important;color:#fff!important;border-radius:50%!important;font:700 12px/1 system-ui,sans-serif!important}
+html body main.hoe-individual-departure .hoe-trip-timeline article{min-width:0!important;background:#f2ebdc!important;border-radius:8px!important;padding:10px!important}
+html body main.hoe-individual-departure .hoe-trip-timeline h3{font:750 15px/1.35 system-ui,sans-serif!important;margin:0 0 6px!important}
+html body main.hoe-individual-departure .hoe-trip-timeline p{font-size:13px!important;line-height:1.5!important;margin:6px 0!important}
+html body main.hoe-individual-departure .hoe-trip-chips{display:flex!important;flex-wrap:wrap!important;gap:5px!important;margin:5px 0!important}
+html body main.hoe-individual-departure .hoe-trip-chip{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important;background:#fcf9f2!important;color:#14283e!important;border-radius:5px!important;padding:4px 6px!important;max-width:100%!important;font:650 11px/1.3 system-ui,sans-serif!important}
+html body main.hoe-individual-departure svg.hoe-trip-icon{display:block!important;width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;min-height:16px!important;max-height:16px!important;flex:0 0 16px!important;fill:none!important;stroke:#9a4215!important;color:#9a4215!important;stroke-width:1.7!important}
+html body main.hoe-individual-departure svg.hoe-trip-icon *{fill:none!important;stroke:#9a4215!important}
+html body main.hoe-individual-departure .hoe-trip-columns{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html body main.hoe-individual-departure .hoe-trip-checklist{list-style:none!important;padding:0!important;margin:5px 0!important}
+html body main.hoe-individual-departure .hoe-trip-checklist li{display:flex!important;gap:6px!important;align-items:flex-start!important;font-size:13px!important;margin:5px 0!important}
+@media(max-width:540px){html body main.hoe-individual-departure .hoe-trip-columns{grid-template-columns:1fr!important}html body main.hoe-individual-departure section{padding:12px!important}html body main.hoe-individual-departure .hoe-trip-timeline>li{grid-template-columns:24px minmax(0,1fr)!important;gap:6px!important}}
