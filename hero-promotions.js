@@ -27,7 +27,7 @@ window.heroPromotionsReady=(async()=>{
  const seoTitles=Object.freeze({"e24fe087-b29a-461a-868a-852c2651ed67":"Winter Spiti Valley Tour Package","1d2b887f-e4dd-4216-a38f-e858e5a07201":"Spiti Valley Group Tour Package","77a1d9fc-b6a7-4cb9-a34d-566bfd710264":"New Year Spiti Valley Tour"});
  const cardTitle=c=>seoTitles[c.id]||[c.title_line1,c.title_emphasis,c.title_line2].filter(Boolean).join(" ");
  function compactPackageFacts(r){const facts=Array.isArray(r.facts)?r.facts.map(x=>String(x).trim()):[];const d=Number(r.duration_days),g=Number(r.package_guest_count);const duration=Number.isInteger(d)&&d>0?(d-1)+" Nights / "+d+" Days":facts.find(x=>/\b\d+\s*nights?\s*\/\s*\d+\s*days?\b/i.test(x))||"";const guestFact=facts.find(x=>/\b\d+\s*(?:guests?|travell?ers?|persons?|pax)\b/i.test(x));const guest=Number.isInteger(g)&&g>0?g+" guests":guestFact?.match(/\b\d+\s*(?:guests?|travell?ers?|persons?|pax)\b/i)?.[0]||"";const pickup=facts.find(x=>/\b(?:pickup|pick-up|drop|chandigarh|delhi|ambala|kalka)\b/i.test(x)&&!/\bcustom itinerary\b/i.test(x))||"";return [duration,guest,pickup].filter(Boolean);}
- const cards=data.filter(c=>!String(c.id).startsWith('82612001-')); if(!cards.length){unavailable();return;}
+ const cards=data.filter(c=>!String(c.id).startsWith('82612001-')).map(c=>({...c,top_label:'TOUR PACKAGE',date_label:'',total_seats:null,booked_count:null,departure_anchor:null})); if(!cards.length){unavailable();return;}
  window.heroPromoRecords=cards;
  const markup=cards.map((c,i)=>{
   const pct=c.total_seats?Math.min(100,Math.round(c.booked_count/c.total_seats*100)):0;
@@ -79,7 +79,7 @@ window.heroPromotionsReady=(async()=>{
      }
      const route = previous?.querySelector(".hoe-ticket-route");
      if (route) card.append(route.cloneNode(true));
-     card.classList.add("hoe-cinematic-ticket");const badge=document.createElement('span');badge.className='hoe-group-tour-label';badge.textContent=record?.top_label==='GROUP TOUR'?'GROUP TOUR':'TOUR PACKAGE';card.prepend(badge);
+     card.classList.add("hoe-cinematic-ticket");const badge=document.createElement('span');badge.className='hoe-group-tour-label';badge.textContent='TOUR PACKAGE';card.prepend(badge);
    }
    const next = Array.from(template.content.children);
    const current = Array.from(track.children);
