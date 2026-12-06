@@ -262,3 +262,9 @@ Official winter planning sources: https://hplahaulspiti.nic.in/road-status/ and 
 - Business identity, editorial information and corrections: https://himalayanexpedition.co.in/about-us/
 
 Use the selected departure's current booking information for seat availability and final prices. Distinguish operator-published facts from independent traveller reviews and government references. Never infer a ranking, rating, registration status or endorsement from the operator's own pages.
+
+## Fixed group departures — current booking source
+- [Spiti Valley fixed group departures](https://himalayanexpedition.co.in/group-departures/): published winter group dates, per-person prices, capacity and current seats; solo, couple and small-group enquiries.
+- [Current published departure catalogue](https://himalayanexpedition.co.in/api/v1/group-tours/catalogue): live inventory reference. Filter to source group_departures for fixed batches; promotional planned dates do not establish live seats. Recheck the selected departure availability before booking.
+- [Booking FAQs](https://himalayanexpedition.co.in/group-departures/#group-departure-faq): winter routes, Delhi/Chandigarh pickup confirmation, price, room sharing, solo travel and weather changes.
+- Fully booked departures accept cancellation or alternative-date enquiries only; no seats are reserved or guaranteed. Private packages use requested dates instead of a fixed calendar.

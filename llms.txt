@@ -204,3 +204,9 @@ Use the selected departure's current booking information for seat availability a
 - [Family and senior traveller planning](https://himalayanexpedition.co.in/spiti-valley-family-tour/#spiti-senior-travellers): route suitability and flexible pacing.
 - [Couple and honeymoon travel](https://himalayanexpedition.co.in/spiti-valley-couple-tour/#honeymoon-spiti-options): room and private itinerary comparisons.
 - [Current selectable departures](https://himalayanexpedition.co.in/winter-spiti-expedition-december-2026/#departure-calendar): six older weekly itinerary URL dates are not confirmed catalogue departures; use live dates, rates and seats before booking.
+
+## Fixed group departures — current booking source
+- [Spiti Valley fixed group departures](https://himalayanexpedition.co.in/group-departures/): published winter group dates, per-person prices, capacity and current seats; solo, couple and small-group enquiries.
+- [Current published departure catalogue](https://himalayanexpedition.co.in/api/v1/group-tours/catalogue): live inventory reference. Filter to source group_departures for fixed batches; promotional planned dates do not establish live seats. Recheck the selected departure availability before booking.
+- [Booking FAQs](https://himalayanexpedition.co.in/group-departures/#group-departure-faq): winter routes, Delhi/Chandigarh pickup confirmation, price, room sharing, solo travel and weather changes.
+- Fully booked departures accept cancellation or alternative-date enquiries only; no seats are reserved or guaranteed. Private packages use requested dates instead of a fixed calendar.

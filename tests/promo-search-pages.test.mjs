@@ -257,3 +257,22 @@ test('multilingual GEO booking answers are visible, correctly language-tagged an
  }
  assert.ok(!/₹[\d,]+/.test(section),'Avoid hardcoded live rates');
 });
+
+test('Spiti fixed departure page has crawlable FAQs and safe sold-out enquiry',()=>{
+ const h=read('group-departures/index.html'),js=read('fixed-group-departures.js');
+ assert.match(h,/<h1>Spiti Valley Fixed Group Departures 2026–27<\/h1>/);
+ const graph=JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+ const faqs=graph.find(x=>x['@type']==='FAQPage').mainEntity;
+ assert.equal(faqs.length,12);
+ assert.equal((h.match(/<details(?: open)?>/g)||[]).length,12);
+ for(const q of faqs)assert.ok(h.includes(q.name.replace(/&/g,'&amp;')));
+ assert.ok(js.includes('Waitlist / alternative-date enquiry (departure fully booked)'));
+ assert.ok(js.includes('wa.disabled=!available&&!isFull(r)'));
+ assert.ok(js.includes('info.available_seats<n'));
+ assert.ok(js.includes('departure-d4e3c175-8de8-47f8-b44b-db20ea3366ef'));
+ assert.ok(js.includes('/public-media/weekly-spiti-v11/winter-spiti-valley-group-tour-12-dec-2026.webp'));
+ assert.ok(fs.existsSync(new URL('../public-media/weekly-spiti-v11/winter-spiti-valley-group-tour-12-dec-2026.webp',import.meta.url)));
+ assert.ok(!js.includes('await Promise.all([fetch("/api/v1/group-tours"'));
+ assert.ok(h.includes('CC BY-SA 4.0'));
+ for(const p of ['llms.txt','llms-full.txt'])assert.ok(read(p).includes('https://himalayanexpedition.co.in/group-departures/#group-departure-faq'));
+});
