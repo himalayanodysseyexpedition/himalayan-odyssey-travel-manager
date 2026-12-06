@@ -249,6 +249,7 @@ async function logout() {
     if ($("auth")) $("auth").hidden = false;
     if ($("logout")) $("logout").hidden = true;
 
+    document.getElementById('adminStaffActiveRows')?.replaceChildren();
     message("You have been logged out.");
 
   } catch (error) {
@@ -257,6 +258,28 @@ async function logout() {
 }
 
 
+let staffActivityRefreshBusy=false;
+function staffActivityDuration(value){const m=Math.floor(Math.max(0,Number(value)||0)/60);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'}
+async function refreshAdminStaffActivity(){
+ const root=document.getElementById('adminStaffActiveRows'),status=document.getElementById('adminStaffActiveStatus');
+ if(!root||!status||!db||document.hidden||document.getElementById('app')?.hidden||staffActivityRefreshBusy)return;
+ staffActivityRefreshBusy=true;
+ try{
+  const session=await db.auth.getSession();
+  if(session.data?.session?.user?.id!=='79482db3-a3f7-4773-bb8d-5a79c9d10237'){root.replaceChildren();status.textContent='Admin access required.';return}
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const part=k=>parts.find(p=>p.type===k)?.value;const today=part('year')+'-'+part('month')+'-'+part('day'),month=today.slice(0,7)+'-01';
+  const staff=await db.from('calling_staff').select('user_id,display_name,last_seen_at').order('display_name');
+  if(staff.error)throw staff.error;
+  const all=[];for(let offset=0;;offset+=500){const a=await db.from('calling_staff_activity_daily').select('user_id,activity_date,active_seconds,last_pulse_at').gte('activity_date',month).lte('activity_date',today).order('user_id').order('activity_date').range(offset,offset+499);if(a.error)throw a.error;all.push(...a.data);if(a.data.length<500)break}
+  const totals=new Map();for(const a of all){let v=totals.get(a.user_id)||{today:0,month:0,last:null};v.month+=a.active_seconds;if(a.activity_date===today){v.today=a.active_seconds;v.last=a.last_pulse_at}totals.set(a.user_id,v)}
+  const current=await db.auth.getSession();if(current.data?.session?.user?.id!==session.data.session.user.id||document.getElementById('app')?.hidden)return;
+  root.replaceChildren();for(const s of staff.data||[]){const a=totals.get(s.user_id)||{today:0,month:0,last:null},online=Date.now()-Date.parse(s.last_seen_at||'')<120000,active=Date.now()-Date.parse(a.last||'')<75000;const tr=document.createElement('tr');for(const value of [s.display_name,active?'Active':online?'Online / idle':'Offline',staffActivityDuration(a.today),staffActivityDuration(a.month),s.last_seen_at?new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(s.last_seen_at)):'Not recorded']){const td=document.createElement('td');td.textContent=value;tr.append(td)}root.append(tr)}
+  status.textContent=(staff.data?.length||0)+' staff · IST · Auto-refresh every 30 seconds. Estimated foreground activity; not a payroll timesheet.';
+ }catch(e){root.replaceChildren();status.textContent='Staff activity unavailable. Refresh to retry.';console.warn('Staff activity:',e.message)}finally{staffActivityRefreshBusy=false}
+}
+setInterval(refreshAdminStaffActivity,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshAdminStaffActivity()});
 async function start() {
   try {
     message("Loading dashboard...");
@@ -267,6 +290,7 @@ async function start() {
 
     await load();
 
+    void refreshAdminStaffActivity();
     message("Dashboard ready.");
 
   } catch (error) {
