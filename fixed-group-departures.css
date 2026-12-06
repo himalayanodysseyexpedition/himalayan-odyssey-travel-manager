@@ -126,3 +126,7 @@ html body main.hoe-individual-departure .hoe-trip-columns{display:grid!important
 html body main.hoe-individual-departure .hoe-trip-checklist{list-style:none!important;padding:0!important;margin:5px 0!important}
 html body main.hoe-individual-departure .hoe-trip-checklist li{display:flex!important;gap:6px!important;align-items:flex-start!important;font-size:13px!important;margin:5px 0!important}
 @media(max-width:540px){html body main.hoe-individual-departure .hoe-trip-columns{grid-template-columns:1fr!important}html body main.hoe-individual-departure section{padding:12px!important}html body main.hoe-individual-departure .hoe-trip-timeline>li{grid-template-columns:24px minmax(0,1fr)!important;gap:6px!important}}
+
+/* Keep fixed-departure WhatsApp actions icon-only; preserve the callback button. */
+html[data-hoe-theme="page"] body :is(#group-departures,main.hoe-individual-departure) .hoe-destination-card .hoe-destination-actions button.hoe-destination-wa{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:#25d366!important;-webkit-text-fill-color:#25d366!important}
+html[data-hoe-theme="page"] body :is(#group-departures,main.hoe-individual-departure) .hoe-destination-card .hoe-destination-actions button.hoe-destination-wa svg{fill:#25d366!important;stroke:none!important}
