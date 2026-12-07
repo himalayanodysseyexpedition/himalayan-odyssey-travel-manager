@@ -722,3 +722,8 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-02 — Compact Smart Travel Hub UI candidate
 - Scoped purple/black/white stylesheet, compact responsive forms and panels, jump navigation, three forecast cards with local SVG icons and source attribution; neutral icon for no-snow model signal (not sunny). Preserved all existing API and consent/quote behaviour. Browser fixture coverage extended to compact layout, truthful weather rendering, fallback and itinerary/route. CI and live release checks pending at entry. No changes to unrelated pages, databases, Worker settings, or payment flows.
+
+
+## 2026-12-08 — Reviewed SEO and marketing skill integration (PR candidate)
+- Added three project-local Markdown adaptations of Marketing Skills, Claude SEO and GEO SEO Claude with source attribution and MIT license notices; registered in the skills index and linked from the Himalayan growth agent. Existing seo-audit retained. No installer, runtime dependency, website code, production setting, data, or hosting change.
+- Branch growth/install-reviewed-seo-skills-20261208; final PR, checks and merge to be verified separately. External scheduled-task execution and actual ranking improvement are not established by this documentation change.
