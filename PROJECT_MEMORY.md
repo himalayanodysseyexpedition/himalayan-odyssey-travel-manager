@@ -727,3 +727,8 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 ## 2026-12-08 — Reviewed SEO and marketing skill integration (PR candidate)
 - Added three project-local Markdown adaptations of Marketing Skills, Claude SEO and GEO SEO Claude with source attribution and MIT license notices; registered in the skills index and linked from the Himalayan growth agent. Existing seo-audit retained. No installer, runtime dependency, website code, production setting, data, or hosting change.
 - Branch growth/install-reviewed-seo-skills-20261208; final PR, checks and merge to be verified separately. External scheduled-task execution and actual ranking improvement are not established by this documentation change.
+
+
+## 2026-12-08 — Live Departures search and answer hub (PR candidate)
+- Expanded only live-departures/index.html: title and description, quick navigation, matching versus fixed/private options, pickup cities, readable itinerary, season and booking safety guidance, 26 visible FAQ answers synchronized with JSON-LD and a Service entity. Preserved the existing calendar, scripts, privacy, pricing qualification, page URL and brand palette. Updated only this URL's sitemap lastmod.
+- Baseline: GSC URL Inspection returned URL unknown to Google; finalized page-filtered GSC report for Nov 8–Dec 6 returned no rows. No ranking or CTR result claimed. Monitor indexation, exact page metrics and actual enquiries after verified live release; avoid repeated title changes. Cached keyword estimates are not fresh trend data. No deployment setting, data, or booking changes.
