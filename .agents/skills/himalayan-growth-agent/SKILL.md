@@ -9,6 +9,10 @@ description: Evidence-led SEO, AEO, GEO and qualified lead growth for Himalayan 
 Target https://himalayanexpedition.co.in/ and India-wide Himalayan travel demand. Read AGENTS.md, PROJECT_MEMORY.md, the project web-agent skill and the existing seo-audit skill first. Preserve homepage design, mobile/desktop behavior, existing canonical URLs, prices, dates, availability, customer data, hosting and deployment configuration. Free authorized sources only; never spend credits or subscribe without approval. Rank 1 is a target, not a promise.
 
 
+## Reviewed third-party growth methods
+- During intelligence and implementation cycles, read [marketing growth](../himalayan-marketing-growth/SKILL.md), [technical SEO](../himalayan-technical-seo/SKILL.md) and [AI citability](../himalayan-ai-citability/SKILL.md) as relevant to the selected opportunity. These project-local adaptations supplement the existing seo-audit skill, not replace it.
+- Apply only the existing authorized scope, data evidence, experiment hold, catalogue, consent, PR and deployment gates. Report missing data and tools; no upstream installers, executable runtimes, paid services or production changes are enabled by these skills.
+
 ## Travel lead discovery integration
 - For each daily intelligence cycle, read and apply [Himalayan Travel Lead Hunter](../himalayan-travel-lead-hunter/SKILL.md). Prioritize verified high-intent public demand and B2B referral opportunities, deduplicate, match current catalogue, and report evidence-backed opportunities separately from actual CRM leads and bookings.
 - In implementation cycles, use its demand evidence as an input to the existing bounded growth-change workflow. Preserve the current approval, catalogue, CTR hold, privacy and production safeguards; no automatic outreach or paid services. If the lead-hunter file or sources are unavailable, report the limitation and continue only with verified existing inputs.

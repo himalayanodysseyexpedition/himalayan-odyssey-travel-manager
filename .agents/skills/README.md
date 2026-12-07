@@ -12,6 +12,9 @@ These project-local skills use the open `SKILL.md` format and are discoverable b
 | `himalayan-travel-lead-hunter` | Evidence-backed travel demand, public enquiry opportunities and B2B referral discovery. |
 | `seo-audit` | Technical SEO, crawlability, indexation, on-page SEO and local SEO. |
 | `supabase` | Supabase database, Auth, Storage, RLS and client/backend troubleshooting. |
+| `himalayan-marketing-growth` | Evidence-led marketing SEO, content strategy and lead conversion. |
+| `himalayan-technical-seo` | Crawl, render, indexing and Core Web Vitals audit. |
+| `himalayan-ai-citability` | Factual answers, GEO/AEO citation readiness and measured visibility. |
 
 ## Upstream sources and attribution
 
@@ -19,7 +22,9 @@ These project-local skills use the open `SKILL.md` format and are discoverable b
 - `seo-audit`: [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) — MIT License. Copyright © 2025 Corey Haines.
 - `supabase`: [supabase/agent-skills](https://github.com/supabase/agent-skills) — license notice is included in that skill folder.
 
-Each skill folder contains its upstream license text. The source skill files and their linked Markdown references are retained with attribution. No upstream installer, hook, shell script, executable or runtime package was copied.
+- The three new Himalayan growth skills are project-local Markdown adaptations of [Marketing Skills](https://github.com/coreyhaines31/marketingskills), [Claude SEO](https://github.com/AgriciDaniel/claude-seo) and [GEO SEO Claude](https://github.com/zubair-trabzada/geo-seo-claude), respectively. Their source blob IDs and MIT notices are included in the skill folders. They are not complete upstream plugin installations.
+
+Each skill folder contains its upstream license text. For vendored skills, the source files and linked Markdown references are retained with attribution; the three adapted skills instead document their source references and use project-specific guidance. No upstream installer, hook, shell script, executable or runtime package was copied.
 
 ## Project-specific precedence
 
