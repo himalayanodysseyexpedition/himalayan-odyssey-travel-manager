@@ -732,3 +732,8 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 ## 2026-12-08 — Live Departures search and answer hub (PR candidate)
 - Expanded only live-departures/index.html: title and description, quick navigation, matching versus fixed/private options, pickup cities, readable itinerary, season and booking safety guidance, 26 visible FAQ answers synchronized with JSON-LD and a Service entity. Preserved the existing calendar, scripts, privacy, pricing qualification, page URL and brand palette. Updated only this URL's sitemap lastmod.
 - Baseline: GSC URL Inspection returned URL unknown to Google; finalized page-filtered GSC report for Nov 8–Dec 6 returned no rows. No ranking or CTR result claimed. Monitor indexation, exact page metrics and actual enquiries after verified live release; avoid repeated title changes. Cached keyword estimates are not fresh trend data. No deployment setting, data, or booking changes.
+
+
+## 2026-12-08 — Anti-slop homepage quality pass (PR candidate)
+- Added project-local Himalayan anti-slop guidance adapted from muris11/anti-ai-slop v2.1.0, with upstream MIT license and skill index registration. No executable or dependency installed.
+- Replaced 14 generic homepage text fragments with concrete destination, travel-service and enquiry copy. Source comparison preserved all 53 script blocks and 1,351 href/src/id/class/data attributes. No pricing, routes, forms, design tokens, schema or production changes. Browser and live checks not yet performed. Implementation commit b14ae1c0d213b11bcad5807d8b3a100e21ca723d.
