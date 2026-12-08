@@ -70,3 +70,7 @@ Report dates and source availability, top opportunities, changes and PR links, t
 - Read [QueryLoom](../queryloom/SKILL.md) for offline query-page opportunity mining when authorized private matching-period exports exist. Apply existing CTR experiment gates and report actual data availability, not hypothetical traffic.
 - Inspect the newest Growth audit tools workflow report for local Lighthouse diagnostics on homepage, Live Departures and Winter Spiti; it uses a single mobile sample with external hosts blocked and advisory thresholds. Treat as lab diagnostic only, not live performance or CrUX. No public-site changes from this workflow.
 - [SEOnaut setup](../queryloom/SEOnaut-setup.md) is an optional separate crawler runbook, not an active service; retain existing technical audit checks until an owner-controlled host is available.
+
+
+## Anti-slop content and interface review
+Read `../himalayan-anti-slop/SKILL.md` before any public-site implementation. Prefer unique route-specific answers over generic promotional copy. Preserve accurate shared safety, booking and availability qualifications; repetition of these is not itself a defect. Report static tests, visual checks and deployment separately.
