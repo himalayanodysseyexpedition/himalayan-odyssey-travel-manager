@@ -309,9 +309,12 @@ async function loadCabs() {
 
             <div class="price">${price} <small>per day</small></div>
 
-            <a class="btn" data-hoe-cab-enquiry="true" data-hoe-service="Cab / sightseeing"
+            <button type="button" class="btn" data-hoe-cab-enquiry="true" data-hoe-service="Cab / sightseeing"
                data-hoe-cab-whatsapp="${safe(whatsappLink(message))}"
-               href="${safe(catalogueEnquiryUrl({topic:"Cab / sightseeing enquiry: "+name+(model?" ("+model+")":"")+" | Seating capacity: "+capacity+" | Daily rate: "+price}))}">Enquire About This Cab</a>
+               data-hoe-cab-label="${safe(name+(model?" ("+model+")":""))}"
+               data-hoe-cab-summary="${safe("Seating: "+capacity+" | Daily rate: "+price)}"
+               aria-haspopup="dialog" style="width:100%;font-family:inherit;cursor:pointer">Enquire About This Cab</button>
+            <p data-hoe-cab-error role="status" hidden></p>
 
           </div>
         </article>`;
