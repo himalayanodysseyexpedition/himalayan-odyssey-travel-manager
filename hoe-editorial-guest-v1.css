@@ -151,3 +151,42 @@ html body #winter-pilot-header .hoe-nav-swipe-shell[data-scroll-left="false"][da
 html body #winter-search-dialog label.wp-input-wrap{box-sizing:border-box!important;outline:none!important;box-shadow:none!important}
 html body #winter-search-dialog label.wp-input-wrap:focus-within{border-color:#9a4215!important;outline:none!important;box-shadow:none!important}
 html body #winter-search-dialog label.wp-input-wrap > input#wp-query:is(:focus,:focus-visible,:active),html body #winter-search-dialog label.wp-input-wrap > input#wp-query{border:0!important;outline:0!important;outline-offset:0!important;box-shadow:none!important;-webkit-appearance:none!important;appearance:none!important;background:transparent!important}
+
+/* HOE public motion v1 — interaction-only, no layout shifts or perpetual loops */
+@keyframes hoe-motion-pop{0%{transform:scale(.93)}55%{transform:scale(1.045)}100%{transform:scale(1)}}
+@keyframes hoe-motion-enter{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes hoe-motion-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes hoe-motion-route{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:no-preference){
+html.hoe-editorial-guest body .hoe-card-press-active{scale:.985;transition:scale 180ms ease-out,filter 180ms ease-out}
+html.hoe-editorial-guest body :is(.hoe-destination-card,.mobile-next-departure,.cab-card,.hotel-card,.group-departure-card,.tour-card,.package-card){transition:scale 180ms ease-out,filter 180ms ease-out}
+html.hoe-editorial-guest #winter-pilot-header .wp-dest-nav>a{transition:background-color 220ms ease,color 220ms ease,scale 180ms ease}
+html.hoe-editorial-guest #winter-pilot-header .wp-dest-nav>a:active{scale:.96}
+html.hoe-editorial-guest :is(.guides-progress,.packages-progress) > span{transition:width 240ms ease,transform 240ms ease}
+html.hoe-editorial-guest .hoe-motion-value-changed{animation:hoe-motion-pop 300ms ease-out both}
+html.hoe-editorial-guest .hoe-motion-detail-enter{animation:hoe-motion-enter 260ms ease-out both}
+html.hoe-editorial-guest .hoe-motion-success{animation:hoe-motion-enter 300ms ease-out both}
+html.hoe-editorial-guest .hoe-motion-success::before{content:"✓ ";font-weight:750;color:#176749}
+html.hoe-editorial-guest .hoe-motion-route-step::before{animation:hoe-motion-route 350ms ease-out both}
+html.hoe-editorial-guest .hoe-motion-cab-selected .card-body{animation:hoe-motion-enter 220ms ease-out both}
+html.hoe-editorial-guest #live-departures[data-live-departures="all"] .hoe-live-day{transition:background-color 200ms ease,outline-color 200ms ease,scale 180ms ease}
+html.hoe-editorial-guest #live-departures[data-live-departures="all"] .hoe-live-day:not(:disabled):active{scale:.95}
+html.hoe-editorial-guest .hoe-live-route-visual.hoe-motion-detail-enter::after{animation:hoe-motion-line 350ms ease-out both}
+}
+html.hoe-editorial-guest .hoe-motion-route-step{position:relative}
+html.hoe-editorial-guest .hoe-motion-route-step::before{content:"";position:absolute;inset:3px auto 3px 0;width:3px;border-radius:3px;background:#f28b45;transform-origin:top;pointer-events:none}
+html.hoe-editorial-guest .hoe-route-day.hoe-motion-route-step::before{left:0}
+html.hoe-editorial-guest #eight-day-itinerary li.hoe-motion-route-step::before{left:-9px}
+html.hoe-editorial-guest .hoe-live-route-visual{display:flex;align-items:center;gap:7px;height:10px;position:relative;max-width:100px;margin:2px 0;color:#9a4215}
+html.hoe-editorial-guest .hoe-live-route-visual::before,html.hoe-editorial-guest .hoe-live-route-visual span{content:"";display:block;width:7px;height:7px;border:2px solid #9a4215;border-radius:50%;background:#fcf7ee;flex:none;z-index:1}
+html.hoe-editorial-guest .hoe-live-route-visual span{margin-left:auto}
+html.hoe-editorial-guest .hoe-live-route-visual::after{content:"";position:absolute;left:8px;right:8px;height:2px;background:#f28b45;transform-origin:left}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+html.hoe-editorial-guest :is(.hoe-destination-card,.cab-card,.hotel-card,.group-departure-card,.tour-card,.package-card) :is(figure,.card-photo,.hoe-destination-photo){overflow:hidden}
+html.hoe-editorial-guest :is(.hoe-destination-card,.cab-card,.hotel-card,.group-departure-card,.tour-card,.package-card) :is(figure,.card-photo,.hoe-destination-photo) img{transition:transform 320ms ease-out}
+html.hoe-editorial-guest :is(.hoe-destination-card,.cab-card,.hotel-card,.group-departure-card,.tour-card,.package-card):hover :is(figure,.card-photo,.hoe-destination-photo) img{transform:scale(1.035)}
+}
+@media(prefers-reduced-motion:reduce){
+html.hoe-editorial-guest :is(.hoe-card-press-active,.hoe-motion-value-changed,.hoe-motion-detail-enter,.hoe-motion-success,.hoe-motion-route-step,.hoe-motion-cab-selected){animation:none!important;transition:none!important;scale:1!important}
+html.hoe-editorial-guest :is(.hoe-motion-route-step,.hoe-live-route-visual)::before,html.hoe-editorial-guest .hoe-live-route-visual::after{animation:none!important}
+}
