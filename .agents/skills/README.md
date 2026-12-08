@@ -6,6 +6,7 @@ These project-local skills use the open `SKILL.md` format and are discoverable b
 
 | Skill | Use |
 |---|---|
+| `himalayan-anti-slop` | Purposeful visual design, factual travel copy and accessibility review; adapted from muris11/anti-ai-slop v2.1.0 (MIT). |
 | `frontend-ui` | Responsive UI, accessibility, component states and browser verification. |
 | `web-motion` | CSS/WAAPI/View Transition/scroll motion, performance and reduced-motion handling. |
 | `himalayan-growth-agent` | Project-specific SEO, AEO, GEO, lead measurement and safe recurring optimization. |
