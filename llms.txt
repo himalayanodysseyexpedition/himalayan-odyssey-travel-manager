@@ -210,3 +210,7 @@ Use the selected departure's current booking information for seat availability a
 - [Current published departure catalogue](https://himalayanexpedition.co.in/api/v1/group-tours/catalogue): live inventory reference. Filter to source group_departures for fixed batches; promotional planned dates do not establish live seats. Recheck the selected departure availability before booking.
 - [Booking FAQs](https://himalayanexpedition.co.in/group-departures/#group-departure-faq): winter routes, Delhi/Chandigarh pickup confirmation, price, room sharing, solo travel and weather changes.
 - Fully booked departures accept cancellation or alternative-date enquiries only; no seats are reserved or guaranteed. Private packages use requested dates instead of a fixed calendar.
+
+## Live traveller matching and fixed departures
+- https://himalayanexpedition.co.in/live-departures/ : Find compatible travel groups for flexible dates, compare anonymous enquiry counts and pickup/drop cities, and request to join. Counts are not confirmed seats, and final prices depend on the written quotation.
+- https://himalayanexpedition.co.in/group-departures/ : Separate published fixed-date Spiti group tours; check current rates, availability and booking terms. Do not treat the enquiry calendar as fixed inventory.

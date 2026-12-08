@@ -49,6 +49,23 @@ pilot_markup = pilot_markup.replace('</div><p id="wp-result-status"', ''.join(ex
 pilot_markup = pilot_markup.replace('<a href="/blog/">Travel Journal</a>', '<a href="/destinations/">Destinations</a><a href="/#cabs">Cabs &amp; Vehicles</a><a href="/#gallery">Hotels &amp; Homestays</a><a href="/smart-travel-hub/">Smart Travel Hub</a><a href="/blog/">Travel Journal</a>', 1)
 pilot_markup = pilot_markup.replace('href="/winter-spiti-expedition-december-2026/"><svg', 'href="/spiti-valley-tours/"><svg', 1)
 
+# Legacy shared search cards described a different eight-day fixed departure.
+# Limit the correction to the canonical seven-day customisable package link.
+def correct_new_year_search(html):
+    def fix(match):
+        card = match[0]
+        if "New Year Winter Spiti Group Tour 8 days" not in card:
+            return card
+        return (card.replace("New Year Winter Spiti Group Tour 8 days · Sangla, Tabo, Kaza, Kalpa",
+                             "New Year Spiti Valley Tour 7 days · Sangla, Kaza, Kalpa, Shimla")
+                    .replace("<strong>New Year Winter Spiti Group Tour</strong>", "<strong>New Year Spiti Valley Tour</strong>")
+                    .replace("<small>8 days · Sangla, Tabo, Kaza, Kalpa</small>", "<small>7 days · Sangla, Kaza, Kalpa, Shimla</small>")
+                    .replace("From ₹17,000", "Check price"))
+    return re.sub(r'<a\b[^>]*href="/new-year-winter-spiti-group-tour-2026-2027/"[^>]*>[\s\S]*?</a>', fix, html)
+
+pilot_markup = correct_new_year_search(pilot_markup)
+
+
 # Map legacy CSS color literals without touching text, URLs, IDs, scripts, or
 # success/warning/error colors. Preserve opacity and original light/dark intent.
 hex_token = re.compile(r'url\([^)]*\)|#[0-9a-fA-F]{8}(?![\w-])|#[0-9a-fA-F]{6}(?![\w-])|#[0-9a-fA-F]{4}(?![\w-])|#[0-9a-fA-F]{3}(?![\w-])|\b(?:white|black)\b', re.I)
@@ -377,7 +394,7 @@ for name in filter(None, tracked):
             html, changed = re.subn(r'</head>', lambda m: link + m.group(0), html, count=1, flags=re.I)
             if changed != 1:
                 raise SystemExit(f"Missing head on themed page: {name}")
-        target.write_text(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name), encoding="utf-8")
+        target.write_text(correct_new_year_search(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name)), encoding="utf-8")
     elif path.suffix.lower() == ".css":
         target.write_text(recolor(source.read_text(encoding="utf-8")), encoding="utf-8")
     elif path.suffix.lower() == ".js" and name != "service-worker.js":
