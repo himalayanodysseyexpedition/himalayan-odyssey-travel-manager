@@ -118,3 +118,7 @@ Always inspect the current implementation and database before changing any of th
 - Project-specific instructions in this file, `.github/skills/himalayan-odyssey-web-agent/SKILL.md`, the user's latest explicit request and the current codebase override generic third-party skill guidance.
 - The skills are instruction documents only. Do not install their demo code, scripts, hooks, npm packages or framework-specific examples unless the user explicitly requests the implementation and the existing stack requires it.
 - Preserve this repository's existing HTML/CSS/JavaScript + Supabase architecture. Do not migrate to React/Next.js, add a second styling system, introduce dependencies, or change hosting/deployment/database settings based solely on a third-party skill recommendation.
+
+
+## Anti-slop delivery gate
+For public UI, content and growth work, read `.agents/skills/himalayan-anti-slop/SKILL.md` before editing. Apply its purpose, originality, accessibility and factual-content checks during implementation and review. Preserve verified business facts and do not remove useful shared safety or booking language solely because it repeats.
