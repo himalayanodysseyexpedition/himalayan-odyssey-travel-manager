@@ -462,13 +462,14 @@
       if (saved && !String(values.get("website") || "").trim()) trackEnquiry("generate_lead", { form_name: "website_enquiry", page_path: enquiryPath, acquisition_channel: acquisition.channel, acquisition_landing: acquisition.landing });
       else if (!saved) trackEnquiry("enquiry_whatsapp_fallback", { page_path: location.pathname });
       status.dataset.state = saved ? "success" : "error";
-      status.textContent = saved ? "Enquiry saved. Continue to WhatsApp if it does not open automatically." : "We could not confirm your enquiry was saved. Please retry, or contact us directly on WhatsApp.";
+      status.textContent = saved ? "Enquiry saved. Continue to WhatsApp and tap Send to share your enquiry." : formElement.dataset.cabEnquiry==="true" ? "Could not confirm your enquiry was saved. Please retry." : "We could not confirm your enquiry was saved. Please retry, or contact us directly on WhatsApp.";
       button.textContent = saved ? "Enquiry submitted" : "Retry enquiry";
       if (!saved) {
         formElement.dataset.submitting="false";
         button.disabled = false;
         if(isPersonal||isPromo){formElement.elements.destination.disabled=false;formElement.elements.departureId.disabled=false;formElement.elements.persons.disabled=false;if(isPromo){formElement.elements.startCity.disabled=false;formElement.elements.sharing.disabled=false;}}
       }
+      if(!saved&&formElement.dataset.cabEnquiry==="true")return;
       // A real link also works when an automatic app handoff is blocked or the visitor returns.
       const continuation=document.createElement("a");
       continuation.className="hoe-lead-fallback";
@@ -528,10 +529,18 @@
     addStyles();
     let dialog=document.getElementById("hoeWhatsAppLeadDialog");
     if(dialog?.open)return true;
+    if(dialog&&!options.cabLabel&&dialog.querySelector("form")?.dataset.cabEnquiry==="true"){const prior=dialog.querySelector("form");if(prior.dataset.submitting==="true"&&prior.querySelector(".hoe-lead-status")?.dataset.state!=="success"){dialog.showModal();return true;}dialog.remove();dialog=null;}
     if(!dialog){dialog=document.createElement("dialog");dialog.id="hoeWhatsAppLeadDialog";dialog.className="hoe-lead-dialog";dialog.setAttribute("aria-labelledby","hoeLeadModalTitle");dialog.innerHTML='<button type="button" class="hoe-lead-close" aria-label="Close enquiry">Close</button>'+formMarkup(true);document.body.appendChild(dialog);dialog.querySelector(".hoe-lead-close").onclick=()=>dialog.close();bind(dialog.querySelector("form"));}
     const f=dialog.querySelector("form");if(f.dataset.promoForm==="true"&&f.dataset.submitting==="true")return true;if(f.dataset.promoForm!=="true"&&f.querySelector("button[type=submit]").disabled)return true;
     f.reset();const more=f.querySelector(".hoe-lead-more");if(more)more.open=false;f.querySelector(".hoe-lead-fallback")?.remove();f.querySelector(".hoe-lead-status").textContent="No payment is required to send an enquiry.";f.querySelector(".hoe-lead-status").dataset.state="";f.querySelector("button[type=submit]").textContent="Submit enquiry & continue to WhatsApp";
     const message=String(url.searchParams.get("text")||"");
+    if(options.cabLabel){
+      f.dataset.cabEnquiry="true";
+      dialog.querySelector("#hoeLeadModalTitle").textContent="Cab enquiry";
+      dialog.querySelector(".hoe-lead-copy p").textContent=options.cabLabel+" · "+(options.cabSummary||"Confirm availability and rate");
+      if(more)more.open=true;
+    }
+
     if(currentRegular&&f.dataset.regularForm==="true"){
       const guests=Number(options.persons||message.match(/(?:travellers|guests|persons):\s*(\d{1,3})/i)?.[1]||1);if(Number.isInteger(guests)&&guests>=1&&guests<=100)f.elements.persons.value=String(guests);
       const date=message.match(/Travel date:\s*(\d{4}-\d{2}-\d{2})/i)?.[1];if(date){f.elements.travelDate.value=date;if(more)more.open=true;}
@@ -566,23 +575,35 @@
     if(date)f.elements.travelDate.value=date;
     if(options.startCity)f.elements.startCity.value=options.startCity;
     if(options.homeCity)f.elements.homeCity.value=String(options.homeCity).slice(0,80);
-    if(more&&(f.elements.travelDate.value||f.elements.startCity.value||f.elements.homeCity.value||f.elements.tourDays.value))more.open=true;
+    if(more&&(options.cabLabel||f.elements.travelDate.value||f.elements.startCity.value||f.elements.homeCity.value||f.elements.tourDays.value))more.open=true;
     if(!dialog.open){dialog.showModal();if(/^\/(?:kinnaur-spiti-group-tour-december-2026|new-year-winter-spiti-group-tour-2026-2027|winter-spiti-expedition-december-2026)\/$/.test(location.pathname)){try{const acq=window.HOEAnalytics?.getAcquisition?.()||{};trackEnquiry("promo_enquiry_open",{page_path:location.pathname,acquisition_channel:acq.channel||"unknown",acquisition_landing:acq.landing||"/",form_name:"website_enquiry"});}catch(_){}}}return true;
   }
   window.HOELeadCapture={open:openEnquiry};
   window.addEventListener("click",event=>{
     const a=event.target instanceof Element?event.target.closest("a[href]"):null;
-    // Explicit cab CTA: open the existing lead form for a genuine tap, or retain
-    // the normal same-site planning link if the dialog cannot open.
-    if(a?.dataset.hoeCabEnquiry==="true"&&!event.defaultPrevented&&event.isTrusted&&event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){
-      if(guardHomeTouch&&!intentionalEnquiryClick(event))return;
+    // Cab buttons only open a same-page enquiry dialog; they never navigate.
+    const cab=event.target instanceof Element?event.target.closest('button[data-hoe-cab-enquiry="true"]'):null;
+    if(cab){
+      event.preventDefault();event.stopImmediatePropagation();
+      if(!intentionalEnquiryClick(event))return;
+      const errorBox=cab.parentElement?.querySelector("[data-hoe-cab-error]");
+      if(errorBox)errorBox.hidden=true;
       enquiryClick=event;
       try{
         const previous=document.getElementById("hoeWhatsAppLeadDialog");
-        if(previous&&!previous.open&&previous.querySelector(".hoe-lead-status")?.dataset.state==="success")previous.remove();
-        openEnquiry(a.dataset.hoeCabWhatsapp,{context:"Cab / sightseeing",service:"Cab / sightseeing"});
-        if(document.getElementById("hoeWhatsAppLeadDialog")?.open){event.preventDefault();event.stopImmediatePropagation();}
-      }catch(error){console.warn("Cab enquiry dialog unavailable; opening trip planner.",error);}
+        if(previous&&!previous.open){
+          const prior=previous.querySelector("form");
+          if(prior?.dataset.submitting==="true"&&prior.querySelector(".hoe-lead-status")?.dataset.state!=="success"){
+            previous.showModal();return;
+          }
+          previous.remove();
+        }
+        openEnquiry(cab.dataset.hoeCabWhatsapp,{context:"Cab / sightseeing",service:"Cab / sightseeing",destination:"Other / flexible destination",persons:1,cabLabel:cab.dataset.hoeCabLabel,cabSummary:cab.dataset.hoeCabSummary});
+        if(!document.getElementById("hoeWhatsAppLeadDialog")?.open)throw Error("Dialog did not open");
+      }catch(error){
+        if(errorBox){errorBox.textContent="Could not open the enquiry form. Please tap Enquire again.";errorBox.hidden=false;}
+        console.warn("Cab enquiry form unavailable.",error);
+      }
       return;
     }
     if (guardHomeTouch) {
