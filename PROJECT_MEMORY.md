@@ -737,3 +737,8 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 ## 2026-12-08 — Anti-slop homepage quality pass (PR candidate)
 - Added project-local Himalayan anti-slop guidance adapted from muris11/anti-ai-slop v2.1.0, with upstream MIT license and skill index registration. No executable or dependency installed.
 - Replaced 14 generic homepage text fragments with concrete destination, travel-service and enquiry copy. Source comparison preserved all 53 script blocks and 1,351 href/src/id/class/data attributes. No pricing, routes, forms, design tokens, schema or production changes. Browser and live checks not yet performed. Implementation commit b14ae1c0d213b11bcad5807d8b3a100e21ca723d.
+
+
+## 2026-12-08 — Anti-slop second pass (PR #1100)
+- Added itinerary-specific introductions to 15 primary custom package pages; repeated booking and safety qualifications intentionally retained. HTML structure comparison passed per file. Homepage Odyssey ribbons no longer clone cards or auto-scroll; mobile swipe rails retain original cards, focus and labels. Public Live Departures page adds quieter editorial hierarchy, focus styles and circular counts; no calendar scripts or staff changes.
+- Corrected stale exact-heading regression assertion while keeping the unique heading and catalogue mount checks. Added mandatory project and growth-agent anti-slop review guidance. Prior CI growth audit passed; static suite failed on the previous heading assertion. Re-run and browser/live verification required; no deployment settings or business logic changed.
