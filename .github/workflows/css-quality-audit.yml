@@ -1,0 +1,42 @@
+name: CSS quality audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**.css'
+      - '**.html'
+      - 'scripts/audit-css-quality.mjs'
+      - '.github/workflows/css-quality-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: css-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install pinned audit-only packages in temporary directory
+        run: npm install --prefix "$RUNNER_TEMP/css-tools" --ignore-scripts --no-audit --no-fund stylelint@18.2.0 lightningcss@1.33.0 purgecss@7.0.2
+      - name: Analyze CSS without rewriting tracked files
+        env:
+          CSS_AUDIT_TOOLS: ${{ runner.temp }}/css-tools
+          CSS_AUDIT_OUTPUT: ${{ runner.temp }}/css-audit
+        run: |
+          node scripts/audit-css-quality.mjs
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: css-quality-audit
+          path: ${{ runner.temp }}/css-audit/
+          if-no-files-found: warn
+          retention-days: 7

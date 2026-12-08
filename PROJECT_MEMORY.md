@@ -742,3 +742,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 ## 2026-12-08 — Anti-slop second pass (PR #1100)
 - Added itinerary-specific introductions to 15 primary custom package pages; repeated booking and safety qualifications intentionally retained. HTML structure comparison passed per file. Homepage Odyssey ribbons no longer clone cards or auto-scroll; mobile swipe rails retain original cards, focus and labels. Public Live Departures page adds quieter editorial hierarchy, focus styles and circular counts; no calendar scripts or staff changes.
 - Corrected stale exact-heading regression assertion while keeping the unique heading and catalogue mount checks. Added mandatory project and growth-agent anti-slop review guidance. Prior CI growth audit passed; static suite failed on the previous heading assertion. Re-run and browser/live verification required; no deployment settings or business logic changed.
+
+
+## 2026-12-08 — CSS optimization stage 1 candidate
+- Audited primary homepage, package and live calendar CSS. Raw mobile critical/full/desktop files measured approximately 476/789/617 kB, respectively. Added isolated read-only Stylelint, Lightning CSS and PurgeCSS diagnostics, compressed-size reporting and a conservative review runbook; existing design tokens retained. No production CSS, booking, database or deployment settings changed. Automated audit and browser verification pending at entry.
