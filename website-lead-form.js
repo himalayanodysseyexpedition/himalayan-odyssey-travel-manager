@@ -223,8 +223,100 @@
       if(!catalogue.length){status.textContent="No promotional packages are currently published.";retry.hidden=false;}
     }catch(_){status.textContent="Unable to load tour packages. Please retry.";retry.hidden=false;}
   }
+
+  // Homepage quote is a catalogue enquiry, not a reservation or payment.
+  const allQuoteState=new WeakMap();
+  const quoteTitle=r=>[r.title_line1,r.title_emphasis,r.title_line2].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
+  const quoteDays=r=>{const n=Number(r.duration_days)||Number(String(r.duration||" "+(Array.isArray(r.facts)?r.facts.join(" "):"")).match(/(\d+)\s*days?/i)?.[1]);return Number.isInteger(n)&&n>=1&&n<=60?n:"";};
+  function buildAllQuoteCatalogue(hero,departures,destinationRows,packages,itineraries,today){
+    const items=[],used=new Set();
+    const add=p=>{if(!p.title||!p.id||used.has(p.id))return;used.add(p.id);items.push(p);};
+    for(const p of buildQuoteCatalogue(hero,[],today)){
+      const raw=hero.find(r=>String(r.id)===p.id);
+      add({...p,kind:"fixed",category:"Featured group tours",days:quoteDays(raw||{}),sourceId:p.id});
+    }
+    const groups=new Map();
+    for(const d of departures){
+      if(!d.id||!d.title||!d.start_date||!d.end_date||d.start_date<today||!["published","full"].includes(d.status))continue;
+      const key=d.title.trim(),known=Number(d.max_travellers)>0&&d.joined_count!=null&&Number.isFinite(Number(d.joined_count));
+      if(!groups.has(key))groups.set(key,{id:"departure:"+key,title:key,kind:"fixed",category:"Fixed group departures",days:quoteDays(d),choices:[]});
+      groups.get(key).choices.push({id:String(d.id),start:d.start_date,end:d.end_date,label:reviewDateLabel(d.start_date,d.end_date),known,seats:known&&d.status==="published"?Math.max(0,Number(d.max_travellers)-Number(d.joined_count)):0});
+    }
+    for(const p of groups.values()){p.choices.sort((a,b)=>a.start.localeCompare(b.start));add(p);}
+    const custom=(id,title,category,days)=>add({id,title:String(title||"").trim(),kind:"custom",category,days,choices:[]});
+    for(const r of destinationRows)if(r.is_active===true&&r.id)custom("destination:"+r.id,quoteTitle(r),String(r.destination||"Himachal").replace(/^./,s=>s.toUpperCase())+" packages",quoteDays(r));
+    for(const r of packages)if(r.id)custom("package:"+r.id,r.name||r.destination,"Regular tour packages",quoteDays(r));
+    const linked=new Set(packages.map(r=>String(r.id)));
+    for(const r of itineraries)if(r.published===true&&r.id&&!linked.has(String(r.package_id||"")))custom("itinerary:"+r.id,r.title,"Published itineraries",quoteDays(r));
+    custom("custom:himachal","Custom Himachal trip / other route","Personalised tours","");
+    return items;
+  }
+  async function fetchAllQuoteCatalogue(){
+    const headers={apikey:SUPABASE_PUBLISHABLE_KEY};
+    const queries=[
+      "site_hero_promotions?select=id,title_line1,title_emphasis,title_line2,date_label,facts,duration_days,total_seats,booked_count,is_active&is_active=eq.true&order=sort_order,created_at",
+      "group_departures?select=id,title,start_date,end_date,duration,max_travellers,joined_count,status&status=in.(published,full)&start_date=gte."+indiaToday()+"&order=start_date",
+      "site_destination_promotions?select=id,destination,title_line1,title_emphasis,title_line2,facts,duration_days,is_active&is_active=eq.true&order=destination,sort_order",
+      "packages?select=id,name,destination,duration&order=name",
+      "itineraries?select=id,package_id,title,duration_days,published&published=eq.true&order=title"
+    ];
+    const responses=await Promise.all(queries.map(async query=>{
+      try{const res=await fetch(SUPABASE_URL+"/rest/v1/"+query,{headers,cache:"no-store",signal:typeof AbortSignal!=="undefined"&&AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(!res.ok)throw Error("catalogue");const rows=await res.json();if(!Array.isArray(rows))throw Error("catalogue");return rows;}catch(_){return null;}
+    }));
+    return {items:buildAllQuoteCatalogue(...responses.map(rows=>rows||[]),indiaToday()),partial:responses.some(rows=>rows===null)};
+  }
+  function allQuoteMarkup(){
+    return promoFormMarkup(true)
+      .replace('data-promo-form="true" data-inline-quote="true"','data-all-quote="true"')
+      .replace("Choose your tour, departure and sharing, then request booking confirmation. No payment is collected here.","Choose any published package or request a personalised tour. Our team will confirm your dates, pickup and quotation. No payment is collected here.")
+      .replace('<label class="hoe-promo-package-field">Departure dates<select name="departureId" required disabled><option value="">Select departure dates</option></select></label>','<label class="hoe-promo-package-field" data-fixed-dates>Departure dates<select name="departureId" disabled><option value="">Choose a package first</option></select></label><label class="hoe-promo-package-field" data-custom-date hidden>Preferred travel date<input name="travelDate" type="date" disabled></label>')
+      .replace('Pickup &amp; drop station<select name="startCity" required><option value="Chandigarh">Chandigarh</option><option value="Delhi">Delhi</option></select>','Pickup location<select name="startCity" required><option value="">Select pickup</option></select>')
+      .replace('<label>Room sharing<select name="sharing"><option value="Triple">Triple sharing</option><option value="Double">Double sharing</option></select></label>','<label>Drop location<select name="dropCity" required><option value="">Select drop</option></select></label><label>Room sharing<select name="sharing" required><option value="">Select room sharing</option><option value="Double">Double sharing</option><option value="Triple">Triple sharing</option><option value="On request">Other arrangement / on request</option></select></label><label class="hoe-promo-package-field">Other requirements (optional)<input name="requirements" maxlength="600" placeholder="Vehicle, pickup on request, room preferences"></label>')
+      .replace('<input type="hidden" name="service" value="Group tour">','<input type="hidden" name="service" value="Not decided">')
+      .replace('<input type="hidden" name="tourDays" value="8"><input type="hidden" name="travelDate">','<input type="hidden" name="tourDays">');
+  }
+  function allQuoteSelection(form){
+    const pack=allQuoteState.get(form)?.items.find(p=>p.id===form.elements.destination.value);
+    const departure=pack?.choices.find(d=>d.id===form.elements.departureId.value);
+    return {pack,departure};
+  }
+  function updateAllQuote(form,reset=false){
+    if(form.dataset.submitting==="true")return;
+    const {pack}=allQuoteSelection(form),e=form.elements,fixed=pack?.kind==="fixed",count=Number(e.persons.value),countValid=Number.isInteger(count)&&count>=1&&count<=100;
+    const status=form.querySelector(".hoe-lead-status"),button=form.querySelector(".hoe-lead-submit"),summary=form.querySelector("[data-sharing-quote]");
+    if(reset){
+      e.departureId.replaceChildren(new Option("Select departure dates",""));
+      for(const row of pack?.choices||[]){const o=new Option((row.start&&row.end?reviewDateLabel(row.start,row.end):row.label)+(row.seats>0?" · "+row.seats+" seats":" · Full / unavailable"),row.id);o.disabled=!(row.start&&row.seats>0);e.departureId.add(o);}
+      e.departureId.disabled=!fixed||!pack.choices.some(row=>row.start&&row.seats>0);
+      e.departureId.required=!!fixed;
+      form.querySelector("[data-fixed-dates]").hidden=!!pack&&!fixed;
+      form.querySelector("[data-custom-date]").hidden=!pack||fixed;
+      e.travelDate.disabled=!pack||fixed;e.travelDate.value="";e.travelDate.min=indiaToday();
+      const stations=fixed?["Chandigarh","Delhi"]:["Chandigarh","Delhi","Shimla","Narkanda","Other / on request"];
+      for(const field of [e.startCity,e.dropCity]){const previous=field.value;field.replaceChildren(new Option(field.name==="startCity"?"Select pickup":"Select drop",""));for(const station of stations)field.add(new Option(station,station));if(stations.includes(previous))field.value=previous;}
+      e.tourDays.value=pack?.days||"";e.service.value=fixed?"Group tour":"Private / custom tour";
+    }
+    const {departure}=allQuoteSelection(form);
+    const valid=!!pack&&countValid&&(!fixed||!!departure&&!!departure.start&&departure.seats>=count)&&!!e.startCity.value&&!!e.dropCity.value&&!!e.sharing.value&&(!fixed||e.startCity.value===e.dropCity.value);
+    button.disabled=!valid;
+    form.querySelectorAll("[data-person-step]").forEach(b=>b.disabled=b.dataset.personStep==="-1"?count<=1:count>=100);
+    const warning=allQuoteState.get(form)?.partial?" Some catalogue sections could not load; retry to view all options.":"";
+    status.textContent=(!pack?"Select a tour package.":!countValid?"Enter 1–100 travellers.":fixed&&(!departure||departure.seats<count)?"Select an available departure for your group size.":fixed&&e.startCity.value&&e.dropCity.value&&e.startCity.value!==e.dropCity.value?"Fixed group tours use the same pickup and drop station.":valid?"Send your enquiry for final quotation and confirmation.":"Choose pickup, drop and room sharing.")+warning;
+    summary.textContent=pack?pack.title+(pack.days?" · "+pack.days+" days":"")+(fixed&&departure?" · "+departure.label:"")+" · Final quotation on request":"";
+  }
+  async function initAllQuote(form){
+    const select=form.elements.destination,retry=form.querySelector(".hoe-quote-retry"),status=form.querySelector(".hoe-lead-status"),previous=select.value;
+    form.querySelector(".hoe-lead-submit").disabled=true;select.disabled=true;retry.hidden=true;status.textContent="Loading all published tour packages…";
+    const catalogue=await fetchAllQuoteCatalogue();allQuoteState.set(form,catalogue);
+    select.replaceChildren(new Option("Select tour package",""));
+    const groups=new Map();
+    for(const p of catalogue.items){if(!groups.has(p.category)){const group=document.createElement("optgroup");group.label=p.category;groups.set(p.category,group);select.append(group);}groups.get(p.category).append(new Option(p.title,p.id));}
+    select.disabled=false;if(catalogue.items.some(p=>p.id===previous))select.value=previous;
+    retry.hidden=!catalogue.partial;updateAllQuote(form,true);
+  }
+
   function formMarkup(modal = false) {
-    if(!modal)return promoFormMarkup(true);
+    if(!modal)return location.pathname==="/"||location.pathname==="/index.html"?allQuoteMarkup():promoFormMarkup(true);
     if(modal&&currentPromo)return promoFormMarkup();
     if(modal&&currentRegular)return regularFormMarkup();
     const selected = selectedDestination();
@@ -278,6 +370,7 @@
       .hoe-lead-copy h2{font:500 clamp(28px,3.4vw,38px)/1.12 Georgia,serif;margin:12px 0;color:#172536}
       .hoe-lead-copy p{font-size:14px;line-height:1.7;color:#586777}
       .hoe-promo-package-field{grid-column:1/-1}.hoe-promo-package-field select{max-width:100%}
+      .hoe-lead-form[data-all-quote] [hidden]{display:none!important}
       .hoe-lead-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
       .hoe-lead-form label{display:block;margin:0 0 12px;font-size:12px;font-weight:700;color:#344556}
       .hoe-lead-form input:not([type=checkbox]),.hoe-lead-form select{display:block;width:100%;min-height:46px;margin:6px 0 0;padding:11px 12px;border:1px solid #cfd9e1;border-radius:7px;background:#fbfcfd;color:#172536;font:14px Inter,Arial,sans-serif}
@@ -355,6 +448,16 @@
       trackEnquiry("enquiry_form_start",{form_name:"website_enquiry",page_path:path,acquisition_channel:a.channel,acquisition_landing:a.landing});
     });
     if(formElement.dataset.promoForm==="true"){formElement.elements.destination.addEventListener("change",()=>renderReviewDates(formElement));formElement.elements.departureId.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.sharing.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.startCity.addEventListener("change",()=>updatePromoSelection(formElement));formElement.elements.persons.addEventListener("input",()=>updatePromoSelection(formElement));formElement.querySelectorAll("[data-person-step]").forEach(b=>b.addEventListener("click",()=>{if(formElement.dataset.submitting==="true")return;const input=formElement.elements.persons;const current=Number(input.value);input.value=String(Math.min(100,Math.max(1,(Number.isInteger(current)&&current>=1?current:1)+Number(b.dataset.personStep))));updatePromoSelection(formElement);}));formElement.elements.travelDate.readOnly=true;formElement.elements.tourDays.readOnly=true;formElement.querySelector(".hoe-quote-retry")?.addEventListener("click",()=>populatePromoPackages(formElement));if(formElement.dataset.inlineQuote==="true")populatePromoPackages(formElement,"","");}
+    const isAllQuote=formElement.dataset.allQuote==="true";
+    if(isAllQuote){
+      const e=formElement.elements;
+      e.destination.addEventListener("change",()=>updateAllQuote(formElement,true));
+      for(const field of [e.departureId,e.startCity,e.dropCity,e.sharing,e.travelDate])field.addEventListener("change",()=>updateAllQuote(formElement));
+      e.persons.addEventListener("input",()=>updateAllQuote(formElement));
+      formElement.querySelectorAll("[data-person-step]").forEach(b=>b.addEventListener("click",()=>{if(formElement.dataset.submitting==="true")return;e.persons.value=String(Math.min(100,Math.max(1,(Number(e.persons.value)||1)+Number(b.dataset.personStep))));updateAllQuote(formElement);}));
+      formElement.querySelector(".hoe-quote-retry").addEventListener("click",()=>initAllQuote(formElement));
+      initAllQuote(formElement);
+    }
     const isPersonal=formElement.dataset.personalPromo==="true";
     if(isPersonal){formElement.elements.destination.addEventListener("change",()=>renderQuoteDates(formElement));formElement.elements.departureId.addEventListener("change",()=>updatePersonalQuote(formElement));formElement.elements.persons.addEventListener("input",()=>updatePersonalQuote(formElement));formElement.querySelector(".hoe-quote-retry").addEventListener("click",()=>initPersonalQuote(formElement));initPersonalQuote(formElement);}
     const dateInput = formElement.querySelector('[name="travelDate"]');
@@ -369,6 +472,12 @@
       const name = String(values.get("name") || "").trim();
       const phone = String(values.get("phone") || "").replace(/\D/g,"");
       let destination = String(values.get("destination") || "").trim();
+      let allSelected=null;
+      if(isAllQuote){
+        const {pack,departure}=allQuoteSelection(formElement),count=Number(values.get("persons"));
+        if(!pack||!Number.isInteger(count)||count<1||count>100||!values.get("startCity")||!values.get("dropCity")||!values.get("sharing")||(pack.kind==="fixed"&&(!departure?.start||departure.seats<count||values.get("startCity")!==values.get("dropCity")))){status.textContent="Choose valid tour options before submitting.";return;}
+        allSelected={pack,departure};destination=pack.title;
+      }
       let personal=null;
       if(isPersonal){
         const {pack,departure}=personalSelection(formElement),count=Number(values.get("persons"));
@@ -381,7 +490,7 @@
       if(isPromo&&reviewPack)destination=reviewPack.title;
       if(isPromo&&(!selectedPromo||!selectedPromo.start||!Number.isInteger(Number(values.get("persons")))||Number(values.get("persons"))<1||Number(values.get("persons"))>100||selectedPromo.seats<Number(values.get("persons")))){status.textContent="Please choose an available departure and valid group size.";return;}
       const persons = Number(values.get("persons"));
-      const travelDate = String(personal?personal.departure.start:isPromo?selectedPromo.start:values.get("travelDate") || "");
+      const travelDate = String(allSelected?.departure?allSelected.departure.start:personal?personal.departure.start:isPromo?selectedPromo.start:values.get("travelDate") || "");
       const startCity = String(values.get("startCity") || "").trim() || "Not decided";
       const budget = isPromo?(17000+(values.get("sharing")==="Double"?1000:0)+(startCity==="Delhi"?2000:0))*persons:Number(values.get("budget") || 0);
       if(!Number.isFinite(budget)||budget<0||budget>50000000)return;
@@ -390,7 +499,7 @@
       const service = String(values.get("service") || "Not decided");
       const dropCity = isPromo?startCity:String(values.get("dropCity") || "").trim();
       const requirements = String(values.get("requirements") || "").trim();
-      const context = personal?("Promotional package: "+personal.pack.title+" | Package ID: "+personal.pack.id+" | Departure ID: "+personal.departure.id+" | Dates: "+personal.departure.label):String(formElement.dataset.regularForm==="true"?"Travel package: "+destination:formElement.dataset.enquiryContext || "").slice(0,1500);
+      const context = allSelected?("Tour package: "+allSelected.pack.title+" | Catalogue ID: "+allSelected.pack.id+(allSelected.departure?" | Departure ID: "+allSelected.departure.id+" | Dates: "+allSelected.departure.label:"")+" | Room sharing: "+values.get("sharing")+" | Quotation on request").slice(0,1500):personal?("Promotional package: "+personal.pack.title+" | Package ID: "+personal.pack.id+" | Departure ID: "+personal.departure.id+" | Dates: "+personal.departure.label):String(formElement.dataset.regularForm==="true"?"Travel package: "+destination:formElement.dataset.enquiryContext || "").slice(0,1500);
       const acquisition = enquiryAcquisition();
       const enquiryPath = /^\/[a-z0-9/_.-]{0,99}$/i.test(location.pathname) && !/\d{7,}/.test(location.pathname) ? location.pathname : "/";
       const sourceDetails = "Website lead form · Channel: " + acquisition.channel + " · Landing: " + acquisition.landing + " · Enquiry: " + enquiryPath;
@@ -423,10 +532,15 @@
       status.dataset.state = "";
       status.textContent = "Saving your enquiry securely…";
       let saved = false;
-      let availabilityChecked = !personal && !isPromo;
+      let availabilityChecked = !personal && !isPromo && !allSelected;
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 10000);
       try {
+        if(allSelected){
+          const fresh=await fetchAllQuoteCatalogue(),pack=fresh.items.find(p=>p.id===allSelected.pack.id);
+          const departure=pack?.choices.find(d=>d.id===allSelected.departure?.id);
+          if(!pack||(pack.kind==="fixed"&&(!departure||departure.start!==allSelected.departure.start||departure.end!==allSelected.departure.end||departure.seats<persons)))throw Error("Catalogue changed");
+        }
         if(personal){const fresh=await fetchQuoteCatalogue();const match=fresh.find(p=>p.id===personal.pack.id)?.choices.find(d=>d.id===personal.departure.id);if(!match||match.start!==personal.departure.start||match.end!==personal.departure.end||match.seats<persons){quoteState.set(formElement,fresh);formElement.dataset.submitting="false";formElement.elements.destination.disabled=false;formElement.elements.persons.disabled=false;renderQuoteDates(formElement);button.textContent="Submit enquiry & continue to WhatsApp";status.dataset.state="error";status.textContent="Availability has changed. Please select another departure or reduce travellers.";return;}}
         if(isPromo){const fresh=await loadPromoCatalogue(reviewPack.id);const match=fresh?.choices.find(d=>d.id===selectedPromo.id);if(!match||match.start!==selectedPromo.start||match.end!==selectedPromo.end||match.seats<persons){formElement.dataset.submitting="false";formElement.elements.persons.disabled=false;formElement.elements.startCity.disabled=false;formElement.elements.sharing.disabled=false;button.textContent="Submit enquiry & continue to WhatsApp";await populatePromoPackages(formElement,selectedPromo.id,reviewPack.id);status.dataset.state="error";status.textContent="Availability has changed. Please choose a valid departure again.";return;}}
         availabilityChecked = true;
@@ -447,6 +561,7 @@
       } finally {
         window.clearTimeout(timeout);
       }
+      if (!availabilityChecked && isAllQuote) {formElement.dataset.submitting="false";button.textContent="Submit enquiry & continue to WhatsApp";await initAllQuote(formElement);status.dataset.state="error";status.textContent="Could not verify the selected package or departure. Please select again.";return;}
       if (!availabilityChecked) {
         formElement.dataset.submitting="false";
         formElement.elements.destination.disabled=false;
