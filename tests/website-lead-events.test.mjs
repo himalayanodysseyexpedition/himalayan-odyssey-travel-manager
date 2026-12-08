@@ -77,3 +77,34 @@ test('repeat package enquiry activation preserves edits and counts only actual o
  open();
  assert.deepEqual(events,['package_enquiry_open','package_enquiry_open']);
 });
+
+
+test('homepage full quote catalogue includes published custom tours and actual group dates without invented seats',()=>{
+ const start=source.indexOf('  function reviewDateLabel('),stop=source.indexOf('  const pageDefaults',start);
+ const dateHelpers=source.slice(start,stop);
+ const a=source.indexOf('  const indiaToday='),z=source.indexOf('  async function fetchQuoteCatalogue()',a);
+ const helpers=source.slice(a,z);
+ const begin=source.indexOf('  const allQuoteState='),end=source.indexOf('  function allQuoteMarkup()',begin);
+ const ctx=vm.createContext({Date,Intl,Map,Set,WeakMap});
+ vm.runInContext(dateHelpers+helpers+source.slice(begin,end)+'\n globalThis.build=buildAllQuoteCatalogue;',ctx);
+ const today='2026-12-08';
+ const hero=[{id:'hero',is_active:true,title_line1:'Winter Spiti',date_label:'26 DEC 2026 — 02 JAN 2027',facts:['7 Nights / 8 Days'],total_seats:12,booked_count:5},{id:'inactive',is_active:false,title_line1:'Hidden'}];
+ const group=[{id:'open',title:'Spiti Group',start_date:'2026-12-19',end_date:'2026-12-26',status:'published',max_travellers:12,joined_count:4,duration:'7 Nights / 8 Days'},{id:'full',title:'Spiti Group',start_date:'2027-01-02',end_date:'2027-01-09',status:'full',max_travellers:12,joined_count:0},{id:'past',title:'Spiti Group',start_date:'2026-11-01',end_date:'2026-11-08',status:'published',max_travellers:12,joined_count:0},{id:'draft',title:'Hidden',start_date:'2026-12-19',end_date:'2026-12-26',status:'draft'}];
+ const destinations=[{id:'kinnaur',is_active:true,title_line1:'Kinnaur Valley Tour',destination:'kinnaur',duration_days:6},{id:'manali',is_active:true,title_line1:'Manali Family Tour',destination:'manali',facts:['4 Nights / 5 Days']},{id:'inactive',is_active:false,title_line1:'Hidden'}];
+ const regular=[{id:'regular',name:'Shimla Narkanda Jibhi',duration:'4 Nights / 5 Days'}];
+ const itineraries=[{id:1,package_id:'regular',title:'Linked duplicate',published:true},{id:2,title:'Published itinerary',duration_days:4,published:true},{id:3,title:'Private draft',published:false}];
+ const items=JSON.parse(JSON.stringify(ctx.build(hero,group,destinations,regular,itineraries,today)));
+ assert.deepEqual(items.map(p=>p.id),['hero','departure:Spiti Group','destination:kinnaur','destination:manali','package:regular','itinerary:2','custom:himachal']);
+ assert.equal(items[0].choices[0].seats,7);assert.equal(items[0].days,8);
+ assert.deepEqual(items[1].choices.map(d=>[d.id,d.seats]),[['open',8],['full',0]]);
+ assert.equal(items[2].kind,'custom');assert.equal(items[2].days,6);assert.deepEqual(items[2].choices,[]);
+ assert.equal(items[3].days,5);assert.equal(items[4].days,5);
+ assert.ok(items.every(p=>p.kind==='fixed'||p.choices.length===0));
+});
+test('homepage uses full catalogue quote; existing modal and save-first WhatsApp route remain available',()=>{
+ assert.match(source,/if\(!modal\)return location.pathname==="\/"\|\|location.pathname==="\/index.html"\?allQuoteMarkup\(\):promoFormMarkup\(true\)/);
+ assert.match(source,/if\(modal&&currentPromo\)return promoFormMarkup\(\)/);
+ assert.match(source,/if\(allSelected\)\{\s*const fresh=await fetchAllQuoteCatalogue\(\)/);
+ assert.match(source,/allSelected\?\.departure\?allSelected.departure.start/);
+ assert.match(source,/submit-website-enquiry/);
+});
