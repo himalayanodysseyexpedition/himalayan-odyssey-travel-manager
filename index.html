@@ -22,8 +22,8 @@
  return {data,error:null};}).catch(()=>null).finally(()=>clearTimeout(timer));
 })();
 </script>
-<link rel="preload" as="style" href="/homepage-mobile-critical-20261203.css?v=1" media="(max-width:760px)">
-<link rel="preload" as="style" href="/homepage-desktop-clean-20261202.css?v=2" media="(min-width:761px)">
+<link rel="preload" fetchpriority="high" as="style" href="/homepage-mobile-critical-20261203.css?v=2" media="(max-width:760px)">
+<link rel="preload" as="style" href="/homepage-desktop-clean-20261202.css?v=3" media="(min-width:761px)">
 <script>(function(){var h=document.documentElement;h.classList.add("hoe-live-hero-pending","hoe-live-dest-pending");setTimeout(function(){if(h.classList.contains("hoe-live-hero-pending")||h.classList.contains("hoe-live-dest-pending"))h.classList.add("hoe-catalogue-delayed")},10000)})();</script>
 
 <style id="hoe-promo-section-heading-20261202">
@@ -440,7 +440,7 @@ html[data-hoe-theme="home"] body .hoe-destination-promotions .hoe-destination-ra
    after the first promotional image or on early navigation. Desktop is unchanged. */
 (function(){
   var mobile=window.matchMedia("(max-width:760px)"),desktop=window.matchMedia("(min-width:761px)");
-  var criticalURL="/homepage-mobile-critical-20261203.css?v=1",fullURL="/homepage-mobile-clean-20261202.css?v=3",desktopURL="/homepage-desktop-clean-20261202.css?v=2";
+  var criticalURL="/homepage-mobile-critical-20261203.css?v=2",fullURL="/homepage-mobile-clean-20261202.css?v=4",desktopURL="/homepage-desktop-clean-20261202.css?v=3";
   document.write('<link id="hoe-mobile-breakpoint-css" rel="stylesheet" media="(max-width:760px)"'+(mobile.matches?' href="'+criticalURL+'"':'')+'><link id="hoe-mobile-full-css" rel="stylesheet" media="not all"><link id="hoe-desktop-breakpoint-css" rel="stylesheet" media="(min-width:761px)"'+(desktop.matches?' href="'+desktopURL+'"':'')+'>');
   var critical=document.getElementById("hoe-mobile-breakpoint-css"),full=document.getElementById("hoe-mobile-full-css"),desk=document.getElementById("hoe-desktop-breakpoint-css");
   var complete=false,requested=false,retries=0;
@@ -491,8 +491,8 @@ html[data-hoe-theme="home"] body .hoe-destination-promotions .hoe-destination-ra
   window.addEventListener("beforeprint",startFull);
 })();
 </script>
-<noscript><link rel="stylesheet" href="/homepage-mobile-clean-20261202.css?v=3" media="(max-width:760px)">
-<link rel="stylesheet" href="/homepage-desktop-clean-20261202.css?v=2" media="(min-width:761px)"></noscript>
+<noscript><link rel="stylesheet" href="/homepage-mobile-clean-20261202.css?v=4" media="(max-width:760px)">
+<link rel="stylesheet" href="/homepage-desktop-clean-20261202.css?v=3" media="(min-width:761px)"></noscript>
 
 
 
