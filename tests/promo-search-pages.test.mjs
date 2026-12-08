@@ -334,3 +334,13 @@ test('Odyssey ribbons move in opposite directions with accessible pause and redu
  assert.ok(live.includes('border-radius:50%!important'));
  assert.ok(live.includes('id="faq"'));
 });
+
+
+test('pre-rendered New Year and Christmas package pages keep correct search facts and live navigation',()=>{
+ for(const path of ['new-year-winter-spiti-group-tour-2026-2027/index.html','kinnaur-spiti-group-tour-december-2026/index.html']){
+  const html=read(path),nav=html.match(/<nav class="wp-dest-nav"[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(nav&&nav.includes('href="/group-departures/"')&&nav.includes('href="/live-departures/"'),path);
+  assert.ok(html.includes('New Year Spiti Valley Tour 7 days · Sangla, Kaza, Kalpa, Shimla'),path);
+  assert.ok(!html.includes('New Year Winter Spiti Group Tour 8 days · Sangla, Tabo, Kaza, Kalpa'),path);
+ }
+});
