@@ -1,0 +1,57 @@
+name: Growth audit tools
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**.html'
+      - '**.css'
+      - '**.js'
+      - '.agents/skills/queryloom/**'
+      - '.github/lighthouse-growth.json'
+      - '.github/workflows/growth-audit-tools.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: growth-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  queryloom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Run QueryLoom upstream synthetic tests
+        run: python3 -m unittest discover -s .agents/skills/queryloom/tests -v
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install pinned Lighthouse CI CLI on ephemeral runner
+        run: npm install -g @lhci/cli@0.16.1
+      - name: Audit three local public pages (external hosts blocked)
+        run: lhci collect --config=.github/lighthouse-growth.json
+      - name: Report advisory baseline targets
+        run: lhci assert --config=.github/lighthouse-growth.json
+      - name: Save local reports
+        if: always()
+        run: |
+          if [ -d .lighthouseci ]; then
+            lhci upload --config=.github/lighthouse-growth.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-lighthouse-growth
+          path: .lighthouseci-reports/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7

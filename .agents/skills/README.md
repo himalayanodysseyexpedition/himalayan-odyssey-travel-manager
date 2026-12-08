@@ -29,3 +29,8 @@ Each skill folder contains its upstream license text. For vendored skills, the s
 ## Project-specific precedence
 
 Root `AGENTS.md`, `.github/skills/himalayan-odyssey-web-agent/SKILL.md`, the user's latest explicit request and the current repository implementation take precedence over generic third-party guidance. Skills must preserve the existing plain HTML/CSS/JavaScript + Supabase architecture, existing logo and approved brand direction; do not introduce React/Next.js, new libraries, paid services, hosting changes, production changes or database migrations unless explicitly authorized. Apply only the requested scope and the repository's mobile/desktop scope rules. Verify changes honestly; never claim browser or live-site verification that was not performed.
+
+## Growth audit integrations
+- [QueryLoom](queryloom/SKILL.md): MIT offline subset with upstream tests and fixtures, pinned source. No credentials or network fetcher installed.
+- Lighthouse CI: pinned CLI in `.github/workflows/growth-audit-tools.yml`, local public-page mobile diagnostics only; external network blocked, warning targets, no live deployment or real field metrics.
+- [SEOnaut setup](queryloom/SEOnaut-setup.md): separate local-host runbook only, not running.
