@@ -572,6 +572,19 @@
   window.HOELeadCapture={open:openEnquiry};
   window.addEventListener("click",event=>{
     const a=event.target instanceof Element?event.target.closest("a[href]"):null;
+    // Explicit cab CTA: open the existing lead form for a genuine tap, or retain
+    // the normal same-site planning link if the dialog cannot open.
+    if(a?.dataset.hoeCabEnquiry==="true"&&!event.defaultPrevented&&event.isTrusted&&event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){
+      if(guardHomeTouch&&!intentionalEnquiryClick(event))return;
+      enquiryClick=event;
+      try{
+        const previous=document.getElementById("hoeWhatsAppLeadDialog");
+        if(previous&&!previous.open&&previous.querySelector(".hoe-lead-status")?.dataset.state==="success")previous.remove();
+        openEnquiry(a.dataset.hoeCabWhatsapp,{context:"Cab / sightseeing",service:"Cab / sightseeing"});
+        if(document.getElementById("hoeWhatsAppLeadDialog")?.open){event.preventDefault();event.stopImmediatePropagation();}
+      }catch(error){console.warn("Cab enquiry dialog unavailable; opening trip planner.",error);}
+      return;
+    }
     if (guardHomeTouch) {
       enquiryClick = null;
       if (!intentionalEnquiryClick(event)) {
