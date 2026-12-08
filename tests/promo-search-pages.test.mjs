@@ -287,3 +287,25 @@ test('Spiti fixed departure page has crawlable FAQs and safe sold-out enquiry',(
  assert.ok(home.includes('Cab availability and current rates'));
  assert.ok(home.includes('Current hotel and homestay listings'));
  });
+
+
+test('New Year custom tour search uses its seven-day route, not fixed batch facts',()=>{
+ for(const path of ['index.html','blog/winter-spiti-tour-2027/index.html']){
+  const html=read(path);
+  assert.ok(html.includes('New Year Spiti Valley Tour 7 days · Sangla, Kaza, Kalpa, Shimla'),path);
+  assert.ok(!html.includes('New Year Winter Spiti Group Tour 8 days · Sangla, Tabo, Kaza, Kalpa'),path);
+ }
+ assert.ok(read('scripts/build-cloudflare-pages.py').includes('correct_new_year_search(extend_destination_navigation'));
+});
+test('live matching links, anonymous analytics and quote fallback are present',()=>{
+ for(const path of ['spiti-valley-solo-trip/index.html','spiti-valley-tours/index.html','chandratal-lake-trip/index.html'])assert.ok(read(path).includes('href="/live-departures/"'),path);
+ for(const path of ['llms.txt','llms-full.txt'])assert.ok(read(path).includes('https://himalayanexpedition.co.in/live-departures/'),path);
+ const page=read('live-departures/index.html'),js=read('live-departures.js');
+ assert.match(page,/<noscript>[\s\S]*?wa\.me\/[\s\S]*?<\/noscript>/);
+ assert.ok(page.includes('/analytics.js?v=live-departures-20261208'));
+ assert.ok(js.indexOf('if(result.saved!==true)throw Error')<js.indexOf('track("generate_lead"'));
+ assert.ok(js.includes('form_name:"live_departure_calendar",service:"group_tour"'));
+ assert.ok(js.includes('data-fallback-wa'));
+ assert.ok(read('spiti-valley-solo-trip/index.html').includes('₹15,999'));
+ assert.ok(!read('spiti-valley-solo-trip/index.html').includes('₹19,000'));
+});
