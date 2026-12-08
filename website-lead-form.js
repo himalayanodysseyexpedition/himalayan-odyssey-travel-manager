@@ -581,31 +581,8 @@
   window.HOELeadCapture={open:openEnquiry};
   window.addEventListener("click",event=>{
     const a=event.target instanceof Element?event.target.closest("a[href]"):null;
-    // Cab buttons only open a same-page enquiry dialog; they never navigate.
-    const cab=event.target instanceof Element?event.target.closest('button[data-hoe-cab-enquiry="true"]'):null;
-    if(cab){
-      event.preventDefault();event.stopImmediatePropagation();
-      if(!intentionalEnquiryClick(event))return;
-      const errorBox=cab.parentElement?.querySelector("[data-hoe-cab-error]");
-      if(errorBox)errorBox.hidden=true;
-      enquiryClick=event;
-      try{
-        const previous=document.getElementById("hoeWhatsAppLeadDialog");
-        if(previous&&!previous.open){
-          const prior=previous.querySelector("form");
-          if(prior?.dataset.submitting==="true"&&prior.querySelector(".hoe-lead-status")?.dataset.state!=="success"){
-            previous.showModal();return;
-          }
-          previous.remove();
-        }
-        openEnquiry(cab.dataset.hoeCabWhatsapp,{context:"Cab / sightseeing",service:"Cab / sightseeing",destination:"Other / flexible destination",persons:1,cabLabel:cab.dataset.hoeCabLabel,cabSummary:cab.dataset.hoeCabSummary});
-        if(!document.getElementById("hoeWhatsAppLeadDialog")?.open)throw Error("Dialog did not open");
-      }catch(error){
-        if(errorBox){errorBox.textContent="Could not open the enquiry form. Please tap Enquire again.";errorBox.hidden=false;}
-        console.warn("Cab enquiry form unavailable.",error);
-      }
-      return;
-    }
+    // Cab enquiry is bound directly by the public catalogue.
+    if(event.target instanceof Element&&event.target.closest("button[data-hoe-cab-enquiry]"))return;
     if (guardHomeTouch) {
       enquiryClick = null;
       if (!intentionalEnquiryClick(event)) {
