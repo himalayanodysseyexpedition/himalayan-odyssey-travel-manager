@@ -76,8 +76,10 @@ test('fixed departures are separate from homepage and have matching card actions
  assert.ok(!home.includes('src="/fixed-group-departures.js'));
  const nav=home.match(/<nav class="wp-dest-nav"[\s\S]*?<\/nav>/)?.[0];
  assert.ok(nav);
- assert.deepEqual([...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(x=>x[1]),['Explore','Fixed Group Departures','Spiti Valley','Kinnaur','Shimla','Manali','Narkanda','New Year Trips','Travel Journal']);
+ assert.deepEqual([...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(x=>x[1]),['Explore','Fixed Group Departures','Live Departures','Spiti Valley','Kinnaur','Shimla','Manali','Narkanda','New Year Trips','Travel Journal']);
  assert.ok(nav.includes('href="/group-departures/"'));
+ assert.ok(nav.includes('href="/live-departures/"'));
+ assert.ok(read('sitemap.xml').includes('https://himalayanexpedition.co.in/live-departures/'));
  assert.ok(header.includes('"Fixed Group Departures":"/group-departures/"'));
  assert.ok(page.includes('data-hoe-fixed-departures data-limit="3"'));
  assert.ok(page.includes('hoe-destination-rail'));
@@ -276,3 +278,12 @@ test('Spiti fixed departure page has crawlable FAQs and safe sold-out enquiry',(
  assert.ok(h.includes('CC BY-SA 4.0'));
  for(const p of ['llms.txt','llms-full.txt'])assert.ok(read(p).includes('https://himalayanexpedition.co.in/group-departures/#group-departure-faq'));
 });
+
+ test('homepage shares one crawlable Odyssey section and keeps catalogue mounts',()=>{
+ const home=read('index.html');
+ assert.equal((home.match(/Beyond the Usual\. Into the Real Himalayas\./g)||[]).length,1);
+ for(const id of ['cabList','galleryList','itineraryList','odyssey-difference-mobile','itineraries-odyssey-title'])assert.equal(home.split('id="'+id+'"').length-1,1,id);
+ assert.ok(home.includes('hoe-shared-odyssey-section'));
+ assert.ok(home.includes('Cab availability and current rates'));
+ assert.ok(home.includes('Current hotel and homestay listings'));
+ });
