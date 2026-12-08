@@ -281,7 +281,7 @@ test('Spiti fixed departure page has crawlable FAQs and safe sold-out enquiry',(
 
  test('homepage shares one crawlable Odyssey section and keeps catalogue mounts',()=>{
  const home=read('index.html');
- assert.equal((home.match(/Beyond the Usual\. Into the Real Himalayas\./g)||[]).length,1);
+ assert.equal((home.match(/<h2\b[^>]*id="itineraries-odyssey-title"[^>]*>Beyond the Usual: Himalayan Villages &amp; Mountain Experiences<\/h2>/g)||[]).length,1);
  for(const id of ['cabList','galleryList','itineraryList','odyssey-difference-mobile','itineraries-odyssey-title'])assert.equal(home.split('id="'+id+'"').length-1,1,id);
  assert.ok(home.includes('hoe-shared-odyssey-section'));
  assert.ok(home.includes('Cab availability and current rates'));
