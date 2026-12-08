@@ -244,6 +244,7 @@ def package_search_html(html, name):
     price = re.search(r"₹[\d,]+", original_title[1])
     if price:
         title += " from " + price[0]
+        description += " Advertised starting price: " + price[0] + " per person; confirm final quote."
     html = re.sub(r"<title>[\s\S]*?</title>", lambda m: "<title>" + escape(title) + "</title>", html, count=1)
     for pattern, value in [
         (r'(<meta name="description" content=")[^"]*(")', description),
@@ -405,6 +406,49 @@ for name in PACKAGE_SEARCH:
     if not trip or not trip.get("mainEntityOfPage") or not trip.get("itinerary", {}).get("numberOfItems"):
         raise SystemExit("Incomplete trip schema: " + name)
 print("Package content and schema checks passed:", len(PACKAGE_SEARCH))
+# Derive AI-readable price references from the same published HTML and Offer
+# used by search engines. Never hardcode a second price catalogue or seat counts.
+price_refs = []
+for name in sorted(PACKAGE_SEARCH):
+    source_html = (root / name).read_text(encoding="utf-8")
+    if not re.search(r'id="tour"[^>]*data-destination-id=', source_html):
+        continue
+    output = (dist / name).read_text(encoding="utf-8")
+    graphs = [json.loads(m) for m in re.findall(r'<script type="application/ld\+json">([\s\S]*?)</script>', output)]
+    nodes = [n for g in graphs for n in (g.get("@graph", [g]) if isinstance(g, dict) else g) if isinstance(n, dict)]
+    trip = next((n for n in nodes if n.get("@type") == "TouristTrip"), None)
+    page = next((n for n in nodes if n.get("@type") == "WebPage"), None)
+    offer = (trip or {}).get("offers", {})
+    visible = re.search(r'data-trip-fact="price">From (₹[\d,]+) / person', output)
+    duration = re.search(r'data-trip-fact="duration">([^<]+)', output)
+    pickup = re.search(r'data-trip-fact="pickup">([^<]+)', output)
+    faq = re.search(r'<section\b[^>]*id="faq"[^>]*>([\s\S]*?)</section>', output)
+    if not visible or not duration or not pickup or not faq or not page or not trip:
+        raise SystemExit("Missing published price facts: " + name)
+    label = visible[1]
+    amount = int(label[1:].replace(",", ""))
+    if offer.get("priceCurrency") != "INR" or float(offer.get("price", 0)) != amount or offer.get("url") != page.get("url"):
+        raise SystemExit("Offer price mismatch: " + name)
+    if label not in faq[1] or label not in page.get("name", "") or label not in page.get("description", ""):
+        raise SystemExit("Price mismatch across FAQ and SEO metadata: " + name)
+    for key in ("name=\"description\"", "property=\"og:description\"", "name=\"twitter:description\""):
+        meta = re.search(r'<meta ' + key + r' content="([^"]*)"', output)
+        if not meta or label not in meta[1]:
+            raise SystemExit("Missing price in metadata: " + name + " " + key)
+    price_refs.append("- [" + trip["name"] + "](" + page["url"] + "): from " + label + " INR per person; " + duration[1] + "; " + pickup[1] + ".")
+if len(price_refs) != 15:
+    raise SystemExit("Expected 15 featured package price references, got " + str(len(price_refs)))
+price_section = ("\n\n## Advertised starting prices for featured customisable packages\n"
+    "These starting rates are derived from the published package pages at site build time, not a live quotation or seat inventory. "
+    "Check the linked page for current pricing, traveller count, room sharing, pickup and inclusions. "
+    "Fixed departures are separate: https://himalayanexpedition.co.in/group-departures/ ; "
+    "live group catalogue: https://himalayanexpedition.co.in/api/v1/group-tours/catalogue .\n\n"
+    + "\n".join(price_refs) + "\n")
+for ai_file in ("llms.txt", "llms-full.txt"):
+    target = dist / ai_file
+    target.write_text(target.read_text(encoding="utf-8").rstrip() + price_section, encoding="utf-8")
+print("Verified featured price parity and generated AI references:", len(price_refs))
+
 for required in ["index.html", "404.html", "robots.txt", "sitemap.xml", "admin.html", "analytics-config.json", "website-lead-form.js"]:
     if not (dist / required).is_file():
         raise SystemExit(f"Missing required public file: {required}")
