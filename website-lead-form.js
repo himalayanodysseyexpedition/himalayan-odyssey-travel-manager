@@ -261,7 +261,7 @@
       "itineraries?select=id,package_id,title,duration_days,published&published=eq.true&order=title"
     ];
     const responses=await Promise.all(queries.map(async query=>{
-      try{const res=await fetch(SUPABASE_URL+"/rest/v1/"+query,{headers,cache:"no-store",signal:AbortSignal.timeout(8000)});if(!res.ok)throw Error("catalogue");const rows=await res.json();if(!Array.isArray(rows))throw Error("catalogue");return rows;}catch(_){return null;}
+      try{const res=await fetch(SUPABASE_URL+"/rest/v1/"+query,{headers,cache:"no-store",signal:typeof AbortSignal!=="undefined"&&AbortSignal.timeout?AbortSignal.timeout(8000):undefined});if(!res.ok)throw Error("catalogue");const rows=await res.json();if(!Array.isArray(rows))throw Error("catalogue");return rows;}catch(_){return null;}
     }));
     return {items:buildAllQuoteCatalogue(...responses.map(rows=>rows||[]),indiaToday()),partial:responses.some(rows=>rows===null)};
   }
@@ -291,7 +291,7 @@
       e.departureId.required=!!fixed;
       form.querySelector("[data-fixed-dates]").hidden=!!pack&&!fixed;
       form.querySelector("[data-custom-date]").hidden=!pack||fixed;
-      e.travelDate.disabled=!pack||fixed;e.travelDate.value="";
+      e.travelDate.disabled=!pack||fixed;e.travelDate.value="";e.travelDate.min=indiaToday();
       const stations=fixed?["Chandigarh","Delhi"]:["Chandigarh","Delhi","Shimla","Narkanda","Other / on request"];
       for(const field of [e.startCity,e.dropCity]){const previous=field.value;field.replaceChildren(new Option(field.name==="startCity"?"Select pickup":"Select drop",""));for(const station of stations)field.add(new Option(station,station));if(stations.includes(previous))field.value=previous;}
       e.tourDays.value=pack?.days||"";e.service.value=fixed?"Group tour":"Private / custom tour";
@@ -369,6 +369,7 @@
       .hoe-lead-copy h2{font:500 clamp(28px,3.4vw,38px)/1.12 Georgia,serif;margin:12px 0;color:#172536}
       .hoe-lead-copy p{font-size:14px;line-height:1.7;color:#586777}
       .hoe-promo-package-field{grid-column:1/-1}.hoe-promo-package-field select{max-width:100%}
+      .hoe-lead-form[data-all-quote] [hidden]{display:none!important}
       .hoe-lead-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
       .hoe-lead-form label{display:block;margin:0 0 12px;font-size:12px;font-weight:700;color:#344556}
       .hoe-lead-form input:not([type=checkbox]),.hoe-lead-form select{display:block;width:100%;min-height:46px;margin:6px 0 0;padding:11px 12px;border:1px solid #cfd9e1;border-radius:7px;background:#fbfcfd;color:#172536;font:14px Inter,Arial,sans-serif}
