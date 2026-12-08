@@ -309,3 +309,25 @@ test('live matching links, anonymous analytics and quote fallback are present',(
  assert.ok(read('spiti-valley-solo-trip/index.html').includes('₹15,999'));
  assert.ok(!read('spiti-valley-solo-trip/index.html').includes('₹19,000'));
 });
+
+
+test('anti-slop package copy is route-specific and retains original booking controls',()=>{
+ const slugs=[...Object.values(routes),'kinnaur-valley-tour-package','kinnaur-sangla-chitkul-tour','kinnaur-kalpa-tour-package','manali-tour-package','manali-family-tour-package','manali-adventure-tour','narkanda-tour-package','narkanda-snow-tour','narkanda-weekend-getaway','shimla-tour-package','shimla-family-tour-package','shimla-weekend-tour'];
+ const intros=slugs.map(slug=>{
+  const html=read(slug+'/index.html');
+  const intro=html.match(/<span data-live-type>Tour package<\/span> with Himalayan Odyssey Expedition, based in Narkanda, Himachal Pradesh\. ([^<]+)<\/p>/)?.[1];
+  assert.ok(intro&&intro.length>30,slug);
+  assert.ok(html.includes('id="destination-options"')&&html.includes('id="destination-quote-dialog"'),slug);
+  return intro;
+ });
+ assert.equal(new Set(intros).size,slugs.length);
+});
+test('Odyssey uses original cards with manual scrolling and public departures retains its calendar',()=>{
+ const home=read('index.html'),live=read('live-departures/index.html');
+ const ribbon=home.match(/<script id="hoe-mobile-odyssey-ribbon-v4">([\s\S]*?)<\/script>/)?.[1];
+ assert.ok(ribbon);assert.doesNotMatch(ribbon,/cloneNode|setInterval|requestAnimationFrame/);
+ assert.ok(home.includes('scroll-snap-type:x proximity'));
+ assert.ok(live.includes('data-live-departures="all"'));
+ assert.ok(live.includes('border-radius:50%!important'));
+ assert.ok(live.includes('id="faq"'));
+});
