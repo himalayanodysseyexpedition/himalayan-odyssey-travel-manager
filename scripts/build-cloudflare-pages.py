@@ -186,6 +186,17 @@ def extend_destination_navigation(html, name):
     pattern = r'<nav class="wp-dest-nav"[\s\S]*?</nav>'
     def extend(match):
         nav = match[0]
+        # Keep both departure discovery routes visible in the shared swipe navigation.
+        departure_links = (
+            ("/group-departures/", "Fixed Group Departures"),
+            ("/live-departures/", "Live Departures"),
+        )
+        new_links = ''.join(
+            '<a href="' + href + '"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6M17 2v6M3 11h18"/></svg><span>' + label + '</span></a>'
+            for href, label in departure_links if 'href="' + href + '"' not in nav
+        )
+        if new_links:
+            nav = nav.replace('</a>', '</a>' + new_links, 1)
         missing = [a for a in destination_additions if re.search(r'data-hoe-added-destination="([^"]+)"', a)[0] not in nav]
         marker = '<a href="/new-year-winter-spiti-group-tour-2026-2027/">'
         if missing:
