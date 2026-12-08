@@ -309,9 +309,9 @@ async function loadCabs() {
 
             <div class="price">${price} <small>per day</small></div>
 
-            <a class="btn"
-               href="https://wa.me/919816929669?text=${encodeURIComponent(message)}"
-               target="_blank" rel="noopener noreferrer">Enquire About This Cab</a>
+            <a class="btn" data-hoe-cab-enquiry="true" data-hoe-service="Cab / sightseeing"
+               data-hoe-cab-whatsapp="${safe(whatsappLink(message))}"
+               href="${safe(catalogueEnquiryUrl({topic:"Cab / sightseeing enquiry: "+name+(model?" ("+model+")":"")+" | Seating capacity: "+capacity+" | Daily rate: "+price}))}">Enquire About This Cab</a>
 
           </div>
         </article>`;
