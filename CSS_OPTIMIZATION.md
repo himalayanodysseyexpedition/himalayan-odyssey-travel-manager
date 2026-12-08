@@ -4,7 +4,7 @@ Stage 1: read-only diagnostics before visual changes.
 
 - Stylelint 18.2.0: identify duplicate declarations/selectors, empty blocks and invalid hex colors. Preserve intentional browser fallbacks.
 - Lightning CSS 1.33.0: measure raw, gzip and Brotli sizes of a minified candidate. Do not publish the candidate automatically.
-- PurgeCSS 7.0.0: list suspected unused selectors using tracked HTML and JS/TS plus a conservative safelist. Dynamic Supabase markup and runtime states may not be detectable; candidates are not safe deletions.
+- PurgeCSS 7.0.2: list suspected unused selectors using tracked HTML and JS/TS plus a conservative safelist. Dynamic Supabase markup and runtime states may not be detectable; candidates are not safe deletions.
 - Open Props approach: retain existing variables in hoe-homepage-design-system.css, rather than import a second design framework. Navy, sand, tangerine, typography and layout remain unchanged.
 - Existing critical CSS generation remains authoritative; run its --check after modifying the full mobile stylesheet.
 
