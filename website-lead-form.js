@@ -282,7 +282,7 @@
   }
   function updateAllQuote(form,reset=false){
     if(form.dataset.submitting==="true")return;
-    const {pack,departure}=allQuoteSelection(form),e=form.elements,fixed=pack?.kind==="fixed",count=Number(e.persons.value),countValid=Number.isInteger(count)&&count>=1&&count<=100;
+    const {pack}=allQuoteSelection(form),e=form.elements,fixed=pack?.kind==="fixed",count=Number(e.persons.value),countValid=Number.isInteger(count)&&count>=1&&count<=100;
     const status=form.querySelector(".hoe-lead-status"),button=form.querySelector(".hoe-lead-submit"),summary=form.querySelector("[data-sharing-quote]");
     if(reset){
       e.departureId.replaceChildren(new Option("Select departure dates",""));
@@ -296,6 +296,7 @@
       for(const field of [e.startCity,e.dropCity]){const previous=field.value;field.replaceChildren(new Option(field.name==="startCity"?"Select pickup":"Select drop",""));for(const station of stations)field.add(new Option(station,station));if(stations.includes(previous))field.value=previous;}
       e.tourDays.value=pack?.days||"";e.service.value=fixed?"Group tour":"Private / custom tour";
     }
+    const {departure}=allQuoteSelection(form);
     const valid=!!pack&&countValid&&(!fixed||!!departure&&!!departure.start&&departure.seats>=count)&&!!e.startCity.value&&!!e.dropCity.value&&!!e.sharing.value&&(!fixed||e.startCity.value===e.dropCity.value);
     button.disabled=!valid;
     form.querySelectorAll("[data-person-step]").forEach(b=>b.disabled=b.dataset.personStep==="-1"?count<=1:count>=100);
