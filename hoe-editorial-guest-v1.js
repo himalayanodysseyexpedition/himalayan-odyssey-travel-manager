@@ -67,3 +67,33 @@ function mountCardPress(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountCardPress,{once:true});else mountCardPress();
 })();
+/* HOE public motion v1: decorate existing content, never alter routing, prices or submission. */
+(()=>{
+"use strict";
+function mountPublicMotion(){
+ if(!document.documentElement.classList.contains("hoe-editorial-guest")||document.documentElement.dataset.hoeMotionMounted)return;
+ document.documentElement.dataset.hoeMotionMounted="1";
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+ const stepSelector=".hoe-route-day,#eight-day-itinerary li,#destination-itinerary-list > details,.hoe-stay-grid > li";
+ const seen=new WeakSet(),values=new WeakMap();
+ const animate=(el,cls)=>{if(reduced.matches||!el||!el.isConnected)return;el.classList.remove(cls);requestAnimationFrame(()=>{if(el.isConnected)el.classList.add(cls);});};
+ const io="IntersectionObserver" in window?new IntersectionObserver(entries=>{for(const item of entries){if(!item.isIntersecting)continue;io.unobserve(item.target);item.target.classList.add("hoe-motion-route-step");}},{threshold:.2}):null;
+ function registerSteps(root){root.querySelectorAll(stepSelector).forEach(el=>{if(seen.has(el))return;seen.add(el);if(io&&!reduced.matches)io.observe(el);else el.classList.add("hoe-motion-route-step");});}
+ registerSteps(document);
+ const itinerary=document.getElementById("destination-itinerary-list");
+ if(itinerary)new MutationObserver(()=>registerSteps(itinerary)).observe(itinerary,{childList:true});
+ const prices="[data-live-price],[data-trip-fact=price],[data-trip-fact=seats],.hoe-destination-price,.mobile-departure-price";
+ function trackValues(root){root.querySelectorAll(prices).forEach(el=>{const next=el.textContent.trim(),old=values.get(el);values.set(el,next);if(old!==undefined&&old!==next&&next&&/\d/.test(next))animate(el,"hoe-motion-value-changed");});}
+ const priceRoots=[document.getElementById("tour"),document.getElementById("heroPromoTrack"),...document.querySelectorAll(".hoe-destination-card")].filter(Boolean);
+ for(const root of priceRoots){trackValues(root);new MutationObserver(()=>trackValues(root)).observe(root,{childList:true,characterData:true,subtree:true});}
+ let cab=null;
+ document.addEventListener("click",event=>{
+  const item=event.target?.closest?.("#cabList .cab-card");
+  if(item&&item!==cab){cab?.classList.remove("hoe-motion-cab-selected");cab=item;animate(item,"hoe-motion-cab-selected");}
+ },{passive:true});
+ const successObserver=new MutationObserver(records=>{for(const r of records){const el=r.target;if(el.matches?.(".hoe-lead-status[data-state=success]"))animate(el,"hoe-motion-success");}});
+ successObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:["data-state"]});
+ document.addEventListener("toggle",event=>{const el=event.target;if(el.matches?.(".hoe-route-day")&&el.open&&!reduced.matches){for(const child of el.children)if(child.tagName!=="SUMMARY")animate(child,"hoe-motion-detail-enter");}},true);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountPublicMotion,{once:true});else mountPublicMotion();
+})();
