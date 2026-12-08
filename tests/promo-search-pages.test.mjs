@@ -322,10 +322,13 @@ test('anti-slop package copy is route-specific and retains original booking cont
  });
  assert.equal(new Set(intros).size,slugs.length);
 });
-test('Odyssey uses original cards with manual scrolling and public departures retains its calendar',()=>{
+test('Odyssey ribbons move in opposite directions with accessible pause and reduced-motion fallback',()=>{
  const home=read('index.html'),live=read('live-departures/index.html');
  const ribbon=home.match(/<script id="hoe-mobile-odyssey-ribbon-v4">([\s\S]*?)<\/script>/)?.[1];
- assert.ok(ribbon);assert.doesNotMatch(ribbon,/cloneNode|setInterval|requestAnimationFrame/);
+ assert.ok(ribbon);assert.match(ribbon,/cloneNode/);assert.match(ribbon,/node.inert=true/);assert.match(ribbon,/prefers-reduced-motion:reduce/);assert.match(ribbon,/if\(r.desktop!==desktop\|\|reduced.matches\)unmount\(r\)/);assert.match(ribbon,/IntersectionObserver/);assert.match(ribbon,/hoe-odyssey-paused/);assert.doesNotMatch(ribbon,/setInterval|requestAnimationFrame/);
+ assert.match(home,/\.odyssey-place-grid\.hoe-odyssey-ribbon \.hoe-odyssey-motion\{animation-direction:reverse!important\}/);
+ assert.match(home,/\.odyssey-experiences\.hoe-odyssey-ribbon \.hoe-odyssey-motion\{animation-direction:normal!important\}/);
+ assert.doesNotMatch(home,/\.odyssey-flex-note\{border-left:3px solid #f28b45!important\}/);
  assert.ok(home.includes('scroll-snap-type:x proximity'));
  assert.ok(live.includes('data-live-departures="all"'));
  assert.ok(live.includes('border-radius:50%!important'));
