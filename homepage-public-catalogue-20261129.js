@@ -241,6 +241,45 @@ async function loadItineraries() {
   }catch(error){console.error("Itinerary loading error:",error);showLoadingError(list,"Itineraries Temporarily Unavailable","Please contact us on WhatsApp for current tour details.","Please share your tour itineraries.");}
 }
 
+
+/* Independent cab enquiry: native button + same-page dialog, no global click guard. */
+function openCabEnquiryPopup(button){
+  let d=document.getElementById("hoeCabEnquiryDialog");
+  if(d?.open)return;
+  if(d?.dataset.pending==="1")return;
+  if(d)d.remove();
+  d=document.createElement("dialog");d.id="hoeCabEnquiryDialog";d.setAttribute("aria-labelledby","hoeCabEnquiryTitle");
+  d.style.cssText="width:min(94vw,460px);max-height:88vh;max-height:88dvh;overflow:auto;box-sizing:border-box;margin:auto;padding:18px;border:1px solid #d8cbb5;border-radius:14px;background:#fcf7ee;color:#14283e;font-family:system-ui,sans-serif";
+  d.innerHTML='<style>#hoeCabEnquiryDialog::backdrop{background:rgba(20,40,62,.55)}#hoeCabEnquiryDialog label{display:block;font-weight:650;font-size:13px;margin:0 0 10px;color:#14283e}#hoeCabEnquiryDialog input:not([type=checkbox]),#hoeCabEnquiryDialog textarea{display:block;width:100%;box-sizing:border-box;border:1px solid #d8cbb5;border-radius:7px;padding:9px;background:#fff;color:#14283e;font:16px system-ui;min-height:42px}#hoeCabEnquiryDialog .cab-enquiry-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#hoeCabEnquiryDialog .cab-enquiry-consent{display:flex;gap:8px;align-items:flex-start;font-weight:400}#hoeCabEnquiryDialog button[type=submit]{width:100%;background:#f28b45;color:#14283e;font-weight:800;border:0;border-radius:9px;padding:13px;min-height:44px;font-family:inherit}#hoeCabEnquiryDialog button:disabled{opacity:.65}#hoeCabEnquiryDialog [data-cab-close]{float:right;background:transparent;color:#14283e;border:0;font-size:22px;padding:4px;cursor:pointer}#hoeCabEnquiryDialog [data-cab-status]{font-size:13px;line-height:1.4;margin-top:10px}#hoeCabEnquiryDialog [data-cab-status][data-state=error]{color:#a13b32}</style><button type="button" data-cab-close aria-label="Close enquiry">×</button><h2 id="hoeCabEnquiryTitle" style="margin:0 28px 6px 0;font-size:22px">Cab enquiry</h2><p data-cab-summary style="margin:0 0 14px;font-size:14px;line-height:1.4"></p><form><label>Your name<input name="name" autocomplete="name" required minlength="2" maxlength="100"></label><label>WhatsApp number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit number"></label><div class="cab-enquiry-grid"><label>Travellers<input name="persons" type="number" min="1" max="100" step="1" value="1" required></label><label>Travel date<input name="travelDate" type="date" required></label><label>Pickup<input name="pickup" required maxlength="100"></label><label>Drop<input name="drop" required maxlength="100"></label><label>Days<input name="days" type="number" min="1" max="60" step="1" value="1" required></label><label>Destination<input name="destination" required maxlength="100"></label></div><label>Other requirements<textarea name="requirements" rows="2" maxlength="500"></textarea></label><label class="cab-enquiry-consent"><input type="checkbox" name="consent" required> I agree to be contacted about this enquiry.</label><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px"><button type="submit">Submit enquiry &amp; continue to WhatsApp</button><p data-cab-status role="status" aria-live="polite"></p></form>';
+  const vehicle=button.dataset.hoeCabLabel||"Vehicle",summary=button.dataset.hoeCabSummary||"";
+  d.querySelector("[data-cab-summary]").textContent=vehicle+" · "+summary;
+  document.body.append(d);
+  const form=d.querySelector("form"),status=d.querySelector("[data-cab-status]"),submit=form.querySelector("button[type=submit]");
+  const close=()=>{if(d.dataset.pending==="1")return;d.close();button.focus({preventScroll:true});};
+  d.querySelector("[data-cab-close]").addEventListener("click",close);
+  d.addEventListener("cancel",e=>{if(d.dataset.pending==="1")e.preventDefault();});
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();if(submit.disabled||!form.reportValidity())return;
+    const v=new FormData(form),val=k=>String(v.get(k)||"").trim();
+    const name=val("name"),phone=val("phone"),persons=Number(val("persons")),travelDate=val("travelDate"),destination=val("destination"),pickup=val("pickup"),drop=val("drop"),days=val("days");
+    const notes=["Service: Cab / sightseeing","Vehicle: "+vehicle,summary,"Starting city: "+pickup,"Drop: "+drop,"Tour days: "+days,"Requirements: "+(val("requirements")||"Not specified")].join("\n");
+    const message=["Hello Himalayan Odyssey Expedition,","I have submitted a cab enquiry.","Name: "+name,"WhatsApp: +91 "+phone,"Destination: "+destination,"Travel date: "+travelDate,"Travellers: "+persons,notes].join("\n");
+    const url="https://wa.me/919816929669?text="+encodeURIComponent(message);
+    submit.disabled=true;d.dataset.pending="1";status.dataset.state="";status.textContent="Saving your enquiry…";
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    try{
+      const response=await fetch(SUPABASE_URL+"/functions/v1/submit-website-enquiry",{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY},body:JSON.stringify({name,phone,destination,persons,travelDate,budget:0,sourceDetails:"Website · Cab enquiry",notes,website:val("website")})});
+      const result=await response.json();if(!response.ok||result.saved!==true)throw Error("Save failed");
+      status.dataset.state="success";status.textContent="Enquiry saved. Tap Send in WhatsApp to share it.";
+      submit.textContent="Enquiry saved";try{window.HOEAnalytics?.track("generate_lead",{form_name:"cab_enquiry",page_path:"/"});}catch(_){}
+      const link=document.createElement("a");link.href=url;link.dataset.hoeDirect="1";link.textContent="Continue to WhatsApp";status.after(link);
+      d.dataset.pending="0";location.href=url;
+    }catch(_){status.dataset.state="error";status.textContent="Enquiry could not be saved. Please retry.";submit.disabled=false;}
+    finally{clearTimeout(timer);d.dataset.pending="0";}
+  });
+  d.showModal();
+}
+
 /* LOAD PUBLISHED CABS */
 async function loadCabs() {
   const list = document.getElementById("cabList");
@@ -320,6 +359,9 @@ async function loadCabs() {
         </article>`;
     }).join("");
 
+    list.querySelectorAll("button[data-hoe-cab-enquiry]").forEach(button=>{
+      button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openCabEnquiryPopup(button);});
+    });
     observeReveals();
 
   } catch (error) {
