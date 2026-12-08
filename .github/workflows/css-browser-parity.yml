@@ -1,0 +1,32 @@
+name: CSS browser parity
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'homepage-*.css'
+      - 'index.html'
+      - 'tests/verify_css_browser_parity.py'
+      - '.github/workflows/css-browser-parity.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: startsWith(github.head_ref, 'perf/css-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned browser test dependency
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium webkit
+      - name: Compare browser CSS parsing and viewport smoke tests
+        env:
+          CSS_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python tests/verify_css_browser_parity.py
