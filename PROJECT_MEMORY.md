@@ -746,3 +746,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-08 — CSS optimization stage 1 candidate
 - Audited primary homepage, package and live calendar CSS. Raw mobile critical/full/desktop files measured approximately 476/789/617 kB, respectively. Added isolated read-only Stylelint, Lightning CSS and PurgeCSS diagnostics, compressed-size reporting and a conservative review runbook; existing design tokens retained. No production CSS, booking, database or deployment settings changed. Automated audit and browser verification pending at entry.
+
+
+## 2026-12-09 — Editorial polish (PR #1111)
+- Scoped CSS-only design refinements for vehicle, property and photography cards, shared menu/search focus, package itinerary and mobile form readability, and public calendar controls. Existing brand tokens, navigation, booking/pricing logic, SEO and deployment settings unchanged. Static diff and brace-balance review performed; browser, CI and production verification pending. This is an incremental design pass, not a complete redesign.
