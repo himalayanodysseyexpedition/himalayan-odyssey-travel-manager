@@ -190,3 +190,10 @@ html.hoe-editorial-guest :is(.hoe-destination-card,.cab-card,.hotel-card,.group-
 html.hoe-editorial-guest :is(.hoe-card-press-active,.hoe-motion-value-changed,.hoe-motion-detail-enter,.hoe-motion-success,.hoe-motion-route-step,.hoe-motion-cab-selected){animation:none!important;transition:none!important;scale:1!important}
 html.hoe-editorial-guest :is(.hoe-motion-route-step,.hoe-live-route-visual)::before,html.hoe-editorial-guest .hoe-live-route-visual::after{animation:none!important}
 }
+
+/* Editorial polish: keep interaction states distinct and typography readable. */
+html.hoe-editorial-guest #winter-pilot-header .wp-menu nav a:focus-visible{outline-offset:-3px!important;border-radius:5px}
+html.hoe-editorial-guest #winter-search-dialog .wp-input-wrap:has(#wp-query:focus-visible){outline:2px solid #9a4215!important;outline-offset:2px!important}
+html.hoe-editorial-guest #winter-search-dialog .wp-result{overflow-wrap:anywhere}
+html.hoe-editorial-guest #winter-search-dialog .wp-result:focus-visible{outline-offset:-2px!important}
+@media(hover:hover) and (pointer:fine){html.hoe-editorial-guest #winter-pilot-header .wp-menu nav a:hover,html.hoe-editorial-guest #winter-search-dialog .wp-result:hover{background:#f2ebdc;border-radius:5px}}
