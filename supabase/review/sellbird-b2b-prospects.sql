@@ -12,7 +12,8 @@ create table public.sellbird_b2b_prospects (
 );
 alter table public.sellbird_b2b_prospects enable row level security;
 revoke all on public.sellbird_b2b_prospects from public, anon, authenticated;
-grant select, insert, update on public.sellbird_b2b_prospects to authenticated;
+grant select, insert on public.sellbird_b2b_prospects to authenticated;
+grant update(status) on public.sellbird_b2b_prospects to authenticated;
 create policy sellbird_admin_read on public.sellbird_b2b_prospects for select to authenticated using ((select auth.uid())='79482db3-a3f7-4773-bb8d-5a79c9d10237'::uuid);
 create policy sellbird_admin_insert on public.sellbird_b2b_prospects for insert to authenticated with check ((select auth.uid())='79482db3-a3f7-4773-bb8d-5a79c9d10237'::uuid and status='review');
 create policy sellbird_admin_update on public.sellbird_b2b_prospects for update to authenticated using ((select auth.uid())='79482db3-a3f7-4773-bb8d-5a79c9d10237'::uuid and status<>'do_not_contact') with check ((select auth.uid())='79482db3-a3f7-4773-bb8d-5a79c9d10237'::uuid);
