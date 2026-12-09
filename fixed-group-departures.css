@@ -130,3 +130,12 @@ html body main.hoe-individual-departure .hoe-trip-checklist li{display:flex!impo
 /* Keep fixed-departure WhatsApp actions icon-only; preserve the callback button. */
 html[data-hoe-theme="page"] body :is(#group-departures,main.hoe-individual-departure) .hoe-destination-card .hoe-destination-actions button.hoe-destination-wa{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:#25d366!important;-webkit-text-fill-color:#25d366!important}
 html[data-hoe-theme="page"] body :is(#group-departures,main.hoe-individual-departure) .hoe-destination-card .hoe-destination-actions button.hoe-destination-wa svg{fill:#25d366!important;stroke:none!important}
+
+
+/* Editorial hierarchy for the fixed-departure catalogue; dates and booking controls remain intact. */
+html[data-hoe-theme="page"] body #group-departures .hoe-fixed-intro{max-width:72ch;line-height:1.65}
+html[data-hoe-theme="page"] body #group-departures .hoe-fixed-editorial{border-radius:10px;padding:clamp(14px,2.5vw,24px)}
+html[data-hoe-theme="page"] body #group-departures .hoe-fixed-editorial :is(h2,h3){line-height:1.25;text-wrap:balance}
+html[data-hoe-theme="page"] body #group-departures .hoe-destination-card .hoe-fixed-date{font-variant-numeric:tabular-nums;line-height:1.5}
+html[data-hoe-theme="page"] body #group-departures .hoe-destination-card :is(select,button,a):focus-visible{outline:2px solid #9a4215!important;outline-offset:2px}
+@media(max-width:760px){html[data-hoe-theme="page"] body :is(#group-departures,main.hoe-individual-departure) select{font-size:16px!important}html[data-hoe-theme="page"] body #group-departures .hoe-fixed-editorial{margin-block:12px}}

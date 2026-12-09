@@ -461,7 +461,17 @@ html body :is(#app,#auth,dialog) button:not(.danger):not([data-tab]){background:
 html body :is(#app,#auth,dialog) :is(input,select,textarea){border-color:#d8cbb5!important;accent-color:#f28b45!important}
 html body #app .stat:after{border-color:#f28b45!important}
 html body #app>nav button[data-tab]{text-transform:none!important;letter-spacing:0!important}
-</style><link rel="stylesheet" href="/hoe-homepage-design-system.css?v=20261203-v2"></head>
+</style><link rel="stylesheet" href="/hoe-homepage-design-system.css?v=20261203-v2"><style id="hoe-editorial-remaining-20261209">
+
+/* Dashboard overview — readable metrics, quiet surfaces, accessible controls. */
+html body #app:not([hidden]) #dashboard .stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+html body #app:not([hidden]) #dashboard .stats .stat{min-width:0;box-sizing:border-box;padding:clamp(10px,2vw,18px)!important;background:#fcf7ee!important;border:1px solid #d8cbb5!important;border-radius:9px!important;line-height:1.4;overflow-wrap:anywhere}
+html body #app:not([hidden]) #dashboard .stat strong{font-variant-numeric:tabular-nums;line-height:1.2!important;letter-spacing:-.025em;overflow-wrap:anywhere}
+html body #app:not([hidden]) #dashboard #adminStaffActivity{padding:clamp(10px,2vw,18px)!important}
+html body #app:not([hidden]) #dashboard #adminStaffActivity th{text-align:left;white-space:nowrap;color:#14283e!important}
+html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{outline:2px solid #9a4215!important;outline-offset:2px}
+@media(max-width:760px){html body #app:not([hidden]) #dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}html body #app:not([hidden]) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){font-size:16px!important}}
+</style></head>
 
 <body>
 <header>

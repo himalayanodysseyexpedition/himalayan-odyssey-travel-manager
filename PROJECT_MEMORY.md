@@ -750,3 +750,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-09 — Editorial polish (PR #1111)
 - Scoped CSS-only design refinements for vehicle, property and photography cards, shared menu/search focus, package itinerary and mobile form readability, and public calendar controls. Existing brand tokens, navigation, booking/pricing logic, SEO and deployment settings unchanged. Static diff and brace-balance review performed; browser, CI and production verification pending. This is an incremental design pass, not a complete redesign.
+
+
+## 2026-12-09 — Remaining editorial design pass
+- Added targeted CSS for homepage headings and experience cards, fixed-departure editorial sections and controls, compact Calling Desk summaries and guest fields, and Admin Dashboard responsive metric tiles and controls. Files: index.html, fixed-group-departures.css, calling-staff.html, admin.html. Source comparison confirms only styles changed in the three HTML files; CSS additions are append-only and brace counts balance. Existing scripts, form fields, URLs, prices, lead export, authentication and database logic remain unchanged. Full browser/device and deployment tests pending; incremental refinements rather than a full layout rebuild.
