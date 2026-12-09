@@ -60,3 +60,8 @@
 #live-departures[data-live-departures="all"] .hoe-live-people span{background:var(--hoe-sand,#f2ebdc);border:1px solid var(--hoe-border,#d8cbb5)}
 #live-departures[data-live-departures="all"] .hoe-live-all{margin-top:12px}
 @media(max-width:400px){#live-departures[data-live-departures="all"] .hoe-live-grid{gap:3px}#live-departures[data-live-departures="all"] .hoe-live-day{min-height:56px;gap:4px;padding:5px 1px 3px;border-radius:7px}#live-departures[data-live-departures="all"] .hoe-live-day .hoe-live-pax{min-width:21px;height:21px;flex-basis:21px;padding:0 3px;font-size:12px}#live-departures[data-live-departures="all"] .hoe-live-metric{padding:7px 6px;gap:5px}#live-departures[data-live-departures="all"] .hoe-live-metric strong{font-size:19px}}
+
+/* Keep public calendar controls and count hierarchy readable at narrow widths. */
+#live-departures[data-live-departures="all"] .hoe-live-day{font-variant-numeric:tabular-nums}
+#live-departures[data-live-departures="all"] .hoe-live-tools select:focus-visible,#live-departures[data-live-departures="all"] .hoe-live-month button:focus-visible{outline:2px solid #9a4215!important;outline-offset:2px}
+@media(max-width:760px){#live-departures[data-live-departures="all"] .hoe-live-tools select{font-size:16px}}
