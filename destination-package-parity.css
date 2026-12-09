@@ -89,3 +89,9 @@ html body #tour .hoe-booking-offer{display:flex;align-items:baseline;gap:6px;fle
 #tour .hoe-route-spots li{font-size:12px;background:#f2ebdc;border-radius:5px;padding:4px 7px;margin:0}
 #tour .hoe-route-stay{padding:6px 9px;border-radius:6px;background:#f2ebdc}
 #tour .hoe-route-day p{overflow-wrap:anywhere}
+
+/* Editorial route and quote readability; no changes to booking behaviour. */
+html.hoe-tour-sand body #tour .hoe-route-day summary{min-height:44px;box-sizing:border-box;padding-block:8px;overflow-wrap:anywhere}
+html.hoe-tour-sand body #tour .hoe-route-day summary:focus-visible{outline:2px solid #9a4215!important;outline-offset:2px}
+html.hoe-tour-sand body #tour :is(.hoe-book-summary,.hoe-route-spots,.hoe-route-estimate){overflow-wrap:anywhere;min-width:0}
+@media(max-width:760px){html.hoe-tour-sand body :is(#tour,.hoe-lead-dialog) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){font-size:16px!important}}
