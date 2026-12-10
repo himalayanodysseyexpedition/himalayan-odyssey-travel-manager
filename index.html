@@ -23,7 +23,7 @@
 })();
 </script>
 <link rel="preload" as="image" fetchpriority="high" href="https://ynkoiuyjevclypumnyes.supabase.co/storage/v1/object/public/marketplace-service-photos/hero-promotions/winter-spiti-expedition/7dba4f87-4252-4a39-9d0a-50d1195d5210.webp">
-<link rel="preload" fetchpriority="high" as="style" href="/homepage-mobile-critical-20261203.css?v=3" media="(max-width:760px)">
+<link rel="preload" fetchpriority="high" as="style" href="/homepage-mobile-critical-20261203.css?v=4" media="(max-width:760px)">
 <link rel="preload" as="style" href="/homepage-desktop-clean-20261202.css?v=3" media="(min-width:761px)">
 <script>(function(){var h=document.documentElement;h.classList.add("hoe-live-hero-pending","hoe-live-dest-pending");setTimeout(function(){if(h.classList.contains("hoe-live-hero-pending")||h.classList.contains("hoe-live-dest-pending"))h.classList.add("hoe-catalogue-delayed")},10000)})();</script>
 
@@ -441,7 +441,7 @@ html[data-hoe-theme="home"] body .hoe-destination-promotions .hoe-destination-ra
    after the first promotional image or on early navigation. Desktop is unchanged. */
 (function(){
   var mobile=window.matchMedia("(max-width:760px)"),desktop=window.matchMedia("(min-width:761px)");
-  var criticalURL="/homepage-mobile-critical-20261203.css?v=3",fullURL="/homepage-mobile-clean-20261202.css?v=5",desktopURL="/homepage-desktop-clean-20261202.css?v=3";
+  var criticalURL="/homepage-mobile-critical-20261203.css?v=4",fullURL="/homepage-mobile-clean-20261202.css?v=5",desktopURL="/homepage-desktop-clean-20261202.css?v=3";
   document.write('<link id="hoe-mobile-breakpoint-css" rel="stylesheet" media="(max-width:760px)"'+(mobile.matches?' href="'+criticalURL+'"':'')+'><link id="hoe-mobile-full-css" rel="stylesheet" media="not all"><link id="hoe-desktop-breakpoint-css" rel="stylesheet" media="(min-width:761px)"'+(desktop.matches?' href="'+desktopURL+'"':'')+'>');
   var critical=document.getElementById("hoe-mobile-breakpoint-css"),full=document.getElementById("hoe-mobile-full-css"),desk=document.getElementById("hoe-desktop-breakpoint-css");
   var complete=false,requested=false,retries=0;
@@ -809,7 +809,7 @@ html:root[data-hoe-theme="home"] body > #home.hero#home > .hero-content > .hoe-r
 
 
 <!-- Original cascade position retained; lower-page CSS is non-render-blocking on mobile. -->
-<link id="hoe-design-phase3-travel-packages" rel="stylesheet" href="/homepage-lower-catalogue-20261203.css?v=1">
+<link id="hoe-design-phase3-travel-packages" rel="stylesheet" href="/homepage-lower-catalogue-20261203.css?v=1" media="(min-width:761px)" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="/homepage-lower-catalogue-20261203.css?v=1" media="(max-width:760px)"></noscript>
 
 <!-- hoe-design-phase4-vehicles: consolidated into homepage-lower-catalogue-20261203.css. -->
@@ -839,7 +839,7 @@ html:root[data-hoe-theme="home"][data-hoe-theme] body #promo-itinerary-modal#pro
 </style>
 
 <!-- Original cascade position retained; lower-page CSS is non-render-blocking on mobile. -->
-<link id="hoe-design-phase7-photography" rel="stylesheet" href="/homepage-lower-photography-20261203.css?v=1">
+<link id="hoe-design-phase7-photography" rel="stylesheet" href="/homepage-lower-photography-20261203.css?v=1" media="(min-width:761px)" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="/homepage-lower-photography-20261203.css?v=1" media="(max-width:760px)"></noscript>
 <style id="hoe-mobile-logo-center-final">
 @media screen and (max-width:760px){
