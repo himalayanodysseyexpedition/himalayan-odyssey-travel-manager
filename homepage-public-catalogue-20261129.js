@@ -268,10 +268,12 @@ function openCabEnquiryPopup(button){
     submit.disabled=true;d.dataset.pending="1";status.dataset.state="";status.textContent="Saving your enquiry…";
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
     try{
-      const response=await fetch(SUPABASE_URL+"/functions/v1/submit-website-enquiry",{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY},body:JSON.stringify({name,phone,destination,persons,travelDate,budget:0,sourceDetails:"Website · Cab enquiry",notes,website:val("website")})});
+      let channel="unknown",landing="/";
+      try{const a=window.HOEAnalytics?.getAcquisition?.();if(/^(google_business_profile|google_search|bing_search|instagram|facebook|chatgpt|gemini|perplexity|claude|copilot|grok|deepseek|you_ai|tripoto|whatsapp|travel_referral|pinterest|quora|paid_campaign|other_campaign|referral|unknown)$/.test(a?.channel||""))channel=a.channel;if(typeof a?.landing==="string"&&a.landing.length<=100&&/^\/[a-z0-9/_\-.]*$/i.test(a.landing)&&!/\d{7,}/.test(a.landing))landing=a.landing;}catch(_){}
+      const response=await fetch(SUPABASE_URL+"/functions/v1/submit-website-enquiry",{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY},body:JSON.stringify({name,phone,destination,persons,travelDate,budget:0,sourceDetails:"Website lead form · Channel: "+channel+" · Landing: "+landing+" · Enquiry: / · Cab enquiry",notes,website:val("website")})});
       const result=await response.json();if(!response.ok||result.saved!==true)throw Error("Save failed");
       status.dataset.state="success";status.textContent="Enquiry saved. Tap Send in WhatsApp to share it.";
-      submit.textContent="Enquiry saved";try{window.HOEAnalytics?.track("generate_lead",{form_name:"cab_enquiry",page_path:"/"});}catch(_){}
+      submit.textContent="Enquiry saved";try{if(!val("website"))window.HOEAnalytics?.track("generate_lead",{form_name:"cab_enquiry",page_path:"/",acquisition_channel:channel,acquisition_landing:landing});}catch(_){}
       const link=document.createElement("a");link.href=url;link.dataset.hoeDirect="1";link.textContent="Continue to WhatsApp";status.after(link);
       d.dataset.pending="0";location.href=url;
     }catch(_){status.dataset.state="error";status.textContent="Enquiry could not be saved. Please retry.";submit.disabled=false;}
