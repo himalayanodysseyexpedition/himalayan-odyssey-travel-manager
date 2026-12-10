@@ -49,7 +49,7 @@ function rupees(value) {
 function catalogueEnquiryUrl(values) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(values)) {
-    if (["package","itinerary","topic"].includes(key) && value != null && String(value).trim()) params.set(key, String(value).trim());
+    if (["package","itinerary","hotel","topic"].includes(key) && value != null && String(value).trim()) params.set(key, String(value).trim());
   }
   return "/build-your-trip/" + (params.size ? "?" + params.toString() : "");
 }
@@ -562,7 +562,7 @@ async function loadHotels() {
                     data-view-hotel="${safe(hotel.id)}">View Property</button>
 
             <a class="btn${String(hotel.name || "").toLowerCase().includes("survi") ? " hotel-survi-action-btn" : ""}"
-               rel="nofollow" href="${safe(catalogueEnquiryUrl({topic:"Property enquiry: "+(hotel.name||"Accommodation")}))}">Enquire Now</a>
+               rel="nofollow" href="${safe(catalogueEnquiryUrl({hotel:hotel.id,topic:"Property enquiry: "+(hotel.name||"Accommodation")}))}">Enquire Now</a>
 
           </div>
         </article>`;
@@ -623,7 +623,7 @@ function showHotelDetails(hotelId, trigger) {
 
     <div style="margin-top:25px">
       <a class="btn"
-         rel="nofollow" href="${safe(catalogueEnquiryUrl({topic:"Property enquiry: "+(hotel.name||"Accommodation")}))}">Enquire About This Property</a>
+         rel="nofollow" href="${safe(catalogueEnquiryUrl({hotel:hotel.id,topic:"Property enquiry: "+(hotel.name||"Accommodation")}))}">Enquire About This Property</a>
     </div>
   `;
 
