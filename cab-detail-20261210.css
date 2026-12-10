@@ -48,3 +48,11 @@ html[data-hoe-cab-detail] body .vehicle-sticky .vehicle-cta{min-width:0}
 html[data-hoe-cab-detail] body .vehicle-image img{animation:none!important;opacity:1!important;transform:none!important}
 html[data-hoe-cab-detail] body .vehicle-copy{animation:none!important}
 @supports(content-visibility:auto){html[data-hoe-cab-detail] body .vehicle-panel{content-visibility:auto;contain-intrinsic-size:auto 320px}}
+
+/* Match the compact Spiti tour page footer; preserve safe space for cab actions. */
+@layer hoeEditorialGuest {
+html[data-hoe-cab-detail].hoe-editorial-guest body #siteFooter{background:#14283e!important;color:#fcf9f2!important;-webkit-text-fill-color:#fcf9f2!important;border:0!important;border-top:1px solid #34485b!important;border-radius:0!important;text-align:center!important;font:13px/1.65 system-ui,-apple-system,Arial,sans-serif!important;padding:25px 15px 94px!important;box-shadow:none!important}
+html[data-hoe-cab-detail].hoe-editorial-guest body #siteFooter :is(a,p,span){color:#fcf9f2!important;-webkit-text-fill-color:#fcf9f2!important;opacity:1!important}
+html[data-hoe-cab-detail].hoe-editorial-guest body #siteFooter a{text-decoration:underline!important;text-underline-offset:3px}
+html[data-hoe-cab-detail].hoe-editorial-guest body #siteFooter p{margin:12px 0 0!important;font-size:13px!important}
+}
