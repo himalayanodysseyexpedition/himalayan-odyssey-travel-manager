@@ -1,5 +1,5 @@
 /* Calling Desk only: warm Apple-style frosted glass, compact readable lead cards. */
-html body{background:radial-gradient(ellipse at 88% 10%,#d2d6d8 0,transparent 43%),radial-gradient(ellipse at 8% 36%,#f6dbc1 0,transparent 52%),linear-gradient(155deg,#f9eee1,#eee4d7 72%,#f5e7da)!important;background-attachment:fixed!important;color:#14283e!important}
+html:not([data-hoe-theme="home"]) body{background:radial-gradient(ellipse at 88% 10%,#d2d6d8 0,transparent 43%),radial-gradient(ellipse at 8% 36%,#f6dbc1 0,transparent 52%),linear-gradient(155deg,#f9eee1,#eee4d7 72%,#f5e7da)!important;background-attachment:fixed!important;color:#14283e!important}
 html body>header{margin:10px auto 0;width:calc(100% - 20px);max-width:1240px;padding:12px 14px!important;gap:10px!important;border:1px solid #ffffffeb!important;border-radius:20px!important;background:linear-gradient(150deg,#ffffffa8,#fcf7ee70)!important;box-shadow:0 5px 20px #14283e12,inset 0 1px 0 #fff!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 html body>header>.desk-header-nav{gap:6px!important}
 html body>header>.desk-header-nav>:is(button,a),html body>header #leadBell{min-height:44px!important;border:1px solid #ffffffd9!important;border-radius:12px!important;background:linear-gradient(155deg,#fff9,#fcf7ee50)!important;color:#14283e!important;box-shadow:0 3px 7px #14283e10,inset 0 1px 0 #fff9!important}
@@ -47,3 +47,7 @@ html body #desk :is(button,.button):active:not(:disabled){transform:scale(.98)}
 @media(max-width:650px){html body>header{padding:10px!important}html body #desk #list>.card.lead{padding:10px!important}html body #desk #list .lead-quick>button{font-size:clamp(10px,2.9vw,12px)!important;padding-inline:2px!important}}
 @media(max-width:350px){html body #desk #list .lead-quick{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto}html body #desk #list .lead-quick>button{font-size:12px!important}}
 @media(prefers-reduced-motion:reduce){html body #desk :is(button,.button){transition:none!important;transform:none!important}}
+
+/* Override the shared site theme's important background-image reset; no external image fetch. */
+html:not([data-hoe-theme="home"]) body{background-image:radial-gradient(ellipse at 88% 10%,#d2d6d8 0,transparent 43%),radial-gradient(ellipse at 8% 36%,#f6dbc1 0,transparent 52%),linear-gradient(155deg,#f9eee1,#eee4d7 72%,#f5e7da)!important}
+@media(max-width:650px){html body #desk #list{grid-template-columns:minmax(0,1fr)!important}html body #desk #leadOverview .lead-summary-counts{max-width:none!important}html body #desk #leadOverview .lead-summary-counts h2+h2{padding-left:6px!important}}
