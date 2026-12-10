@@ -118,9 +118,12 @@ test('public shared matcher uses exact route, bounded dates, valid interest only
 
 test('shared join blocks overlapping requests and stale dates',()=>{const code=fs.readFileSync(new URL('../live-departures.js',import.meta.url),'utf8');assert.match(code,/if\(d\?\.open\|\|d\?\.dataset\.pending==="true"\)return/);assert.match(code,/!f\.reportValidity\(\)\|\|chosen<today\(\)/);assert.match(code,/finally\{delete d\.dataset\.pending;\}/);});
 
-test('Spiti taxi quotation opens the cab form on small and large screens', async t => {
+test('cab quote entry and incomplete package enquiries work on small and large screens', async t => {
   const pagePath = '/spiti-valley-taxi-service/';
   const html = fs.readFileSync(new URL('..' + pagePath + 'index.html', import.meta.url), 'utf8');
+  const packagePath = '/kinnaur-valley-tour-package/';
+  const packagePage = fs.readFileSync(new URL('..' + packagePath + 'index.html', import.meta.url), 'utf8');
+  const packageScript = fs.readFileSync(new URL('../destination-package-parity.js', import.meta.url), 'utf8');
   const probe = `<script>window.addEventListener('load', () => {
     const quote = document.querySelector('#published-cab-options a[href*="wa.me"]');
     if (!quote || document.getElementById('hoeWebsiteLeadForm')) return;
@@ -140,6 +143,13 @@ test('Spiti taxi quotation opens the cab form on small and large screens', async
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'");
       res.end(html.replace('</body>', probe + '</body>'));
+    } else if (path === packagePath) {
+      res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'");
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(packagePage);
+    } else if (path === '/destination-package-parity.js') {
+      res.setHeader('Content-Type', 'text/javascript');
+      res.end(packageScript);
     } else if (path === '/website-lead-form.js') {
       res.setHeader('Content-Type', 'text/javascript');
       res.end(source);
@@ -179,6 +189,24 @@ test('Spiti taxi quotation opens the cab form on small and large screens', async
       await command(prefix + '/url', {url:'http://127.0.0.1:' + server.address().port + pagePath});
       const actual = await command(prefix + '/execute/sync', {script:'return [innerWidth, document.documentElement.dataset.cabQuoteVerified]',args:[]});
       assert.deepEqual(actual,[width,'yes']);
+      await command(prefix + '/url', {url:'http://127.0.0.1:' + server.address().port + packagePath});
+      const result = await command(prefix + '/execute/sync', {args:[], script:`
+        let requests = 0, reveal = null;
+        window.fetch = () => { requests++; return Promise.reject(Error('fixture')); };
+        window.scrollTo = options => { reveal = options.top; };
+        document.querySelector('[data-choose-action]').click();
+        const form = document.getElementById('destination-options');
+        const first = form.querySelector('[aria-invalid="true"]');
+        const target = first.closest('label') || first.parentElement;
+        const header = document.querySelector('body > #winter-pilot-header,body > header');
+        const tabs = document.querySelector('#tour .hoe-selected-trip-sticky') || document.querySelector('#tour .tabs');
+        const offset = Math.max(0,header?.getBoundingClientRect().bottom || 0) + Math.max(0,tabs?.getBoundingClientRect().height || 0) + 18;
+        const expected = Math.max(0,scrollY + target.getBoundingClientRect().top - offset);
+        const indicator = document.getElementById('hoe-quote-error-' + first.name);
+        return [requests, location.pathname, !!document.querySelector('dialog[open]'),
+          reveal !== null && Math.abs(expected-reveal)<1, indicator?.textContent, indicator?.hidden];
+      `});
+      assert.deepEqual(result,[0,packagePath,false,true,'Required',false]);
     }
   } finally {
     await command(prefix, undefined, 'DELETE');
