@@ -759,3 +759,8 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 ## 2026-12-10 — Himachal snowfall and tour discovery (PR #1121)
 - Added sourced 10 December snowfall observations for Narkanda, Shimla district, Chitkul, Kalpa and Lahaul-Spiti with road cautions, five destination-specific package links, fixed/live departure links and FAQs. Added homepage journal and blog discovery links, sitemap entries, llms.txt and refreshed the stale Narkanda snowfall observation. No booking logic, pricing, database or deployment settings changed.
 - Static checks: parsed three JSON-LD types, verified five FAQs, twelve internal page paths and sitemap rows; no stale 6 December Narkanda text. Browser, actual lead delivery, production and indexation remain unverified.
+
+
+## 2026-12-10 — P0 departure search intent and crawlable fallback (review candidate)
+- Audited 89 sitemap URLs: no duplicates or query parameters; main winter package canonical and robots access already correct. Added static request-date versus fixed-group distinctions and relevant links to three promotional package pages; clarified fixed departure guide fallback and live-inventory distinction. Refreshed four sitemap lastmod entries without changing URL inventory.
+- Source comparisons confirmed existing head metadata, scripts, styles and forms unchanged in all four HTML files. No price, booking logic, customer data or hosting changes. Actual GSC query overlap, Google-selected canonicals, browser, CI and deployment verification pending.
