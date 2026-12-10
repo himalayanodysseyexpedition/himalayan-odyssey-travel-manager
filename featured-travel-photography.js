@@ -27,7 +27,14 @@ function renderRibbon(){
  carousel.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!motion.matches&&photos.length>1){e.preventDefault();setPaused(!paused);}});
  // Preserve the desktop implementation on normal desktop loads; reinitialise on crossing layout breakpoint.
 }
-(async()=>{try{const client=window.supabase.createClient("https://ynkoiuyjevclypumnyes.supabase.co","sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-");const {data,error}=await client.from("featured_travel_photos").select("title,caption,alt_text,image_url,sort_order").eq("is_active",true).order("sort_order",{ascending:true});if(error)throw error;
+async function loadGallery(){try{const client=window.HOEPublicCatalogue||window.supabase.createClient("https://ynkoiuyjevclypumnyes.supabase.co","sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-");const {data,error}=await client.from("featured_travel_photos").select("title,caption,alt_text,image_url,sort_order").eq("is_active",true).order("sort_order",{ascending:true});if(error)throw error;
  photos=(data||[]).filter(p=>p.image_url);if(!photos.length)return;renderRibbon();section.hidden=false;
-}catch(e){console.info("Featured photography is not configured yet.",e.message);}finally{document.documentElement.classList.remove("hoe-gallery-pending");}})();
+}catch(e){console.info("Featured photography is not configured yet.",e.message);}finally{document.documentElement.classList.remove("hoe-gallery-pending");}}
+let started=false,io;function start(){if(started)return;started=true;io?.disconnect();loadGallery();}
+if(matchMedia("(max-width:760px)").matches&&"IntersectionObserver" in window){
+ const anchor=section.previousElementSibling;
+ if(anchor){io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))start();},{rootMargin:"450px 0px"});io.observe(anchor);}
+ const after=()=>{if("requestIdleCallback" in window)requestIdleCallback(start,{timeout:3000});else setTimeout(start,1500);};
+ if(document.readyState==="complete")after();else window.addEventListener("load",after,{once:true});
+}else start();
 })();

@@ -18,3 +18,146 @@
 /b2b-sales-desk
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow, noarchive
+
+# Cache only public static assets; keep HTML and private pages revalidated.
+/public-media/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/responsive-media/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/cab-detail-boot-20261210.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/cab-enquiry-on-demand-20261210.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/cab-detail-20261210.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-editorial-guest-v1.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-editorial-guest-v1.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-navigation-swipe-controls.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/public-media-map.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/homepage-public-catalogue-20261129.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+
+# Reuse public UI resources between page navigations; never cache private HTML or live inventory.
+/homepage-mobile-clean-20261202.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/homepage-desktop-clean-20261202.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/homepage-mobile-critical-20261203.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/homepage-lower-catalogue-20261203.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/homepage-lower-photography-20261203.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-homepage-design-system.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hero-promotions.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/homepage-destination-promotions.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/homepage-mobile-package-itinerary-popup.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/spiti-package-mask.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/header-scroll.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/mobile-app-experience-v18.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/site-navigation.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/featured-travel-photography.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hero-promo-itinerary-modal.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/homepage-promotion-carousel.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/mobile-scroll-indicators.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/website-lead-form.js
+  ! Cache-Control
+  Cache-Control: no-cache, max-age=0, must-revalidate
+/tour-reference-cards.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/mobile-hero-parallax-photos.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/spiti-departure-sync.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/published-inventory-sync.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/published-inventory.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/compact-tour-pages.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/compact-tour-pages.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/floating-whatsapp.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-shared-header-scroll.js
+  ! Cache-Control
+  Cache-Control: no-cache, max-age=0, must-revalidate
+/analytics.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/logo.webp
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-home-header-3d.webp
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/hoe-editorial-sitewide-20261202.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-editorial-navigation-20261202.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-desktop-theme.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/destination-package-parity.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/live-departures.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/manifest.webmanifest
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate

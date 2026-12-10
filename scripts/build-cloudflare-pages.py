@@ -165,7 +165,7 @@ def sitewide_html(html, name):
         if html.count('id="winter-pilot-header"') != 1 or html.count('id="winter-search-dialog"') != 1:
             raise SystemExit("Duplicate editorial navigation: " + name)
     if not private:
-        font = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&amp;display=swap">'
+        font = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&amp;display=optional" media="print" onload="this.media=\'all\'">'
     else:
         font = ""
     link = font + '<link rel="stylesheet" href="/hoe-editorial-sitewide-20261202.css">'
@@ -382,6 +382,58 @@ def package_search_html(html, name):
     return html
 
 
+# The approved Spiti page is the shared design reference for public guests.
+# Apply to sitemap pages and public service entry points, not staff or admin.
+spiti_design_pages = {urlsplit(url).path.lstrip("/") + "index.html" for url in re.findall(r'<loc>(.*?)</loc>', sitemap)}
+spiti_design_pages |= {"tour-detail.html", "itinerary.html", "travel-package.html", "build-your-trip/index.html", "itineraries/index.html", "cabs/index.html", "hotels/index.html", "gallery/index.html", "contact/index.html"}
+spiti_design_applied = set()
+def apply_spiti_reference(html, name):
+    if name not in spiti_design_pages or private_names.search(name):
+        return html
+    def root_class(match):
+        tag = match.group(0)
+        if re.search(r'\bclass=["\']', tag):
+            return re.sub(r'(\bclass=["\'])([^"\']*)(["\'])', lambda m: m[1] + m[2] + ("" if "hoe-editorial-guest" in m[2].split() else " hoe-editorial-guest") + m[3], tag, count=1)
+        return tag[:-1] + ' class="hoe-editorial-guest">'
+    html = re.sub(r'<html\b[^>]*>', root_class, html, count=1, flags=re.I)
+    # Version the same asset everywhere; avoid another stylesheet download.
+    css_url = "/hoe-editorial-guest-v1.css?v=spiti-reference-20261210-v1"
+    js_url = "/hoe-editorial-guest-v1.js?v=spiti-reference-20261210-v1"
+    css_pattern = r'/hoe-editorial-guest-v1\.css(?:\?[^"\']*)?'
+    js_pattern = r'/hoe-editorial-guest-v1\.js(?:\?[^"\']*)?'
+    if re.search(css_pattern, html):
+        html = re.sub(css_pattern, css_url, html)
+    else:
+        html = re.sub(r'</head>', lambda m: '<link rel="stylesheet" href="' + css_url + '">' + m[0], html, count=1, flags=re.I)
+    if re.search(js_pattern, html):
+        html = re.sub(js_pattern, js_url, html)
+    else:
+        html = re.sub(r'</body>', lambda m: '<script src="' + js_url + '" defer></script>' + m[0], html, count=1, flags=re.I)
+    # Use the page's own declared destination photo, not an unrelated stock image.
+    # Only fill a missing editorial hero, never replace a custom catalogue photo.
+    if name != "index.html" and not re.search(r"(?:privacy-policy|group-departures|live-departures|/cabs/)", "/" + name):
+        og = re.search(r'<meta\b[^>]*property=["\']og:image["\'][^>]*content=["\']([^"\']+)["\']', html, re.I)
+        if og:
+            photo_path = urlsplit(og[1]).path
+            photo_host = urlsplit(og[1]).hostname
+            destination_images = {"/spiti.jpg": ("spiti", "Spiti Valley mountain landscape", 1350, 1800), "/kinnaur.jpg": ("kinnaur", "Kinnaur Valley mountain landscape", 1200, 1600), "/narkanda.jpg": ("narkanda", "Narkanda Himalayan landscape", 1013, 1800), "/manali.jpg": ("manali", "Manali Himalayan landscape", 0, 0), "/shimla.jpg": ("shimla", "Shimla Himalayan landscape", 0, 0)}
+            if photo_host == "himalayanexpedition.co.in" and photo_path in destination_images:
+                key, alt, width, height = destination_images[photo_path]
+                variants = [w for w in (320, 480, 640, 720, 960, 1200) if (root / f"responsive-media/{key}-{w}.webp").is_file()]
+                source = f"/responsive-media/{key}-{640 if 640 in variants else variants[0]}.webp" if variants else photo_path
+                dimensions = f' width="{width}" height="{height}"' if width and height else ""
+                srcset = (' srcset="' + ", ".join(f"/responsive-media/{key}-{w}.webp {w}w" for w in variants) + '" sizes="(max-width:760px) 90vw, 960px"') if variants else ""
+                def fill_hero(match):
+                    block = match[0]
+                    if re.search(r'<(?:img|picture|video)\b', block, re.I):
+                        return block
+                    image = '<img class="hoe-reference-hero-photo" src="' + escape(source, quote=True) + '" alt="' + escape(alt, quote=True) + '"' + dimensions + srcset + ' decoding="async" loading="eager">'
+                    return block[:-9] + image + '</header>'
+                if (root / source.lstrip("/")).is_file():
+                    html = re.sub(r'<header\b[^>]*class=["\'][^"\']*\bhero\b[^"\']*["\'][^>]*>[\s\S]*?</header>', fill_hero, html, count=1, flags=re.I)
+    spiti_design_applied.add(name)
+    return html
+
 count = 0
 for name in filter(None, tracked):
     if name in retired:
@@ -405,9 +457,11 @@ for name in filter(None, tracked):
             html, changed = re.subn(r'</head>', lambda m: link + m.group(0), html, count=1, flags=re.I)
             if changed != 1:
                 raise SystemExit(f"Missing head on themed page: {name}")
-        target.write_text(correct_new_year_search(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name)), encoding="utf-8")
+        target.write_text(apply_spiti_reference(correct_new_year_search(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name)), name), encoding="utf-8")
     elif path.suffix.lower() == ".css":
-        target.write_text(recolor(source.read_text(encoding="utf-8")), encoding="utf-8")
+        css = source.read_text(encoding="utf-8")
+        # Do not recolor approved brand/contrast tokens in the shared stylesheet.
+        target.write_text(css if name in {"hoe-editorial-guest-v1.css", "hoe-homepage-design-system.css", "cab-detail-20261210.css"} else recolor(css), encoding="utf-8")
     elif path.suffix.lower() == ".js" and name != "service-worker.js":
         # Only explicit injected CSS template literals, never program logic.
         js = source.read_text(encoding="utf-8")
@@ -420,6 +474,10 @@ for name in filter(None, tracked):
     else:
         shutil.copyfile(source, target)
     count += 1
+missing_design = {name for name in spiti_design_pages if (root / name).is_file()} - spiti_design_applied
+if missing_design:
+    raise SystemExit("Public design coverage incomplete: " + str(sorted(missing_design)))
+print("Spiti reference design applied:", len(spiti_design_applied), "public pages")
 if package_search_applied != set(PACKAGE_SEARCH):
     raise SystemExit("Package SEO coverage incomplete: " + str(set(PACKAGE_SEARCH) - package_search_applied))
 print(f"Package SEO: {len(package_search_applied)} pages enhanced")
@@ -477,12 +535,17 @@ for ai_file in ("llms.txt", "llms-full.txt"):
     target.write_text(target.read_text(encoding="utf-8").rstrip() + price_section, encoding="utf-8")
 print("Verified featured price parity and generated AI references:", len(price_refs))
 
+# Optimize only public catalogue image copies; preserve original uploads and fall back on any unavailable source.
+import runpy
+runpy.run_path(str(root / "scripts" / "optimize-public-photos.py"))["optimize_public_photos"](root, dist)
+
 for required in ["index.html", "404.html", "robots.txt", "sitemap.xml", "admin.html", "analytics-config.json", "website-lead-form.js"]:
     if not (dist / required).is_file():
         raise SystemExit(f"Missing required public file: {required}")
 if count > 19999:
     raise SystemExit("Pages file count limit exceeded")
-(dist / "_headers").write_text("https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n", encoding="utf-8")
+source_headers = (root / "_headers").read_text(encoding="utf-8") if (root / "_headers").is_file() else ""
+(dist / "_headers").write_text(source_headers.rstrip() + "\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n", encoding="utf-8")
 # Preserve explicit legacy URL redirects in the deployed static artifact.
 redirect_file = root / "_redirects"
 if redirect_file.is_file():

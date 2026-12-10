@@ -1,0 +1,53 @@
+/* Calling Desk only: warm Apple-style frosted glass, compact readable lead cards. */
+html:not([data-hoe-theme="home"]) body{background:radial-gradient(ellipse at 88% 10%,#d2d6d8 0,transparent 43%),radial-gradient(ellipse at 8% 36%,#f6dbc1 0,transparent 52%),linear-gradient(155deg,#f9eee1,#eee4d7 72%,#f5e7da)!important;background-attachment:fixed!important;color:#14283e!important}
+html body>header{margin:10px auto 0;width:calc(100% - 20px);max-width:1240px;padding:12px 14px!important;gap:10px!important;border:1px solid #ffffffeb!important;border-radius:20px!important;background:linear-gradient(150deg,#ffffffa8,#fcf7ee70)!important;box-shadow:0 5px 20px #14283e12,inset 0 1px 0 #fff!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+html body>header>.desk-header-nav{gap:6px!important}
+html body>header>.desk-header-nav>:is(button,a),html body>header #leadBell{min-height:44px!important;border:1px solid #ffffffd9!important;border-radius:12px!important;background:linear-gradient(155deg,#fff9,#fcf7ee50)!important;color:#14283e!important;box-shadow:0 3px 7px #14283e10,inset 0 1px 0 #fff9!important}
+html body>header #leadBell{background:linear-gradient(145deg,#ffdab7a0,#f28b4533)!important;border-color:#eea66a!important}
+html body main{padding-top:12px!important}
+html body #status{font-size:12px;color:#435468;margin:0 2px 7px}
+html body #status.error{color:#9b153a}
+html body #desk>.row:first-child h2{font-size:clamp(15px,4.3vw,22px)!important;letter-spacing:-.035em;font-weight:800}
+html body #desk #identity{color:#435468!important;font-size:12px!important}
+html body #desk #leadOverview,html body #desk #deskMoreTools,html body #desk #list>.card{border:1px solid #ffffffee!important;border-radius:18px!important;background:linear-gradient(145deg,rgba(255,255,255,.79),rgba(252,247,238,.55))!important;box-shadow:0 5px 18px rgba(20,40,62,.09),inset 0 1px 0 rgba(255,255,255,.95)!important}
+html body #desk #leadOverview{padding:12px!important;margin:11px 0 9px!important}
+html body #desk #leadOverview .lead-summary-counts{width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important}
+html body #desk #leadOverview .lead-summary-counts h2{justify-content:center;font-size:clamp(11px,3vw,14px)!important;white-space:nowrap;gap:6px!important}
+html body #desk #leadOverview .lead-summary-counts h2 b{font-size:clamp(23px,6vw,30px)!important;font-weight:850}
+html body #desk #leadOverview .desk-primary-controls{gap:8px!important;margin-top:10px!important}
+html body #desk #leadOverview .desk-primary-controls label{font-size:12px!important;font-weight:700;color:#14283e}
+html body #desk #leadOverview .desk-primary-controls :is(select,input){height:44px!important;min-height:44px!important;border-radius:12px!important;border:1px solid #ffffffed!important;background:#ffffff70!important;box-shadow:inset 0 1px 3px #14283e0c,0 2px 5px #14283e08!important;padding:7px 9px!important;color:#14283e!important;font-size:16px!important}
+html body #desk #leadOverview input::placeholder{color:#647284!important}
+html body #desk #deskMoreTools{padding:3px 12px!important;margin:0 0 10px!important}
+html body #desk #deskMoreTools>summary{font-size:13px!important;font-weight:750;min-height:44px!important}
+html body #desk #list{gap:10px!important}
+html body #desk #list>.card.lead{padding:12px!important;min-width:0}
+html body #desk #list>.card.lead[data-lead-status="New"]{border-inline-start:3px solid #e58c48!important;background:linear-gradient(145deg,#fffaf2ed,#fff5e5a8)!important}
+html body #desk #list .lead-head{align-items:flex-start;gap:7px}
+html body #desk #list .lead-head h3{font-size:clamp(15px,4vw,19px)!important;font-weight:800!important;letter-spacing:-.025em}
+html body #desk #list .lead-head .muted{font-size:12px!important;color:#435468!important}
+html body #desk #list .lead-line{font-size:13px!important;font-weight:650!important;color:#263c52!important;line-height:1.45;margin-top:5px}
+html body #desk #list .lead-head .pill{border:1px solid #e9c49b!important;background:linear-gradient(135deg,#fff6e7,#f4dfbd)!important;border-radius:999px!important;font-size:11px!important;box-shadow:inset 0 1px 0 #fff9!important;padding:4px 9px!important}
+html body #desk #list [data-lead-status="New"] .pill{background:#f9e0c8!important;color:#743c14!important}
+html body #desk #list .lead-quick{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px!important;margin-top:10px!important}
+html body #desk #list .lead-quick>button{width:100%!important;min-width:0!important;min-height:44px!important;height:44px!important;border:1px solid #ffffffdc!important;border-radius:12px!important;background:linear-gradient(150deg,#fff9,#fcf7ee60)!important;color:#14283e!important;box-shadow:0 3px 7px #14283e12,inset 0 1px 0 #fff8!important;gap:3px!important;font-weight:700!important}
+html body #desk>.row:first-child #addLead,html body #desk #list .lead-quick>button[data-dial]{background:linear-gradient(150deg,#ffb46e,#ed8136 60%,#db691e)!important;color:#14283e!important;border:1px solid #f8b67d!important;border-radius:12px!important;box-shadow:0 4px 10px #cf78263b,inset 0 1px 0 #fff9!important}
+html body #desk #list .lead-fold{margin-top:8px!important;border-top:1px solid #fff!important}
+html body #desk #list .lead-fold>summary{font-size:13px!important;font-weight:750;min-height:40px!important}
+.desk-source-strip{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:9px}
+html body #desk .desk-source-strip>button{min-height:34px!important;flex:1 1 auto;padding:5px 8px!important;border-radius:10px!important;background:#fff9!important;color:#14283e!important;border:1px solid #fff!important;font-size:11px!important;gap:5px}
+.desk-source-strip b{font-size:15px;font-variant-numeric:tabular-nums}
+.desk-sync-state{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:650;color:#435468;white-space:nowrap}
+.desk-sync-state::before{content:"";width:7px;height:7px;border-radius:50%;background:#a16b34}
+.desk-sync-state[data-state="live"]::before{background:#187a4f}
+.desk-sync-state[data-state="error"]::before{background:#a62142}
+.desk-ai-source{width:fit-content;margin-top:5px;border-radius:999px;padding:3px 8px;background:#e2e9ef;color:#14283e;font-size:11px;font-weight:700}
+html body #desk :is(button,.button){transition:transform .15s ease,box-shadow .15s ease}
+html body #desk :is(button,.button):active:not(:disabled){transform:scale(.98)}
+@media(max-width:650px){html body>header{padding:10px!important}html body #desk #list>.card.lead{padding:10px!important}html body #desk #list .lead-quick>button{font-size:clamp(10px,2.9vw,12px)!important;padding-inline:2px!important}}
+@media(max-width:350px){html body #desk #list .lead-quick{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto}html body #desk #list .lead-quick>button{font-size:12px!important}}
+@media(prefers-reduced-motion:reduce){html body #desk :is(button,.button){transition:none!important;transform:none!important}}
+
+/* Override the shared site theme's important background-image reset; no external image fetch. */
+html:not([data-hoe-theme="home"]) body{background-image:radial-gradient(ellipse at 88% 10%,#d2d6d8 0,transparent 43%),radial-gradient(ellipse at 8% 36%,#f6dbc1 0,transparent 52%),linear-gradient(155deg,#f9eee1,#eee4d7 72%,#f5e7da)!important}
+@media(max-width:650px){html body #desk #list{grid-template-columns:minmax(0,1fr)!important}html body #desk #leadOverview .lead-summary-counts{max-width:none!important}html body #desk #leadOverview .lead-summary-counts h2+h2{padding-left:6px!important}}

@@ -55,7 +55,7 @@ jobs:
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-browser-qa-spiti-enquiry-release-')
         run: python3 tests/verify_live_lead_assets.py --commercial-only
       - name: Install browser QA dependency
-        if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'plugin-browser-qa-') || startsWith(github.head_ref, 'perf/'))
+        if: (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'plugin-browser-qa-') || startsWith(github.head_ref, 'perf/'))) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mobile-perf]'))
         run: python3 -m pip install --disable-pip-version-check playwright==1.51.0
       - name: Verify desktop and mobile browser fixture
         if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'plugin-browser-qa-') || startsWith(github.head_ref, 'perf/'))
@@ -262,8 +262,93 @@ jobs:
           server.shutdown()
           PY
 
+      - name: Test lightweight homepage read-only catalogue
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const source=fs.readFileSync('homepage-public-catalogue-20261129.js','utf8');
+          const code=source.slice(source.indexOf('function createHomepagePublicCatalogue'),source.indexOf('const db=createHomepagePublicCatalogue'));
+          const create=new Function(code+';return createHomepagePublicCatalogue')();
+          const calls=[];
+          const db=create('https://example.test','public',async(url,opts)=>{calls.push({url,opts});return {ok:true,json:async()=>[{id:'abc'}]}});
+          const q=db.from('hotel_photos').select('hotel_id,photo_url').in('hotel_id',['abc','a,b']).order('sort_order').order('created_at',{ascending:false}).limit(2);
+          assert.equal((await q).error,null); await q;
+          assert.equal(calls.length,1);
+          const p=new URL(calls[0].url).searchParams;
+          assert.equal(p.get('hotel_id'),'in.("abc","a,b")');
+          assert.equal(p.get('order'),'sort_order.asc,created_at.desc');
+          assert.equal(p.get('limit'),'2');
+          assert.equal(calls[0].opts.cache,'no-store');
+          assert.equal((await db.from('packages').select('*').eq('id','abc').maybeSingle()).data.id,'abc');
+          assert.throws(()=>db.from('staff'));
+          assert.equal(typeof db.from('packages').insert,'undefined');
+          const bad=create('https://example.test','public',async()=>({ok:false,json:async()=>({message:'forbidden'})}));
+          assert.equal((await bad.from('cabs').select('*')).error.message,'forbidden');
+          console.log('Public REST catalogue contract passed');
+          JS
+
+      - name: Build and validate optimized production photos
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[mobile-perf]')
+        timeout-minutes: 5
+        run: |
+          python3 -m pip install --disable-pip-version-check -r requirements.txt
+          HOE_OPTIMIZE_REMOTE_PHOTOS=1 python3 scripts/build-cloudflare-pages.py
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          from PIL import Image
+          root=Path("dist")
+          photo_map=json.loads(re.search(r"Object\.freeze\((\{.*?\})\);",(root/"public-media-map.js").read_text(),re.S)[1])
+          generated=list((root/"public-media/optimized-catalogue").glob("*.webp"))
+          assert generated, "No optimized local photos produced"
+          for file in generated:
+              with Image.open(file) as im:
+                  assert im.format=="WEBP" and max(im.size)<=960
+          for value in photo_map.values():
+              if value.startswith("/public-media/optimized-catalogue/"):
+                  assert (root/value.lstrip("/")).is_file()
+          print("Verified optimized production photo files:",len(generated))
+          PY
+
+      - name: Lighthouse mobile score and diagnostics
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[mobile-perf]')
+        timeout-minutes: 8
+        run: |
+          npx --yes lighthouse@12 https://himalayanexpedition.co.in/ --only-categories=performance --output=json --output-path=/tmp/hoe-lighthouse.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const report=JSON.parse(fs.readFileSync('/tmp/hoe-lighthouse.json','utf8'));
+          const audits=report.audits;
+          const metrics=Object.fromEntries(['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift','server-response-time'].map(id=>[id,{value:audits[id]?.numericValue,display:audits[id]?.displayValue}]));
+          const opportunities=Object.values(audits).filter(a=>a.details?.type==='opportunity').sort((a,b)=>(b.details.overallSavingsMs||0)-(a.details.overallSavingsMs||0)).slice(0,8).map(a=>({id:a.id,title:a.title,savingsMs:a.details.overallSavingsMs,savingsBytes:a.details.overallSavingsBytes}));
+          console.log('LIGHTHOUSE_MOBILE '+JSON.stringify({url:report.finalDisplayedUrl,score:Math.round(report.categories.performance.score*100),metrics,opportunities,version:report.lighthouseVersion}));
+          JS
+
+      - name: Mobile performance budgets for public site
+        if: github.event_name == 'push' || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/'))
+        timeout-minutes: 5
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import gzip, json
+          # Compressed source budgets are distinct from real browser timings.
+          budgets = {"index.html": 85000, "homepage-mobile-critical-20261203.css": 65000, "homepage-mobile-clean-20261202.css": 105000, "hoe-editorial-guest-v1.css": 18000, "hoe-editorial-guest-v1.js": 22000, "website-lead-form.js": 35000, "spiti-valley-tours/index.html": 40000, "cabs/suzuki-jimny/index.html": 20000}
+          # Keep the stricter reduction targets visible while measuring browser performance.
+          # Never permit growth beyond the measured pre-optimization compressed baseline.
+          regression_caps = {"homepage-mobile-critical-20261203.css": 71392, "homepage-mobile-clean-20261202.css": 113073}
+          failures = []
+          for path, limit in budgets.items():
+              raw = Path(path).read_bytes()
+              size = len(gzip.compress(raw, compresslevel=6))
+              print("MOBILE_BUDGET " + json.dumps({"path":path,"raw_bytes":len(raw),"gzip_bytes":size,"limit":limit,"passed":size<=limit}), flush=True)
+              if size > limit: print("MOBILE_TARGET_MISSED " + path, flush=True)
+              if size > regression_caps.get(path, limit): failures.append(path)
+          assert not failures, "Mobile compressed source budget exceeded: " + ", ".join(failures)
+          PY
+
       - name: Performance diagnostics for public pages
-        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
+        if: (github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mobile-perf]'))
         timeout-minutes: 12
         run: |
           python3 - <<'PY'
@@ -285,15 +370,15 @@ jobs:
                       self.end_headers()
                       return io.BytesIO(body)
                   return super().send_head()
-          server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(pathlib.Path.cwd())))
+          server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(pathlib.Path("dist").resolve() if pathlib.Path("dist/index.html").is_file() and os.environ.get("GITHUB_EVENT_NAME")=="push" else pathlib.Path.cwd())))
           threading.Thread(target=server.serve_forever, daemon=True).start()
           local = f"http://127.0.0.1:{server.server_port}"
-          paths = ["/", "/kinnaur-spiti-group-tour-december-2026/", "/winter-spiti-expedition-december-2026/", "/new-year-winter-spiti-group-tour-2026-2027/"]
+          paths = ["/", "/spiti-valley-tours/", "/cabs/suzuki-jimny/", "/kinnaur-spiti-group-tour-december-2026/"]
           homepage_samples = {}
           with sync_playwright() as p:
               browser = p.chromium.launch(channel="chrome", headless=True, args=["--no-sandbox"])
               for target, base in [("local_candidate", local), ("live_baseline", "https://himalayanexpedition.co.in")]:
-                  for width, height, throttle in [(390,844,True),(1440,900,False)]:
+                  for width, height, throttle in ([(390,844,True)] if os.environ.get("GITHUB_EVENT_NAME")=="push" else [(390,844,True),(1440,900,False)]):
                       for path in (paths + ["/", "/"] if throttle else paths):
                           ctx = browser.new_context(viewport={"width":width,"height":height}, is_mobile=throttle, has_touch=throttle, service_workers="block")
                           def intercept(route):
@@ -316,7 +401,7 @@ jobs:
                               response=page.goto(base+path,wait_until="domcontentloaded",timeout=30000)
                               if not response or not response.ok: raise RuntimeError(f"HTTP {response.status if response else 'unavailable'}")
                               page.wait_for_timeout(3500)
-                              data=page.evaluate("""()=>({title:document.title,h1:document.querySelector('h1')?.innerText,lcp_ms:Math.round(window.__hoePerf?.lcp||0),lcp_element:window.__hoePerf?.lcpElement||null,cls:window.__hoePerf?.cls||0,shift_sources:(window.__hoePerf?.shifts||[]).sort((a,b)=>b.value-a.value).slice(0,5),dom_ms:Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0),transfer_bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0),slow_resources:performance.getEntriesByType("resource").filter(r=>r.duration>0).sort((a,b)=>b.duration-a.duration).slice(0,8).map(r=>({url:r.name.split("?")[0],type:r.initiatorType,ms:Math.round(r.duration),bytes:r.transferSize})),largest_resources:performance.getEntriesByType("resource").sort((a,b)=>b.transferSize-a.transferSize).slice(0,5).map(r=>({url:r.name.split("?")[0],bytes:r.transferSize})),html_transfer_bytes:performance.getEntriesByType("navigation")[0]?.transferSize,horizontal_overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),images:document.images.length})""")
+                              data=page.evaluate("""()=>({title:document.title,h1:document.querySelector('h1')?.innerText,lcp_ms:Math.round(window.__hoePerf?.lcp||0),lcp_element:window.__hoePerf?.lcpElement||null,cls:window.__hoePerf?.cls||0,shift_sources:(window.__hoePerf?.shifts||[]).sort((a,b)=>b.value-a.value).slice(0,5),dom_ms:Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0),ttfb_ms:Math.round(performance.getEntriesByType('navigation')[0]?.responseStart||0),fcp_ms:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0),transfer_bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0),slow_resources:performance.getEntriesByType("resource").filter(r=>r.duration>0).sort((a,b)=>b.duration-a.duration).slice(0,8).map(r=>({url:r.name.split("?")[0],type:r.initiatorType,ms:Math.round(r.duration),bytes:r.transferSize})),largest_resources:performance.getEntriesByType("resource").sort((a,b)=>b.transferSize-a.transferSize).slice(0,5).map(r=>({url:r.name.split("?")[0],bytes:r.transferSize})),html_transfer_bytes:performance.getEntriesByType("navigation")[0]?.transferSize,horizontal_overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),images:document.images.length})""")
                               data.update({"target":target,"path":path,"width":width,"throttled":throttle,"status":response.status,"css_coverage_enabled":False})
                               print("PERF_RESULT "+json.dumps(data),flush=True)
                               if throttle and path == "/" and data["lcp_ms"] > 0 and data["dom_ms"] > 0:

@@ -114,12 +114,17 @@ test('homepage uses full catalogue quote; existing modal and save-first WhatsApp
 test('free shared departure qualification is saved in notes and WhatsApp but not analytics',async()=>{const h=harness({preferences:{groupSharing:'Yes',groupFlex:'3',groupBudget:'16000'}});await h.submit();const n=h.requests[0].body.notes;assert.match(n,/Group sharing: Yes\nDate flexibility days: 3\nGroup budget per person: 16000/);assert.match(decodeURIComponent(h.location.href),/Group sharing: Yes/);assert.ok(!JSON.stringify(h.events).includes('16000'));});
 test('private preference does not advertise date flexibility and invalid values are ignored',async()=>{const h=harness({preferences:{groupSharing:'No',groupFlex:'7',groupBudget:'1000001'}});await h.submit();assert.match(h.requests[0].body.notes,/Group sharing: No/);assert.doesNotMatch(h.requests[0].body.notes,/Date flexibility days:|Group budget per person:/);});
 
+test('public shared matcher uses exact route, bounded dates, valid interest only',()=>{const code=fs.readFileSync(new URL('../live-departures.js',import.meta.url),'utf8');const fn=vm.runInNewContext(code.slice(code.indexOf('function matchSharedRows('),code.indexOf('function mountSharedMatcher('))+'\nmatchSharedRows');const p={"date":"2027-01-04","flex":3,"persons":2,"destination":"Spiti Valley","pickup":"Chandigarh","drop":"Chandigarh"},rows=[{"travel_date":"2027-01-05","destination":"Spiti Valley","pickup":"Chandigarh","drop_point":"Chandigarh","traveller_count":4,"enquiry_count":1},{"travel_date":"2027-01-04","destination":"Spiti Valley","pickup":"Chandigarh","drop_point":"Chandigarh","traveller_count":2,"enquiry_count":1},{"travel_date":"2027-01-08","destination":"Spiti Valley","pickup":"Chandigarh","drop_point":"Chandigarh","traveller_count":20,"enquiry_count":1},{"travel_date":"2027-01-03","destination":"Spiti Valley","pickup":"Delhi","drop_point":"Chandigarh","traveller_count":10,"enquiry_count":1},{"travel_date":"2027-01-03","destination":"Spiti Valley","pickup":"Chandigarh","drop_point":"Flexible","traveller_count":12,"enquiry_count":1},{"travel_date":"2027-01-05","destination":"Kinnaur","pickup":"Chandigarh","drop_point":"Chandigarh","traveller_count":11,"enquiry_count":1}];assert.equal(fn(rows,p,'2026-12-10').length,2);assert.equal(fn(rows,p,'2026-12-10')[0].travel_date,'2027-01-05');assert.equal(fn(rows,{...p,flex:0},'2026-12-10').length,1);assert.equal(fn(rows,{...p,persons:0},'2026-12-10').length,0);assert.equal(fn(rows,{...p,date:'2027-02-30'},'2026-12-10').length,0);assert.equal(fn(rows,p,'2027-01-05').length,0);});
+
+test('shared join blocks overlapping requests and stale dates',()=>{const code=fs.readFileSync(new URL('../live-departures.js',import.meta.url),'utf8');assert.match(code,/if\(d\?\.open\|\|d\?\.dataset\.pending==="true"\)return/);assert.match(code,/!f\.reportValidity\(\)\|\|chosen<today\(\)/);assert.match(code,/finally\{delete d\.dataset\.pending;\}/);});
+
 test('Spiti taxi quotation opens the cab form on small and large screens', async t => {
   const pagePath = '/spiti-valley-taxi-service/';
   const html = fs.readFileSync(new URL('..' + pagePath + 'index.html', import.meta.url), 'utf8');
   const probe = `<script>window.addEventListener('load', () => {
     const quote = document.querySelector('#published-cab-options a[href*="wa.me"]');
     if (!quote || document.getElementById('hoeWebsiteLeadForm')) return;
+    window.addEventListener("click", event => event.preventDefault(), {once:true});
     quote.click();
     const dialog = document.querySelector('dialog[open]');
     const bounds = dialog?.getBoundingClientRect();
@@ -165,7 +170,7 @@ test('Spiti taxi quotation opens the cab form on small and large screens', async
     return value;
   };
   const session = await command('/session', {capabilities:{alwaysMatch:{
-    browserName:'chrome', 'goog:chromeOptions':{args:['--headless','--no-sandbox','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost']}
+    browserName:'chrome', 'goog:chromeOptions':{args:['--headless','--no-sandbox','--disable-background-networking','--host-resolver-rules=EXCLUDE 127.0.0.1, EXCLUDE localhost, MAP * ~NOTFOUND']}
   }}});
   const prefix = '/session/' + session.sessionId;
   try {
