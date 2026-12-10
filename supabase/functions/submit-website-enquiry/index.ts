@@ -33,8 +33,6 @@ async function supabaseRequest(path: string, method: string, key: string, body?:
     apikey: key,
     "Content-Type": "application/json",
   };
-  // Legacy service_role keys are JWTs and need the Authorization header.
-  // New sb_secret keys must be sent only as apikey.
   if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
   if (prefer) headers.Prefer = prefer;
   return await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/${path}`, {
@@ -78,7 +76,6 @@ Deno.serve(async (request: Request) => {
     return json({ saved: false, message: "Invalid enquiry data." }, 400);
   }
 
-  // Silent success for bots that fill the hidden honeypot field.
   if (typeof payload.website === "string" && payload.website.trim()) return json({ saved: true });
 
   const name = typeof payload.name === "string" ? payload.name.trim() : "";
@@ -100,37 +97,19 @@ Deno.serve(async (request: Request) => {
   const key = getSecretKey();
   if (!url || !key) return json({ saved: false, message: "The enquiry service is temporarily unavailable." }, 503);
 
-  let customerId: string | null = null;
   try {
-    const customerResponse = await supabaseRequest("customers?select=id", "POST", key, [{
-      owner_id: ADMIN_ID,
-      name,
-      phone,
-    }], "return=representation");
-
-    if (!customerResponse.ok) throw new Error("Customer record could not be created.");
-    const customerRows = await customerResponse.json();
-    customerId = customerRows?.[0]?.id || null;
-    if (!customerId) throw new Error("Customer record was not returned.");
-
-    const leadResponse = await supabaseRequest("leads", "POST", key, [{
-      owner_id: ADMIN_ID,
-      customer_id: customerId,
-      destination,
-      travel_date: travelDate,
-      travellers: persons,
-      budget: Math.round(budget),
-      source: "Website",
-      source_details: sourceDetails,
-      notes,
-    }], "return=minimal");
-
-    if (!leadResponse.ok) {
-      await supabaseRequest(`customers?id=eq.${encodeURIComponent(customerId)}`, "DELETE", key);
-      customerId = null;
-      throw new Error("Lead record could not be created.");
-    }
-
+    const saved = await supabaseRequest("rpc/hoe_save_website_enquiry_once", "POST", key, {
+      p_owner: ADMIN_ID,
+      p_name: name,
+      p_phone: phone,
+      p_destination: destination,
+      p_travel_date: travelDate,
+      p_persons: persons,
+      p_budget: Math.round(budget),
+      p_source_details: sourceDetails,
+      p_notes: notes,
+    });
+    if (!saved.ok || await saved.json() !== true) throw new Error("Enquiry could not be saved.");
     return json({ saved: true });
   } catch {
     return json({ saved: false, message: "We could not save this enquiry to the CRM. Please send the WhatsApp message so our team can record it." }, 500);
