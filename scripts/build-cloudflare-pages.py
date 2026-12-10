@@ -165,7 +165,7 @@ def sitewide_html(html, name):
         if html.count('id="winter-pilot-header"') != 1 or html.count('id="winter-search-dialog"') != 1:
             raise SystemExit("Duplicate editorial navigation: " + name)
     if not private:
-        font = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&amp;display=swap">'
+        font = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&amp;display=optional" media="print" onload="this.media=\'all\'">'
     else:
         font = ""
     link = font + '<link rel="stylesheet" href="/hoe-editorial-sitewide-20261202.css">'
