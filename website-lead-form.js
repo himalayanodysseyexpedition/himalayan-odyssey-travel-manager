@@ -430,7 +430,7 @@
     try {
       const a=window.HOEAnalytics?.getAcquisition?.();
       if(!a)return unknown;
-      const known=/^(google_business_profile|google_search|bing_search|instagram|facebook|chatgpt|gemini|perplexity|tripoto|whatsapp|travel_referral|pinterest|quora|paid_campaign|other_campaign|referral|unknown)$/;
+      const known=/^(google_business_profile|google_search|bing_search|instagram|facebook|chatgpt|gemini|perplexity|claude|copilot|grok|deepseek|you_ai|tripoto|whatsapp|travel_referral|pinterest|quora|paid_campaign|other_campaign|referral|unknown)$/;
       return {channel:typeof a.channel==="string"&&known.test(a.channel)?a.channel:"unknown",
         landing:typeof a.landing==="string"&&/^\/[a-z0-9/_.-]{0,99}$/i.test(a.landing)&&!/\d{7,}/.test(a.landing)?a.landing:"/"};
     } catch (_) { return unknown; }
