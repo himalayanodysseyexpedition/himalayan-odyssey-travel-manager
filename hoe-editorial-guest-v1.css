@@ -202,3 +202,25 @@ html.hoe-editorial-guest #winter-search-dialog .wp-result:focus-visible{outline-
 html body #winter-pilot-header .wp-menu nav a{display:flex!important;align-items:center!important;gap:11px!important;min-height:44px;box-sizing:border-box;line-height:1.35}
 html body #winter-pilot-header .wp-menu nav a>.wp-menu-icon{display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;color:#9a4215!important;stroke:currentColor!important;fill:none!important;pointer-events:none}
 html body #winter-pilot-header .wp-menu nav{min-width:min(218px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:calc(100dvh - 100px);overflow-y:auto}
+
+/* Spiti Valley public design reference — consistent surface, contrast and touch targets. */
+@layer hoeEditorialGuest {
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main :is(.crumb,.hoe-breadcrumb,.cab-breadcrumb,.muted,.meta,.dek){color:#354759!important;-webkit-text-fill-color:#354759!important;opacity:1!important}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main :is(.hero,.page-hero){border-color:#d8cbb5!important;box-shadow:none!important}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main :is(.hero,.page-hero) a:not(.btn):not(.button):not([role=button]){color:#9a4215!important;-webkit-text-fill-color:#9a4215!important}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main :is(.hoe-inventory,.cta,.cta-box,.hoe-fixed-contact){background:#14283e!important;background-image:none!important;color:#fcf9f2!important;-webkit-text-fill-color:#fcf9f2!important;border:1px solid #34485b!important;box-shadow:none!important;border-radius:14px!important}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main :is(.hoe-inventory,.cta,.cta-box,.hoe-fixed-contact) :is(h2,h3,p,li,small,strong,span,label){color:#fcf9f2!important;-webkit-text-fill-color:#fcf9f2!important;opacity:1!important}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main .hoe-inventory .hoe-inventory-row{background:#f5ecdc!important;border:1px solid #d8cbb5!important;border-radius:12px!important;padding:12px!important;margin-top:12px}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main .hoe-inventory .hoe-inventory-row :is(h3,p,strong,small){color:#14283e!important;-webkit-text-fill-color:#14283e!important;background:transparent!important}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main .hoe-inventory :is(td,th){color:#fcf9f2!important;-webkit-text-fill-color:#fcf9f2!important;background:transparent!important;border-color:#f5ecdc40!important}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main .hoe-inventory td a{color:#ffb27f!important;-webkit-text-fill-color:#ffb27f!important}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main :is(.cta,.cta-box,.hoe-fixed-contact) a:not([href^="tel:"]):not([href^="mailto:"]):not(.hoe-lead-fallback){color:#14283e!important;-webkit-text-fill-color:#14283e!important;background:#f28b45!important;border:1px solid #c5682e!important;border-radius:9px!important;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;text-decoration:none!important;font-weight:750!important}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main :is(.cta,.cta-box,.hoe-fixed-contact) a:is([href^="tel:"],[href^="mailto:"]){color:#ffb27f!important;-webkit-text-fill-color:#ffb27f!important;background:transparent!important}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main :is(.hoe-inventory-link,.spiti-book-link,.hoe-trip-enquire,.hoe-checkout-action,.vehicle-cta,.hoe-hero-choose-dates){min-height:44px;box-sizing:border-box;touch-action:manipulation}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main :is(.hero,.page-hero,.gallery,.spiti-book-card,.hoe-inventory-row,.vehicle-image) img{max-width:100%;object-fit:cover}
+html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main :is(.hero,.page-hero,.spiti-book-card,.hoe-inventory-row) img{border-radius:12px}
+html.hoe-editorial-guest body :is(main,dialog,.hoe-lead-dialog) :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid #9a4215!important;outline-offset:3px}
+html.hoe-editorial-guest body :is(main,dialog,.hoe-lead-dialog) :is(button[disabled],input[disabled],select[disabled]){cursor:not-allowed}
+html.hoe-editorial-guest body :is(main,dialog,.hoe-lead-dialog) :is(.hoe-lead-form,.hoe-book-options) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){min-height:44px;max-width:100%;font-size:16px!important}
+}
+@media(max-width:760px){html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main :is(.hero,.article,.side,.hoe-inventory,.cta,.cta-box){overflow-wrap:anywhere}html.hoe-editorial-guest body :is(.hoe-lead-form,.hoe-book-options) :is(input,select,textarea){min-width:0}}
