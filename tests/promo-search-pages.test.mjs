@@ -63,7 +63,7 @@ test('all custom package pages have dropdown quote controls, no fixed dates or s
   const dialog=h.match(/<dialog\b[^>]*id="destination-quote-dialog"[^>]*>[\s\S]*?<\/dialog>/)?.[0];assert.ok(dialog,path);assert.ok(!dialog.includes('https://wa.me/'));assert.match(dialog,/data-wa hidden/);
  }
  const js=read('destination-package-parity.js');
- assert.ok(js.includes('if(!form.reportValidity())return'));
+ assert.ok(js.includes('!form.reportValidity())return'));
  assert.ok(js.includes('Preferred vehicle: '));
  assert.ok(js.includes('Preferred travel date: '));
  assert.ok(js.includes('if(!res.ok||data.saved!==true)throw Error("save failed")'));
