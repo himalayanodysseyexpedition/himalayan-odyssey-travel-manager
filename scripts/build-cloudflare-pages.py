@@ -409,6 +409,28 @@ def apply_spiti_reference(html, name):
         html = re.sub(js_pattern, js_url, html)
     else:
         html = re.sub(r'</body>', lambda m: '<script src="' + js_url + '" defer></script>' + m[0], html, count=1, flags=re.I)
+    # Use the page's own declared destination photo, not an unrelated stock image.
+    # Only fill a missing editorial hero, never replace a custom catalogue photo.
+    if name != "index.html" and not re.search(r"(?:privacy-policy|group-departures|live-departures|/cabs/)", "/" + name):
+        og = re.search(r'<meta\b[^>]*property=["\']og:image["\'][^>]*content=["\']([^"\']+)["\']', html, re.I)
+        if og:
+            photo_path = urlsplit(og[1]).path
+            photo_host = urlsplit(og[1]).hostname
+            destination_images = {"/spiti.jpg": ("spiti", "Spiti Valley mountain landscape", 1350, 1800), "/kinnaur.jpg": ("kinnaur", "Kinnaur Valley mountain landscape", 1200, 1600), "/narkanda.jpg": ("narkanda", "Narkanda Himalayan landscape", 1013, 1800), "/manali.jpg": ("manali", "Manali Himalayan landscape", 0, 0), "/shimla.jpg": ("shimla", "Shimla Himalayan landscape", 0, 0)}
+            if photo_host == "himalayanexpedition.co.in" and photo_path in destination_images:
+                key, alt, width, height = destination_images[photo_path]
+                variants = [w for w in (320, 480, 640, 720, 960, 1200) if (root / f"responsive-media/{key}-{w}.webp").is_file()]
+                source = f"/responsive-media/{key}-{640 if 640 in variants else variants[0]}.webp" if variants else photo_path
+                dimensions = f' width="{width}" height="{height}"' if width and height else ""
+                srcset = (' srcset="' + ", ".join(f"/responsive-media/{key}-{w}.webp {w}w" for w in variants) + '" sizes="(max-width:760px) 90vw, 960px"') if variants else ""
+                def fill_hero(match):
+                    block = match[0]
+                    if re.search(r'<(?:img|picture|video)\b', block, re.I):
+                        return block
+                    image = '<img class="hoe-reference-hero-photo" src="' + escape(source, quote=True) + '" alt="' + escape(alt, quote=True) + '"' + dimensions + srcset + ' decoding="async" loading="eager">'
+                    return block[:-9] + image + '</header>'
+                if (root / source.lstrip("/")).is_file():
+                    html = re.sub(r'<header\b[^>]*class=["\'][^"\']*\bhero\b[^"\']*["\'][^>]*>[\s\S]*?</header>', fill_hero, html, count=1, flags=re.I)
     spiti_design_applied.add(name)
     return html
 
