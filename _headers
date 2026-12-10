@@ -142,3 +142,22 @@
 /hoe-home-header-3d.webp
   ! Cache-Control
   Cache-Control: public, max-age=3600, must-revalidate
+
+/hoe-editorial-sitewide-20261202.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-editorial-navigation-20261202.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-desktop-theme.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/destination-package-parity.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/live-departures.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/manifest.webmanifest
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
