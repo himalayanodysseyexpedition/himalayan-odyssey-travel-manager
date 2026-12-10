@@ -63,7 +63,7 @@ test('all custom package pages have dropdown quote controls, no fixed dates or s
   const dialog=h.match(/<dialog\b[^>]*id="destination-quote-dialog"[^>]*>[\s\S]*?<\/dialog>/)?.[0];assert.ok(dialog,path);assert.ok(!dialog.includes('https://wa.me/'));assert.match(dialog,/data-wa hidden/);
  }
  const js=read('destination-package-parity.js');
- assert.ok(js.includes('!form.reportValidity())return'));
+ assert.ok(js.includes('if(!checkQuoteFields(true))return'));
  assert.ok(js.includes('Preferred vehicle: '));
  assert.ok(js.includes('Preferred travel date: '));
  assert.ok(js.includes('if(!res.ok||data.saved!==true)throw Error("save failed")'));
@@ -353,7 +353,7 @@ test('custom package quote uses one inline form and redirects only after CRM con
  assert.match(js,/dialog\.remove\(\)/);
  assert.doesNotMatch(js,/dialog\.showModal\(/);
  assert.match(js,/a\.dataset\.hoeDirect="1"/);
- assert.match(js,/if\(submit\.disabled\|\|saved\|\|!form\.reportValidity\(\)\)return/);
+ assert.match(js,/if\(submit\.disabled\|\|saved\)return;\s*validationStarted=true;if\(!checkQuoteFields\(true\)\)return;/);
  assert.ok(js.indexOf('if(!res.ok||data.saved!==true)')<js.indexOf('location.href=url'));
  assert.match(js,/submit\.disabled=false;a\.textContent="Open WhatsApp without confirmed save"/);
 });

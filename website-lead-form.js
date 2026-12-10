@@ -541,6 +541,8 @@
     if (document.getElementById("hoeWebsiteLeadForm")) return;
     // The dedicated planner uses its context-aware CTA and the existing consent-based modal.
     if (/^\/build-your-trip\/?$/.test(location.pathname)) return;
+    // The cab landing page already opens its transport enquiry from the quote buttons.
+    if (/^\/spiti-valley-taxi-service\/(?:index\.html)?$/.test(location.pathname)) return;
     const form = formMarkup();
     if (location.pathname === "/" || location.pathname === "/index.html") {
       const contact = document.getElementById("contact");

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
+import { createServer } from 'node:http';
+import { spawn } from 'node:child_process';
 const source=fs.readFileSync(new URL('../website-lead-form.js',import.meta.url),'utf8');
 function harness({saved=true,throws=false,analytics=true,honeypot='',valid=true,networkError=false,acquisitionError=false,acquisitionValue={channel:'google_search',landing:'/'},navigationError=false,preferences={}}={}){
  const events=[],requests=[],handlers={};
@@ -115,3 +117,98 @@ test('private preference does not advertise date flexibility and invalid values 
 test('public shared matcher uses exact route, bounded dates, valid interest only',()=>{const code=fs.readFileSync(new URL('../live-departures.js',import.meta.url),'utf8');const fn=vm.runInNewContext(code.slice(code.indexOf('function matchSharedRows('),code.indexOf('function mountSharedMatcher('))+'\nmatchSharedRows');const p={"date":"2027-01-04","flex":3,"persons":2,"destination":"Spiti Valley","pickup":"Chandigarh","drop":"Chandigarh"},rows=[{"travel_date":"2027-01-05","destination":"Spiti Valley","pickup":"Chandigarh","drop_point":"Chandigarh","traveller_count":4,"enquiry_count":1},{"travel_date":"2027-01-04","destination":"Spiti Valley","pickup":"Chandigarh","drop_point":"Chandigarh","traveller_count":2,"enquiry_count":1},{"travel_date":"2027-01-08","destination":"Spiti Valley","pickup":"Chandigarh","drop_point":"Chandigarh","traveller_count":20,"enquiry_count":1},{"travel_date":"2027-01-03","destination":"Spiti Valley","pickup":"Delhi","drop_point":"Chandigarh","traveller_count":10,"enquiry_count":1},{"travel_date":"2027-01-03","destination":"Spiti Valley","pickup":"Chandigarh","drop_point":"Flexible","traveller_count":12,"enquiry_count":1},{"travel_date":"2027-01-05","destination":"Kinnaur","pickup":"Chandigarh","drop_point":"Chandigarh","traveller_count":11,"enquiry_count":1}];assert.equal(fn(rows,p,'2026-12-10').length,2);assert.equal(fn(rows,p,'2026-12-10')[0].travel_date,'2027-01-05');assert.equal(fn(rows,{...p,flex:0},'2026-12-10').length,1);assert.equal(fn(rows,{...p,persons:0},'2026-12-10').length,0);assert.equal(fn(rows,{...p,date:'2027-02-30'},'2026-12-10').length,0);assert.equal(fn(rows,p,'2027-01-05').length,0);});
 
 test('shared join blocks overlapping requests and stale dates',()=>{const code=fs.readFileSync(new URL('../live-departures.js',import.meta.url),'utf8');assert.match(code,/if\(d\?\.open\|\|d\?\.dataset\.pending==="true"\)return/);assert.match(code,/!f\.reportValidity\(\)\|\|chosen<today\(\)/);assert.match(code,/finally\{delete d\.dataset\.pending;\}/);});
+
+test('cab quote entry and incomplete package enquiries work on small and large screens', async t => {
+  const pagePath = '/spiti-valley-taxi-service/';
+  const html = fs.readFileSync(new URL('..' + pagePath + 'index.html', import.meta.url), 'utf8');
+  const packagePath = '/kinnaur-valley-tour-package/';
+  const packagePage = fs.readFileSync(new URL('..' + packagePath + 'index.html', import.meta.url), 'utf8');
+  const packageScript = fs.readFileSync(new URL('../destination-package-parity.js', import.meta.url), 'utf8');
+  const probe = `<script>window.addEventListener('load', () => {
+    const quote = document.querySelector('#published-cab-options a[href*="wa.me"]');
+    if (!quote || document.getElementById('hoeWebsiteLeadForm')) return;
+    window.addEventListener("click", event => event.preventDefault(), {once:true});
+    quote.click();
+    const dialog = document.querySelector('dialog[open]');
+    const bounds = dialog?.getBoundingClientRect();
+    if (dialog?.querySelector('[name="service"]')?.value === 'Cab / sightseeing' &&
+        dialog.querySelector('input[type="checkbox"]:not(:checked)') &&
+        bounds.width > 0 && bounds.left >= -1 && bounds.right <= innerWidth + 1) {
+      document.documentElement.dataset.cabQuoteVerified = 'yes';
+    }
+  });</script>`;
+  const server = createServer((req, res) => {
+    const path = req.url.split('?')[0];
+    if (path === pagePath) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'");
+      res.end(html.replace('</body>', probe + '</body>'));
+    } else if (path === packagePath) {
+      res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'");
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(packagePage);
+    } else if (path === '/destination-package-parity.js') {
+      res.setHeader('Content-Type', 'text/javascript');
+      res.end(packageScript);
+    } else if (path === '/website-lead-form.js') {
+      res.setHeader('Content-Type', 'text/javascript');
+      res.end(source);
+    } else {
+      res.writeHead(404).end();
+    }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const driver = spawn('chromedriver', ['--port=0'], {stdio:['ignore','pipe','pipe']});
+  t.after(() => driver.kill());
+  let log = '';
+  const port = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('ChromeDriver startup timed out')), 10000);
+    driver.stdout.on('data', chunk => {
+      log += chunk;
+      const match = log.match(/started successfully on port (\d+)/);
+      if (match) { clearTimeout(timer); resolve(match[1]); }
+    });
+    driver.once('error', err => { clearTimeout(timer); reject(err); });
+  });
+  const command = async (path, body, method='POST') => {
+    const response = await fetch('http://127.0.0.1:' + port + path, {
+      method, headers:{'Content-Type':'application/json'}, body:body && JSON.stringify(body)
+    });
+    const {value} = await response.json();
+    assert.ok(response.ok, value?.message);
+    return value;
+  };
+  const session = await command('/session', {capabilities:{alwaysMatch:{
+    browserName:'chrome', 'goog:chromeOptions':{args:['--headless','--no-sandbox','--disable-background-networking','--host-resolver-rules=EXCLUDE 127.0.0.1, EXCLUDE localhost, MAP * ~NOTFOUND']}
+  }}});
+  const prefix = '/session/' + session.sessionId;
+  try {
+    for (const [width,height] of [[390,844],[1440,900]]) {
+      await command(prefix + '/goog/cdp/execute', {cmd:'Emulation.setDeviceMetricsOverride',params:{width,height,deviceScaleFactor:1,mobile:false}});
+      await command(prefix + '/url', {url:'http://127.0.0.1:' + server.address().port + pagePath});
+      const actual = await command(prefix + '/execute/sync', {script:'return [innerWidth, document.documentElement.dataset.cabQuoteVerified]',args:[]});
+      assert.deepEqual(actual,[width,'yes']);
+      await command(prefix + '/url', {url:'http://127.0.0.1:' + server.address().port + packagePath});
+      const result = await command(prefix + '/execute/sync', {args:[], script:`
+        let requests = 0, reveal = null;
+        window.fetch = () => { requests++; return Promise.reject(Error('fixture')); };
+        window.scrollTo = options => { reveal = options.top; };
+        document.querySelector('[data-choose-action]').click();
+        const form = document.getElementById('destination-options');
+        const first = form.querySelector('[aria-invalid="true"]');
+        const target = first.closest('label') || first.parentElement;
+        const header = document.querySelector('body > #winter-pilot-header,body > header');
+        const tabs = document.querySelector('#tour .hoe-selected-trip-sticky') || document.querySelector('#tour .tabs');
+        const offset = Math.max(0,header?.getBoundingClientRect().bottom || 0) + Math.max(0,tabs?.getBoundingClientRect().height || 0) + 18;
+        const expected = Math.max(0,scrollY + target.getBoundingClientRect().top - offset);
+        const indicator = document.getElementById('hoe-quote-error-' + first.name);
+        return [requests, location.pathname, !!document.querySelector('dialog[open]'),
+          reveal !== null && Math.abs(expected-reveal)<1, indicator?.textContent, indicator?.hidden];
+      `});
+      assert.deepEqual(result,[0,packagePath,false,true,'Required',false]);
+    }
+  } finally {
+    await command(prefix, undefined, 'DELETE');
+  }
+});
