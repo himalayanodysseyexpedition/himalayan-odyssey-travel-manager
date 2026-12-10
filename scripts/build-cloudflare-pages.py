@@ -382,6 +382,36 @@ def package_search_html(html, name):
     return html
 
 
+# The approved Spiti page is the shared design reference for public guests.
+# Apply to sitemap pages and public service entry points, not staff or admin.
+spiti_design_pages = {urlsplit(url).path.lstrip("/") + "index.html" for url in re.findall(r'<loc>(.*?)</loc>', sitemap)}
+spiti_design_pages |= {"tour-detail.html", "itinerary.html", "travel-package.html", "build-your-trip/index.html", "itineraries/index.html", "cabs/index.html", "hotels/index.html", "gallery/index.html", "contact/index.html"}
+spiti_design_applied = set()
+def apply_spiti_reference(html, name):
+    if name not in spiti_design_pages or private_names.search(name):
+        return html
+    def root_class(match):
+        tag = match.group(0)
+        if re.search(r'\bclass=["\']', tag):
+            return re.sub(r'(\bclass=["\'])([^"\']*)(["\'])', lambda m: m[1] + m[2] + ("" if "hoe-editorial-guest" in m[2].split() else " hoe-editorial-guest") + m[3], tag, count=1)
+        return tag[:-1] + ' class="hoe-editorial-guest">'
+    html = re.sub(r'<html\b[^>]*>', root_class, html, count=1, flags=re.I)
+    # Version the same asset everywhere; avoid another stylesheet download.
+    css_url = "/hoe-editorial-guest-v1.css?v=spiti-reference-20261210-v1"
+    js_url = "/hoe-editorial-guest-v1.js?v=spiti-reference-20261210-v1"
+    css_pattern = r'/hoe-editorial-guest-v1\.css(?:\?[^"\']*)?'
+    js_pattern = r'/hoe-editorial-guest-v1\.js(?:\?[^"\']*)?'
+    if re.search(css_pattern, html):
+        html = re.sub(css_pattern, css_url, html)
+    else:
+        html = re.sub(r'</head>', lambda m: '<link rel="stylesheet" href="' + css_url + '">' + m[0], html, count=1, flags=re.I)
+    if re.search(js_pattern, html):
+        html = re.sub(js_pattern, js_url, html)
+    else:
+        html = re.sub(r'</body>', lambda m: '<script src="' + js_url + '" defer></script>' + m[0], html, count=1, flags=re.I)
+    spiti_design_applied.add(name)
+    return html
+
 count = 0
 for name in filter(None, tracked):
     if name in retired:
@@ -405,9 +435,11 @@ for name in filter(None, tracked):
             html, changed = re.subn(r'</head>', lambda m: link + m.group(0), html, count=1, flags=re.I)
             if changed != 1:
                 raise SystemExit(f"Missing head on themed page: {name}")
-        target.write_text(correct_new_year_search(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name)), encoding="utf-8")
+        target.write_text(apply_spiti_reference(correct_new_year_search(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name)), name), encoding="utf-8")
     elif path.suffix.lower() == ".css":
-        target.write_text(recolor(source.read_text(encoding="utf-8")), encoding="utf-8")
+        css = source.read_text(encoding="utf-8")
+        # Do not recolor approved brand/contrast tokens in the shared stylesheet.
+        target.write_text(css if name in {"hoe-editorial-guest-v1.css", "hoe-homepage-design-system.css", "cab-detail-20261210.css"} else recolor(css), encoding="utf-8")
     elif path.suffix.lower() == ".js" and name != "service-worker.js":
         # Only explicit injected CSS template literals, never program logic.
         js = source.read_text(encoding="utf-8")
@@ -420,6 +452,10 @@ for name in filter(None, tracked):
     else:
         shutil.copyfile(source, target)
     count += 1
+missing_design = {name for name in spiti_design_pages if (root / name).is_file()} - spiti_design_applied
+if missing_design:
+    raise SystemExit("Public design coverage incomplete: " + str(sorted(missing_design)))
+print("Spiti reference design applied:", len(spiti_design_applied), "public pages")
 if package_search_applied != set(PACKAGE_SEARCH):
     raise SystemExit("Package SEO coverage incomplete: " + str(set(PACKAGE_SEARCH) - package_search_applied))
 print(f"Package SEO: {len(package_search_applied)} pages enhanced")
@@ -482,7 +518,8 @@ for required in ["index.html", "404.html", "robots.txt", "sitemap.xml", "admin.h
         raise SystemExit(f"Missing required public file: {required}")
 if count > 19999:
     raise SystemExit("Pages file count limit exceeded")
-(dist / "_headers").write_text("https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n", encoding="utf-8")
+source_headers = (root / "_headers").read_text(encoding="utf-8") if (root / "_headers").is_file() else ""
+(dist / "_headers").write_text(source_headers.rstrip() + "\n\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\n\nhttps://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n", encoding="utf-8")
 # Preserve explicit legacy URL redirects in the deployed static artifact.
 redirect_file = root / "_redirects"
 if redirect_file.is_file():
