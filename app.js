@@ -171,7 +171,7 @@ async function optimizeStorageImage(file, options = {}) {
 }
 
 function bookingAttributionNotes(lead){
-  const allowed=new Set(["google_business_profile","google_search","bing_search","instagram","facebook","chatgpt","gemini","perplexity","tripoto","whatsapp","travel_referral","pinterest","quora","paid_campaign","other_campaign","referral","unknown"]);
+  const allowed=new Set(["google_business_profile","google_search","bing_search","instagram","facebook","chatgpt","gemini","perplexity","claude","copilot","grok","deepseek","you_ai","tripoto","whatsapp","travel_referral","pinterest","quora","paid_campaign","other_campaign","referral","unknown"]);
   const manual={google:"google_search",instagram:"instagram",facebook:"facebook",whatsapp:"whatsapp",tripoto:"tripoto",referral:"referral",manual:"manual",other:"unknown"};
   const src=String(lead.source||"").trim().toLowerCase();
   const details=String(lead.source_details||"").trim().slice(0,300);
