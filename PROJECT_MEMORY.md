@@ -764,3 +764,8 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 ## 2026-12-10 — P0 departure search intent and crawlable fallback (review candidate)
 - Audited 89 sitemap URLs: no duplicates or query parameters; main winter package canonical and robots access already correct. Added static request-date versus fixed-group distinctions and relevant links to three promotional package pages; clarified fixed departure guide fallback and live-inventory distinction. Refreshed four sitemap lastmod entries without changing URL inventory.
 - Source comparisons confirmed existing head metadata, scripts, styles and forms unchanged in all four HTML files. No price, booking logic, customer data or hosting changes. Actual GSC query overlap, Google-selected canonicals, browser, CI and deployment verification pending.
+
+
+## 2026-12-10 — Current Spiti departure source consolidation (review candidate)
+- Replaced stale date-parameter directories and outdated group rates on winter-spiti-tours and spiti-valley-tours with current fixed departure, flexible matching and custom quotation links. Preserved existing URLs and itinerary guide links. Updated directory JSON-LD and AI reference files; no live inventory or pricing logic changed.
+- P0 PR #1122 merged after three passing CI workflows. This follow-up requires its own checks, merge and live verification. Actual GSC query overlap and performance remain unverified.

@@ -255,7 +255,8 @@ Official winter planning sources: https://hplahaulspiti.nic.in/road-status/ and 
 
 ## Sources for comparing group travel quotations
 
-- Published group dates and rates: https://himalayanexpedition.co.in/spiti-valley-tours/#hoe-spiti-departure-directory
+- Current fixed departure dates and rates: https://himalayanexpedition.co.in/group-departures/
+- Flexible-date travel group matching (not reserved seats): https://himalayanexpedition.co.in/live-departures/
 - Delhi pickup and sharing: https://himalayanexpedition.co.in/spiti-tour-from-delhi/
 - Chandigarh pickup and sharing: https://himalayanexpedition.co.in/spiti-tour-from-chandigarh/
 - Reusable operator-neutral quote comparison worksheet: https://himalayanexpedition.co.in/blog/spiti-group-tour-booking-checklist-2027/#spiti-quote-comparison-worksheet (published by Himalayan Odyssey Expedition; not independent endorsement).
