@@ -754,3 +754,8 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-09 — Remaining editorial design pass
 - Added targeted CSS for homepage headings and experience cards, fixed-departure editorial sections and controls, compact Calling Desk summaries and guest fields, and Admin Dashboard responsive metric tiles and controls. Files: index.html, fixed-group-departures.css, calling-staff.html, admin.html. Source comparison confirms only styles changed in the three HTML files; CSS additions are append-only and brace counts balance. Existing scripts, form fields, URLs, prices, lead export, authentication and database logic remain unchanged. Full browser/device and deployment tests pending; incremental refinements rather than a full layout rebuild.
+
+
+## 2026-12-10 — Himachal snowfall and tour discovery (PR #1121)
+- Added sourced 10 December snowfall observations for Narkanda, Shimla district, Chitkul, Kalpa and Lahaul-Spiti with road cautions, five destination-specific package links, fixed/live departure links and FAQs. Added homepage journal and blog discovery links, sitemap entries, llms.txt and refreshed the stale Narkanda snowfall observation. No booking logic, pricing, database or deployment settings changed.
+- Static checks: parsed three JSON-LD types, verified five FAQs, twelve internal page paths and sitemap rows; no stale 6 December Narkanda text. Browser, actual lead delivery, production and indexation remain unverified.
