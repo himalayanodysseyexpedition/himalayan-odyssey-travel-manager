@@ -421,6 +421,7 @@ async function loadCabs() {
     list.innerHTML = data.map(cab => {
 
       const name = cab.name === "Traveller" ? "Tempo Traveller "+cab.seating_capacity+"-seater" : (cab.name || "Himalayan Travel Vehicle");
+      const detailUrl = ({"Suzuki Ignis":"/cabs/suzuki-ignis/","Suzuki Dzire":"/cabs/suzuki-dzire/","Ertiga":"/cabs/suzuki-ertiga/","Isuzu Dmax Vcross":"/cabs/isuzu-d-max-v-cross/","Mahindra Scorpio 4X4":"/cabs/mahindra-scorpio-4x4/","Tata Safari SUV":"/cabs/tata-safari/","Suzuki Jimny":"/cabs/suzuki-jimny/","Tempo Traveller 12-seater":"/cabs/tempo-traveller-12-seater/","Tempo Traveller 17-seater":"/cabs/tempo-traveller-17-seater/"})[name] || "";
       const model = cab.model || "";
       const capacity = cab.seating_capacity || "Contact us";
       const description = cab.description || "";
@@ -444,13 +445,13 @@ async function loadCabs() {
         : "Contact us";
 
       return `
-        <article class="card cab-card package-slide reveal" data-price="${safe(price)}">
+        <article class="card cab-card package-slide reveal" data-price="${safe(price)}" ${detailUrl?`data-cab-detail="${safe(detailUrl)}"`:""}>
 
-          ${photo}
+          ${detailUrl?`<a href="${safe(detailUrl)}" aria-label="View ${safe(name)} details">${photo}</a>`:photo}
 
           <div class="card-body">
 
-            <h3>${safe(name)}</h3>
+            <h3>${detailUrl?`<a href="${safe(detailUrl)}" style="color:inherit;text-decoration:none">${safe(name)}</a>`:safe(name)}</h3>
 
             ${model ? `<p class="cab-details">${safe(model)}</p>` : ""}
 
@@ -463,17 +464,18 @@ async function loadCabs() {
 
             <div class="price">${price} <small>per day</small></div>
 
-            <button type="button" class="btn" data-hoe-cab-enquiry="true" data-hoe-service="Cab / sightseeing"
+            ${detailUrl?`<a class="btn" href="${safe(detailUrl)}" style="width:100%">View cab details &amp; enquire</a>`:`<button type="button" class="btn" data-hoe-cab-enquiry="true" data-hoe-service="Cab / sightseeing"
                data-hoe-cab-whatsapp="${safe(whatsappLink(message))}"
                data-hoe-cab-label="${safe(name+(model?" ("+model+")":""))}"
                data-hoe-cab-summary="${safe("Seating: "+capacity+" | Daily rate: "+price)}"
-               aria-haspopup="dialog" style="width:100%;font-family:inherit;cursor:pointer">Enquire About This Cab</button>
+               aria-haspopup="dialog" style="width:100%;font-family:inherit;cursor:pointer">Enquire About This Cab</button>`}
             <p data-hoe-cab-error role="status" hidden></p>
 
           </div>
         </article>`;
     }).join("");
 
+    list.querySelectorAll("[data-cab-detail]").forEach(card=>{card.style.cursor="pointer";card.addEventListener("click",event=>{if(!event.defaultPrevented&&!event.target.closest("a,button,input,select"))location.href=card.dataset.cabDetail;});});
     list.querySelectorAll("button[data-hoe-cab-enquiry]").forEach(button=>{
       button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openCabEnquiryPopup(button);});
     });
