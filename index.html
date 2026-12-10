@@ -22,7 +22,7 @@
  return {data,error:null};}).catch(()=>null).finally(()=>clearTimeout(timer));
 })();
 </script>
-<link rel="preload" fetchpriority="high" as="style" href="/homepage-mobile-clean-20261202.css?v=4" media="(max-width:760px)">
+<link rel="preload" fetchpriority="high" as="style" href="/homepage-mobile-critical-20261203.css?v=2" media="(max-width:760px)">
 <link rel="preload" as="style" href="/homepage-desktop-clean-20261202.css?v=3" media="(min-width:761px)">
 <script>(function(){var h=document.documentElement;h.classList.add("hoe-live-hero-pending","hoe-live-dest-pending");setTimeout(function(){if(h.classList.contains("hoe-live-hero-pending")||h.classList.contains("hoe-live-dest-pending"))h.classList.add("hoe-catalogue-delayed")},10000)})();</script>
 
@@ -435,9 +435,64 @@ html[data-hoe-theme="home"] body .hoe-destination-promotions .hoe-destination-ra
   ]
 }</script>
 
-<!-- Load one viewport-specific stylesheet; no parser-blocking document.write or second CSS swap. -->
-<link id="hoe-mobile-breakpoint-css" rel="stylesheet" href="/homepage-mobile-clean-20261202.css?v=4" media="(max-width:760px)">
-<link id="hoe-desktop-breakpoint-css" rel="stylesheet" href="/homepage-desktop-clean-20261202.css?v=3" media="(min-width:761px)">
+<script>
+/* Mobile critical CSS first. Restore the complete original cascade in the same slot
+   after the first promotional image or on early navigation. Desktop is unchanged. */
+(function(){
+  var mobile=window.matchMedia("(max-width:760px)"),desktop=window.matchMedia("(min-width:761px)");
+  var criticalURL="/homepage-mobile-critical-20261203.css?v=2",fullURL="/homepage-mobile-clean-20261202.css?v=4",desktopURL="/homepage-desktop-clean-20261202.css?v=3";
+  document.write('<link id="hoe-mobile-breakpoint-css" rel="stylesheet" media="(max-width:760px)"'+(mobile.matches?' href="'+criticalURL+'"':'')+'><link id="hoe-mobile-full-css" rel="stylesheet" media="not all"><link id="hoe-desktop-breakpoint-css" rel="stylesheet" media="(min-width:761px)"'+(desktop.matches?' href="'+desktopURL+'"':'')+'>');
+  var critical=document.getElementById("hoe-mobile-breakpoint-css"),full=document.getElementById("hoe-mobile-full-css"),desk=document.getElementById("hoe-desktop-breakpoint-css");
+  var complete=false,requested=false,retries=0;
+  function startFull(){
+    if(!mobile.matches||requested||complete)return;
+    requested=true;full.fetchPriority="low";
+    full.onload=function(){
+      complete=true;full.media=mobile.media;critical.media="not all";
+      document.documentElement.dataset.hoeMobileCss="full";
+    };
+    full.onerror=function(){
+      requested=false;full.removeAttribute("href");
+      if(++retries<2)setTimeout(startFull,1200);
+    };
+    full.href=fullURL;
+  }
+  function afterHeroPaint(){
+    var photo=document.querySelector("#heroPromoTrack .hero-promo-slide:first-child .hoe-promo-thumb");
+    var decoded=photo&&photo.decode?photo.decode().catch(function(){}):Promise.resolve();
+    Promise.race([decoded,new Promise(function(resolve){setTimeout(resolve,900)})]).then(function(){
+      requestAnimationFrame(function(){requestAnimationFrame(startFull)});
+    });
+  }
+  function schedule(){
+    if(!mobile.matches)return;
+    // Do not let the below-fold stylesheet compete with the live first-card
+    // image during initial catalogue resolution. Interaction still loads it immediately.
+    var ready=window.heroPromotionsReady;
+    if(ready)Promise.resolve(ready).then(afterHeroPaint,afterHeroPaint);
+    else if(document.documentElement.classList.contains("hoe-live-hero-pending")){
+      var rail=document.getElementById("heroPromoTrack");
+      if(rail)rail.addEventListener("hoe:promotions-refreshed",afterHeroPaint,{once:true});
+      else afterHeroPaint();
+    }else afterHeroPaint();
+    setTimeout(startFull,2200);
+  }
+  function load(){
+    if(mobile.matches){
+      if(!complete&&!critical.hasAttribute("href"))critical.href=criticalURL;
+      if(document.readyState!=="loading")startFull();
+    }
+    if(desktop.matches&&!desk.hasAttribute("href"))desk.href=desktopURL;
+  }
+  [mobile,desktop].forEach(function(mq){if(mq.addEventListener)mq.addEventListener("change",load);else mq.addListener(load)});
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule,{once:true});else schedule();
+  if(location.hash)document.addEventListener("DOMContentLoaded",startFull,{once:true});
+  ["pointerdown","touchstart","keydown","wheel","scroll"].forEach(function(type){window.addEventListener(type,startFull,{once:true,passive:true})});
+  window.addEventListener("beforeprint",startFull);
+})();
+</script>
+<noscript><link rel="stylesheet" href="/homepage-mobile-clean-20261202.css?v=4" media="(max-width:760px)">
+<link rel="stylesheet" href="/homepage-desktop-clean-20261202.css?v=3" media="(min-width:761px)"></noscript>
 
 
 
