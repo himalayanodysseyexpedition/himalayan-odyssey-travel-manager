@@ -55,7 +55,7 @@ jobs:
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-browser-qa-spiti-enquiry-release-')
         run: python3 tests/verify_live_lead_assets.py --commercial-only
       - name: Install browser QA dependency
-        if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'plugin-browser-qa-') || startsWith(github.head_ref, 'perf/'))
+        if: (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'plugin-browser-qa-') || startsWith(github.head_ref, 'perf/'))) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mobile-perf]'))
         run: python3 -m pip install --disable-pip-version-check playwright==1.51.0
       - name: Verify desktop and mobile browser fixture
         if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'plugin-browser-qa-') || startsWith(github.head_ref, 'perf/'))
@@ -281,7 +281,7 @@ jobs:
           PY
 
       - name: Performance diagnostics for public pages
-        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
+        if: (github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mobile-perf]'))
         timeout-minutes: 12
         run: |
           python3 - <<'PY'
@@ -306,12 +306,12 @@ jobs:
           server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(pathlib.Path.cwd())))
           threading.Thread(target=server.serve_forever, daemon=True).start()
           local = f"http://127.0.0.1:{server.server_port}"
-          paths = ["/", "/kinnaur-spiti-group-tour-december-2026/", "/winter-spiti-expedition-december-2026/", "/new-year-winter-spiti-group-tour-2026-2027/"]
+          paths = ["/", "/spiti-valley-tours/", "/cabs/suzuki-jimny/", "/kinnaur-spiti-group-tour-december-2026/"]
           homepage_samples = {}
           with sync_playwright() as p:
               browser = p.chromium.launch(channel="chrome", headless=True, args=["--no-sandbox"])
               for target, base in [("local_candidate", local), ("live_baseline", "https://himalayanexpedition.co.in")]:
-                  for width, height, throttle in [(390,844,True),(1440,900,False)]:
+                  for width, height, throttle in ([(390,844,True)] if os.environ.get("GITHUB_EVENT_NAME")=="push" else [(390,844,True),(1440,900,False)]):
                       for path in (paths + ["/", "/"] if throttle else paths):
                           ctx = browser.new_context(viewport={"width":width,"height":height}, is_mobile=throttle, has_touch=throttle, service_workers="block")
                           def intercept(route):
@@ -334,7 +334,7 @@ jobs:
                               response=page.goto(base+path,wait_until="domcontentloaded",timeout=30000)
                               if not response or not response.ok: raise RuntimeError(f"HTTP {response.status if response else 'unavailable'}")
                               page.wait_for_timeout(3500)
-                              data=page.evaluate("""()=>({title:document.title,h1:document.querySelector('h1')?.innerText,lcp_ms:Math.round(window.__hoePerf?.lcp||0),lcp_element:window.__hoePerf?.lcpElement||null,cls:window.__hoePerf?.cls||0,shift_sources:(window.__hoePerf?.shifts||[]).sort((a,b)=>b.value-a.value).slice(0,5),dom_ms:Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0),transfer_bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0),slow_resources:performance.getEntriesByType("resource").filter(r=>r.duration>0).sort((a,b)=>b.duration-a.duration).slice(0,8).map(r=>({url:r.name.split("?")[0],type:r.initiatorType,ms:Math.round(r.duration),bytes:r.transferSize})),largest_resources:performance.getEntriesByType("resource").sort((a,b)=>b.transferSize-a.transferSize).slice(0,5).map(r=>({url:r.name.split("?")[0],bytes:r.transferSize})),html_transfer_bytes:performance.getEntriesByType("navigation")[0]?.transferSize,horizontal_overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),images:document.images.length})""")
+                              data=page.evaluate("""()=>({title:document.title,h1:document.querySelector('h1')?.innerText,lcp_ms:Math.round(window.__hoePerf?.lcp||0),lcp_element:window.__hoePerf?.lcpElement||null,cls:window.__hoePerf?.cls||0,shift_sources:(window.__hoePerf?.shifts||[]).sort((a,b)=>b.value-a.value).slice(0,5),dom_ms:Math.round(performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd||0),ttfb_ms:Math.round(performance.getEntriesByType('navigation')[0]?.responseStart||0),fcp_ms:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0),transfer_bytes:performance.getEntriesByType('resource').reduce((n,r)=>n+r.transferSize,0),slow_resources:performance.getEntriesByType("resource").filter(r=>r.duration>0).sort((a,b)=>b.duration-a.duration).slice(0,8).map(r=>({url:r.name.split("?")[0],type:r.initiatorType,ms:Math.round(r.duration),bytes:r.transferSize})),largest_resources:performance.getEntriesByType("resource").sort((a,b)=>b.transferSize-a.transferSize).slice(0,5).map(r=>({url:r.name.split("?")[0],bytes:r.transferSize})),html_transfer_bytes:performance.getEntriesByType("navigation")[0]?.transferSize,horizontal_overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),images:document.images.length})""")
                               data.update({"target":target,"path":path,"width":width,"throttled":throttle,"status":response.status,"css_coverage_enabled":False})
                               print("PERF_RESULT "+json.dumps(data),flush=True)
                               if throttle and path == "/" and data["lcp_ms"] > 0 and data["dom_ms"] > 0:
