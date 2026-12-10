@@ -25,7 +25,7 @@ with records as (
   from public.bookings where lower(status) = 'confirmed'
 )
 select metric,
-  case when channel in ('google_business_profile','google_search','bing_search','instagram','facebook','chatgpt','gemini','perplexity','tripoto','whatsapp','travel_referral','pinterest','quora','paid_campaign','other_campaign','referral','manual') then channel else 'unknown' end as source,
+  case when channel in ('google_business_profile','google_search','bing_search','instagram','facebook','chatgpt','gemini','perplexity','claude','copilot','grok','deepseek','you_ai','tripoto','whatsapp','travel_referral','pinterest','quora','paid_campaign','other_campaign','referral','manual') then channel else 'unknown' end as source,
   count(*) as records, sum(booked_value) as gross_booked_value, sum(amount_paid) as amount_paid
 from records group by 1,2 order by 1,3 desc;
 ```
@@ -35,3 +35,6 @@ Review GA4 whatsapp_click, generate_lead and enquiry_whatsapp_fallback separatel
 
 ### Lead identity and self-reported origin (V2)
 New CRM conversions append three final lines to booking notes: Marketing lead ID (existing lead UUID or unknown), Marketing origin city (validated optional website Home city or unknown), and Marketing channel (existing attribution). Calling Desk shares the original lead ID with CRM; do not add counts from the two tables. Read only the final contiguous three-line block, never earlier user-entered text. Older bookings remain unlinked. A city is self-reported, not pickup or GA4 IP geography; never derive it from a phone number/address. City strings may have spelling variants and must not be treated as verified residence. Only aggregate private reports; never publish identifiers or city-level individual records. The notes-based link is backward compatible, not a database-enforced foreign key or idempotency guarantee; manual note edits may remove it. Existing insert/delete booking conversion behavior is unchanged. Do not claim production verification until a legitimate conversion confirms the final marker; do not create fake customer records. No schema change or backfill.
+
+### AI source coverage
+Recognizable Claude, Microsoft Copilot, Grok, DeepSeek and You.com source signals are categorized separately from ChatGPT, Gemini and Perplexity. Unattributed traffic stays unknown. Google AI features and Bing search cannot reliably be separated without an explicit assistant signal. Cab enquiry forms use the same safe channel and landing marker. No historical source data is backfilled.
