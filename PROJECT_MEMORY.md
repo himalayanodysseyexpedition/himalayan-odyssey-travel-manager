@@ -769,3 +769,8 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 ## 2026-12-10 — Current Spiti departure source consolidation (review candidate)
 - Replaced stale date-parameter directories and outdated group rates on winter-spiti-tours and spiti-valley-tours with current fixed departure, flexible matching and custom quotation links. Preserved existing URLs and itinerary guide links. Updated directory JSON-LD and AI reference files; no live inventory or pricing logic changed.
 - P0 PR #1122 merged after three passing CI workflows. This follow-up requires its own checks, merge and live verification. Actual GSC query overlap and performance remain unverified.
+
+
+## 2026-12-10 — Pickup and budget SEO consistency (review candidate)
+- PR #1123 merged after all three CI workflows passed. Audited Delhi and Chandigarh pickup pages, budget/private trip pages and six related guide pages. Updated two pickup directories and their JSON-LD, removed outdated price examples on budget/private pages, aligned budget title/social metadata and routed two winter blogs to the fixed departure calendar. ₹15,999 is a selected fixed-batch advertised base, not a city-specific confirmed quote. No price or availability logic modified.
+- Six public HTML files and sitemap lastmod only, plus this log. GSC and live release verification remain outstanding; source and CI checks must be reviewed before merge.
