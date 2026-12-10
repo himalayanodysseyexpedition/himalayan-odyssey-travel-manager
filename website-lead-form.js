@@ -361,6 +361,61 @@
         </div>
       </section>`;
   }
+  // Shared presentation only: do not change consent, pricing, availability or CRM submission.
+  const hoeBrandWA='<svg class="hoe-enquiry-wa" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.65 15.02L2 22l5.12-1.33A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 0 1 0 16.4 8.14 8.14 0 0 1-4.3-1.22l-.32-.2-2.83.74.75-2.75-.22-.35A8.2 8.2 0 0 1 12 3.8Zm-3.54 3.4c-.2-.45-.4-.46-.62-.46h-.52c-.18 0-.46.07-.7.33-.24.26-.92.9-.92 2.2s.95 2.57 1.08 2.75c.13.18 1.85 2.97 4.57 4.05 2.26.9 2.72.72 3.21.68.49-.05 1.58-.65 1.8-1.28.22-.63.22-1.17.15-1.28-.07-.11-.25-.18-.52-.32-.26-.13-1.55-.76-1.8-.85-.24-.09-.42-.13-.6.14-.17.27-.68.85-.83 1.03-.15.18-.3.2-.56.07-.26-.02-1.1-.41-2.09-1.3-.78-.7-1.31-1.55-1.47-1.81-.15-.26-.01-.4.12-.53.12-.12.26-.31.4-.46.13-.15.17-.26.26-.44.09-.18.04-.33-.02-.46Z"/></svg>';
+  const hoeFallbackPhotos=[[/spiti|kaza|tabo|kibber/i,"/responsive-media/spiti-640.webp"],[/kinnaur|kalpa|sangla|chitkul/i,"/responsive-media/kinnaur-640.webp"],[/narkanda|hatu/i,"/responsive-media/narkanda-640.webp"],[/manali|solang/i,"/responsive-media/manali-640.webp"]];
+  const hoeSafeImage=raw=>{try{if(!raw)return "";const u=new URL(raw,location.href);return u.protocol==="https:"||u.origin===location.origin?u.href:"";}catch(_){return "";}};
+  const hoeImageOf=node=>{const img=node?.querySelector?.("img:not(.hoe-enquiry-hero-img)");return hoeSafeImage(img?.currentSrc||img?.getAttribute("src"));};
+  function hoeEnquiryDesign(form,options={}){
+    if(!form?.closest||!document.createElement)return;
+    const card=form.closest(".hoe-lead-card"),copy=card?.querySelector(".hoe-lead-copy");
+    if(!copy)return;
+    card.classList.add("hoe-enquiry-modern");
+    let hero=copy.querySelector(".hoe-enquiry-hero-img");
+    if(!hero){
+      hero=document.createElement("img");hero.className="hoe-enquiry-hero-img";hero.alt="";hero.decoding="async";hero.hidden=true;copy.prepend(hero);
+      hero.addEventListener("load",()=>{hero.hidden=false;});hero.addEventListener("error",()=>{hero.hidden=true;});
+      const grid=form.querySelector(".hoe-lead-grid");
+      if(grid){const head=document.createElement("div");head.className="hoe-enquiry-section-title";head.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg> Contact details';grid.prepend(head);
+        const trip=document.createElement("div");trip.className="hoe-enquiry-section-title hoe-enquiry-trip";trip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Trip details';const dest=form.elements.destination?.closest("label");if(dest&&dest.parentNode===grid)dest.before(trip);}
+      const progress=document.createElement("div");progress.className="hoe-enquiry-progress";progress.innerHTML='<span>Enquiry details</span><span data-hoe-progress-label></span><div class="hoe-enquiry-track" role="progressbar" aria-label="Required details completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>';form.prepend(progress);
+      const button=form.querySelector(".hoe-lead-submit");if(button){const logo=document.createElement("span");logo.className="hoe-enquiry-wa-wrap";logo.innerHTML=hoeBrandWA;button.before(logo);button.parentElement.classList.add("hoe-enquiry-has-wa");}
+      const update=()=>{const fields=[...form.querySelectorAll("[required]")].filter(f=>!f.disabled&&f.type!=="hidden"&&!f.closest("[hidden]"));const complete=fields.filter(f=>f.validity.valid&&(f.type==="checkbox"?f.checked:!!f.value.trim())).length;const n=fields.length?Math.round(100*complete/fields.length):0;progress.querySelector("[data-hoe-progress-label]").textContent=n+"% complete";progress.querySelector(".hoe-enquiry-track").setAttribute("aria-valuenow",String(n));progress.querySelector("i").style.width=n+"%";};
+      form.addEventListener("input",update);form.addEventListener("change",update);if(typeof MutationObserver!=="undefined")new MutationObserver(update).observe(form,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","required","hidden"]});
+      update();
+    }
+    const trigger=options.trigger;
+    const cardSource=trigger?.closest?.(".cab-card,.hotel-card,.itinerary-slide,.package-slide,.promotion-card,.hoe-inventory-row,article.card");
+    const triggerImage=hoeSafeImage(options.image)||hoeImageOf(cardSource);
+    const triggerTitle=cardSource?.querySelector?.("h3,h2")?.textContent?.trim()||"";
+    const context=String(options.context||"")+" "+String(options.message||"");
+    const destination=form.elements.destination,service=form.elements.service;
+    const apply=(changed=false)=>{
+      const label=destination?.selectedOptions?.[0]?.textContent?.trim()||destination?.value||"";
+      const name=service?.value||"";
+      const selected=reviewState.get(form)?.find(p=>p.id===destination?.value)||allQuoteState.get(form)?.items?.find(p=>p.id===destination?.value)||quoteState.get(form)?.find(p=>p.id===destination?.value);
+      const title=selected?.title||label;
+      const specific=selected?.image||"";
+      const matches=hoeFallbackPhotos.find(([pattern])=>pattern.test(title+" "+context+" "+location.pathname));
+      const pageImage=hoeSafeImage(document.querySelector('meta[property="og:image"]')?.content)||hoeImageOf(document.querySelector("main .hero,main .page-hero"));
+      const generic=/^(?:select|choose|checking|loading|custom himachal)/i.test(title);
+      const src=hoeSafeImage(specific)||(!changed?triggerImage:"")||(changed&&!generic?hoeSafeImage(matches?.[1]):"")||pageImage||hoeSafeImage(matches?.[1])||hoeSafeImage("/responsive-media/spiti-640.webp");
+      if(src&&hero.getAttribute("src")!==src){hero.hidden=true;hero.src=src;}
+      let detail=copy.querySelector(".hoe-enquiry-context");if(!detail){detail=document.createElement("strong");detail.className="hoe-enquiry-context";copy.append(detail);}
+      detail.textContent=(!changed&&triggerTitle)||(!generic?title:"")||(name&&name!=="Not decided"?name:"Himalayan travel enquiry");
+    };
+    if(form._hoeHeroListener)form.removeEventListener("change",form._hoeHeroListener);
+    form._hoeHeroListener=e=>{if(["destination","service"].includes(e.target?.name))apply(true);};
+    form.addEventListener("change",form._hoeHeroListener);apply();
+    // Add actual options from the current site's published destination list to free-text station controls.
+    for(const field of [form.elements.startCity,form.elements.dropCity]){
+      if(!field||field.tagName!=="INPUT"||field.type==="hidden")continue;
+      const select=document.createElement("select");select.name=field.name;select.required=field.required;select.id=field.id;const value=field.value;
+      select.add(new Option(field.name==="startCity"?"Select pickup":"Select drop",""));
+      const places=["Chandigarh","Shimla","Delhi","Narkanda","Spiti Valley","Kinnaur","Manali","Kasol","Jibhi","Other / on request"];
+      for(const place of places)select.add(new Option(place,place));if(value&&!places.includes(value))select.add(new Option(value,value));select.value=value;field.replaceWith(select);
+    }
+  }
   function addStyles() {
     if (document.getElementById("hoe-lead-form-styles")) return;
     const style = document.createElement("style");
@@ -403,6 +458,43 @@
         }
       }
     `;
+    style.textContent += `
+      html body .hoe-lead-section .hoe-lead-card.hoe-enquiry-modern,html body #contact#contact#contact .hoe-lead-section .hoe-lead-card.hoe-enquiry-modern{display:block!important;padding:0!important;gap:0!important;border:1px solid #d8cbb5!important;border-radius:18px!important;background:#fffdf9!important;color:#14283e!important;overflow:hidden!important;box-shadow:0 14px 40px #14283e16!important}
+      html body .hoe-enquiry-modern .hoe-lead-copy{isolation:isolate!important;position:relative!important;overflow:hidden!important;min-height:145px;padding:17px 24px!important;background:#14283e!important;color:white!important}
+      html body .hoe-enquiry-modern .hoe-lead-copy::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#14283ef5,#14283eba 42%,#14283e44),linear-gradient(0deg,#14283e90,transparent 70%);pointer-events:none}
+      html body .hoe-enquiry-modern .hoe-enquiry-hero-img[hidden]{display:none!important}
+      html body .hoe-enquiry-modern .hoe-enquiry-hero-img:not([hidden]){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:65% 50%;margin:0!important;border:0!important;border-radius:0!important;z-index:-2;animation:hoeEnquiryFade .45s ease both}
+      html body .hoe-enquiry-modern .hoe-lead-copy :is(h2,p,.hoe-lead-eyebrow,.hoe-enquiry-context){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 8px #14283e}
+      html body .hoe-enquiry-modern .hoe-lead-copy h2{font:800 clamp(22px,5vw,30px)/1.15 system-ui!important;margin:7px 0!important}
+      html body .hoe-enquiry-modern .hoe-lead-copy p{font-size:12px!important;line-height:1.45!important;margin:4px 0!important;max-width:45ch}
+      html body .hoe-enquiry-context{display:block;font-size:17px;line-height:1.3;margin-top:7px;overflow-wrap:anywhere}
+      html body .hoe-enquiry-modern .hoe-lead-form{display:block!important;position:relative!important;padding:0 16px 15px!important;margin:0!important;min-width:0;background:#fffdf9!important}
+      html body .hoe-enquiry-modern .hoe-lead-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 10px!important}
+      html body .hoe-enquiry-modern .hoe-lead-form :is(label,.hoe-lead-consent span,.hoe-lead-status,.hoe-lead-optional,.hoe-lead-more summary),html body #contact#contact#contact .hoe-lead-section .hoe-lead-card.hoe-enquiry-modern :is(label,.hoe-lead-consent span,.hoe-lead-status,.hoe-lead-optional,.hoe-lead-fallback){min-width:0;color:#14283e!important;-webkit-text-fill-color:#14283e!important}
+      html body .hoe-enquiry-modern .hoe-lead-form :is(input:not([type=checkbox]),select,textarea),html body #contact#contact#contact .hoe-lead-section .hoe-lead-card.hoe-enquiry-modern :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:44px!important;margin:4px 0 0!important;padding:8px 9px!important;border:1px solid #d8cbb5!important;border-radius:10px!important;background:#fff!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;font:16px/1.25 system-ui!important;transition:box-shadow .18s,border-color .18s}
+      html body .hoe-enquiry-modern .hoe-lead-form :is(input,select,textarea):focus{outline:2px solid #b85222!important;outline-offset:1px;box-shadow:0 0 0 3px #f28b4526!important}
+      html body .hoe-enquiry-modern .hoe-lead-more{border:1px solid #d8cbb5!important;border-radius:10px!important;background:#fcf7ee!important}
+      html body .hoe-enquiry-modern .hoe-lead-consent{padding:10px!important;background:#f5ecdc!important;border-radius:10px!important;align-items:center!important}
+      html body .hoe-enquiry-modern .hoe-lead-consent input{appearance:auto!important;accent-color:#b85222!important;width:20px!important;height:20px!important;flex:0 0 20px!important}
+      html body .hoe-enquiry-modern .hoe-lead-submit,html body #contact#contact#contact .hoe-lead-section .hoe-lead-card.hoe-enquiry-modern .hoe-lead-submit{background:linear-gradient(150deg,#e97c32,#b4490e)!important;color:white!important;-webkit-text-fill-color:white!important;border:0!important;border-radius:14px!important;box-shadow:0 5px 13px #bb5a2533!important;min-height:48px!important;font:750 13px/1.3 system-ui!important;padding:11px 12px 11px 36px!important;transition:transform .16s}
+      html body .hoe-enquiry-modern .hoe-lead-submit:active:not(:disabled){transform:scale(.98)}
+      .hoe-enquiry-modern .hoe-enquiry-wa-wrap{display:none}
+      .hoe-enquiry-modern .hoe-lead-submit::before{content:"";display:inline-block;vertical-align:-4px;width:19px;height:19px;margin:0 7px 0 -20px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 0 0-8.65 15.02L2 22l5.12-1.33A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 0 1 0 16.4 8.14 8.14 0 0 1-4.3-1.22l-.32-.2-2.83.74.75-2.75-.22-.35A8.2 8.2 0 0 1 12 3.8Zm-3.54 3.4c-.2-.45-.4-.46-.62-.46h-.52c-.18 0-.46.07-.7.33-.24.26-.92.9-.92 2.2s.95 2.57 1.08 2.75c.13.18 1.85 2.97 4.57 4.05 2.26.9 2.72.72 3.21.68.49-.05 1.58-.65 1.8-1.28.22-.63.22-1.17.15-1.28-.07-.11-.25-.18-.52-.32-.26-.13-1.55-.76-1.8-.85-.24-.09-.42-.13-.6.14-.17.27-.68.85-.83 1.03-.15.18-.3.2-.56.07-.26-.02-1.1-.41-2.09-1.3-.78-.7-1.31-1.55-1.47-1.81-.15-.26-.01-.4.12-.53.12-.12.26-.31.4-.46.13-.15.17-.26.26-.44.09-.18.04-.33-.02-.46Z'/%3E%3C/svg%3E") center/contain no-repeat}
+      .hoe-enquiry-progress{display:grid;grid-template-columns:1fr auto;gap:6px;font:650 12px system-ui;color:#14283e;padding:10px 16px;margin:0 -16px 12px;background:#f3ead9}
+      .hoe-enquiry-track{grid-column:1/-1;background:#ded3c3;border-radius:12px;height:5px;overflow:hidden}.hoe-enquiry-track i{display:block;height:100%;background:#bd541a;transition:width .22s ease}
+      .hoe-enquiry-section-title{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:3px 0 10px;font:750 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#14283e}
+      .hoe-enquiry-section-title svg{width:28px;height:28px;padding:6px;border-radius:9px;box-sizing:border-box;fill:none;stroke:#994619;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;background:#fce5d4}.hoe-enquiry-trip svg{background:#e0ece7;stroke:#27604e}
+      html body .hoe-enquiry-modern .hoe-checkout-quote{background:#f5ecdc!important;color:#14283e!important;border-color:#d8cbb5!important}.hoe-enquiry-modern .hoe-checkout-quote :is(strong,small,.hoe-quote-title,.hoe-quote-save){color:#14283e!important}
+      html body .hoe-enquiry-modern :is(.hoe-person-stepper button,.hoe-quote-retry){background:#14283e!important;color:#fff!important;border-color:#14283e!important;border-radius:9px!important}
+      html body #hoeWhatsAppLeadDialog#hoeWhatsAppLeadDialog{width:min(calc(100% - 24px),480px)!important;max-height:calc(100dvh - 24px)!important;box-sizing:border-box!important;padding:0!important;margin:auto!important;border:1px solid #d8cbb5!important;border-radius:18px!important;background:#fffdf9!important;color:#14283e!important;overflow:auto!important}
+      html body #hoeWhatsAppLeadDialog .hoe-lead-section{padding:0!important;margin:0!important;border:0!important;background:none!important}
+      html body #hoeWhatsAppLeadDialog .hoe-lead-close{position:absolute!important;top:10px!important;right:10px!important;z-index:5!important;width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important;background:#fffdf9!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;font:750 22px system-ui!important}
+      html body #hoeWhatsAppLeadDialog .hoe-lead-copy{padding-right:58px!important}
+      html body #hoeWhatsAppLeadDialog[open]{animation:hoeEnquiryOpen .25s ease-out both}
+      @keyframes hoeEnquiryOpen{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+      @keyframes hoeEnquiryFade{from{opacity:0}to{opacity:1}}
+      @media(prefers-reduced-motion:reduce){#hoeWhatsAppLeadDialog,.hoe-enquiry-modern *{animation:none!important;transition:none!important}}
+`;
     document.head.appendChild(style);
   }
   function mount() {
@@ -422,6 +514,7 @@
     }
     addStyles();
     bind(document.getElementById("hoeWebsiteLeadForm"));
+    hoeEnquiryDesign(document.getElementById("hoeWebsiteLeadForm"));
   }
   // Optional analytics must never interrupt a confirmed CRM save or WhatsApp continuation.
   function trackEnquiry(event, parameters) {
@@ -659,10 +752,11 @@
     let dialog=document.getElementById("hoeWhatsAppLeadDialog");
     if(dialog?.open)return true;
     if(dialog&&!options.cabLabel&&dialog.querySelector("form")?.dataset.cabEnquiry==="true"){const prior=dialog.querySelector("form");if(prior.dataset.submitting==="true"&&prior.querySelector(".hoe-lead-status")?.dataset.state!=="success"){dialog.showModal();return true;}dialog.remove();dialog=null;}
-    if(!dialog){dialog=document.createElement("dialog");dialog.id="hoeWhatsAppLeadDialog";dialog.className="hoe-lead-dialog";dialog.setAttribute("aria-labelledby","hoeLeadModalTitle");dialog.innerHTML='<button type="button" class="hoe-lead-close" aria-label="Close enquiry">Close</button>'+formMarkup(true);document.body.appendChild(dialog);dialog.querySelector(".hoe-lead-close").onclick=()=>dialog.close();bind(dialog.querySelector("form"));}
+    if(!dialog){dialog=document.createElement("dialog");dialog.id="hoeWhatsAppLeadDialog";dialog.className="hoe-lead-dialog";dialog.setAttribute("aria-labelledby","hoeLeadModalTitle");dialog.innerHTML='<button type="button" class="hoe-lead-close" aria-label="Close enquiry">×</button>'+formMarkup(true);document.body.appendChild(dialog);dialog.querySelector(".hoe-lead-close").onclick=()=>dialog.close();bind(dialog.querySelector("form"));}
     const f=dialog.querySelector("form");if(f.dataset.promoForm==="true"&&f.dataset.submitting==="true")return true;if(f.dataset.promoForm!=="true"&&f.querySelector("button[type=submit]").disabled)return true;
     f.reset();const more=f.querySelector(".hoe-lead-more");if(more)more.open=false;f.querySelector(".hoe-lead-fallback")?.remove();f.querySelector(".hoe-lead-status").textContent="No payment is required to send an enquiry.";f.querySelector(".hoe-lead-status").dataset.state="";f.querySelector("button[type=submit]").textContent="Submit enquiry & continue to WhatsApp";
     const message=String(url.searchParams.get("text")||"");
+    hoeEnquiryDesign(f,{...options,message,trigger:options.trigger||enquiryClick?.target?.closest?.("a,button")});
     if(options.cabLabel){
       f.dataset.cabEnquiry="true";
       dialog.querySelector("#hoeLeadModalTitle").textContent="Cab enquiry";
@@ -673,7 +767,7 @@
     if(currentRegular&&f.dataset.regularForm==="true"){
       const guests=Number(options.persons||message.match(/(?:travellers|guests|persons):\s*(\d{1,3})/i)?.[1]||1);if(Number.isInteger(guests)&&guests>=1&&guests<=100)f.elements.persons.value=String(guests);
       const date=message.match(/Travel date:\s*(\d{4}-\d{2}-\d{2})/i)?.[1];if(date){f.elements.travelDate.value=date;if(more)more.open=true;}
-      if(!dialog.open)dialog.showModal();trackEnquiry("package_enquiry_open",{page_path:location.pathname,form_name:"regular_package_enquiry"});return true;
+      hoeEnquiryDesign(f,{...options,message});if(!dialog.open)dialog.showModal();trackEnquiry("package_enquiry_open",{page_path:location.pathname,form_name:"regular_package_enquiry"});return true;
     }
     if(currentPromo&&f.dataset.promoForm==="true"){
       const guests=Number(options.persons||message.match(/(?:travellers|guests|persons):\s*(\d{1,3})/i)?.[1]||1);if(Number.isInteger(guests)&&guests>=1&&guests<=100)f.elements.persons.value=String(guests);
@@ -705,6 +799,7 @@
     if(options.startCity)f.elements.startCity.value=options.startCity;
     if(options.homeCity)f.elements.homeCity.value=String(options.homeCity).slice(0,80);
     if(more&&(options.cabLabel||f.elements.travelDate.value||f.elements.startCity.value||f.elements.homeCity.value||f.elements.tourDays.value))more.open=true;
+    hoeEnquiryDesign(f,{...options,message,trigger:options.trigger||enquiryClick?.target?.closest?.("a,button")});
     if(!dialog.open){dialog.showModal();if(/^\/(?:kinnaur-spiti-group-tour-december-2026|new-year-winter-spiti-group-tour-2026-2027|winter-spiti-expedition-december-2026)\/$/.test(location.pathname)){try{const acq=window.HOEAnalytics?.getAcquisition?.()||{};trackEnquiry("promo_enquiry_open",{page_path:location.pathname,acquisition_channel:acq.channel||"unknown",acquisition_landing:acq.landing||"/",form_name:"website_enquiry"});}catch(_){}}}return true;
   }
   window.HOELeadCapture={open:openEnquiry};
@@ -726,7 +821,7 @@
       // eventPhase becomes zero after dispatch, so asynchronous calls cannot reuse it.
     }
     if(!a||a.dataset.hoeDirect||event.defaultPrevented)return;
-    if(openEnquiry(a.href,{context:a.textContent||"",homeCity:a.dataset.hoeHomeCity,persons:a.dataset.hoePersons,service:a.dataset.hoeService,startCity:a.dataset.hoePickup})){event.preventDefault();event.stopImmediatePropagation();}
+    if(openEnquiry(a.href,{trigger:a,context:a.textContent||"",homeCity:a.dataset.hoeHomeCity,persons:a.dataset.hoePersons,service:a.dataset.hoeService,startCity:a.dataset.hoePickup})){event.preventDefault();event.stopImmediatePropagation();}
   },true);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once:true });
   else mount();
