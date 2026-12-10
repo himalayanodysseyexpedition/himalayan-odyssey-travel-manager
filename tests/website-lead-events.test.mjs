@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
+import { createServer } from 'node:http';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 const source=fs.readFileSync(new URL('../website-lead-form.js',import.meta.url),'utf8');
 function harness({saved=true,throws=false,analytics=true,honeypot='',valid=true,networkError=false,acquisitionError=false,acquisitionValue={channel:'google_search',landing:'/'},navigationError=false,preferences={}}={}){
  const events=[],requests=[],handlers={};
@@ -111,3 +114,44 @@ test('homepage uses full catalogue quote; existing modal and save-first WhatsApp
 
 test('free shared departure qualification is saved in notes and WhatsApp but not analytics',async()=>{const h=harness({preferences:{groupSharing:'Yes',groupFlex:'3',groupBudget:'16000'}});await h.submit();const n=h.requests[0].body.notes;assert.match(n,/Group sharing: Yes\nDate flexibility days: 3\nGroup budget per person: 16000/);assert.match(decodeURIComponent(h.location.href),/Group sharing: Yes/);assert.ok(!JSON.stringify(h.events).includes('16000'));});
 test('private preference does not advertise date flexibility and invalid values are ignored',async()=>{const h=harness({preferences:{groupSharing:'No',groupFlex:'7',groupBudget:'1000001'}});await h.submit();assert.match(h.requests[0].body.notes,/Group sharing: No/);assert.doesNotMatch(h.requests[0].body.notes,/Date flexibility days:|Group budget per person:/);});
+
+test('Spiti taxi quotation opens the cab form on small and large screens', async t => {
+  const pagePath = '/spiti-valley-taxi-service/';
+  const html = fs.readFileSync(new URL('..' + pagePath + 'index.html', import.meta.url), 'utf8');
+  const probe = `<script>window.addEventListener('load', () => {
+    const quote = document.querySelector('#published-cab-options a[href*="wa.me"]');
+    if (!quote || document.getElementById('hoeWebsiteLeadForm')) return;
+    quote.click();
+    const dialog = document.querySelector('dialog[open]');
+    const bounds = dialog?.getBoundingClientRect();
+    if (dialog?.querySelector('[name="service"]')?.value === 'Cab / sightseeing' &&
+        dialog.querySelector('input[type="checkbox"]:not(:checked)') &&
+        bounds.width > 0 && bounds.left >= -1 && bounds.right <= innerWidth + 1) {
+      document.documentElement.dataset.cabQuoteVerified = 'yes';
+    }
+  });</script>`;
+  const server = createServer((req, res) => {
+    const path = req.url.split('?')[0];
+    if (path === pagePath) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'");
+      res.end(html.replace('</body>', probe + '</body>'));
+    } else if (path === '/website-lead-form.js') {
+      res.setHeader('Content-Type', 'text/javascript');
+      res.end(source);
+    } else {
+      res.writeHead(404).end();
+    }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  for (const size of ['390,844', '1440,900']) {
+    const {stdout} = await promisify(execFile)('google-chrome', [
+      '--headless', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost', '--window-size=' + size,
+      '--virtual-time-budget=2500', '--dump-dom',
+      'http://127.0.0.1:' + server.address().port + pagePath
+    ], {maxBuffer: 4 * 1024 * 1024, timeout: 30000});
+    assert.match(stdout.slice(0, 1024), /data-cab-quote-verified="yes"/, size);
+  }
+});
