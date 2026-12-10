@@ -132,7 +132,7 @@ test('promo funnel measures clicks, dialog openings and only genuinely saved lea
  assert.match(read('index.html'),/src="\/tour-reference-cards\.js\?v=[a-z0-9-]+"/i);
  const cards=read('tour-reference-cards.js'),js=read('destination-package-parity.js'),lead=read('website-lead-form.js');
  assert.ok(cards.includes('analytics?.track("promo_package_click"'));
- assert.match(js,/if\(!dialog\.open\)\{dialog\.showModal\(\);trackPackageEvent\("promo_enquiry_open"/);
+ assert.ok(js.includes('trackPackageEvent("promo_enquiry_open"'));assert.ok(js.includes("dialog.remove()"));assert.doesNotMatch(js,/dialog\.showModal\(/);
  assert.match(js,/if\(!res\.ok\|\|data\.saved!==true\)throw Error\("save failed"\);trackPackageEvent\("generate_lead"/);
  assert.equal((js.match(/"generate_lead"/g)||[]).length,1);
  assert.ok(lead.includes('if(!dialog.open){dialog.showModal();'));
@@ -143,7 +143,7 @@ test('promo funnel measures clicks, dialog openings and only genuinely saved lea
 test('optional package tracking preserves enquiry continuation',()=>{
  const source=read('destination-package-parity.js');
  const start=source.indexOf('function trackPackageEvent(');
- const end=source.indexOf('function review(ev)',start);
+ const end=source.indexOf('// Contact details belong',start);
  assert.ok(start>=0 && end>start);
  const track=Function('window', source.slice(start,end)+';return trackPackageEvent;');
  const payload={service:'tour_package'};
@@ -343,4 +343,17 @@ test('pre-rendered New Year and Christmas package pages keep correct search fact
   assert.ok(html.includes('New Year Spiti Valley Tour 7 days · Sangla, Kaza, Kalpa, Shimla'),path);
   assert.ok(!html.includes('New Year Winter Spiti Group Tour 8 days · Sangla, Tabo, Kaza, Kalpa'),path);
  }
+});
+
+
+test('custom package quote uses one inline form and redirects only after CRM confirmation',()=>{
+ const js=read('destination-package-parity.js');
+ assert.match(js,/for\(const field of \["name","phone"\]\)/);
+ assert.match(js,/form\.insertBefore\(label,/);
+ assert.match(js,/dialog\.remove\(\)/);
+ assert.doesNotMatch(js,/dialog\.showModal\(/);
+ assert.match(js,/a\.dataset\.hoeDirect="1"/);
+ assert.match(js,/if\(submit\.disabled\|\|saved\|\|!form\.reportValidity\(\)\)return/);
+ assert.ok(js.indexOf('if(!res.ok||data.saved!==true)')<js.indexOf('location.href=url'));
+ assert.match(js,/submit\.disabled=false;a\.textContent="Open WhatsApp without confirmed save"/);
 });
