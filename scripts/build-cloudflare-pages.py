@@ -535,6 +535,10 @@ for ai_file in ("llms.txt", "llms-full.txt"):
     target.write_text(target.read_text(encoding="utf-8").rstrip() + price_section, encoding="utf-8")
 print("Verified featured price parity and generated AI references:", len(price_refs))
 
+# Optimize only public catalogue image copies; preserve original uploads and fall back on any unavailable source.
+import runpy
+runpy.run_path(str(root / "scripts" / "optimize-public-photos.py"))["optimize_public_photos"](root, dist)
+
 for required in ["index.html", "404.html", "robots.txt", "sitemap.xml", "admin.html", "analytics-config.json", "website-lead-form.js"]:
     if not (dist / required).is_file():
         raise SystemExit(f"Missing required public file: {required}")
