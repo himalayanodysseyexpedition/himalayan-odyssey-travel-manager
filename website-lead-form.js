@@ -293,7 +293,7 @@
       form.querySelector("[data-fixed-dates]").hidden=!!pack&&!fixed;
       form.querySelector("[data-custom-date]").hidden=!pack||fixed;
       e.travelDate.disabled=!pack||fixed;e.travelDate.value="";e.travelDate.min=indiaToday();
-      const stations=fixed?["Chandigarh","Delhi"]:["Chandigarh","Delhi","Shimla","Narkanda","Other / on request"];
+      const stations=fixed?["Chandigarh","Delhi"]:["Shimla","Chandigarh","Delhi"];
       for(const field of [e.startCity,e.dropCity]){const previous=field.value;field.replaceChildren(new Option(field.name==="startCity"?"Select pickup":"Select drop",""));for(const station of stations)field.add(new Option(station,station));if(stations.includes(previous))field.value=previous;}
       e.tourDays.value=pack?.days||"";e.service.value=fixed?"Group tour":"Private / custom tour";
     }
@@ -434,13 +434,13 @@
     if(form._hoeHeroListener)form.removeEventListener("change",form._hoeHeroListener);
     form._hoeHeroListener=e=>{if(["destination","service"].includes(e.target?.name))apply(true);};
     form.addEventListener("change",form._hoeHeroListener);apply();
-    // Add actual options from the current site's published destination list to free-text station controls.
+    // Pickup and drop are limited to the three supported private-tour stations.
     for(const field of [form.elements.startCity,form.elements.dropCity]){
       if(!field||field.tagName!=="INPUT"||field.type==="hidden")continue;
       const select=document.createElement("select");select.name=field.name;select.required=field.required;select.id=field.id;const value=field.value;
       select.add(new Option(field.name==="startCity"?"Select pickup":"Select drop",""));
-      const places=["Chandigarh","Shimla","Delhi","Narkanda","Spiti Valley","Kinnaur","Manali","Kasol","Jibhi","Other / on request"];
-      for(const place of places)select.add(new Option(place,place));if(value&&!places.includes(value))select.add(new Option(value,value));select.value=value;field.replaceWith(select);
+      const places=["Shimla","Chandigarh","Delhi"];
+      for(const place of places)select.add(new Option(place,place));select.value=places.includes(value)?value:"";field.replaceWith(select);
     }
   }
   function addStyles() {
@@ -839,7 +839,7 @@
     if(guests&&Number.isInteger(Number(guests))&&Number(guests)>=1&&Number(guests)<=100)f.elements.persons.value=guests;
     const date=options.travelDate||message.match(/(?:Dates?|Travel date):\s*(\d{4}-\d{2}-\d{2})/i)?.[1];
     if(date)f.elements.travelDate.value=date;
-    if(options.startCity){const station=f.elements.startCity;if(station?.tagName==="SELECT"&&![...station.options].some(o=>o.value===options.startCity))station.add(new Option(String(options.startCity).slice(0,100),String(options.startCity).slice(0,100)));if(station)station.value=String(options.startCity).slice(0,100);}
+    if(options.startCity){const station=f.elements.startCity;const value=["Shimla","Chandigarh","Delhi"].find(place=>place.toLowerCase()===String(options.startCity).trim().toLowerCase());if(station&&value)station.value=value;}
     if(options.homeCity)f.elements.homeCity.value=String(options.homeCity).slice(0,80);
     if(more&&(options.cabLabel||f.elements.travelDate.value||f.elements.startCity.value||f.elements.homeCity.value||f.elements.tourDays.value))more.open=true;
     hoeEnquiryDesign(f,{...options,message,trigger:options.trigger||enquiryClick?.target?.closest?.("a,button")});
