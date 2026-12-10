@@ -778,3 +778,8 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-10 — GSC-driven CTR opportunities (review candidate)
 - PR #1124 merged after three passing workflows. OpenSEO connected GSC final data Dec 1–7: 1,998 impressions, 21 clicks (1.05% CTR); prior Nov 24–30: 1,636 impressions, 19 clicks (1.16%). Chandratal 770 impressions/1 click, Narkanda winter guide 246/4. Updated titles/descriptions, Chandratal official road link and Narkanda dated snowfall/package links. No unconfirmed snowfall or opening promises. URL inspection: nine of ten sampled URLs indexed with matching canonicals; new snowfall report unknown to Google. No ranking gain claimed. Review CI and live deployment separately.
+
+
+## 2026-12-10 — Full sitemap inspection and crawl snippet cleanup (review candidate)
+- PR #1125 merged after all three CI checks passed. Google Search Console inspection of all 89 sitemap URLs: 88 indexed, all indexed canonicals matched, new Himachal snowfall page unknown to Google. Two inspected historical query-date variants unknown; main package indexed. Fresh 50-page OpenSEO crawl found zero critical issues, nine title-length and three description-length recommendations; stopped at the free page limit. All 20 Lighthouse attempts returned insufficient credits (0 remaining), no speed score available.
+- Refined title and/or meta descriptions and corresponding social fields across ten pages; preserved all non-metadata content, scripts, canonical URLs, forms and sitemap URL inventory. Lengths are snippet heuristics, not ranking guarantees. No paid service purchase, hosting or booking changes. CI and production verification separate; no traffic gain claimed.
