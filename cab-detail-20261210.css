@@ -43,3 +43,8 @@ html[data-hoe-cab-detail] body .vehicle-hero .vehicle-facts div{border-color:#f5
 html[data-hoe-cab-detail] body .vehicle-sticky{padding-right:max(78px,calc(env(safe-area-inset-right,0px) + 70px))}
 html[data-hoe-cab-detail] body .vehicle-sticky .vehicle-cta{min-width:0}
 @media(max-width:760px){html[data-hoe-cab-detail] body #siteFooter{padding:18px 16px 88px!important}html[data-hoe-cab-detail] body .vehicle-sticky{gap:8px;padding-left:10px}html[data-hoe-cab-detail] body .vehicle-sticky .vehicle-cta{font-size:13px;padding-inline:9px}html[data-hoe-cab-detail] body .vehicle-sticky a{font-size:12px;padding-inline:2px}}
+
+/* Keep the first hero paint immediate; defer rendering offscreen content. */
+html[data-hoe-cab-detail] body .vehicle-image img{animation:none!important;opacity:1!important;transform:none!important}
+html[data-hoe-cab-detail] body .vehicle-copy{animation:none!important}
+@supports(content-visibility:auto){html[data-hoe-cab-detail] body .vehicle-panel{content-visibility:auto;contain-intrinsic-size:auto 320px}}

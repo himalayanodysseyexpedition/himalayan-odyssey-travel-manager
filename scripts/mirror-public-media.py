@@ -89,6 +89,53 @@ for url in sorted(sources):
         print("Fallback to original source:",url,str(err))
 if not mapping:
     raise RuntimeError("No public photos mirrored; retain original deployment")
+
+# Produce small same-origin WebP copies of the exact published cab photographs.
+# A failed conversion leaves the previous valid page and remote fallback intact.
+def optimize_cab_pages(mapping):
+    import html
+    from PIL import Image, ImageOps
+    for page in sorted((ROOT / "cabs").glob("*/index.html")):
+        text = page.read_text(encoding="utf-8")
+        match = re.search(r'<img\b[^>]*\bdata-cab-source="([^"]+)"[^>]*>', text)
+        if not match:
+            continue
+        url = html.unescape(match.group(1))
+        if not url.startswith(PREFIX + "cab-photos/") or url not in mapping:
+            continue
+        source = ROOT / mapping[url].lstrip("/")
+        try:
+            with Image.open(source) as original:
+                image = ImageOps.exif_transpose(original).convert("RGB")
+            key = hashlib.sha256(url.encode()).hexdigest()[:32]
+            variants = {}
+            for width in (480, 960):
+                photo = image.copy()
+                photo.thumbnail((width, width * 2), Image.Resampling.LANCZOS)
+                target = OUT / f"cab-{key}-{photo.width}.webp"
+                if not target.exists():
+                    photo.save(target, "WEBP", quality=78, method=5)
+                with Image.open(target) as check:
+                    if check.format != "WEBP" or check.width != photo.width:
+                        raise ValueError("Invalid WebP variant")
+                    check.verify()
+                variants[photo.width] = "/public-media/" + target.name
+            widths = sorted(variants)
+            src = variants[widths[-1]]
+            srcset = ", ".join(f"{variants[w]} {w}w" for w in widths)
+            tag = match.group(0)
+            tag = re.sub(r'\s(?:srcset|sizes|onerror)="[^"]*"', "", tag)
+            tag = re.sub(r'\bsrc="[^"]*"', 'src="' + src + '"', tag, count=1)
+            tag = tag[:-1] + ' srcset="' + srcset + '" sizes="(max-width:650px) 100vw, 50vw" onerror="this.onerror=null;this.removeAttribute(&quot;srcset&quot;);this.removeAttribute(&quot;sizes&quot;);this.src=this.dataset.cabSource">'
+            updated = text[:match.start()] + tag + text[match.end():]
+            if updated != text:
+                page.write_text(updated, encoding="utf-8")
+            mapping[url] = variants[widths[0]]
+            print(f"Optimized {page.parent.name}: " + ", ".join(f"{w}w/{(ROOT / variants[w].lstrip('/')).stat().st_size} bytes" for w in widths))
+        except Exception as exc:
+            print("Cab optimization fallback:", page.parent.name, str(exc))
+
+optimize_cab_pages(mapping)
 (ROOT / "public-media-map.js").write_text(
     "/* Generated static photo lookup. */\nwindow.HOE_PUBLIC_MEDIA = Object.freeze(" +
     json.dumps(mapping,ensure_ascii=True,sort_keys=True) +

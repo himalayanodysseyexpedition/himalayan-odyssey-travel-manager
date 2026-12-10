@@ -18,3 +18,35 @@
 /b2b-sales-desk
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow, noarchive
+
+# Cache only public static assets; keep HTML and private pages revalidated.
+/public-media/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/responsive-media/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/cab-detail-boot-20261210.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/cab-enquiry-on-demand-20261210.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/cab-detail-20261210.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-editorial-guest-v1.css
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-editorial-guest-v1.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/hoe-navigation-swipe-controls.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/public-media-map.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
+/homepage-public-catalogue-20261129.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate
