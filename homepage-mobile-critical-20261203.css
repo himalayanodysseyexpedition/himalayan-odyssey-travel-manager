@@ -221,10 +221,10 @@ body{letter-spacing:.005em}
 .hero p{font-size:15px;max-width:590px;color:rgba(255,255,255,.88)}
 .btn{border-radius:3px;min-height:50px;padding:14px 24px;letter-spacing:1px}
 .btn:not(.outline){box-shadow:0 9px 25px rgba(169,216,242,.18)}
-.card-body .btn,.hotel-detail-content .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;margin:9px 9px 2px 0;padding:0 19px;border:1px solid rgba(169,216,242,.82);border-radius:2px;background:linear-gradient(135deg,#10243b,#10243b);color:#dceefa;font-size:9px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;text-decoration:none;box-shadow:0 7px 20px rgba(16,36,59,.14); transition:background .3s ease,border-color .3s ease,color .3s ease,transform .3s ease,box-shadow .3s ease}
-.card-body .btn:after,.hotel-detail-content .btn:after{content:"";position:absolute;inset:3px;border:1px solid rgba(220,238,250,.15);pointer-events:none}
-.card-body .btn:hover,.card-body .btn:focus-visible,.hotel-detail-content .btn:hover,.hotel-detail-content .btn:focus-visible{background:linear-gradient(135deg,#dceefa,#a9d8f2);border-color:#dceefa;color:#10243b;transform:translateY(-2px);box-shadow:0 11px 25px rgba(16,36,59,.2)}
-.card-body .btn:focus-visible,.hotel-detail-content .btn:focus-visible{outline:2px solid #a9d8f2;outline-offset:4px}
+.card-body .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;margin:9px 9px 2px 0;padding:0 19px;border:1px solid rgba(169,216,242,.82);border-radius:2px;background:linear-gradient(135deg,#10243b,#10243b);color:#dceefa;font-size:9px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;text-decoration:none;box-shadow:0 7px 20px rgba(16,36,59,.14); transition:background .3s ease,border-color .3s ease,color .3s ease,transform .3s ease,box-shadow .3s ease}
+.card-body .btn:after{content:"";position:absolute;inset:3px;border:1px solid rgba(220,238,250,.15);pointer-events:none}
+.card-body .btn:hover,.card-body .btn:focus-visible{background:linear-gradient(135deg,#dceefa,#a9d8f2);border-color:#dceefa;color:#10243b;transform:translateY(-2px);box-shadow:0 11px 25px rgba(16,36,59,.2)}
+.card-body .btn:focus-visible{outline:2px solid #a9d8f2;outline-offset:4px}
 .card-body .pdf-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
 .card-body .pdf-actions .btn{margin:0}
 section.content{padding-top:100px;padding-bottom:100px}
@@ -260,17 +260,18 @@ body{padding-bottom:76px}
 @keyframes ruleReveal{from{opacity:0;transform:scaleX(.35)}to{opacity:1;transform:scaleX(1)}}
 .reveal{opacity:0;transform:translate3d(0,22px,0);transition:opacity 650ms var(--motion-ease),transform 650ms var(--motion-ease);}
 .reveal.visible{opacity:1;transform:translate3d(0,0,0)}
-.cards>.reveal:nth-child(2),.destination-grid>.reveal:nth-child(2){transition-delay:70ms}
-.cards>.reveal:nth-child(3),.destination-grid>.reveal:nth-child(3){transition-delay:130ms}
-.cards>.reveal:nth-child(4),.destination-grid>.reveal:nth-child(4){transition-delay:190ms}
+.cards>.reveal:nth-child(2){transition-delay:70ms}
+.cards>.reveal:nth-child(3){transition-delay:130ms}
+.cards>.reveal:nth-child(4){transition-delay:190ms}
 @media(hover:hover) and (pointer:fine){.btn{transition:transform var(--motion-fast) var(--motion-ease),background-color var(--motion-fast) ease,border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease}
-.card,.destination-card,.info-box{transition:transform 420ms var(--motion-ease),box-shadow 420ms ease,border-color 320ms ease}}
+.card,.info-box{transition:transform 420ms var(--motion-ease),box-shadow 420ms ease,border-color 320ms ease}}
 .btn:active,.footer-contact-btn:active{transform:translateY(1px) scale(.985)}
-@media(hover:none){.card:hover,.destination-card:hover,.info-box:hover{transform:none}
-.card:hover>img,.destination-card:hover img{transform:none;filter:none}}
+@media(hover:none){
+.card:hover,.info-box:hover{transform:none}
+.card:hover>img{transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){.reveal,.reveal.visible{opacity:1!important;transform:none!important;transition:none!important;animation:none!important;}
 .hero-content,.hero-rule{animation:none!important}
-.card,.destination-card,.destination-card img,.card>img,.btn,.info-box{transition:none!important;transform:none!important;}}
+.card,.card>img,.btn,.info-box{transition:none!important;transform:none!important;}}
 .hero{min-height:min(820px,90vh);background-position:center 52%}
 .hero-content{max-width:790px}
 .hero .eyebrow{gap:12px}
@@ -394,13 +395,14 @@ body{padding-bottom:100px}}
 html{scroll-padding-top:88px}
 body{animation:siteFadeIn .65s var(--motion-ease) both}
 @keyframes siteFadeIn{from{opacity:.86}to{opacity:1}}
-@media(prefers-reduced-motion:no-preference){a,button,.btn,.nav-link,.menu-toggle,.brand,.footer-contact-bar,.card,.package-slide,.destination-card,.guide-card{transition:color .28s ease,background-color .28s ease,border-color .28s ease,box-shadow .35s var(--motion-ease),transform .35s var(--motion-ease),filter .35s ease}
+@media(prefers-reduced-motion:no-preference){
+a,button,.btn,.nav-link,.menu-toggle,.brand,.footer-contact-bar,.card{transition:color .28s ease,background-color .28s ease,border-color .28s ease,box-shadow .35s var(--motion-ease),transform .35s var(--motion-ease),filter .35s ease}
 a:not(.btn):hover{text-decoration-thickness:1px;text-underline-offset:4px}
 .btn,button{will-change:transform}
 .btn:hover,button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(16,39,31,.14)}
-.card:hover,.package-slide:hover,.destination-card:hover,.guide-card:hover{transform:translateY(-5px);box-shadow:0 18px 42px rgba(13,35,28,.13)}
-.card img,.destination-card img,.guide-card img,.package-slide img{transition:transform .75s var(--motion-ease),filter .55s ease}
-.card:hover img,.destination-card:hover img,.guide-card:hover img,.package-slide:hover img{transform:scale(1.035);filter:saturate(1.06)}
+.card:hover{transform:translateY(-5px);box-shadow:0 18px 42px rgba(13,35,28,.13)}
+.card img{transition:transform .75s var(--motion-ease),filter .55s ease}
+.card:hover img{transform:scale(1.035);filter:saturate(1.06)}
 .motion-reveal{opacity:0;transform:translate3d(0,22px,0);transition:opacity .75s var(--motion-ease),transform .75s var(--motion-ease);transition-delay:var(--motion-delay,0ms);will-change:opacity,transform}
 .motion-reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
 .motion-reveal.motion-left{transform:translate3d(-22px,0,0)}
@@ -420,9 +422,7 @@ a:not(.btn):hover{text-decoration-thickness:1px;text-underline-offset:4px}
 .hoe-motion-reveal.hoe-motion-visible{opacity:1;transform:translate3d(0, 0, 0);}
 @keyframes hoeJourneyLine{to {transform:scaleX(1); }}
 .header-cta,
-  .btn,
-  .group-departure-cta,
-  .guide-arrow{transition:transform .28s var(--motion-ease),
+  .btn{transition:transform .28s var(--motion-ease),
       box-shadow .3s ease,
       background-color .3s ease,
       color .3s ease;}}
@@ -465,7 +465,7 @@ body{background:#f5f2e9}
 .hero .hero-note{gap:9px 18px!important;margin-top:27px!important;color:rgba(255,248,234,.88)!important;font-size:9px!important;letter-spacing:1.25px!important;text-transform:uppercase;}
 .hero .hero-note span:before{background:#a9d8f2!important;box-shadow:0 0 9px rgba(169,216,242,.55)}
 .journey-item+.journey-item{border-left:1px solid rgba(220,238,250,.24)!important}
-.packages-carousel,.group-departures-rail,.itineraries-carousel,.cabs-carousel{scrollbar-width:none;scroll-behavior:smooth;}
+.packages-carousel,.itineraries-carousel,.cabs-carousel{scrollbar-width:none;scroll-behavior:smooth;}
 .section-title h2{letter-spacing:-.8px}
 .section-title small{letter-spacing:4px}
 .section-action .btn,.packages-controls button,.destinations-controls button{border-radius:999px;}
@@ -483,7 +483,7 @@ footer{background:linear-gradient(180deg,#10243b,#10243b)!important}
 .journey-item+.journey-item{border-left:1px solid rgba(220,238,250,.22)!important}
 .footer-contact-bar{bottom:max(12px,env(safe-area-inset-bottom))!important}}
 @media(prefers-reduced-motion:reduce){.hero:before,.hero-content{animation:none!important}
-.hero,.destination-card,.package-slide,.group-departure-card,.itinerary-slide,.cab-card{transition:none!important;animation:none!important;}}
+.hero{transition:none!important;animation:none!important;}}
 :root{--story-forest:#10243b;--story-deep:#10243b;--story-green:#173c36;
  --story-gold:#a9d8f2;--story-champagne:#dceefa;--story-cream:#f5f2ea;
  --story-ink:#10243b;--story-muted:#718078;
@@ -514,7 +514,7 @@ body{background:var(--story-cream);color:var(--story-ink);}
 .content{position:relative;padding:clamp(76px,9vw,132px) clamp(20px,5vw,78px)!important;overflow:clip}
 .content .section-inner{width:100%;max-width:1320px!important;margin:0 auto!important}
 .section-title{margin-bottom:22px!important}
-.section-title small,.group-departures-head .section-title small{color:#a9d8f2!important;font:700 8px/1.4 var(--story-sans)!important;letter-spacing:3.2px!important;}
+.section-title small{color:#a9d8f2!important;font:700 8px/1.4 var(--story-sans)!important;letter-spacing:3.2px!important;}
 .section-title h2{margin:9px 0 0!important;color:var(--story-forest)!important;font:500 clamp(43px,5.3vw,72px)/.98 var(--story-serif)!important;letter-spacing:-.8px!important;}
 .content .intro{max-width:650px!important;margin:17px 0 35px!important;color:#65736b!important;font:400 13px/1.9 var(--story-sans)!important;}
 .content .section-title.reveal,.content .intro.reveal{transition-delay:.05s}
@@ -578,12 +578,10 @@ body > *,
   .content,
   .homepage,
   .page-content{max-width:100% !important;min-width:0 !important;}
-.guides-carousel,
-  .destination-gallery .destination-grid.destinations-carousel,
+
   .packages-carousel,
   .itineraries-carousel,
-  .cabs-carousel,
-  .group-departures-rail{touch-action:pan-x pan-y pinch-zoom;}
+  .cabs-carousel{touch-action:pan-x pan-y pinch-zoom;}
 img,
   video,
   iframe,
@@ -593,14 +591,11 @@ img,
 body{width:100% !important;max-width:100% !important;min-width:0 !important;margin-left:0 !important;margin-right:0 !important;overflow-x:hidden !important;position:relative;}
 .hero,
   .content,
-  .story-scene,
-  .destination-gallery{width:100% !important;margin-left:0 !important;margin-right:0 !important;}
-.guides-carousel,
-  .destination-gallery .destination-grid.destinations-carousel,
+  .story-scene{width:100% !important;margin-left:0 !important;margin-right:0 !important;}
+
   .packages-carousel,
   .itineraries-carousel,
-  .cabs-carousel,
-  .group-departures-rail{max-width:100% !important;min-width:0 !important;overscroll-behavior-x:contain !important;-webkit-overflow-scrolling:touch;}}
+  .cabs-carousel{max-width:100% !important;min-width:0 !important;overscroll-behavior-x:contain !important;-webkit-overflow-scrolling:touch;}}
 .hero .hero-content > .hero-animated-heading{text-align:center;}
 .hero .hero-animated-heading .hero-word-slot{display:inline-flex;justify-content:center;align-items:baseline;width:auto;min-width:0;margin-inline:0.08em;padding:0;text-align:center;vertical-align:baseline;}
 .hero .hero-animated-heading .hero-word-rotator{display:inline-block;width:auto;min-width:0;color:#a9d8f2 !important;text-align:center;white-space:nowrap;transition:opacity 260ms ease, transform 260ms ease, filter 260ms ease;}
@@ -714,16 +709,16 @@ html{background:var(--tour-cream);}
 .hero-content{max-width:920px}
 .hero .hero-animated-heading{text-shadow:0 4px 24px rgba(0,0,0,.28);letter-spacing:-.035em;}
 .hero .hero-content>p{color:rgba(255,255,255,.88);line-height:1.85}
-.hero-build-cta,.btn{background:linear-gradient(135deg,#dceefa,#a9d8f2)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 8px 22px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.45);font-weight:800!important;letter-spacing:1.15px!important;}
-.hero-build-cta:hover,.btn:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 13px 28px rgba(0,0,0,.2)}
+.btn{background:linear-gradient(135deg,#dceefa,#a9d8f2)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 8px 22px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.45);font-weight:800!important;letter-spacing:1.15px!important;}
+.btn:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 13px 28px rgba(0,0,0,.2)}
 .hero-note span{border-color:rgba(220,238,250,.35)!important;}
-.destination-card,.guide-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.card{border:1px solid rgba(23,60,54,.11)!important;border-radius:var(--tour-radius)!important;background:var(--tour-paper)!important;box-shadow:0 8px 28px rgba(16,36,59,.07)!important;overflow:hidden;}
-.destination-card:hover,.guide-card:hover,.package-slide:hover,.itinerary-slide:hover,.cab-card:hover,.hotel-card:hover,.card:hover{border-color:rgba(169,216,242,.65)!important;box-shadow:var(--tour-shadow)!important;}
-.package-slide h3,.guide-card h3,.itinerary-slide h3,.cab-card h3,.hotel-card h3,.card h3{color:var(--tour-forest)!important;font-family:"Cormorant Garamond",Georgia,serif!important;}
-.package-slide p,.guide-card p,.itinerary-slide p,.cab-card p,.hotel-card p,.card p{color:var(--tour-muted)}
-.local-intro-panel,.feature-panel,.testimonial-section,.instagram-section{border-color:rgba(169,216,242,.22);}
-.local-intro-panel h3,.feature-panel h3{font-family:"Cormorant Garamond",Georgia,serif}
-.faq-list details,.faq-item,.form-card,.enquiry-card,.contact-card{background:var(--tour-paper)!important;border-radius:14px!important;box-shadow:0 8px 24px rgba(16,36,59,.045);}
+.card{border:1px solid rgba(23,60,54,.11)!important;border-radius:var(--tour-radius)!important;background:var(--tour-paper)!important;box-shadow:0 8px 28px rgba(16,36,59,.07)!important;overflow:hidden;}
+.card:hover{border-color:rgba(169,216,242,.65)!important;box-shadow:var(--tour-shadow)!important;}
+.card h3{color:var(--tour-forest)!important;font-family:"Cormorant Garamond",Georgia,serif!important;}
+.card p{color:var(--tour-muted)}
+.feature-panel,.testimonial-section{border-color:rgba(169,216,242,.22);}
+.feature-panel h3{font-family:"Cormorant Garamond",Georgia,serif}
+.faq-item,.form-card,.enquiry-card,.contact-card{background:var(--tour-paper)!important;border-radius:14px!important;box-shadow:0 8px 24px rgba(16,36,59,.045);}
 input,select,textarea{border-color:#d9ded5!important;}
 input:focus,select:focus,textarea:focus{border-color:var(--tour-gold)!important;box-shadow:0 0 0 3px rgba(169,216,242,.14)!important;outline:none;}
 button:not(.nav-dropdown-toggle),.button,.submit-btn{border-radius:999px}
@@ -774,8 +769,8 @@ body :is(p,li,label,input,select,textarea,button,a,small){font-family:var(--edit
 .hero-heading-static{color:#fff!important}
 .hero-word-rotator{background:linear-gradient(115deg,#dceefa 8%,#a9d8f2 48%,#dceefa 88%)!important;color:transparent!important}
 .hero-content>p{max-width:660px!important;margin:28px 0 0!important;color:rgba(255,255,255,.88)!important;font-size:clamp(14px,1.25vw,17px)!important;line-height:1.9!important}
-.hero-build-cta,.btn,.submit-btn,.button{min-height:48px!important;padding:13px 24px!important;border-radius:999px!important;background:linear-gradient(120deg,#dceefa,#a9d8f2)!important;color:#10243b!important;border:1px solid rgba(255,255,255,.28)!important;font-size:10px!important;font-weight:800!important;letter-spacing:.12em!important;text-transform:uppercase!important;box-shadow:0 10px 26px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.45)!important;transition:transform .32s var(--editorial-ease),box-shadow .32s,filter .32s!important}
-.hero-build-cta:hover,.btn:hover,.submit-btn:hover,.button:hover{transform:translateY(-3px)!important;filter:brightness(1.06);box-shadow:0 16px 34px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.5)!important}
+.btn,.submit-btn,.button{min-height:48px!important;padding:13px 24px!important;border-radius:999px!important;background:linear-gradient(120deg,#dceefa,#a9d8f2)!important;color:#10243b!important;border:1px solid rgba(255,255,255,.28)!important;font-size:10px!important;font-weight:800!important;letter-spacing:.12em!important;text-transform:uppercase!important;box-shadow:0 10px 26px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.45)!important;transition:transform .32s var(--editorial-ease),box-shadow .32s,filter .32s!important}
+.btn:hover,.submit-btn:hover,.button:hover{transform:translateY(-3px)!important;filter:brightness(1.06);box-shadow:0 16px 34px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.5)!important}
 .hero-note{justify-content:flex-start!important;gap:8px!important;margin-top:30px!important}
 .hero-note span{padding:7px 12px!important;border:1px solid rgba(220,238,250,.32)!important;background:rgba(16,36,59,.24)!important;font-size:9px!important;letter-spacing:.08em!important;backdrop-filter:blur(10px)}
 .content{padding:clamp(64px,8vw,112px) clamp(18px,4vw,54px)!important}
@@ -783,10 +778,10 @@ body :is(p,li,label,input,select,textarea,button,a,small){font-family:var(--edit
 .section-title small,.eyebrow,.section-kicker{letter-spacing:.22em!important;}
 .section-title h2,.content h2,.section-inner h2{font-size:clamp(34px,4.7vw,62px)!important;line-height:1.08!important;color:var(--tour-forest)!important}
 .intro,.content p{color:#68766f!important;line-height:1.9!important}
-.destination-card,.guide-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.card,.group-departure-card{border:1px solid rgba(23,60,54,.1)!important;border-radius:20px!important;background:var(--tour-paper)!important;box-shadow:0 10px 32px rgba(16,36,59,.065)!important;overflow:hidden;transition:transform .42s var(--editorial-ease),box-shadow .42s,border-color .42s!important}
-.destination-card:hover,.guide-card:hover,.package-slide:hover,.itinerary-slide:hover,.cab-card:hover,.hotel-card:hover,.card:hover,.group-departure-card:hover{transform:translateY(-7px)!important;border-color:rgba(169,216,242,.65)!important;box-shadow:0 22px 52px rgba(16,36,59,.14)!important}
-.destination-info h3,.package-slide h3,.guide-card h3,.itinerary-slide h3,.cab-card h3,.hotel-card h3,.card h3{font-family:var(--editorial-serif)!important;letter-spacing:-.025em!important}
-.faq-list details,.faq-item,.form-card,.enquiry-card,.contact-card{border:1px solid var(--tour-line)!important;box-shadow:0 10px 28px rgba(16,36,59,.05)!important}
+.card{border:1px solid rgba(23,60,54,.1)!important;border-radius:20px!important;background:var(--tour-paper)!important;box-shadow:0 10px 32px rgba(16,36,59,.065)!important;overflow:hidden;transition:transform .42s var(--editorial-ease),box-shadow .42s,border-color .42s!important}
+.card:hover{transform:translateY(-7px)!important;border-color:rgba(169,216,242,.65)!important;box-shadow:0 22px 52px rgba(16,36,59,.14)!important}
+.card h3{font-family:var(--editorial-serif)!important;letter-spacing:-.025em!important}
+.faq-item,.form-card,.enquiry-card,.contact-card{border:1px solid var(--tour-line)!important;box-shadow:0 10px 28px rgba(16,36,59,.05)!important}
 footer,.site-footer{background:linear-gradient(145deg,#10243b,#173c36)!important;border-top:1px solid rgba(169,216,242,.3)!important}
 a:focus-visible,button:focus-visible{outline:2px solid var(--tour-gold)!important;outline-offset:4px!important}
 .reveal{transition:opacity .7s ease,transform .7s var(--editorial-ease)}
@@ -811,8 +806,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--tour-gold)!importan
 .hero-note span{font-size:8px!important;padding:6px 9px!important}
 .content{padding:56px 18px!important}
 .section-title h2,.content h2,.section-inner h2{font-size:clamp(32px,9vw,43px)!important}
-.destination-card,.guide-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.card,.group-departure-card{border-radius:16px!important}}
-@media(prefers-reduced-motion:reduce){.destination-card:hover,.guide-card:hover,.package-slide:hover,.itinerary-slide:hover,.cab-card:hover,.hotel-card:hover,.card:hover,.group-departure-card:hover{transform:none!important}}
+.card{border-radius:16px!important}}
+@media(prefers-reduced-motion:reduce){
+.card:hover{transform:none!important}}
 :where(p, li, blockquote, figcaption, .intro, .description, [class*="description"], [class*="intro"], [class*="summary"], [class*="copy"]){font-family:"Manrope", sans-serif !important;}
 :root{--ho-ink:#10243b;--ho-navy:#0b1a2c;--ho-ice:#bfe5f8;--ho-pale:#eaf6fc;
   --ho-paper:#f7fbfe;--ho-muted:#607487;--ho-line:rgba(16,36,59,.12);}
@@ -837,7 +833,7 @@ body{background:var(--ho-paper);color:var(--ho-ink);}
 .intro{color:#5f7386!important}
 .cta{background:linear-gradient(135deg,#0b1a2c,#173854)!important}
 .cta .btn{border-radius:999px!important}
-.card,.package-card,.itinerary-card,.cab-card{border-radius:18px!important;overflow:hidden}
+.card{border-radius:18px!important;overflow:hidden}
 .card{border-color:rgba(16,36,59,.1)!important;box-shadow:0 12px 30px rgba(16,36,59,.08)!important}
 footer{background:#091727!important}
 button,a,input,select{-webkit-tap-highlight-color:transparent}
@@ -862,7 +858,7 @@ button,a,input,select{-webkit-tap-highlight-color:transparent}
 .section-title h2{font-size:clamp(32px,9vw,42px)!important;line-height:1.02!important}
 .section-title small{font-size:9px!important;letter-spacing:.16em!important}
 .intro{font-size:13px!important;margin-bottom:24px!important}
-.group-departures-rail,.packages-carousel,.itineraries-carousel,.cabs-carousel{margin-left:-2px!important;margin-right:-2px!important}
+.packages-carousel,.itineraries-carousel,.cabs-carousel{margin-left:-2px!important;margin-right:-2px!important}
 .cards{grid-template-columns:1fr!important;gap:14px!important}
 .card>img{height:210px!important}
 .info-grid{grid-template-columns:1fr!important;gap:12px!important}
@@ -888,14 +884,14 @@ img{height:auto}
 .hero-content{padding:54px 20px 100px!important}
 .hero h1,.hero-animated-heading{font-size:clamp(38px,10vw,58px)!important;line-height:1.02!important;letter-spacing:-.035em!important;text-wrap:balance}
 .hero-go-line{font-size:15px!important;letter-spacing:.13em!important}
-.hero-build-cta,.hero .btn{min-height:54px!important;padding:15px 24px!important;font-family:"DM Sans",system-ui,sans-serif!important;font-weight:800!important;letter-spacing:.035em!important}
+.hero .btn{min-height:54px!important;padding:15px 24px!important;font-family:"DM Sans",system-ui,sans-serif!important;font-weight:800!important;letter-spacing:.035em!important}
 .content{padding-top:54px!important;padding-bottom:54px!important}
 .section-inner{width:min(100% - 34px,680px)!important}
 .section-title h2,.content h2{font-size:clamp(28px,7vw,39px)!important;line-height:1.08!important;letter-spacing:-.025em!important}
 .intro{line-height:1.7!important;color:var(--app-muted)!important}
-.packages-carousel,.group-departures-rail{scroll-snap-type:x mandatory!important;scroll-padding-inline:16px!important;padding:5px 2px 18px!important}
-.packages-carousel>* ,.group-departures-rail>*{scroll-snap-align:start}
-.package-card,.group-departure-card,.destination-card,.service-card{border-radius:22px!important;overflow:hidden!important;box-shadow:var(--app-shadow)!important}
+.packages-carousel{scroll-snap-type:x mandatory!important;scroll-padding-inline:16px!important;padding:5px 2px 18px!important}
+.packages-carousel>* {scroll-snap-align:start}
+.service-card{border-radius:22px!important;overflow:hidden!important;box-shadow:var(--app-shadow)!important}
 .btn,.button,.cta a{border-radius:999px!important;min-height:48px}
 input,select,textarea{font-size:16px!important;min-height:48px;border-radius:14px!important}
 button,a{touch-action:manipulation}
@@ -916,7 +912,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .mobile-app-dock{transition:none!important}}
 @media(max-width:760px){:root{--forest:#10243b;--green:#294a66;--gold:#b9dcf2;--cream:#f6f9fb;--paper:#fff;--ink:#142b40;--muted:#667b8d;--line:#dce8f0}}
 @media(max-width:760px){.btn,.primary,.service button,.tabs button.active,.header-cta{background:linear-gradient(135deg,#e8f4fb,#b8dcef)!important;color:#10243b!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 8px 22px rgba(45,95,130,.13)!important}
-.cart,.service,.review-panel,.package-card{border:1px solid rgba(69,112,145,.14)!important;border-radius:20px!important;background:rgba(255,255,255,.94)!important}
+.cart,.service{border:1px solid rgba(69,112,145,.14)!important;border-radius:20px!important;background:rgba(255,255,255,.94)!important}
 .guest-form input,.controls input,.toolbar input{border:1px solid #d6e5ef!important;border-radius:13px!important;background:#fbfdff!important;color:#142b40!important}
 .tag,.hero small,.section-title small{color:#6b9fc0!important}
 body:has(.guest-form) .hero{background-image:linear-gradient(100deg,rgba(7,23,41,.94),rgba(7,23,41,.72)),url('/spiti.jpg')!important}
@@ -952,27 +948,28 @@ body>.hero:before{inset:8px!important;border-radius:18px!important;border-color:
 .hero-animated-heading{max-width:100%!important;margin:0 auto 17px!important;font-family:"General Sans",sans-serif!important;font-size:clamp(39px,10.5vw,61px)!important;font-weight:700!important;line-height:1.02!important;letter-spacing:-.06em!important;text-wrap:balance!important;}
 .hero .hero-heading-static{font-family:"General Sans",sans-serif!important}
 .hero .hero-word-rotator{font-family:"Boska",Georgia,serif!important;color:var(--mobile-lime)!important}
-.hero-build-cta,.hero .btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:46px!important;padding:0 20px!important;border:1px solid var(--mobile-lime)!important;border-radius:999px!important;background:var(--mobile-lime)!important;color:#10243d!important;font-size:10px!important;font-weight:850!important;letter-spacing:.8px!important;}
+.hero .btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:46px!important;padding:0 20px!important;border:1px solid var(--mobile-lime)!important;border-radius:999px!important;background:var(--mobile-lime)!important;color:#10243d!important;font-size:10px!important;font-weight:850!important;letter-spacing:.8px!important;}
 .hero p{max-width:540px!important;margin:14px auto 0!important;color:rgba(255,255,255,.9)!important;font-size:13px!important;line-height:1.7!important;text-align:center!important;}
 section.content{padding:54px 17px!important;background:var(--mobile-paper)!important;}
 .section-inner{max-width:680px!important;margin:0 auto!important}
 .section-title{margin:0 0 20px!important;text-align:left!important}
 .section-title small,.eyebrow{display:block!important;margin-bottom:9px!important;color:#8fb7d0!important;font-weight:850!important;letter-spacing:2px!important;line-height:1.5!important;}
-.section-title h2,.local-intro-copy h2{margin:0!important;color:#183957!important;font-family:"General Sans",Inter,system-ui,sans-serif!important;font-size:clamp(30px,8.4vw,43px)!important;font-weight:800!important;line-height:1.04!important;letter-spacing:-.055em!important;text-wrap:balance!important;}
+.section-title h2{margin:0!important;color:#183957!important;font-family:"General Sans",Inter,system-ui,sans-serif!important;font-size:clamp(30px,8.4vw,43px)!important;font-weight:800!important;line-height:1.04!important;letter-spacing:-.055em!important;text-wrap:balance!important;}
 .section-title h2:after{margin:13px 0 0!important;width:36px!important;height:3px!important}
-.intro,.local-intro-copy p{color:#63798e!important;font-size:13px!important;line-height:1.8!important;}
-.content.info,.destination-gallery,.group-departures-section,.faq-section{background:#f3f8fc!important;}
-.group-departures-rail,.packages-carousel{display:flex!important;gap:13px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;scroll-padding:12px!important;padding:3px 2px 14px!important;margin:0 -2px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;}
-.group-departures-rail::-webkit-scrollbar,.packages-carousel::-webkit-scrollbar{display:none!important}
+.intro{color:#63798e!important;font-size:13px!important;line-height:1.8!important;}
+.content.info{background:#f3f8fc!important;}
+.packages-carousel{display:flex!important;gap:13px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;scroll-padding:12px!important;padding:3px 2px 14px!important;margin:0 -2px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;}
+.packages-carousel::-webkit-scrollbar{display:none!important}
 .packages-carousel>*{flex:0 0 min(82vw,340px)!important;max-width:min(82vw,340px)!important;scroll-snap-align:start!important}
-.group-departure-card,.package-card,.itinerary-card,.guide-card,.card,.destination-card{border:1px solid rgba(16,36,59,.10)!important;border-radius:18px!important;box-shadow:0 10px 28px rgba(16,36,59,.075)!important;}
+.card{border:1px solid rgba(16,36,59,.10)!important;border-radius:18px!important;box-shadow:0 10px 28px rgba(16,36,59,.075)!important;}
 .enquiry-box{padding:20px!important;border-radius:18px!important}
 .enquiry-box input,.enquiry-box select,.enquiry-box textarea{min-height:44px!important;border-radius:11px!important}
 footer{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
 .footer-contact-bar{width:calc(100% - 20px)!important;left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;border:1px solid rgba(16,36,59,.13)!important;border-radius:18px!important;background:rgba(250,252,247,.94)!important;box-shadow:0 14px 38px rgba(16,36,59,.17)!important;-webkit-backdrop-filter:blur(22px)!important;backdrop-filter:blur(22px)!important;}
 .footer-contact-bar a,.footer-contact-bar button{min-height:42px!important;border-radius:13px!important}}
 @media(max-width:380px){.hero-animated-heading{font-size:clamp(36px,10vw,43px)!important}}
-@media(prefers-reduced-motion:reduce){@media(max-width:760px){.hero-service-icon,.hero-content{animation:none!important}}}
+@media(prefers-reduced-motion:reduce){@media(max-width:760px){
+.hero-content{animation:none!important}}}
 
 
 
@@ -1126,16 +1123,16 @@ body::selection{background:var(--hoe-gold);color:var(--hoe-deep)}
 .section-title small,.eyebrow,.section-kicker{display:block!important;color:#a9d8f2!important;font-weight:800!important;letter-spacing:2.5px!important;text-transform:uppercase!important}
 .section-title h2,.content h2,.section-inner h2{font-family:"Cormorant Garamond",Georgia,serif!important;color:var(--hoe-forest)!important;font-size:clamp(35px,4.6vw,58px)!important;font-weight:600!important;line-height:1.04!important;letter-spacing:-.025em!important}
 .content .intro{max-width:760px!important;margin:0 auto 32px!important;color:var(--hoe-muted)!important;text-align:center!important;font-size:14px!important;line-height:1.9!important}
-.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.card{border:1px solid var(--hoe-line)!important;border-radius:20px!important;background:var(--hoe-paper)!important;box-shadow:0 12px 32px rgba(16,36,59,.075)!important;}
-.group-departure-body h3,.package-slide h3,.itinerary-slide h3,.cab-card h3,.hotel-card h3,.guide-card h3,.card h3{font:600 27px/1.1 "Cormorant Garamond",Georgia,serif!important;color:var(--hoe-forest)!important}
-.packages-carousel,.itineraries-carousel,.cabs-carousel,.destinations-carousel,.guides-carousel{scrollbar-width:thin;scrollbar-color:var(--hoe-gold) transparent}
-.destination-gallery .destinations-controls button,.group-departures-controls button,.packages-controls button,.itineraries-controls button,.cabs-controls button,.guides-controls button{border:1px solid rgba(23,60,54,.2)!important;border-radius:50%!important;background:var(--hoe-paper)!important;color:var(--hoe-forest)!important}
+.card{border:1px solid var(--hoe-line)!important;border-radius:20px!important;background:var(--hoe-paper)!important;box-shadow:0 12px 32px rgba(16,36,59,.075)!important;}
+.card h3{font:600 27px/1.1 "Cormorant Garamond",Georgia,serif!important;color:var(--hoe-forest)!important}
+.packages-carousel,.itineraries-carousel,.cabs-carousel,.destinations-carousel{scrollbar-width:thin;scrollbar-color:var(--hoe-gold) transparent}
+.packages-controls button,.itineraries-controls button,.cabs-controls button{border:1px solid rgba(23,60,54,.2)!important;border-radius:50%!important;background:var(--hoe-paper)!important;color:var(--hoe-forest)!important}
 .info-grid,.info-box{border-radius:18px!important}
-.faq-list details,.faq-item,.form-card,.enquiry-card,.contact-card{border:1px solid var(--hoe-line)!important;border-radius:16px!important;background:var(--hoe-paper)!important;box-shadow:0 8px 24px rgba(16,36,59,.045)!important}
+.faq-item,.form-card,.enquiry-card,.contact-card{border:1px solid var(--hoe-line)!important;border-radius:16px!important;background:var(--hoe-paper)!important;box-shadow:0 8px 24px rgba(16,36,59,.045)!important}
 input,select,textarea{border:1px solid #d8ddd5!important;border-radius:10px!important}
 input:focus,select:focus,textarea:focus{border-color:var(--hoe-gold)!important;box-shadow:0 0 0 3px rgba(169,216,242,.15)!important;outline:none!important}
 .btn,.button,.submit-btn{border-radius:999px!important}
-footer#siteFooter,footer,.site-footer{background:linear-gradient(145deg,#10243b,#173c36)!important;color:rgba(255,255,255,.82)!important;border-top:1px solid rgba(169,216,242,.35)!important;padding:46px 24px!important}
+footer,.site-footer{background:linear-gradient(145deg,#10243b,#173c36)!important;color:rgba(255,255,255,.82)!important;border-top:1px solid rgba(169,216,242,.35)!important;padding:46px 24px!important}
 footer b,footer strong,footer h2,footer h3,footer h4{color:var(--hoe-champagne)!important}
 footer a{color:#dceefa!important}
 .footer-contact-bar{z-index:999!important}
@@ -1153,7 +1150,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--hoe-gold)!important
 .content{padding:52px 16px!important}
 .section-title h2,.content h2,.section-inner h2{font-size:clamp(32px,9vw,43px)!important}
 .content .intro{font-size:13px!important;line-height:1.8!important}
-footer#siteFooter,footer,.site-footer{padding:36px 18px!important}}
+footer,.site-footer{padding:36px 18px!important}}
 :root{
   --forest-deep:#10243b!important;
   --gold:#a9d8f2!important;
@@ -1178,19 +1175,19 @@ a,button{-webkit-tap-highlight-color:transparent}
 .hero-note{gap:9px!important;margin-top:24px!important}
 .hero-note span{padding:8px 13px!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:999px!important;background:rgba(255,255,255,.10)!important;color:#f6f8ef!important;font-size:10px!important;letter-spacing:.35px!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;}
 .hero-note span:before{width:5px!important;height:5px!important;background:#a9d8f2!important}
-.hero-build-cta,.btn{min-height:48px!important;padding:0 24px!important;border:1px solid #a9d8f2!important;border-radius:999px!important;background:#a9d8f2!important;color:#10243b!important;font-size:11px!important;font-weight:850!important;letter-spacing:.75px!important;box-shadow:0 9px 24px rgba(0,0,0,.12)!important;transition:transform .25s ease,box-shadow .25s ease,background .25s ease!important;}
-.hero-build-cta:hover,.btn:hover{transform:translateY(-3px)!important;background:#a9d8f2!important;box-shadow:0 15px 32px rgba(0,0,0,.18)!important;}
+.btn{min-height:48px!important;padding:0 24px!important;border:1px solid #a9d8f2!important;border-radius:999px!important;background:#a9d8f2!important;color:#10243b!important;font-size:11px!important;font-weight:850!important;letter-spacing:.75px!important;box-shadow:0 9px 24px rgba(0,0,0,.12)!important;transition:transform .25s ease,box-shadow .25s ease,background .25s ease!important;}
+.btn:hover{transform:translateY(-3px)!important;background:#a9d8f2!important;box-shadow:0 15px 32px rgba(0,0,0,.18)!important;}
 section.content{padding:clamp(62px,7.5vw,108px) clamp(18px,5vw,76px)!important}
 .section-inner{max-width:1320px!important}
 .section-title{margin-bottom:36px!important}
 .section-title small,.eyebrow{color:#a9d8f2!important;font-size:10px!important;font-weight:850!important;letter-spacing:2.6px!important;}
-.section-title h2,.local-intro-copy h2{color:#10243b!important;font-family:Inter,"Avenir Next",system-ui,sans-serif!important;font-size:clamp(32px,4.4vw,58px)!important;font-weight:820!important;letter-spacing:-.055em!important;line-height:1.04!important;}
+.section-title h2{color:#10243b!important;font-family:Inter,"Avenir Next",system-ui,sans-serif!important;font-size:clamp(32px,4.4vw,58px)!important;font-weight:820!important;letter-spacing:-.055em!important;line-height:1.04!important;}
 .section-title h2:after{width:42px!important;height:4px!important;border-radius:8px!important;background:#a9d8f2!important;margin:17px auto 0!important;}
-.intro,.local-intro-copy p{color:#66766d!important;font-size:15px!important;line-height:1.9!important;}
-.content.info,.destination-gallery,.group-departures-section,.faq-section{background:#f0f4ed!important;}
+.intro{color:#66766d!important;font-size:15px!important;line-height:1.9!important;}
+.content.info{background:#f0f4ed!important;}
 .cards{gap:22px!important}
-.card,.destination-card,.group-departure-card,.guide-card,.package-card,.itinerary-card{border-radius:20px!important;overflow:hidden!important;border:1px solid rgba(16,36,59,.10)!important;box-shadow:0 12px 34px rgba(16,36,59,.075)!important;transition:transform .4s cubic-bezier(.2,.75,.25,1),box-shadow .4s ease!important;}
-.card:hover,.destination-card:hover,.group-departure-card:hover,.guide-card:hover,.package-card:hover,.itinerary-card:hover{transform:translateY(-7px)!important;box-shadow:0 22px 48px rgba(16,36,59,.14)!important;}
+.card{border-radius:20px!important;overflow:hidden!important;border:1px solid rgba(16,36,59,.10)!important;box-shadow:0 12px 34px rgba(16,36,59,.075)!important;transition:transform .4s cubic-bezier(.2,.75,.25,1),box-shadow .4s ease!important;}
+.card:hover{transform:translateY(-7px)!important;box-shadow:0 22px 48px rgba(16,36,59,.14)!important;}
 .enquiry-box{border:1px solid rgba(16,36,59,.12)!important;border-top:4px solid #a9d8f2!important;border-radius:22px!important;box-shadow:0 22px 60px rgba(0,0,0,.18)!important;}
 .enquiry-box input,.enquiry-box select{border-radius:12px!important}
 footer{background:#10243b!important}
@@ -1198,8 +1195,8 @@ footer{background:#10243b!important}
 .footer-contact-bar a,.footer-contact-bar button{border-radius:16px!important}
 @keyframes odysseyRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 @keyframes odysseyFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.destination-card img,.card>img{transition:transform .8s cubic-bezier(.2,.75,.25,1),filter .6s ease!important}
-.destination-card:hover img,.card:hover>img{transform:scale(1.055)!important}
+.card>img{transition:transform .8s cubic-bezier(.2,.75,.25,1),filter .6s ease!important}
+.card:hover>img{transform:scale(1.055)!important}
 button:focus-visible,a:focus-visible{outline:3px solid #a9d8f2!important;outline-offset:3px!important}
 @media(max-width:900px){.hero{min-height:690px!important;padding:74px 24px 78px!important;background-position:58% center!important}
 .hero-content{max-width:700px!important}
@@ -1214,8 +1211,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #a9d8f2!important;outline
 .hero-note span{font-size:9px!important;padding:7px 10px!important}
 section.content{padding:62px 17px!important}
 .section-title{margin-bottom:27px!important}
-.section-title h2,.local-intro-copy h2{font-size:clamp(31px,8.5vw,43px)!important}
-.intro,.local-intro-copy p{font-size:14px!important;line-height:1.8!important}
+.section-title h2{font-size:clamp(31px,8.5vw,43px)!important}
+.intro{font-size:14px!important;line-height:1.8!important}
 .footer-contact-bar{width:calc(100% - 22px)!important;bottom:10px!important;border-radius:18px!important}}
 .hero .hero-heading-static{letter-spacing:-.035em!important;}
 .hero .hero-word-rotator{font-style:normal!important;text-transform:uppercase!important;font-variant-ligatures:common-ligatures discretionary-ligatures!important;font-feature-settings:"liga" 1,"dlig" 1!important;letter-spacing:.005em!important;}
@@ -1289,8 +1286,8 @@ body :is(.btn,.button,.submit-btn,.hero-build-cta,.group-departure-cta):hover{ba
 body :is(button,.guide-arrow,.packages-controls button,.destinations-controls button,.group-departures-controls button){border-color:rgba(31,63,94,.22)!important;}
 body :is(button,.guide-arrow,.packages-controls button,.destinations-controls button,.group-departures-controls button):hover{border-color:var(--arctic-ice)!important;color:var(--arctic-blue)!important;}
 .content{background:var(--arctic-paper)!important;color:var(--arctic-text)!important;}
-.content.info,.content.group-departures-section,.content.faq-section{background:linear-gradient(180deg,#edf4fa 0%,#f7f9fc 100%)!important;}
-.section-title small,.eyebrow,.section-kicker,.group-departures-controls span{color:#587c9d!important;}
+.content.info{background:linear-gradient(180deg,#edf4fa 0%,#f7f9fc 100%)!important;}
+.section-title small,.eyebrow,.section-kicker{color:#587c9d!important;}
 .section-title h2,.content h2,.section-inner h2{color:var(--arctic-blue)!important;}
 .content p,.content .intro,.content li{color:var(--arctic-muted)!important}
 .content a[style*="color"],.content a{text-decoration-color:rgba(88,124,157,.45)}
@@ -1298,7 +1295,7 @@ body :is(.destination-card,.guide-card,.package-slide,.itinerary-slide,.cab-card
 body :is(.destination-card,.guide-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.card,.group-departure-card):hover{border-color:rgba(91,151,191,.48)!important;box-shadow:0 22px 48px rgba(9,21,34,.14)!important;}
 body :is(input,select,textarea){color:var(--arctic-text)!important;background:#ffffff!important;border-color:#cfdae5!important;}
 body :is(input,select,textarea):focus{border-color:#83b9dc!important;box-shadow:0 0 0 3px rgba(169,216,242,.22)!important;}
-.faq-list details,.faq-item,.form-card,.enquiry-card,.contact-card{background:#ffffff!important;border-color:var(--arctic-border)!important;box-shadow:0 10px 28px rgba(9,21,34,.055)!important;}
+.faq-item,.form-card,.enquiry-card,.contact-card{background:#ffffff!important;border-color:var(--arctic-border)!important;box-shadow:0 10px 28px rgba(9,21,34,.055)!important;}
 footer,.site-footer{background:linear-gradient(145deg,#091522,#142b45)!important;border-top:1px solid rgba(220,229,238,.20)!important;color:#eef5fb!important;}
 footer :is(h2,h3,h4,p,span,small,a),.site-footer :is(h2,h3,h4,p,span,small,a){color:#eaf2f9!important}
 footer a:hover,.site-footer a:hover{color:var(--arctic-ice)!important}
@@ -1331,13 +1328,13 @@ body{background:#f3f8fc!important;color:#172d42!important}
 :focus-visible{outline:3px solid #8bc5e3!important;}
 .top{background:rgba(10,29,49,.97)!important;color:#f5fbff!important;border-color:rgba(217,237,248,.22)!important;box-shadow:0 10px 32px rgba(7,23,41,.13)!important;}
 .top a{color:#eaf4fa}
-.hero,.page-hero,.destination-hero{background-color:#10243b!important;}
+.hero{background-color:#10243b!important;}
 .hero small,.eyebrow,.section-kicker,.section-title small,.tag{color:#6794b1!important}
-.hero h1,.page-hero h1,.destination-hero h1{color:#fff!important;text-shadow:0 4px 24px rgba(0,0,0,.28)}
-.page-heading h1,.section-title h2,.content h2,.section-inner h2{color:#10243b!important;}
-.hero h1,.page-heading h1,.section-title h2,.content h2,.section-inner h2,.package-slide h3,.guide-card h3,.itinerary-slide h3,.cab-card h3,.hotel-card h3,.card h3{font-family:"Bodoni Moda","Cormorant Garamond",Georgia,serif!important;}
+.hero h1{color:#fff!important;text-shadow:0 4px 24px rgba(0,0,0,.28)}
+.section-title h2,.content h2,.section-inner h2{color:#10243b!important;}
+.hero h1,.section-title h2,.content h2,.section-inner h2,.card h3{font-family:"Bodoni Moda","Cormorant Garamond",Georgia,serif!important;}
 .hero .hero-content>p,.hero p{color:rgba(255,255,255,.9)!important}
-.journey-strip,.faq-list details,.faq-item,.form-card,.enquiry-card,.contact-card,.destination-card,.guide-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.card,.group-departure-card,.seo-section,.form-panel,.booking-card{background:#fff!important;border:1px solid #dce8f0!important;border-radius:22px!important;box-shadow:0 12px 34px rgba(16,36,59,.065)!important;}
+.faq-item,.form-card,.enquiry-card,.contact-card,.card,.seo-section,.form-panel,.booking-card{background:#fff!important;border:1px solid #dce8f0!important;border-radius:22px!important;box-shadow:0 12px 34px rgba(16,36,59,.065)!important;}
 input,select,textarea{background:#fbfdff!important;border:1px solid #dce8f0!important;border-radius:12px!important;color:#172d42!important;}
 input:focus,select:focus,textarea:focus{border-color:#8bc5e3!important;box-shadow:0 0 0 3px rgba(139,197,227,.2)!important}
 html body :is(button,input[type="button"],input[type="submit"],input[type="reset"],.btn,.button,.submit-btn,.group-departure-cta,.hero-build-cta,[role="button"],a[role="button"],a[class*="btn"],a[class*="button"],a[class*="cta"]):not(header *){background:linear-gradient(135deg,#e8f5fc,#c5e2f2)!important;color:#10243b!important;border:1px solid #d6edf9!important;border-radius:999px!important;font-family:"Montserrat","General Sans",sans-serif!important;font-weight:800!important;box-shadow:0 8px 22px rgba(45,95,130,.13)!important;}
@@ -1433,9 +1430,9 @@ body *{font-family:Inter,Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",san
 h1,h2,h3,h4,h5,h6{color:var(--app-ink)!important;font-family:Inter,Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:-.045em!important}
 a{color:inherit}
 ::selection{background:#222;}
-html body>.hero,html body>.page-hero,html body>.destination-hero{position:relative!important;isolation:isolate!important;overflow:hidden!important;border-radius:0 0 28px 28px!important;color:#fff!important;background-color:#171717!important;}
-html body>.hero h1,html body>.hero h1 *,html body>.page-hero h1,html body>.destination-hero h1{color:#fff!important;font-family:Inter,Manrope,-apple-system,sans-serif!important;font-weight:800!important;letter-spacing:-.055em!important;line-height:.98!important;text-shadow:0 3px 24px rgba(0,0,0,.25)!important;}
-html body>.hero .eyebrow,html body>.hero .hero-rule,html body>.hero .hero-content>p,html body>.page-hero .eyebrow{color:#fff!important}
+html body>.hero{position:relative!important;isolation:isolate!important;overflow:hidden!important;border-radius:0 0 28px 28px!important;color:#fff!important;background-color:#171717!important;}
+html body>.hero h1,html body>.hero h1 *{color:#fff!important;font-family:Inter,Manrope,-apple-system,sans-serif!important;font-weight:800!important;letter-spacing:-.055em!important;line-height:.98!important;text-shadow:0 3px 24px rgba(0,0,0,.25)!important;}
+html body>.hero .eyebrow,html body>.hero .hero-rule,html body>.hero .hero-content>p{color:#fff!important}
 html body>.hero .hero-rule{background:#fff!important}
 html body :is(main,.content,.content-section,.section,.section-inner,.wrap,.page-content){color:var(--app-ink);}
 html body :is(.content,.content-section,.section,.section-inner,.page-content){background:transparent;}
@@ -1462,7 +1459,7 @@ html body .mobile-app-dock{background:rgba(255,255,255,.96)!important;border:1px
 html body .mobile-app-dock a{color:#666!important}
 html body .mobile-app-dock a[aria-current=page],html body .mobile-app-dock a.dock-plan{background:#111!important;color:#fff!important}
 @media(max-width:760px){html body{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
-html body>.hero,html body>.page-hero,html body>.destination-hero{min-height:clamp(560px,84svh,780px)!important;border-radius:0 0 22px 22px!important;background-position:center!important;}
+html body>.hero{min-height:clamp(560px,84svh,780px)!important;border-radius:0 0 22px 22px!important;background-position:center!important;}
 html body>.hero .hero-content{width:100%!important;max-width:100%!important}
 html body>.hero h1{font-size:clamp(42px,11.5vw,68px)!important;line-height:.98!important}
 html body :is(.content,.content-section,.section,.section-inner,.page-content){padding-top:34px;padding-bottom:34px}
@@ -1673,28 +1670,28 @@ body{background:var(--arctic-paper)!important;color:var(--arctic-ink)!important;
 #home.hero .hero-note span:before{background:var(--arctic-blue)!important;box-shadow:0 0 10px rgba(111,169,206,.45)!important}
 .journey-item+.journey-item{border-left:1px solid rgba(220,238,250,.18)!important}
 section.content{background:var(--arctic-paper)!important;color:var(--arctic-ink)!important}
-section.content.info,.faq-section{background:#edf3f7!important}
-.section-title small,.section-kicker,.group-departure-body>small,.page-heading small{color:#547f9e!important}
-.section-title h2,.content h2,.section-inner h2,.page-heading h1{color:var(--arctic-navy)!important;font-family:"Boska","Cormorant Garamond",Georgia,serif!important;font-weight:500!important;letter-spacing:-.025em}
+section.content.info{background:#edf3f7!important}
+.section-title small,.section-kicker{color:#547f9e!important}
+.section-title h2,.content h2,.section-inner h2{color:var(--arctic-navy)!important;font-family:"Boska","Cormorant Garamond",Georgia,serif!important;font-weight:500!important;letter-spacing:-.025em}
 .section-title h2:after{background:linear-gradient(90deg,transparent,var(--arctic-blue),transparent)!important}
-.intro,.content .intro,.page-heading p{color:var(--arctic-muted)!important}
-.local-intro-copy h2,.info-box h3,.faq-list summary{color:var(--arctic-navy)!important}
-.local-intro-panel small,.review-kicker{color:#c9e7f8!important}
-.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.card{background:#fbfdfe!important;border:1px solid var(--arctic-line)!important;border-radius:16px!important;box-shadow:0 12px 34px rgba(18,43,64,.075)!important;overflow:hidden!important;}
-.group-departure-body h3,.package-slide h3,.itinerary-slide h3,.cab-card h3,.hotel-card h3,.guide-card h3,.card h3{color:var(--arctic-navy)!important;font-family:"General Sans","DM Sans",sans-serif!important;font-weight:650!important;}
-.group-departure-date,.group-departure-highlights,.card p,.hotel-facilities,.cab-details{color:var(--arctic-muted)!important}
-.card>img,.package-slide>img,.hotel-card>img,.itinerary-slide img{background:#e4edf3!important}
+.intro,.content .intro{color:var(--arctic-muted)!important}
+.info-box h3{color:var(--arctic-navy)!important}
+.review-kicker{color:#c9e7f8!important}
+.card{background:#fbfdfe!important;border:1px solid var(--arctic-line)!important;border-radius:16px!important;box-shadow:0 12px 34px rgba(18,43,64,.075)!important;overflow:hidden!important;}
+.card h3{color:var(--arctic-navy)!important;font-family:"General Sans","DM Sans",sans-serif!important;font-weight:650!important;}
+.card p{color:var(--arctic-muted)!important}
+.card>img{background:#e4edf3!important}
 .card-body{background:#fbfdfe!important}
 .price{color:#477d9f!important}
-.card-body .btn,.hotel-detail-content .btn,.group-departure-cta{background:#17344e!important;border:1px solid #17344e!important;color:#f5faff!important;border-radius:999px!important;}
-.card-body .btn:hover,.hotel-detail-content .btn:hover{background:#e3f0f7!important;border-color:#9fc5dd!important;color:#17344e!important}
-.packages-carousel,.group-departures-rail,.itineraries-carousel,.cabs-carousel,.destinations-carousel{scrollbar-color:#9bbbd0 transparent}
+.card-body .btn{background:#17344e!important;border:1px solid #17344e!important;color:#f5faff!important;border-radius:999px!important;}
+.card-body .btn:hover{background:#e3f0f7!important;border-color:#9fc5dd!important;color:#17344e!important}
+.packages-carousel,.itineraries-carousel,.cabs-carousel,.destinations-carousel{scrollbar-color:#9bbbd0 transparent}
 .enquiry-section{background:radial-gradient(ellipse at 85% 5%,rgba(111,169,206,.17),transparent 38%),linear-gradient(135deg,#10243a,#091522)!important}
 .enquiry-box{background:#fafdff!important;border-color:rgba(155,196,222,.6)!important;border-top-color:#6fa9ce!important;border-radius:17px!important}
 .enquiry-box label{color:var(--arctic-navy)!important}
 .enquiry-box input,.enquiry-box select,.enquiry-box textarea{background:#fff!important;border-color:#d2dfe8!important;color:var(--arctic-ink)!important;border-radius:10px!important}
 .enquiry-box input:focus,.enquiry-box select:focus,.enquiry-box textarea:focus{border-color:#6fa9ce!important;box-shadow:0 0 0 3px rgba(111,169,206,.14)!important}
-footer#siteFooter,footer,.site-footer{background:linear-gradient(145deg,#0a1725,#142d45)!important;color:rgba(239,247,252,.82)!important;border-top:1px solid rgba(169,207,230,.22)!important}
+footer,.site-footer{background:linear-gradient(145deg,#0a1725,#142d45)!important;color:rgba(239,247,252,.82)!important;border-top:1px solid rgba(169,207,230,.22)!important}
 footer b,footer strong,footer h2,footer h3,footer h4{color:#e2f1fa!important}
 footer a{color:#c6e3f4!important}
 .footer-contact-bar{background:rgba(13,31,48,.9)!important;border-color:rgba(183,218,239,.32)!important}
@@ -1705,17 +1702,18 @@ a:focus-visible,button:focus-visible{outline:2px solid #78afd1!important;outline
 #home.hero:before{animation:arcticAtmosphere 18s ease-in-out infinite alternate}
 @keyframes arcticHeroIn{from{opacity:0;transform:translate3d(0,20px,0);filter:blur(4px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
 @keyframes arcticAtmosphere{from{opacity:.58}to{opacity:1}}
-@media(hover:hover) and (pointer:fine){.destination-card,.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.card{transition:transform .48s var(--arctic-ease),box-shadow .48s ease,border-color .3s ease!important}
-.destination-card:hover,.group-departure-card:hover,.package-slide:hover,.itinerary-slide:hover,.cab-card:hover,.hotel-card:hover,.card:hover{transform:translateY(-5px)!important;box-shadow:0 22px 48px rgba(13,35,54,.15)!important;border-color:rgba(111,169,206,.5)!important}
-.destination-card img,.group-departure-photo img,.package-slide img,.card>img{transition:transform .85s var(--arctic-ease),filter .6s ease}
-.destination-card:hover img,.group-departure-card:hover img,.package-slide:hover img,.card:hover>img{transform:scale(1.045);filter:saturate(1.07)}}}
+@media(hover:hover) and (pointer:fine){
+.card{transition:transform .48s var(--arctic-ease),box-shadow .48s ease,border-color .3s ease!important}
+.card:hover{transform:translateY(-5px)!important;box-shadow:0 22px 48px rgba(13,35,54,.15)!important;border-color:rgba(111,169,206,.5)!important}
+.card>img{transition:transform .85s var(--arctic-ease),filter .6s ease}
+.card:hover>img{transform:scale(1.045);filter:saturate(1.07)}}}
 @media(prefers-reduced-motion:reduce){.arctic-reveal,.arctic-reveal.arctic-in{opacity:1!important;transform:none!important;transition:none!important}
 #home.hero .hero-content,#home.hero:before{animation:none!important}
-.destination-card,.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.card,#home.hero .hero-service-icon{transition:none!important}}
+.card{transition:none!important}}
 @media(max-width:760px){html{scroll-padding-top:120px}
 #home.hero{background-position:center,center,58% center!important}
 section.content{padding-left:17px!important;padding-right:17px!important}
-.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.card{border-radius:14px!important}}
+.card{border-radius:14px!important}}
 @media screen and (max-width:760px){html body>header.sitewide-header,
   html body>header.sitewide-header.is-scrolled,
   html body>header.sitewide-header.is-hidden,
@@ -1738,17 +1736,14 @@ html body>header.sitewide-header .header-inner>a.brand,
   html body main.wrap .toolbar #tabs.tabs > button:hover,
   html body main.wrap .toolbar #tabs.tabs > button:focus,
   html body main.wrap .toolbar #tabs.tabs > button:focus-visible{background:#000!important;background-color:#000!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #000!important;box-shadow:none!important;opacity:1!important;}}
-@media screen and (max-width:760px){html body > footer#siteFooter,
+@media screen and (max-width:760px){
+
   html body > footer.site-footer,
   html body > footer,
-  html body footer#siteFooter,
   html body footer.site-footer{background:#0a1725!important;background-image:linear-gradient(145deg,#091522 0%,#10243a 52%,#173b59 100%)!important;color:rgba(239,247,252,.88)!important;border:0!important;border-top:1px solid rgba(185,220,242,.24)!important;border-radius:0!important;box-shadow:none!important;}
-html body > footer :is(b,strong,h2,h3,h4),
-  html body footer#siteFooter :is(b,strong,h2,h3,h4){color:#e2f1fa!important;}
-html body > footer a,
-  html body footer#siteFooter a{color:#c6e3f4!important;}
+html body > footer :is(b,strong,h2,h3,h4){color:#e2f1fa!important;}
+html body > footer a{color:#c6e3f4!important;}
 html body > footer p,
-  html body footer#siteFooter p,
   html body > footer small{color:rgba(220,234,244,.72)!important;}}
 @media screen and (max-width:760px){html body>header.sitewide-header .header-cta,
   html body>header .header-cta,
@@ -1972,7 +1967,7 @@ body>header,.site-header,.main-header{background:rgba(255,255,255,.82)!important
 #home.hero .eyebrow{color:rgba(255,255,255,.78)}
 #home.hero .hero-rule{background:#fff}
 #home.hero .hero-content{isolation:isolate}
-#home.hero .btn:not(.outline),#home.hero .hero-build-cta{color:#000;background:#fff;border-color:#fff;border-radius:999px;}
+#home.hero .btn:not(.outline){color:#000;background:#fff;border-color:#fff;border-radius:999px;}
 :is(.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.card,.info-box,.review-point,.service-card,.property-card,.vehicle-card){border:1px solid rgba(0,0,0,.12);border-radius:22px;box-shadow:0 12px 34px rgba(0,0,0,.08);overflow:hidden;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease;}
 @media(hover:hover){:is(.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.card,.info-box,.review-point,.service-card,.property-card,.vehicle-card):hover{transform:translateY(-5px);box-shadow:0 22px 48px rgba(0,0,0,.14);border-color:rgba(0,0,0,.25);}}
 :is(.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.card,.info-box,.review-point,.service-card,.property-card,.vehicle-card) :is(h1,h2,h3,h4,strong,b){color:#111}
@@ -1990,7 +1985,7 @@ html{scroll-padding-top:100px}
 body{overflow-x:hidden;line-height:1.65}
 main{min-width:0}
 section.content{padding-block:clamp(56px,7vw,92px)}
-.section-inner,.section-inner>*,.htp-inner{min-width:0}
+.section-inner,.section-inner>*{min-width:0}
 .section-inner{width:min(100% - 48px,var(--ux-content-width))}
 .section-title{max-width:820px;margin-inline:auto;margin-bottom:clamp(24px,4vw,42px)}
 .section-title h2{letter-spacing:-.025em;text-wrap:balance}
@@ -2059,22 +2054,17 @@ html body :is(.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.h
 html body :is(.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.card,.info-box,.review-point,.instagram-content,.seo-copy,.panel,.form-card,.booking-card,.enquiry-card,.contact-card,.service-card,.property-card,.vehicle-card) :is(h1,h2,h3,h4,strong,b){color:#111!important}
 html body :is(.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.card,.info-box,.review-point,.instagram-content,.seo-copy,.panel,.form-card,.booking-card,.enquiry-card,.contact-card,.service-card,.property-card,.vehicle-card) p{color:#666!important}
 html body :is(.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.card) img{object-fit:cover}
-html body .group-departure-cta,html body .card .btn,html body .info-box .btn{background:#000!important;color:#fff!important;border:1px solid #000!important;}
+html body .card .btn,html body .info-box .btn{background:#000!important;color:#fff!important;border:1px solid #000!important;}
 html body :is(.page-hero,.destination-hero,.enquiry-section,.destination-gallery,.local-intro-panel,.review-panel){background-color:#000!important;color:#fff!important;}
 html body section.content.info,
-  html body section.info,
-  html body .faq-section,
-  html body .instagram-section{background:#000!important;color:#fff!important;}
+  html body section.info{background:#000!important;color:#fff!important;}
 html body section.content:not(.info),
   html body .page-content,
   html body main{color:#111;}
 html body section.content.info :is(h1,h2,h3,h4,.section-title h2),
-  html body section.info :is(h1,h2,h3,h4),
-  html body .faq-section :is(h1,h2,h3,h4),
-  html body .instagram-section :is(h1,h2,h3,h4){color:#fff!important}
+  html body section.info :is(h1,h2,h3,h4){color:#fff!important}
 html body section.content.info :is(p,.intro,small),
-  html body section.info :is(p,.intro),
-  html body .faq-section p{color:#c7c7c7!important}
+  html body section.info :is(p,.intro){color:#c7c7c7!important}
 html body :is(button,input[type=button],input[type=submit],input[type=reset],.btn,.button,.submit-btn,.group-departure-cta,[role=button],a[role=button],a[class*=btn],a[class*=button],a[class*=cta]):not(header *){border-radius:999px!important;background:#000!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #000!important;box-shadow:none!important;font-weight:700!important;}
 html body :is(button,.btn,.button,.submit-btn,a[role=button],a[class*=btn],a[class*=button],a[class*=cta]):not(header *):active{transform:scale(.985)!important}
 html body :is(.outline,.btn.outline,.button.outline){background:transparent!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;border:1px solid currentColor!important;box-shadow:none!important;}
@@ -2138,16 +2128,14 @@ html body #footerContactBar .quick-nav-item svg{color:#000!important;stroke:#000
 html body #footerContactBar .quick-nav-whatsapp{background:#000!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #000!important;border-radius:18px!important;}
 html body #footerContactBar .quick-nav-whatsapp span{color:#fff!important;-webkit-text-fill-color:#fff!important;}
 html body #footerContactBar .quick-nav-whatsapp svg{color:#fff!important;stroke:#fff!important;}}
-@media screen and (max-width:760px){html body .guides-controls button,
-  html body .group-departures-controls button,
+@media screen and (max-width:760px){
+
   html body .destinations-controls button,
   html body .carousel-controls button{display:none!important;}
 html body :is(.guides-progress,.packages-progress,.destinations-progress,.guides-swipe-hint,.swipe-hint,.package-swipe-hint){display:none!important;}
 html body :is(.guides-controls,.packages-controls,.itineraries-controls,.cabs-controls,
     .group-departures-controls,.destinations-controls,.carousel-controls){display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;width:100%!important;margin-left:auto!important;margin-right:auto!important;text-align:center!important;}
-html body :is(.guides-controls,.packages-controls,.itineraries-controls,.cabs-controls,
-    .destinations-controls,.carousel-controls) .guides-count,
-  html body .group-departures-controls>span,
+
   html body .carousel-controls .carousel-count{display:block!important;min-width:0!important;margin:0 auto!important;text-align:center!important;}}
 :root{--arctic-ink:#10151b;
   --arctic-charcoal:#080b0f;
@@ -2167,7 +2155,7 @@ h1,h2,h3,h4{text-wrap:balance;letter-spacing:-.025em}
 section.content{padding-block:clamp(64px,8vw,112px)}
 .section-inner{width:min(100% - 56px,1320px);margin-inline:auto}
 .section-title{margin:0 auto clamp(28px,4vw,48px)}
-.section-title h2,.page-hero h1,.destination-hero h1,.hero h1{letter-spacing:-.035em;}
+.section-title h2,.hero h1{letter-spacing:-.035em;}
 .section-title h2{font-size:clamp(36px,5vw,62px);line-height:1.02}
 .section-title small,.eyebrow{letter-spacing:.2em;font-size:10px;font-weight:750;}
 .intro{max-width:740px;line-height:1.85;color:var(--arctic-muted)}
@@ -2181,14 +2169,14 @@ body>header nav.glass-nav>a:hover,body>.sitewide-header nav.glass-nav>a:hover,
 body>header nav.glass-nav .nav-dropdown-toggle:hover,body>.sitewide-header nav.glass-nav .nav-dropdown-toggle:hover{background:rgba(16,21,27,.07);color:#000;transform:translateY(-1px);}
 body>header .header-cta,body>.sitewide-header .header-cta{min-height:46px;padding:12px 22px;border-radius:999px;background:#10151b!important;color:#fff!important;border:1px solid #10151b!important;font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;box-shadow:0 8px 20px rgba(8,16,24,.13);}
 body>header .nav-dropdown-menu,body>.sitewide-header .nav-dropdown-menu{border:1px solid rgba(16,21,27,.10)!important;border-radius:20px!important;box-shadow:0 24px 60px rgba(8,16,24,.16)!important;background:rgba(255,255,255,.96)!important;-webkit-backdrop-filter:blur(24px)!important;backdrop-filter:blur(24px)!important;overflow:hidden;}
-#home.hero,.hero,.page-hero,.destination-hero{isolation:isolate;background-color:#080b0f;}
+#home.hero,.hero{isolation:isolate;background-color:#080b0f;}
 #home.hero{min-height:min(820px,88svh);padding:clamp(110px,13vw,180px) clamp(24px,8vw,120px);background-position:center 48%;}
 #home.hero:before{background:linear-gradient(90deg,rgba(4,8,12,.82),rgba(4,8,12,.48) 48%,rgba(4,8,12,.08))!important}
 #home.hero:after{background:linear-gradient(180deg,transparent 45%,rgba(4,8,12,.55))!important}
 #home.hero .hero-content{max-width:780px}
 #home.hero .hero h1,#home.hero h1{font-size:clamp(58px,8.6vw,116px);line-height:.91}
 #home.hero p{max-width:600px;color:rgba(255,255,255,.84);font-size:15px;line-height:1.9}
-#home.hero .hero-build-cta,#home.hero .btn:not(.outline){background:#fff!important;color:#080b0f!important;border:1px solid #fff!important;box-shadow:0 12px 28px rgba(0,0,0,.22)!important;}
+#home.hero .btn:not(.outline){background:#fff!important;color:#080b0f!important;border:1px solid #fff!important;box-shadow:0 12px 28px rgba(0,0,0,.22)!important;}
 :is(#upcoming-packages,#journey-story,#itineraries,#gallery,#reviews,#contact,.destination-gallery,section.content:not(.info)){background-color:#f4f6f8;}
 :is(#plan-your-trip,#packages,#cabs,#more-than-tours,#instagram,#siteFooter,.enquiry-section,section.content.info){background-color:#080b0f;}
 :is(#plan-your-trip,#packages,#cabs,#more-than-tours,#instagram,#siteFooter,.enquiry-section) .section-title :is(h2,small){color:#fff}
@@ -2197,8 +2185,7 @@ body>header .nav-dropdown-menu,body>.sitewide-header .nav-dropdown-menu{border:1
 :is(.card,.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.service-card,.info-box,.review-point,.property-card,.vehicle-card) :is(h1,h2,h3,h4,strong,b){color:#111}
 :is(.card,.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.service-card,.info-box,.review-point,.property-card,.vehicle-card) p{color:#65717c}
 :is(.card,.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.service-card,.info-box,.review-point,.property-card,.vehicle-card) img{display:block;max-width:100%;object-fit:cover;}
-:is(.card,.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.service-card,.info-box,.review-point) .btn,
-.group-departure-cta{background:#10151b!important;color:#fff!important;border:1px solid #10151b!important;}
+:is(.card,.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.service-card,.info-box,.review-point) .btn{background:#10151b!important;color:#fff!important;border:1px solid #10151b!important;}
 @media(hover:hover){:is(.card,.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.service-card,.info-box,.review-point,.property-card,.vehicle-card,.destination-card){transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease,border-color .35s ease;}
 :is(.card,.group-departure-card,.package-slide,.itinerary-slide,.cab-card,.hotel-card,.guide-card,.service-card,.info-box,.review-point,.property-card,.vehicle-card,.destination-card):hover{transform:translateY(-6px);box-shadow:0 24px 58px rgba(8,16,24,.14)!important;}}
 body :is(button,.btn,.button,.submit-btn,.group-departure-cta,a[role=button],a[class*=btn],a[class*=button],a[class*=cta]){min-height:46px;border-radius:999px;font-weight:800;letter-spacing:.045em;}
@@ -2319,7 +2306,7 @@ section.content{padding:clamp(54px,7vw,92px) clamp(18px,5vw,72px)!important}
 .section-inner{width:min(100%,1280px)!important;margin-inline:auto!important}
 .section-title{max-width:850px;margin:0 auto clamp(24px,4vw,42px)!important}
 .section-title small,.eyebrow,.section-kicker{color:#68717b!important;font-size:10px!important;font-weight:700!important;letter-spacing:.18em!important;text-transform:uppercase;}
-.section-title h2,.content h2,.section-inner h2,.page-heading h1{color:#111318!important;letter-spacing:-.035em;line-height:1.08;text-wrap:balance;}
+.section-title h2,.content h2,.section-inner h2{color:#111318!important;letter-spacing:-.035em;line-height:1.08;text-wrap:balance;}
 .section-title h2{font-size:clamp(34px,4.6vw,58px)!important}
 .section-title h2:after{background:#cfe5f2!important;width:48px!important;height:2px!important}
 .intro{max-width:760px;color:#626a73!important;line-height:1.85!important}
@@ -2365,7 +2352,7 @@ section.content.info .section-title h2:after,
 .enquiry-section .section-title h2:after{background:#dceefa!important}
 #home.hero{background-color:#050608!important}
 #home.hero .hero h1,#home.hero h1{color:#fff!important}
-.price,.package-price,.rate,.amount,.itinerary-meta{color:#303943!important}
+.price,.package-price,.rate,.amount{color:#303943!important}
 body footer,body .site-footer{background:#050608!important;color:#e9edf1!important;border-top:1px solid rgba(255,255,255,.12)!important;}
 body footer :is(h2,h3,h4,p,small,a),body .site-footer :is(h2,h3,h4,p,small,a){color:#e9edf1!important}
 @media(max-width:760px){section.content{padding:46px 17px 52px!important}
@@ -2611,7 +2598,8 @@ html body > header.menu-open .header-inner > nav.glass-nav{display:flex!importan
 #home .hero-cloud-two{animation-duration:46s;animation-direction:reverse}}
 @keyframes heroCloudDrift{from{transform:translateX(-55px)}to{transform:translateX(85px)}}
 @keyframes heroSnowTwinkle{from{opacity:.28}to{opacity:.9}}
-@media(prefers-reduced-motion:reduce){#home .hero-drifting-cloud,#home .hero-snow-specks{animation:none!important}}
+@media(prefers-reduced-motion:reduce){
+#home .hero-drifting-cloud{animation:none!important}}
 @media(max-width:760px){#home.hero{position:relative;isolation:isolate}
 #home .hero-weather-motion{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
 #home .hero-cloud-bank{position:absolute;width:58%;height:17%;left:-65%;filter:blur(7px);opacity:.34;will-change:transform;background:radial-gradient(ellipse at 20% 68%,rgba(239,248,255,.9) 0 18%,transparent 42%), radial-gradient(ellipse at 42% 42%,rgba(239,248,255,.82) 0 22%,transparent 48%), radial-gradient(ellipse at 64% 63%,rgba(239,248,255,.78) 0 19%,transparent 44%), radial-gradient(ellipse at 82% 72%,rgba(239,248,255,.7) 0 14%,transparent 39%);}
@@ -2622,7 +2610,8 @@ html body > header.menu-open .header-inner > nav.glass-nav{display:flex!importan
 #home .hero-snow-layer-three{opacity:.34;background-image:radial-gradient(1px 1px at 35px 70px,#fff 98%,transparent),radial-gradient(1.2px 1.2px at 175px 175px,#fff 98%,transparent);background-size:190px 220px;animation:heroSnowfall 9s linear infinite;}}
 @keyframes heroCloudsAcross{from{translate:0 0}to{translate:235vw 0}}
 @keyframes heroSnowfall{from{background-position:0 -80px}to{background-position:45px 620px}}
-@media(prefers-reduced-motion:reduce){#home .hero-cloud-bank,#home .hero-falling-snow{animation:none!important}}
+@media(prefers-reduced-motion:reduce){
+#home .hero-cloud-bank{animation:none!important}}
 #home.hero .hero-content h1.hero-animated-heading{display:flex!important;flex-direction:column!important;align-items:flex-start!important;row-gap:.10em!important;column-gap:0!important;line-height:1!important;}
 #home.hero .hero-content h1.hero-animated-heading>.hero-heading-prefix, #home.hero .hero-content h1.hero-animated-heading>.hero-word-slot, #home.hero .hero-content h1.hero-animated-heading>.hero-heading-suffix{display:block!important;margin-block:0!important;padding-block:0!important;line-height:1!important;}
 #home.hero .hero-content h1.hero-animated-heading>.hero-word-slot{min-height:1em!important;}
@@ -2692,7 +2681,8 @@ html body .section-title h2::before, html body .section-title h2::after{content:
 @keyframes heroSnowfallDesktop{from{background-position:0 -80px}to{background-position:45px 620px}}
 @keyframes heroCloudDriftDesktop{from{transform:translateX(-55px)}to{transform:translateX(85px)}}
 @keyframes heroSnowTwinkleDesktop{from{opacity:.28}to{opacity:.9}}
-@media(prefers-reduced-motion:reduce){html body #home .hero-cloud-bank, html body #home .hero-falling-snow, html body #home .hero-drifting-cloud, html body #home .hero-snow-specks, html body #home .hero-mountain-snowfall{animation:none!important}}
+@media(prefers-reduced-motion:reduce){
+html body #home .hero-cloud-bank, html body #home .hero-drifting-cloud, html body #home .hero-mountain-snowfall{animation:none!important}}
 #promo-itinerary-modal{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:clamp(12px,3vw,30px);background:rgba(5,12,20,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #promo-itinerary-modal.is-open{display:flex}
 #promo-itinerary-modal .promo-itinerary-dialog{position:relative;width:min(1080px,100%);max-height:min(88vh,900px);display:flex;flex-direction:column;overflow:hidden;background:#f7f9fb;color:#101820;border:1px solid rgba(255,255,255,.45);border-radius:20px;box-shadow:0 28px 90px rgba(0,0,0,.38)}
@@ -2762,12 +2752,16 @@ html body #home.hero > .hero-content{z-index:2!important;}}
 @media screen and (max-width:760px){
 html body #home.hero .hero-content .hero-destination-marquee{display:flex!important;width:100%!important;overflow:hidden!important;white-space:nowrap!important;}
 @keyframes hoe-basalt-destination-drift-final{from{transform:translate3d(0,0,0)} to{transform:translate3d(-50%,0,0)}}}
-@media screen and (max-width:760px){html body #home.hero .hero-weather-motion .hero-falling-snow, html body #home.hero .hero-bottom-motion .hero-mountain-snowfall, html body #home.hero .hero-bottom-motion .hero-snow-specks{display:none!important;background-image:none!important;opacity:0!important;animation:none!important;}}
-@media screen and (max-width:760px){html body #home.hero .hero-weather-motion .hero-falling-snow, html body #home.hero .hero-bottom-motion .hero-mountain-snowfall, html body #home.hero .hero-bottom-motion .hero-snow-specks, html body #home.hero .hero-bottom-motion g.hero-snow-specks{display:none!important;visibility:hidden!important;background:transparent!important;background-image:none!important;opacity:0!important;animation:none!important;}}
-@media screen and (max-width:760px){html body #home.hero .hero-weather-motion > .hero-falling-snow, html body #home.hero .hero-bottom-motion > .hero-mountain-snowfall, html body #home.hero .hero-bottom-motion .hero-snow-specks, html body #home.hero .hero-bottom-motion .hero-snow-specks circle{display:none!important;visibility:hidden!important;opacity:0!important;background:none!important;background-image:none!important;animation:none!important;fill:transparent!important;stroke:transparent!important;}
-html body #home.hero .hero-weather-motion > .hero-falling-snow::before, html body #home.hero .hero-weather-motion > .hero-falling-snow::after, html body #home.hero .hero-bottom-motion > .hero-mountain-snowfall::before, html body #home.hero .hero-bottom-motion > .hero-mountain-snowfall::after{content:none!important;display:none!important;background:none!important;background-image:none!important;}}
-@media screen and (max-width:760px){html body #home.hero .hero-weather-motion .hero-falling-snow, html body #home.hero .hero-bottom-motion .hero-mountain-snowfall, html body #home.hero .hero-bottom-motion .hero-snow-specks, html body #home.hero .hero-bottom-motion g.hero-snow-specks, html body #home.hero .hero-bottom-motion g.hero-snow-specks circle{display:none!important;visibility:hidden!important;opacity:0!important;background:none!important;background-image:none!important;animation:none!important;filter:none!important;}
-html body #home.hero .hero-weather-motion .hero-falling-snow::before, html body #home.hero .hero-weather-motion .hero-falling-snow::after, html body #home.hero .hero-bottom-motion .hero-mountain-snowfall::before, html body #home.hero .hero-bottom-motion .hero-mountain-snowfall::after{content:none!important;display:none!important;background:none!important;}}
+@media screen and (max-width:760px){
+ html body #home.hero .hero-bottom-motion .hero-mountain-snowfall{display:none!important;background-image:none!important;opacity:0!important;animation:none!important;}}
+@media screen and (max-width:760px){
+ html body #home.hero .hero-bottom-motion .hero-mountain-snowfall{display:none!important;visibility:hidden!important;background:transparent!important;background-image:none!important;opacity:0!important;animation:none!important;}}
+@media screen and (max-width:760px){
+ html body #home.hero .hero-bottom-motion > .hero-mountain-snowfall{display:none!important;visibility:hidden!important;opacity:0!important;background:none!important;background-image:none!important;animation:none!important;fill:transparent!important;stroke:transparent!important;}
+ html body #home.hero .hero-bottom-motion > .hero-mountain-snowfall::before, html body #home.hero .hero-bottom-motion > .hero-mountain-snowfall::after{content:none!important;display:none!important;background:none!important;background-image:none!important;}}
+@media screen and (max-width:760px){
+ html body #home.hero .hero-bottom-motion .hero-mountain-snowfall{display:none!important;visibility:hidden!important;opacity:0!important;background:none!important;background-image:none!important;animation:none!important;filter:none!important;}
+ html body #home.hero .hero-bottom-motion .hero-mountain-snowfall::before, html body #home.hero .hero-bottom-motion .hero-mountain-snowfall::after{content:none!important;display:none!important;background:none!important;}}
 @media screen and (max-width:760px){html body #home.hero{width:100%!important;max-width:100%!important;border:0!important;outline:0!important;box-shadow:none!important;isolation:isolate!important;background-color:#050f1d!important;background-image:none!important;background-size:auto!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:scroll!important;}
 html body #home.hero::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:1!important;margin:0!important;padding:0!important;border:0!important;background:linear-gradient(90deg,rgba(16,36,59,.88) 0%,rgba(16,36,59,.62) 47%,rgba(16,36,59,.08) 100%), linear-gradient(0deg,rgba(16,36,59,.46),transparent 45%)!important;pointer-events:none!important;animation:none!important;}
 html body #home.hero::after{content:none!important;display:none!important;border:0!important;outline:0!important;box-shadow:none!important;background:none!important;}}
@@ -2784,7 +2778,7 @@ html body #home.hero > .hero-content > .mobile-tibetan-flag-line{display:none!im
 html body #home.hero > .hero-content{position:relative!important;z-index:3!important;display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;max-width:520px!important;min-height:calc(100svh - 24px)!important;margin:0 auto!important;padding:0 0 clamp(85px,14.44vh,129px)!important;box-sizing:border-box!important;top:var(--mobile-hero-stage-shift)!important;transform:none!important;}
 html body #home.hero section.mobile-next-departure{position:relative!important;top:0!important;align-self:stretch!important;flex:0 0 auto!important;width:100%!important;max-width:520px!important;margin:0 auto!important;transform:none!important;}
 html body #home.hero > .hero-bottom-motion{position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:clamp(112px,19vh,170px)!important;margin:0!important;transform:none!important;z-index:1!important;pointer-events:none!important;}}
-html body #home.hero#home .hero-content > .hoe-reference-intro,html body #home.hero#home .hero-content > .hoe-reference-services{display:none!important}
+html body #home.hero#home .hero-content > .hoe-reference-intro{display:none!important}
 @media screen and (max-width:760px){html body #home.hero#home{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;position:relative!important;isolation:isolate!important;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;padding:25px 16px 25px!important;overflow:hidden!important;box-sizing:border-box!important;transform:none!important;}
 html body #home.hero#home::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:1!important;opacity:1!important;background:linear-gradient(180deg,rgba(4,19,44,.75) 0%,rgba(8,30,59,.23) 31%,rgba(6,17,31,.08) 48%,rgba(4,12,23,.79) 75%,#050b13 100%)!important;pointer-events:none!important;transform:none!important}
 html body #home.hero#home::after{display:none!important}
@@ -2872,14 +2866,8 @@ html[data-hoe-theme="home"],
 html[data-hoe-theme="home"] body,
 html[data-hoe-theme="home"] body > main,
 html[data-hoe-theme="home"] body > header,
-html[data-hoe-theme="home"] body > .journey-strip,
 html[data-hoe-theme="home"] body > :is(section#featured-travel-photography,section#upcoming-packages,section#journey-story,section#packages,section#itineraries,section#odyssey-difference-mobile,section#cabs,section#gallery,section#more-than-tours,section#instagram,section#travel-journal,section#plan-your-trip,section#reviews,section.content,div#contact.cta){background:#0b0b0b!important;background-color:#0b0b0b!important;background-image:none!important;color:#f5f5f5!important;}
-html[data-hoe-theme="home"] body > :is(section#featured-travel-photography,section#upcoming-packages,section#journey-story,section#packages,section#itineraries,section#odyssey-difference-mobile,section#cabs,section#gallery,section#more-than-tours,section#instagram,section#travel-journal,section#plan-your-trip,section#reviews,section.content) > :is(.section-inner,.featured-travel-inner,.odyssey-difference-inner,.htp-inner),
-html[data-hoe-theme="home"] body > section#upcoming-packages > .section-inner > :is(.group-departures-head,.group-departures-rail),
-html[data-hoe-theme="home"] body > section#featured-travel-photography > .featured-travel-inner > .featured-travel-heading,
-html[data-hoe-theme="home"] body > :is(section#packages,section#cabs,section#gallery,section#travel-journal) > .section-inner > :is(.cards,.packages-carousel,.cabs-carousel),
-html[data-hoe-theme="home"] body > section#odyssey-difference-mobile > .odyssey-difference-inner > :is(.odyssey-place-grid,.odyssey-experiences),
-html[data-hoe-theme="home"] body > :is(section#upcoming-packages,section#journey-story,section#packages,section#itineraries,section#odyssey-difference-mobile,section#cabs,section#gallery,section#instagram,section#travel-journal) :is(.section-title,.odyssey-difference-title){background:transparent!important;background-color:transparent!important;background-image:none!important;color:#f5f5f5!important;box-shadow:none!important;}
+html[data-hoe-theme="home"] body > :is(section#featured-travel-photography,section#upcoming-packages,section#journey-story,section#packages,section#itineraries,section#odyssey-difference-mobile,section#cabs,section#gallery,section#more-than-tours,section#instagram,section#travel-journal,section#plan-your-trip,section#reviews,section.content) > :is(.section-inner,.featured-travel-inner,.odyssey-difference-inner,.htp-inner){background:transparent!important;background-color:transparent!important;background-image:none!important;color:#f5f5f5!important;box-shadow:none!important;}
 html[data-hoe-theme="home"] body > #home.hero#home{background:#0b0b0b!important;background-color:#0b0b0b!important;background-image:none!important}
 html[data-hoe-theme="home"] body > #home.hero#home::before{background:linear-gradient(180deg,rgba(8,8,8,.82) 0%,rgba(12,12,12,.45) 20%,rgba(12,12,12,.06) 42%,rgba(8,8,8,.16) 55%,#0b0b0b 82%,#0b0b0b 100%)!important}}
 @media screen and (max-width:760px){html[data-hoe-theme="home"]{--hoe-home-card:rgba(255,255,255,.87);
@@ -2968,12 +2956,12 @@ html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack 
 html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack .hero-promo-slide > section.mobile-next-departure :is(a.mobile-departure-cta,summary.mobile-departure-cta):focus-visible{outline:2px solid #fff!important;outline-offset:3px!important}
 html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack .hero-promo-slide > section.mobile-next-departure :is(a.mobile-departure-cta,summary.mobile-departure-cta):active{background:#9a4215!important}}
 @media screen and (max-width:760px){
-html[data-hoe-theme="home"] body :is(#upcoming-packages#upcoming-packages #groupDeparturesCarousel,#packages#packages #packageList,#cabs#cabs #cabList,#gallery#gallery #galleryList) :is(a.btn,button.btn,a.group-departure-cta),
+
  html[data-hoe-theme="home"] body :is(#guest-itinerary-popup#guest-itinerary-popup,#promo-itinerary-modal#promo-itinerary-modal,#hotelDetailModal#hotelDetailModal) :is(a.btn,button.btn,a[href*="wa.me"],.package-itinerary-cta,.promo-itinerary-cta){display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:48px!important;height:auto!important;padding:12px 7px!important;background:#9a4215!important;background-image:none!important;border:1px solid #9a4215!important;border-radius:12px!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font:800 clamp(10px,2.8vw,13px)/1.25 Inter,Arial,sans-serif!important;text-align:center!important;white-space:normal!important;letter-spacing:.015em!important;text-decoration:none!important;text-shadow:none!important;box-shadow:none!important;transform:none!important;text-transform:uppercase!important;}
-html[data-hoe-theme="home"] body :is(#upcoming-packages#upcoming-packages #groupDeparturesCarousel,#packages#packages #packageList,#cabs#cabs #cabList,#gallery#gallery #galleryList) :is(.btn,.group-departure-cta) *,
+
  html[data-hoe-theme="home"] body :is(#guest-itinerary-popup#guest-itinerary-popup,#promo-itinerary-modal#promo-itinerary-modal,#hotelDetailModal#hotelDetailModal) :is(.btn,.package-itinerary-cta,.promo-itinerary-cta) *{color:#fff!important;-webkit-text-fill-color:#fff!important}
 html[data-hoe-theme="home"] body :is(#packages#packages #packageList,#gallery#gallery #galleryList) .card-body > .btn + .btn{margin-top:8px!important}
-html[data-hoe-theme="home"] body :is(#upcoming-packages#upcoming-packages,#packages#packages,#cabs#cabs,#gallery#gallery) :is(.btn,.group-departure-cta):focus-visible,
+
  html[data-hoe-theme="home"] body :is(#guest-itinerary-popup#guest-itinerary-popup,#promo-itinerary-modal#promo-itinerary-modal,#hotelDetailModal#hotelDetailModal) :is(a,button):focus-visible{outline:2px solid #fff!important;outline-offset:3px!important}
 html[data-hoe-theme="home"] body :is(#guest-itinerary-popup#guest-itinerary-popup,#promo-itinerary-modal#promo-itinerary-modal,#hotelDetailModal#hotelDetailModal) :is(.guest-itinerary-dialog,.promo-itinerary-dialog,.hotel-detail-content,.guest-itinerary-content,.promo-itinerary-scroll,#hotelDetailBody){background:#14283e!important;color:#fff!important;-webkit-text-fill-color:#fff!important;}
 html[data-hoe-theme="home"] body :is(#guest-itinerary-popup#guest-itinerary-popup,#promo-itinerary-modal#promo-itinerary-modal,#hotelDetailModal#hotelDetailModal) :is(.guest-itinerary-head,.promo-itinerary-head,.hoe-property-popup-head){background:#080808!important;color:#fff!important;border-color:#f28b45!important}
@@ -2981,10 +2969,10 @@ html[data-hoe-theme="home"] body :is(#guest-itinerary-popup#guest-itinerary-popu
 html[data-hoe-theme="home"] body :is(#guest-itinerary-popup#guest-itinerary-popup,#promo-itinerary-modal#promo-itinerary-modal,#hotelDetailModal#hotelDetailModal) :is(h2,h3,h4,p,li,strong,small,span,.hotel-location,.package-itinerary-note){color:#fff!important;-webkit-text-fill-color:#fff!important}
 html[data-hoe-theme="home"] body :is(#guest-itinerary-popup#guest-itinerary-popup,#promo-itinerary-modal#promo-itinerary-modal) .package-itinerary-stay{background:#9a4215!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 html[data-hoe-theme="home"] body :is(#guest-itinerary-popup#guest-itinerary-popup,#promo-itinerary-modal#promo-itinerary-modal,#hotelDetailModal#hotelDetailModal) :is(.guest-itinerary-close,.promo-itinerary-close,.hotel-close){background:#9a4215!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#f28b45!important}}
-@media screen and (max-width:760px){html[data-hoe-theme="home"] body :is(#upcoming-packages#upcoming-packages #groupDeparturesCarousel,#packages#packages #packageList,#cabs#cabs #cabList,#gallery#gallery #galleryList,#itineraries#itineraries #itineraryList,#more-than-tours#more-than-tours,#odyssey-difference-mobile#odyssey-difference-mobile,#travel-journal#travel-journal,#instagram#instagram,#contact#contact.cta) :is(a.btn,button.btn,a.group-departure-cta,a.instagram-btn,a.odyssey-difference-cta,button.hoe-lead-submit),
+@media screen and (max-width:760px){
+
  html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack .hero-promo-slide > section.mobile-next-departure :is(a.mobile-departure-cta,summary.mobile-departure-cta),
- html[data-hoe-theme="home"] body :is(#guest-itinerary-popup#guest-itinerary-popup,#promo-itinerary-modal#promo-itinerary-modal,#hotelDetailModal#hotelDetailModal) :is(a.btn,button.btn,a[href*="wa.me"],.package-itinerary-cta,.promo-itinerary-cta),
- html[data-hoe-theme="home"] body #contact#contact.cta .hoe-lead-card button[type="submit"]{font-family:Inter,Arial,sans-serif!important;font-size:12px!important;font-weight:800!important;line-height:1.3!important;letter-spacing:.04em!important;text-transform:uppercase!important;text-align:center!important;min-height:44px!important;height:auto!important;padding:11px 12px!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:break-word!important;}}
+ html[data-hoe-theme="home"] body :is(#guest-itinerary-popup#guest-itinerary-popup,#promo-itinerary-modal#promo-itinerary-modal,#hotelDetailModal#hotelDetailModal) :is(a.btn,button.btn,a[href*="wa.me"],.package-itinerary-cta,.promo-itinerary-cta){font-family:Inter,Arial,sans-serif!important;font-size:12px!important;font-weight:800!important;line-height:1.3!important;letter-spacing:.04em!important;text-transform:uppercase!important;text-align:center!important;min-height:44px!important;height:auto!important;padding:11px 12px!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:break-word!important;}}
 @media screen and (max-width:760px){html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack :is(.hero-promo-slide,.hero-promo-slide:first-child) > section.mobile-next-departure > h2{font-family:Orbitron,Manrope,Arial,sans-serif!important;font-weight:700!important;font-size:clamp(24px,7.5vw,36px)!important;letter-spacing:-.025em!important;line-height:1.12!important;text-transform:uppercase!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 2px 5px #000,0 3px 12px #0008!important;}
 html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack :is(.hero-promo-slide,.hero-promo-slide:first-child) > section.mobile-next-departure > h2 em{font-family:inherit!important;font-weight:inherit!important;font-style:normal!important;font-size:1.17em!important;line-height:1!important;text-shadow:0 2px 5px #14283e,0 0 10px #f28b4580!important;color:#f2ebdc!important;-webkit-text-fill-color:#f2ebdc!important;}}
 @media screen and (max-width:760px){html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack#heroPromoTrack .hero-promo-slide > section.mobile-next-departure{animation:none!important;transform:none!important;clip-path:none!important;filter:none!important;opacity:1!important;}
@@ -3024,16 +3012,13 @@ html[data-hoe-theme="home"] body{animation:none!important}
 html[data-hoe-theme="home"] body > header,
  html[data-hoe-theme="home"] body > header > .header-inner > a.brand::before,
  html:root[data-hoe-theme="home"] body nav.mobile-app-dock.mobile-app-dock,
- html:root[data-hoe-theme="home"].hoe-page-scrolling body nav.mobile-app-dock.mobile-app-dock,
- html[data-hoe-theme="home"] body #home.hero#home .hoe-reference-services a,
- html[data-hoe-theme="home"] body #odyssey-difference-mobile :is(.odyssey-place-card,.odyssey-experience-card){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
+ html:root[data-hoe-theme="home"].hoe-page-scrolling body nav.mobile-app-dock.mobile-app-dock{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 html:root[data-hoe-theme="home"] body nav.mobile-app-dock.mobile-app-dock,
  html:root[data-hoe-theme="home"].hoe-page-scrolling body nav.mobile-app-dock.mobile-app-dock{background:rgba(56,21,109,.89)!important;}
 html[data-hoe-theme="home"] body > header::after{background-image:url("/tibetan-header-flags-static.svg?v=1")!important;background-position:0 0!important;animation:none!important;filter:none!important;}
 html[data-hoe-theme="home"] body #home.hero#home,
  html[data-hoe-theme="home"] body #home.hero#home::before,
  html[data-hoe-theme="home"] body #home.hero#home::after,
- html[data-hoe-theme="home"] body #home.hero#home > img.hero-ken-burns-photo,
  html[data-hoe-theme="home"] body #home.hero#home :is(.hero-weather-motion,.hero-bottom-motion,.hero-weather-motion *,.hero-bottom-motion *),
  html[data-hoe-theme="home"] body #home.hero#home :is(.hero-weather-motion,.hero-bottom-motion)::before,
  html[data-hoe-theme="home"] body #home.hero#home :is(.hero-weather-motion,.hero-bottom-motion)::after{animation:none!important;will-change:auto!important;background-attachment:scroll!important;}
@@ -3053,7 +3038,7 @@ html[data-hoe-theme]{--hoe-ui-bg:#101010; --hoe-ui-card:#14283e; --hoe-ui-panel:
  --hoe-ui-font:Inter,Arial,sans-serif; --hoe-ui-title:23px; --hoe-ui-copy:15px;
  --hoe-ui-detail:14px; --hoe-ui-popup-title:24px; --hoe-ui-subtitle:18px;}
 @media(max-width:760px){html[data-hoe-theme]{--hoe-ui-title:20px;--hoe-ui-copy:14px;--hoe-ui-detail:13px;--hoe-ui-popup-title:20px;--hoe-ui-subtitle:17px;}}
-html[data-hoe-theme="home"][data-hoe-theme] body :is(#packages#packages #packageList#packageList,#cabs#cabs #cabList#cabList,#gallery#gallery #galleryList#galleryList,#upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel,#itineraries#itineraries #itineraryList#itineraryList,#travel-journal#travel-journal) :is(.card-body,.group-departure-body) :is(p,small,b,strong,.cab-details,.hotel-location,.hotel-facilities,.group-departure-date,.group-departure-meta,.group-departure-highlights,.group-occupancy-label),
+
 html[data-hoe-theme="home"][data-hoe-theme] body :is(#itineraries#itineraries,#odyssey-difference-mobile#odyssey-difference-mobile,#more-than-tours#more-than-tours,#journey-story#journey-story,#instagram#instagram) :is(.odyssey-place-card,.odyssey-experience-card,.odyssey-flex-note,.info-box,.instagram-content) :is(p,small,strong,span:not(.odyssey-experience-mark)){color:var(--hoe-ui-text)!important;-webkit-text-fill-color:var(--hoe-ui-text)!important;text-shadow:none!important;overflow-wrap:anywhere!important;white-space:normal!important;}
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#heroPromoTrack .hoe-cinematic-ticket{background-color:var(--hoe-ui-card)!important;border-color:var(--hoe-ui-border)!important;border-radius:var(--hoe-ui-radius)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;}
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#heroPromoTrack .hoe-cinematic-ticket :is(h2,h2 em,.mobile-departure-date,.mobile-departure-price,.mobile-departure-price small,.mobile-departure-kicker,.mobile-departure-topline,.mobile-departure-season,.mobile-departure-facts span,.mobile-departure-seats span,.mobile-departure-seats strong){color:#fff!important;-webkit-text-fill-color:#fff!important;overflow-wrap:anywhere!important;}
@@ -3061,12 +3046,9 @@ html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#hero
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#heroPromoTrack .hoe-cinematic-ticket h2 em{color:var(--hoe-ui-muted)!important;-webkit-text-fill-color:var(--hoe-ui-muted)!important;}
 html[data-hoe-theme="home"][data-hoe-theme] body :is(#home#home #heroPromoTrack#heroPromoTrack,#upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel) :is(.mobile-departure-track,.group-occupancy-track){background:var(--hoe-ui-secondary)!important;}
 html[data-hoe-theme="home"][data-hoe-theme] body :is(#home#home #heroPromoTrack#heroPromoTrack,#upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel) :is(.mobile-departure-track,.group-occupancy-track)>span{background:var(--hoe-ui-border)!important;background-image:none!important;}
-html[data-hoe-theme="home"][data-hoe-theme] body :is(#packages#packages #packageList#packageList,#cabs#cabs #cabList#cabList,#gallery#gallery #galleryList#galleryList,#upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel,#itineraries#itineraries #itineraryList#itineraryList,#travel-journal#travel-journal,#more-than-tours#more-than-tours,#instagram#instagram) :is(a.btn,button.btn,.group-departure-cta,.instagram-btn),
-html[data-hoe-theme="home"][data-hoe-theme] body :is(#itineraries#itineraries,#odyssey-difference-mobile#odyssey-difference-mobile) .odyssey-difference-cta,
+
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#heroPromoTrack .hoe-cinematic-ticket :is(a.mobile-departure-cta,summary.mobile-departure-cta,span.mobile-departure-cta[aria-disabled=true]){display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;min-width:0!important;max-width:100%!important;min-height:46px!important;padding:10px 10px!important;background:var(--hoe-ui-primary)!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #f28b45!important;border-radius:var(--hoe-ui-button-radius)!important;box-shadow:none!important;text-shadow:none!important;font:700 12px/1.35 var(--hoe-ui-font)!important;letter-spacing:.02em!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important;text-decoration:none!important;text-transform:uppercase!important;transform:none!important;}
-html[data-hoe-theme="home"][data-hoe-theme] body :is(#packages#packages #packageList#packageList,#itineraries#itineraries #itineraryList#itineraryList) .package-enquire-link,
-html[data-hoe-theme="home"][data-hoe-theme] body #gallery#gallery #galleryList#galleryList .hotel-card .card-body>a.btn,
-html[data-hoe-theme="home"][data-hoe-theme] body #contact#contact a.outline,
+
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#heroPromoTrack .hoe-cinematic-ticket :is(a.mobile-departure-cta:not(.mobile-departure-itinerary),span.mobile-departure-cta[aria-disabled=true]){background:var(--hoe-ui-secondary)!important;}
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#heroPromoTrack .hoe-cinematic-ticket span[aria-disabled=true]{cursor:default!important;pointer-events:none!important;}
 html[data-hoe-theme][data-hoe-theme] body :is(#hotelDetailModal#hotelDetailModal .hotel-detail-content,#hotelDetailModal#hotelDetailModal #hotelDetailBody,#promo-itinerary-modal#promo-itinerary-modal .promo-itinerary-dialog,#promo-itinerary-modal#promo-itinerary-modal .promo-itinerary-scroll,#guest-itinerary-popup#guest-itinerary-popup .guest-itinerary-dialog,#guest-itinerary-popup#guest-itinerary-popup .guest-itinerary-content,dialog.hoe-package-itinerary-modal,dialog#hoeWhatsAppLeadDialog#hoeWhatsAppLeadDialog){background:var(--hoe-ui-panel)!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:var(--hoe-ui-border)!important;}
@@ -3102,12 +3084,11 @@ html[data-hoe-theme][data-hoe-theme] body :is(#promo-itinerary-modal#promo-itine
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure)>h2{font:800 var(--hoe-ui-title)/1.2 var(--hoe-ui-font)!important;text-transform:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;}
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home #heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket:is(#home-promo,.mobile-next-departure)>h2 em{font:inherit!important;color:var(--hoe-ui-muted)!important;-webkit-text-fill-color:var(--hoe-ui-muted)!important;}
 html[data-hoe-theme="home"][data-hoe-theme] body :is(.card,.hotel-card,.cab-card,.package-slide,.itinerary-slide,.group-departure-card,.hotel-empty,.journey-item,.odyssey-difference-card,.spiti-book-card) :is(a.btn,button.btn,.group-departure-cta,.odyssey-difference-cta,.instagram-btn),
-html[data-hoe-theme="home"][data-hoe-theme] body :is(#packages#packages#packages #packageList#packageList,#cabs#cabs#cabs #cabList#cabList,#gallery#gallery#gallery #galleryList#galleryList,#upcoming-packages#upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel,#itineraries#itineraries#itineraries #itineraryList#itineraryList,#travel-journal#travel-journal#travel-journal,#more-than-tours#more-than-tours#more-than-tours,#instagram#instagram#instagram,#odyssey-difference-mobile#odyssey-difference-mobile#odyssey-difference-mobile) :is(a.btn,button.btn,.group-departure-cta,.odyssey-difference-cta,.instagram-btn),
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket > :is(a.mobile-departure-cta,span.mobile-departure-cta[aria-disabled=true]),
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket > details.mobile-departure-itinerary-details > summary.mobile-departure-cta,
 html[data-hoe-theme="page"][data-hoe-theme] body :is(.card,.item,.day,.spiti-book-card,.hoe-inventory-row,.hoe-trip-quick,.hoe-trip-details,.related,.article,.side,.cta) :is(a.btn,button.btn,.spiti-book-link,.hoe-trip-enquire,.hoe-inventory-link),
 html[data-hoe-theme][data-hoe-theme] body :is(#hotelDetailModal#hotelDetailModal#hotelDetailModal,#promo-itinerary-modal#promo-itinerary-modal#promo-itinerary-modal,#guest-itinerary-popup#guest-itinerary-popup#guest-itinerary-popup,.hoe-package-itinerary-modal,#hoeWhatsAppLeadDialog#hoeWhatsAppLeadDialog#hoeWhatsAppLeadDialog) :is(a.btn,button.btn,.promo-itinerary-cta,.package-itinerary-cta,.hoe-lead-submit){background:#9a4215!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#f28b45!important;}
-html[data-hoe-theme="home"][data-hoe-theme] body :is(#packages#packages#packages #packageList#packageList,#cabs#cabs#cabs #cabList#cabList,#gallery#gallery#gallery #galleryList#galleryList,#upcoming-packages#upcoming-packages#upcoming-packages #groupDeparturesCarousel#groupDeparturesCarousel,#itineraries#itineraries#itineraries #itineraryList#itineraryList,#travel-journal#travel-journal#travel-journal,#more-than-tours#more-than-tours#more-than-tours,#instagram#instagram#instagram,#odyssey-difference-mobile#odyssey-difference-mobile#odyssey-difference-mobile) :is(.package-enquire-link,.hotel-card .card-body>a.btn,.itinerary-card-actions>.btn:nth-child(n+2),.card-body>.btn.outline,.card-body>.btn~.btn),
+
 html[data-hoe-theme="home"][data-hoe-theme] body #home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack > .hero-promo-slide > section.mobile-next-departure.hoe-cinematic-ticket > :is(a.mobile-departure-cta:not(.mobile-departure-itinerary),span.mobile-departure-cta[aria-disabled=true]),
 html[data-hoe-theme="page"][data-hoe-theme] body :is(.card,.item,.day,.spiti-book-card,.hoe-inventory-row,.hoe-trip-quick,.hoe-trip-details,.related,.article,.side,.cta) :is(.btn.outline,.btn.secondary,.btn~.btn,.spiti-book-link~.spiti-book-link),
 html[data-hoe-theme][data-hoe-theme] body :is(#hotelDetailModal#hotelDetailModal#hotelDetailModal,#promo-itinerary-modal#promo-itinerary-modal#promo-itinerary-modal,#guest-itinerary-popup#guest-itinerary-popup#guest-itinerary-popup,.hoe-package-itinerary-modal,#hoeWhatsAppLeadDialog#hoeWhatsAppLeadDialog#hoeWhatsAppLeadDialog) :is(.btn.outline,.btn.secondary,.btn~.btn){background:#111111!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#f28b45!important;}
