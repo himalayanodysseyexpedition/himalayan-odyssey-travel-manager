@@ -774,3 +774,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 ## 2026-12-10 — Pickup and budget SEO consistency (review candidate)
 - PR #1123 merged after all three CI workflows passed. Audited Delhi and Chandigarh pickup pages, budget/private trip pages and six related guide pages. Updated two pickup directories and their JSON-LD, removed outdated price examples on budget/private pages, aligned budget title/social metadata and routed two winter blogs to the fixed departure calendar. ₹15,999 is a selected fixed-batch advertised base, not a city-specific confirmed quote. No price or availability logic modified.
 - Six public HTML files and sitemap lastmod only, plus this log. GSC and live release verification remain outstanding; source and CI checks must be reviewed before merge.
+
+
+## 2026-12-10 — GSC-driven CTR opportunities (review candidate)
+- PR #1124 merged after three passing workflows. OpenSEO connected GSC final data Dec 1–7: 1,998 impressions, 21 clicks (1.05% CTR); prior Nov 24–30: 1,636 impressions, 19 clicks (1.16%). Chandratal 770 impressions/1 click, Narkanda winter guide 246/4. Updated titles/descriptions, Chandratal official road link and Narkanda dated snowfall/package links. No unconfirmed snowfall or opening promises. URL inspection: nine of ten sampled URLs indexed with matching canonicals; new snowfall report unknown to Google. No ranking gain claimed. Review CI and live deployment separately.
