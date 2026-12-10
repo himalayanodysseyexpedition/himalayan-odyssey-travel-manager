@@ -57,7 +57,7 @@ window.heroPromotionsReady=(async()=>{
        img.alt=(card.querySelector("h2")?.textContent||"Himalayan tour")+" — tour background";
        img.loading=card.parentElement===template.content.firstElementChild?"eager":"lazy";img.fetchPriority=card.parentElement===template.content.firstElementChild?"high":"low";img.decoding="async";
        img.onerror=()=>{img.onerror=null;img.src=title.includes("spiti")?"/responsive-media/spiti-640.webp":"/responsive-media/kinnaur-640.webp";};
-       img.src="https://ynkoiuyjevclypumnyes.supabase.co/storage/v1/object/public/marketplace-service-photos/"+path;
+       const source="https://ynkoiuyjevclypumnyes.supabase.co/storage/v1/object/public/marketplace-service-photos/"+path;img.src=window.HOEHeroPhotoMap?.[source]||source;
        card.prepend(img);
      } else if(weeklyPhoto){
        const img=document.createElement("img");img.className="hoe-promo-thumb";img.dataset.customPhoto=weeklyPhoto.url;img.alt=weeklyPhoto.alt;img.title=weeklyPhoto.author+" · CC BY-SA "+weeklyPhoto.version+" · Wikimedia Commons";img.loading=card.parentElement===template.content.firstElementChild?"eager":"lazy";img.fetchPriority=card.parentElement===template.content.firstElementChild?"high":"low";img.decoding="async";img.referrerPolicy="no-referrer";
