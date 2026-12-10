@@ -288,6 +288,29 @@ jobs:
           console.log('Public REST catalogue contract passed');
           JS
 
+      - name: Build and validate optimized production photos
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[mobile-perf]')
+        timeout-minutes: 5
+        run: |
+          python3 -m pip install --disable-pip-version-check -r requirements.txt
+          HOE_OPTIMIZE_REMOTE_PHOTOS=1 python3 scripts/build-cloudflare-pages.py
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          from PIL import Image
+          root=Path("dist")
+          photo_map=json.loads(re.search(r"Object\.freeze\((\{.*?\})\);",(root/"public-media-map.js").read_text(),re.S)[1])
+          generated=list((root/"public-media/optimized-catalogue").glob("*.webp"))
+          assert generated, "No optimized local photos produced"
+          for file in generated:
+              with Image.open(file) as im:
+                  assert im.format=="WEBP" and max(im.size)<=960
+          for value in photo_map.values():
+              if value.startswith("/public-media/optimized-catalogue/"):
+                  assert (root/value.lstrip("/")).is_file()
+          print("Verified optimized production photo files:",len(generated))
+          PY
+
       - name: Lighthouse mobile score and diagnostics
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[mobile-perf]')
         timeout-minutes: 8
@@ -347,7 +370,7 @@ jobs:
                       self.end_headers()
                       return io.BytesIO(body)
                   return super().send_head()
-          server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(pathlib.Path.cwd())))
+          server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(pathlib.Path("dist").resolve() if pathlib.Path("dist/index.html").is_file() and os.environ.get("GITHUB_EVENT_NAME")=="push" else pathlib.Path.cwd())))
           threading.Thread(target=server.serve_forever, daemon=True).start()
           local = f"http://127.0.0.1:{server.server_port}"
           paths = ["/", "/spiti-valley-tours/", "/cabs/suzuki-jimny/", "/kinnaur-spiti-group-tour-december-2026/"]
