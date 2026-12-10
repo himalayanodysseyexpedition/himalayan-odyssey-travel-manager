@@ -197,3 +197,8 @@ html.hoe-editorial-guest #winter-search-dialog .wp-input-wrap:has(#wp-query:focu
 html.hoe-editorial-guest #winter-search-dialog .wp-result{overflow-wrap:anywhere}
 html.hoe-editorial-guest #winter-search-dialog .wp-result:focus-visible{outline-offset:-2px!important}
 @media(hover:hover) and (pointer:fine){html.hoe-editorial-guest #winter-pilot-header .wp-menu nav a:hover,html.hoe-editorial-guest #winter-search-dialog .wp-result:hover{background:#f2ebdc;border-radius:5px}}
+
+/* Shared hamburger menu icons: compact, accessible, and consistent with destination navigation. */
+html body #winter-pilot-header .wp-menu nav a{display:flex!important;align-items:center!important;gap:11px!important;min-height:44px;box-sizing:border-box;line-height:1.35}
+html body #winter-pilot-header .wp-menu nav a>.wp-menu-icon{display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;color:#9a4215!important;stroke:currentColor!important;fill:none!important;pointer-events:none}
+html body #winter-pilot-header .wp-menu nav{min-width:min(218px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:calc(100dvh - 100px);overflow-y:auto}
