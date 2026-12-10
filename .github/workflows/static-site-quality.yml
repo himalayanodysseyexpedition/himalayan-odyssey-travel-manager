@@ -262,6 +262,46 @@ jobs:
           server.shutdown()
           PY
 
+      - name: Test lightweight homepage read-only catalogue
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const source=fs.readFileSync('homepage-public-catalogue-20261129.js','utf8');
+          const code=source.slice(source.indexOf('function createHomepagePublicCatalogue'),source.indexOf('const db=createHomepagePublicCatalogue'));
+          const create=new Function(code+';return createHomepagePublicCatalogue')();
+          const calls=[];
+          const db=create('https://example.test','public',async(url,opts)=>{calls.push({url,opts});return {ok:true,json:async()=>[{id:'abc'}]}});
+          const q=db.from('hotel_photos').select('hotel_id,photo_url').in('hotel_id',['abc','a,b']).order('sort_order').order('created_at',{ascending:false}).limit(2);
+          assert.equal((await q).error,null); await q;
+          assert.equal(calls.length,1);
+          const p=new URL(calls[0].url).searchParams;
+          assert.equal(p.get('hotel_id'),'in.("abc","a,b")');
+          assert.equal(p.get('order'),'sort_order.asc,created_at.desc');
+          assert.equal(p.get('limit'),'2');
+          assert.equal(calls[0].opts.cache,'no-store');
+          assert.equal((await db.from('packages').select('*').eq('id','abc').maybeSingle()).data.id,'abc');
+          assert.throws(()=>db.from('staff'));
+          assert.equal(typeof db.from('packages').insert,'undefined');
+          const bad=create('https://example.test','public',async()=>({ok:false,json:async()=>({message:'forbidden'})}));
+          assert.equal((await bad.from('cabs').select('*')).error.message,'forbidden');
+          console.log('Public REST catalogue contract passed');
+          JS
+
+      - name: Lighthouse mobile score and diagnostics
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[mobile-perf]')
+        timeout-minutes: 8
+        run: |
+          npx --yes lighthouse@12 https://himalayanexpedition.co.in/ --only-categories=performance --output=json --output-path=/tmp/hoe-lighthouse.json --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --quiet
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const report=JSON.parse(fs.readFileSync('/tmp/hoe-lighthouse.json','utf8'));
+          const audits=report.audits;
+          const metrics=Object.fromEntries(['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift','server-response-time'].map(id=>[id,{value:audits[id]?.numericValue,display:audits[id]?.displayValue}]));
+          const opportunities=Object.values(audits).filter(a=>a.details?.type==='opportunity').sort((a,b)=>(b.details.overallSavingsMs||0)-(a.details.overallSavingsMs||0)).slice(0,8).map(a=>({id:a.id,title:a.title,savingsMs:a.details.overallSavingsMs,savingsBytes:a.details.overallSavingsBytes}));
+          console.log('LIGHTHOUSE_MOBILE '+JSON.stringify({url:report.finalDisplayedUrl,score:Math.round(report.categories.performance.score*100),metrics,opportunities,version:report.lighthouseVersion}));
+          JS
+
       - name: Mobile performance budgets for public site
         if: github.event_name == 'push' || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/'))
         timeout-minutes: 5
