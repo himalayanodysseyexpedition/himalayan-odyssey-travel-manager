@@ -366,6 +366,19 @@
   const hoeFallbackPhotos=[[/spiti|kaza|tabo|kibber/i,"/responsive-media/spiti-640.webp"],[/kinnaur|kalpa|sangla|chitkul/i,"/responsive-media/kinnaur-640.webp"],[/narkanda|hatu/i,"/responsive-media/narkanda-640.webp"],[/manali|solang/i,"/responsive-media/manali-640.webp"]];
   const hoeSafeImage=raw=>{try{if(!raw)return "";const u=new URL(raw,location.href);return u.protocol==="https:"||u.origin===location.origin?u.href:"";}catch(_){return "";}};
   const hoeImageOf=node=>{const img=node?.querySelector?.("img:not(.hoe-enquiry-hero-img)");return hoeSafeImage(img?.currentSrc||img?.getAttribute("src"));};
+  const hoeImageCache=new Map();
+  function hoeCataloguePhoto(kind,id){
+    if(!/^(?:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|\d{1,12})$/i.test(id||""))return Promise.resolve("");
+    const tables={package:"packages",itinerary:"itineraries",destination:"site_destination_promotions",promo:"site_hero_promotions",hotel:"hotel_photos"};
+    if(!tables[kind])return Promise.resolve("");
+    const cacheKey=kind+":"+id;if(hoeImageCache.has(cacheKey))return hoeImageCache.get(cacheKey);
+    const q=kind==="hotel"?"select=photo_url&hotel_id=eq."+encodeURIComponent(id)+"&limit=1":"select=*&id=eq."+encodeURIComponent(id)+(kind==="promo"||kind==="destination"?"&is_active=eq.true":kind==="itinerary"?"&published=eq.true":"")+"&limit=1";
+    const promise=fetch(SUPABASE_URL+"/rest/v1/"+tables[kind]+"?"+q,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY}}).then(async r=>{
+      if(!r.ok)return "";const rows=await r.json(),row=rows?.[0];if(!row)return "";
+      const gallery=Array.isArray(row.gallery_images)?row.gallery_images[0]:null;
+      return hoeSafeImage(row.image_url||row.cover_image||row.photo_url||row.background_image_url||row.background_image||row.image||gallery?.url||(typeof gallery==="string"?gallery:""));
+    }).catch(()=>"");hoeImageCache.set(cacheKey,promise);return promise;
+  }
   function hoeEnquiryDesign(form,options={}){
     if(!form?.closest||!document.createElement)return;
     const card=form.closest(".hoe-lead-card"),copy=card?.querySelector(".hoe-lead-copy");
@@ -389,6 +402,7 @@
     const triggerImage=hoeSafeImage(options.image)||hoeImageOf(cardSource);
     const triggerTitle=cardSource?.querySelector?.("h3,h2")?.textContent?.trim()||"";
     const context=String(options.context||"")+" "+String(options.message||"");
+    const params=new URLSearchParams(location.search);
     const destination=form.elements.destination,service=form.elements.service;
     const apply=(changed=false)=>{
       const label=destination?.selectedOptions?.[0]?.textContent?.trim()||destination?.value||"";
@@ -396,13 +410,22 @@
       const selected=reviewState.get(form)?.find(p=>p.id===destination?.value)||allQuoteState.get(form)?.items?.find(p=>p.id===destination?.value)||quoteState.get(form)?.find(p=>p.id===destination?.value);
       const title=selected?.title||label;
       const specific=selected?.image||"";
+      const selection=String(destination?.value||"");
+      const typed=selection.match(/^(package|itinerary|destination):(.+)$/);
+      let kind=typed?.[1]||"",id=typed?.[2]||"";
+      if(!kind&&selected&&selected.kind==="fixed"&&!selection.startsWith("departure:")){kind="promo";id=selection;}
+      if(!kind&&currentPromo){kind="promo";id=selection||currentPromo.id;}
+      if(!kind&&currentRegular){kind="package";id=selection||currentRegular.id;if(!/^[a-f0-9-]{36}$/i.test(id))id=regularPackages.find(p=>p.label===selection)?.id||currentRegular.id;}
+      if(!kind&&!changed){for(const k of ["package","itinerary","hotel"]){if(params.get(k)){kind=k;id=params.get(k);break;}}}
+      const generation=(form._hoeImageGeneration||0)+1;form._hoeImageGeneration=generation;
       const matches=hoeFallbackPhotos.find(([pattern])=>pattern.test(title+" "+context+" "+location.pathname));
       const pageImage=hoeSafeImage(document.querySelector('meta[property="og:image"]')?.content)||hoeImageOf(document.querySelector("main .hero,main .page-hero"));
       const generic=/^(?:select|choose|checking|loading|custom himachal)/i.test(title);
       const src=hoeSafeImage(specific)||(!changed?triggerImage:"")||(changed&&!generic?hoeSafeImage(matches?.[1]):"")||pageImage||hoeSafeImage(matches?.[1])||hoeSafeImage("/responsive-media/spiti-640.webp");
       if(src&&hero.getAttribute("src")!==src){hero.hidden=true;hero.src=src;}
+      if(kind&&id&&!triggerImage)hoeCataloguePhoto(kind,id).then(url=>{if(url&&form._hoeImageGeneration===generation&&hero.getAttribute("src")!==url){hero.hidden=true;hero.src=url;}});
       let detail=copy.querySelector(".hoe-enquiry-context");if(!detail){detail=document.createElement("strong");detail.className="hoe-enquiry-context";copy.append(detail);}
-      detail.textContent=(!changed&&triggerTitle)||(!generic?title:"")||(name&&name!=="Not decided"?name:"Himalayan travel enquiry");
+      detail.textContent=(!changed&&triggerTitle)||(!changed&&params.get("topic")?String(params.get("topic")).replace(/^(?:Package|Itinerary|Property) enquiry:\s*/i,"").slice(0,140):"")||(!generic?title:"")||(name&&name!=="Not decided"?name:"Himalayan travel enquiry");
     };
     if(form._hoeHeroListener)form.removeEventListener("change",form._hoeHeroListener);
     form._hoeHeroListener=e=>{if(["destination","service"].includes(e.target?.name))apply(true);};
@@ -561,7 +584,7 @@
       e.persons.addEventListener("input",()=>updateAllQuote(formElement));
       formElement.querySelectorAll("[data-person-step]").forEach(b=>b.addEventListener("click",()=>{if(formElement.dataset.submitting==="true")return;e.persons.value=String(Math.min(100,Math.max(1,(Number(e.persons.value)||1)+Number(b.dataset.personStep))));updateAllQuote(formElement);}));
       formElement.querySelector(".hoe-quote-retry").addEventListener("click",()=>initAllQuote(formElement));
-      initAllQuote(formElement);
+      initAllQuote(formElement).then(()=>hoeEnquiryDesign(formElement));
     }
     const isPersonal=formElement.dataset.personalPromo==="true";
     if(isPersonal){formElement.elements.destination.addEventListener("change",()=>renderQuoteDates(formElement));formElement.elements.departureId.addEventListener("change",()=>updatePersonalQuote(formElement));formElement.elements.persons.addEventListener("input",()=>updatePersonalQuote(formElement));formElement.querySelector(".hoe-quote-retry").addEventListener("click",()=>initPersonalQuote(formElement));initPersonalQuote(formElement);}
@@ -776,7 +799,7 @@
       f.elements.tourDays.value="8";
       const current=window.HOESelectedTrip?.get();
       if(!dialog.open)dialog.showModal();
-      populatePromoPackages(f,current?.id||message.match(/Departure ID:\s*([a-f0-9-]{36})/i)?.[1]);trackEnquiry("promo_enquiry_open",{page_path:location.pathname,form_name:"promo_group_enquiry"});return true;
+      populatePromoPackages(f,current?.id||message.match(/Departure ID:\s*([a-f0-9-]{36})/i)?.[1]).then(()=>hoeEnquiryDesign(f,{...options,message}));trackEnquiry("promo_enquiry_open",{page_path:location.pathname,form_name:"promo_group_enquiry"});return true;
     }
     const text=(String(options.context||"")+" "+message+" "+location.pathname).toLowerCase();
     f.dataset.enquiryContext=message.slice(0,1500);
@@ -796,7 +819,7 @@
     if(guests&&Number.isInteger(Number(guests))&&Number(guests)>=1&&Number(guests)<=100)f.elements.persons.value=guests;
     const date=options.travelDate||message.match(/(?:Dates?|Travel date):\s*(\d{4}-\d{2}-\d{2})/i)?.[1];
     if(date)f.elements.travelDate.value=date;
-    if(options.startCity)f.elements.startCity.value=options.startCity;
+    if(options.startCity){const station=f.elements.startCity;if(station?.tagName==="SELECT"&&![...station.options].some(o=>o.value===options.startCity))station.add(new Option(String(options.startCity).slice(0,100),String(options.startCity).slice(0,100)));if(station)station.value=String(options.startCity).slice(0,100);}
     if(options.homeCity)f.elements.homeCity.value=String(options.homeCity).slice(0,80);
     if(more&&(options.cabLabel||f.elements.travelDate.value||f.elements.startCity.value||f.elements.homeCity.value||f.elements.tourDays.value))more.open=true;
     hoeEnquiryDesign(f,{...options,message,trigger:options.trigger||enquiryClick?.target?.closest?.("a,button")});
