@@ -363,7 +363,7 @@
   }
   // Shared presentation only: do not change consent, pricing, availability or CRM submission.
   const hoeBrandWA='<svg class="hoe-enquiry-wa" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.65 15.02L2 22l5.12-1.33A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 0 1 0 16.4 8.14 8.14 0 0 1-4.3-1.22l-.32-.2-2.83.74.75-2.75-.22-.35A8.2 8.2 0 0 1 12 3.8Zm-3.54 3.4c-.2-.45-.4-.46-.62-.46h-.52c-.18 0-.46.07-.7.33-.24.26-.92.9-.92 2.2s.95 2.57 1.08 2.75c.13.18 1.85 2.97 4.57 4.05 2.26.9 2.72.72 3.21.68.49-.05 1.58-.65 1.8-1.28.22-.63.22-1.17.15-1.28-.07-.11-.25-.18-.52-.32-.26-.13-1.55-.76-1.8-.85-.24-.09-.42-.13-.6.14-.17.27-.68.85-.83 1.03-.15.18-.3.2-.56.07-.26-.02-1.1-.41-2.09-1.3-.78-.7-1.31-1.55-1.47-1.81-.15-.26-.01-.4.12-.53.12-.12.26-.31.4-.46.13-.15.17-.26.26-.44.09-.18.04-.33-.02-.46Z"/></svg>';
-  const hoeFallbackPhotos=[[/spiti|kaza|tabo|kibber/i,"/responsive-media/spiti-640.webp"],[/kinnaur|kalpa|sangla|chitkul/i,"/responsive-media/kinnaur-640.webp"],[/narkanda|hatu/i,"/responsive-media/narkanda-640.webp"],[/manali|solang/i,"/responsive-media/manali-640.webp"]];
+  const hoeDefaultEnquiryPhoto="/responsive-media/spiti-enquiry-default.jpg";
   const hoeSafeImage=raw=>{try{if(!raw)return "";const u=new URL(raw,location.href);return u.protocol==="https:"||u.origin===location.origin?u.href:"";}catch(_){return "";}};
   const hoeImageOf=node=>{const img=node?.querySelector?.("img:not(.hoe-enquiry-hero-img)");return hoeSafeImage(img?.currentSrc||img?.getAttribute("src"));};
   const hoeImageCache=new Map();
@@ -389,7 +389,7 @@
     let hero=copy.querySelector(".hoe-enquiry-hero-img");
     if(!hero){
       hero=document.createElement("img");hero.className="hoe-enquiry-hero-img";hero.alt="";hero.decoding="async";hero.hidden=true;copy.prepend(hero);
-      hero.addEventListener("load",()=>{hero.hidden=false;});hero.addEventListener("error",()=>{hero.hidden=true;});
+      hero.addEventListener("load",()=>{hero.hidden=false;});hero.addEventListener("error",()=>{const fallback=hoeSafeImage(hoeDefaultEnquiryPhoto);if(hero.src!==fallback){hero.src=fallback;return;}hero.hidden=true;});
       const grid=form.querySelector(".hoe-lead-grid");
       if(grid){const head=document.createElement("div");head.className="hoe-enquiry-section-title";head.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg> Contact details';grid.prepend(head);
         const trip=document.createElement("div");trip.className="hoe-enquiry-section-title hoe-enquiry-trip";trip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Trip details';const dest=form.elements.destination?.closest("label");if(dest&&dest.parentNode===grid)dest.before(trip);}
@@ -403,7 +403,6 @@
     const cardSource=trigger?.closest?.(".cab-card,.hotel-card,.itinerary-slide,.package-slide,.promotion-card,.hoe-inventory-row,article.card");
     const triggerImage=hoeSafeImage(options.image)||hoeImageOf(cardSource);
     const triggerTitle=cardSource?.querySelector?.("h3,h2")?.textContent?.trim()||"";
-    const context=String(options.context||"")+" "+String(options.message||"");
     const params=new URLSearchParams(location.search);
     const destination=form.elements.destination,service=form.elements.service;
     const apply=(changed=false)=>{
@@ -420,11 +419,8 @@
       if(!kind&&currentRegular){kind="package";id=selection||currentRegular.id;if(!/^[a-f0-9-]{36}$/i.test(id))id=regularPackages.find(p=>p.label===selection)?.id||currentRegular.id;}
       if(!kind&&!changed){for(const k of ["package","itinerary","hotel"]){if(params.get(k)){kind=k;id=params.get(k);break;}}}
       const generation=(form._hoeImageGeneration||0)+1;form._hoeImageGeneration=generation;
-      const matches=hoeFallbackPhotos.find(([pattern])=>pattern.test(title))||hoeFallbackPhotos.find(([pattern])=>pattern.test(context+" "+location.pathname));
-      const pageImage=hoeSafeImage(document.querySelector('meta[property="og:image"]')?.content)||hoeImageOf(document.querySelector("main .hero,main .page-hero"));
       const generic=/^(?:select|choose|checking|loading|custom himachal)/i.test(title);
-      const serviceImage=name==="Cab / sightseeing"?hoeImageOf(document.querySelector(".cab-card")):name==="Hotel / homestay"?hoeImageOf(document.querySelector(".hotel-card")):"";
-      const src=hoeSafeImage(specific)||(!changed?triggerImage:"")||serviceImage||(changed&&!generic?hoeSafeImage(matches?.[1]):"")||pageImage||hoeSafeImage(matches?.[1])||hoeSafeImage("/responsive-media/spiti-640.webp");
+      const src=(!changed?triggerImage:"")||hoeSafeImage(specific)||hoeSafeImage(hoeDefaultEnquiryPhoto);
       if(src&&hero.getAttribute("src")!==src){hero.hidden=true;hero.src=src;}
       if(kind&&id&&(changed||!triggerImage))hoeCataloguePhoto(kind,id).then(url=>{if(url&&form._hoeImageGeneration===generation&&hero.getAttribute("src")!==url){hero.hidden=true;hero.src=url;}});
       let detail=copy.querySelector(".hoe-enquiry-context");if(!detail){detail=document.createElement("strong");detail.className="hoe-enquiry-context";heading.append(detail);}
@@ -519,17 +515,18 @@
       html body #hoeWhatsAppLeadDialog .hoe-lead-copy{padding-right:58px!important}
       html body #hoeWhatsAppLeadDialog[open]{animation:hoeEnquiryOpen .25s ease-out both}
 
-      /* Split enquiry hero: isolate foreground text from the catalogue image. */
-      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy{position:relative!important;isolation:isolate!important;box-sizing:border-box!important;min-height:158px!important;padding:17px 16px!important;background:#14283e!important;text-align:left!important;overflow:hidden!important}
-      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy::after{z-index:1!important;inset:0!important;background:linear-gradient(90deg,#14283e 0%,#14283e 49%,#14283ef5 54%,#14283e88 66%,#14283e00 86%)!important;pointer-events:none}
-      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-hero-img:not([hidden]){inset:0 0 0 auto!important;width:54%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:65% center!important;z-index:0!important;filter:none!important}
-      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading{position:relative!important;z-index:2!important;width:59%!important;min-width:0!important;text-align:left!important;overflow-wrap:anywhere!important}
-      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading :is(h2,p,.hoe-lead-eyebrow,.hoe-enquiry-context){opacity:1!important;visibility:visible!important;text-shadow:none!important}
+      /* Full-width enquiry hero: preserve explicit catalogue photography, with a readable navy fade. */
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy{position:relative!important;isolation:isolate!important;box-sizing:border-box!important;min-height:clamp(210px,54vw,285px)!important;padding:20px 17px!important;background:#14283e!important;text-align:left!important;overflow:hidden!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy::after{z-index:1!important;inset:0!important;background:linear-gradient(90deg,#14283ef5 0%,#14283edb 32%,#14283e9e 52%,#14283e33 75%,#14283e00 100%)!important;pointer-events:none}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-hero-img:not([hidden]){inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center 65%!important;z-index:0!important;filter:none!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading{position:relative!important;z-index:2!important;width:62%!important;min-width:0!important;text-align:left!important;overflow-wrap:anywhere!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading :is(h2,p,.hoe-lead-eyebrow,.hoe-enquiry-context){opacity:1!important;visibility:visible!important;text-shadow:0 1px 5px #14283e!important}
       html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading .hoe-lead-eyebrow{display:flex!important;align-items:center!important;gap:5px!important;color:#ffb27f!important;-webkit-text-fill-color:#ffb27f!important;font:750 10px/1.3 system-ui!important;letter-spacing:.06em!important}
       html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-eyebrow svg{width:16px!important;height:16px!important;flex:none!important;color:#ffb27f!important}
       html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading h2{color:#f5ecdc!important;-webkit-text-fill-color:#f5ecdc!important;font:800 clamp(19px,5vw,28px)/1.15 system-ui!important;margin:7px 0!important}
       html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading p{color:#f5ecdc!important;-webkit-text-fill-color:#f5ecdc!important;font:500 12px/1.4 system-ui!important;margin:5px 0!important}
       html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-context{color:#ffe8c9!important;-webkit-text-fill-color:#ffe8c9!important;font:800 clamp(15px,4vw,20px)/1.25 system-ui!important;border-left:2px solid #f28b45!important;padding-left:7px!important;margin-top:8px!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-section-title{color:#14283e!important;-webkit-text-fill-color:#14283e!important;opacity:1!important;visibility:visible!important;text-shadow:none!important}
       html body #hoeWhatsAppLeadDialog .hoe-enquiry-heading{max-width:calc(100% - 48px)!important}
       @media(max-width:350px){html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading{width:64%!important}}
       @media(max-height:480px){html body #hoeWhatsAppLeadDialog .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy{min-height:0!important;padding-block:10px!important}}
