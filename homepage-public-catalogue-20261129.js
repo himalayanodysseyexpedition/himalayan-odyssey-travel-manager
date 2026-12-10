@@ -5,14 +5,32 @@
 const SUPABASE_URL = "https://ynkoiuyjevclypumnyes.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-";
 
-if (!window.supabase) {
-  console.error("Supabase library did not load. Check your internet connection.");
+/* Read-only PostgREST client for the public homepage. Never handles auth or writes.
+   Server RLS and the same publishable key remain the security boundary. */
+function createHomepagePublicCatalogue(base,key,fetcher=fetch){
+ const tables=new Set(["packages","itineraries","itinerary_days","cabs","hotels","hotel_photos","destinations","site_hero_promotions","site_destination_promotions","featured_travel_photos"]);
+ return {from(table){
+  if(!tables.has(table))throw Error("Unsupported public catalogue table");
+  const params=new URLSearchParams();let signal,single=false,request;
+  const builder={
+   select(columns="*"){params.set("select",columns);return this;},
+   eq(column,value){params.append(column,"eq."+String(value));return this;},
+   in(column,values){params.append(column,"in.("+values.map(v=>'"'+String(v).replace(/["\\]/g,"\\$&")+'"').join(",")+")");return this;},
+   order(column,options={}){const order=column+(options.ascending===false?".desc":".asc");params.set("order",[params.get("order"),order].filter(Boolean).join(","));return this;},
+   limit(n){params.set("limit",String(n));return this;},
+   abortSignal(value){signal=value;return this;},
+   maybeSingle(){single=true;return this;},
+   then(resolve,reject){if(!request)request=(async()=>{
+    try{const response=await fetcher(base+"/rest/v1/"+table+"?"+params,{headers:{apikey:key,Accept:"application/json"},cache:"no-store",signal:signal||(typeof AbortSignal!=="undefined"&&AbortSignal.timeout?AbortSignal.timeout(10000):undefined)});
+     const data=await response.json();if(!response.ok)return {data:null,error:data||{message:"Catalogue unavailable"}};
+     if(single){if(!Array.isArray(data)||data.length>1)return {data:null,error:{message:"Expected at most one catalogue record"}};return {data:data[0]||null,error:null};}
+     return {data,error:null};
+    }catch(error){return {data:null,error};}
+   })();return request.then(resolve,reject);}
+  };return builder;
+ }};
 }
-
-// Public catalogue reads must never inherit staff or admin authentication.
-const db = window.supabase
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'hoe-public-catalogue-v1'},global:{fetch:(input,init)=>fetch(input,{...init,cache:'no-store'})}})
-  : null;
+const db=createHomepagePublicCatalogue(SUPABASE_URL,SUPABASE_KEY);
 window.HOEPublicCatalogue = db;
 
 /* Share the published itinerary request between the package and itinerary sections. */
