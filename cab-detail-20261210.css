@@ -20,6 +20,9 @@ html[data-hoe-cab-detail] body :is(#winter-pilot-header,#siteFooter){backdrop-fi
   html[data-hoe-cab-detail].hoe-editorial-guest body main.vehicle-page :is(.vehicle-hero,.vehicle-winter) :is(.vehicle-kicker,.vehicle-kicker svg,.vehicle-facts strong,a) {
     color:#ffb27f!important;-webkit-text-fill-color:#ffb27f!important;opacity:1!important;
   }
+  html[data-hoe-cab-detail].hoe-editorial-guest body main.vehicle-page :is(.vehicle-hero,.vehicle-winter) a:not(.btn):not(.button):not([role=button]):not(.spiti-book-link):not(.hoe-trip-enquire):not(.hoe-inventory-link) {
+    color:#ffb27f!important;-webkit-text-fill-color:#ffb27f!important;opacity:1!important;
+  }
   html[data-hoe-cab-detail].hoe-editorial-guest body main.vehicle-page .vehicle-hero :is(.vehicle-tag,.vehicle-cta,.vehicle-cta span) {
     color:#14283e!important;-webkit-text-fill-color:#14283e!important;
   }
