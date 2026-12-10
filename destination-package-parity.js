@@ -88,7 +88,7 @@ form.addEventListener("submit",async ev=>{
   a.href=url;a.hidden=true;submit.disabled=true;submit.textContent="Saving enquiry…";status.textContent="Saving your enquiry securely…";
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
   try{
-    const res=await fetch("https://ynkoiuyjevclypumnyes.supabase.co/functions/v1/submit-website-enquiry",{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",apikey:"sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-"},body:JSON.stringify({name,phone,destination:root.dataset.destination||title,persons:Number(persons.value),travelDate:requestedDate(),budget:0,sourceDetails:"Website · Custom package quote enquiry",notes,website:""})});
+    const res=await fetch("https://ynkoiuyjevclypumnyes.supabase.co/functions/v1/submit-website-enquiry",{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",apikey:"sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-"},body:JSON.stringify({name,phone,destination:root.dataset.destination||title,persons:Number(persons.value),travelDate:requestedDate(),budget:0,sourceDetails:(()=>{const a=window.HOEAnalytics?.getAcquisition?.();return "Website lead form · Channel: "+(a?.channel||"unknown")+" · Landing: "+(a?.landing||"/")+" · Enquiry: "+location.pathname+" · Custom package quote enquiry"})(),notes,website:""})});
     const data=await res.json();
     if(!res.ok||data.saved!==true)throw Error("save failed");trackPackageEvent("generate_lead",{page_path:location.pathname,form_name:"destination_package_booking",service:"tour_package"});
     saved=true;status.textContent="Enquiry saved. Tap Send in WhatsApp to share the details.";submit.textContent="Enquiry submitted";
