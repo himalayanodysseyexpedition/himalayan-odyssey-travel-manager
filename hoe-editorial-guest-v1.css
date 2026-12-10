@@ -224,3 +224,15 @@ html.hoe-editorial-guest body :is(main,dialog,.hoe-lead-dialog) :is(button[disab
 html.hoe-editorial-guest body :is(main,dialog,.hoe-lead-dialog) :is(.hoe-lead-form,.hoe-book-options) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){min-height:44px;max-width:100%;font-size:16px!important}
 }
 @media(max-width:760px){html.hoe-editorial-guest:not([data-hoe-theme="home"]) body main :is(.hero,.article,.side,.hoe-inventory,.cta,.cta-box){overflow-wrap:anywhere}html.hoe-editorial-guest body :is(.hoe-lead-form,.hoe-book-options) :is(input,select,textarea){min-width:0}}
+
+/* Consistent responsive hero photos and photo-led enquiry headings. */
+@layer hoeEditorialGuest {
+html.hoe-editorial-guest body main .hoe-reference-hero-photo{display:block;width:100%;height:clamp(180px,38vw,340px);object-fit:cover;object-position:center;border-radius:12px!important;margin:18px 0 0;max-width:100%;background:#d8cbb5}
+html.hoe-editorial-guest body :is(main,dialog,.hoe-lead-dialog) .hoe-lead-card.hoe-enquiry-modern .hoe-lead-copy{background:#14283e!important;color:#f5ecdc!important}
+html.hoe-editorial-guest body :is(main,dialog,.hoe-lead-dialog) .hoe-lead-card.hoe-enquiry-modern .hoe-lead-copy :is(h2,p,.hoe-enquiry-context){color:#f5ecdc!important;-webkit-text-fill-color:#f5ecdc!important;opacity:1!important}
+html.hoe-editorial-guest body :is(main,dialog,.hoe-lead-dialog) .hoe-lead-card.hoe-enquiry-modern .hoe-lead-copy .hoe-lead-eyebrow{color:#ffb27f!important;-webkit-text-fill-color:#ffb27f!important}
+html.hoe-editorial-guest body :is(main,dialog,.hoe-lead-dialog) .hoe-lead-card.hoe-enquiry-modern .hoe-lead-submit:not(:disabled){background:#f28b45!important;background-image:none!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;border-color:#c5682e!important}
+html.hoe-editorial-guest body :is(main,dialog,.hoe-lead-dialog) .hoe-lead-status[data-state=error]{color:#9b2929!important;-webkit-text-fill-color:#9b2929!important}
+html.hoe-editorial-guest body :is(main,dialog,.hoe-lead-dialog) .hoe-lead-status[data-state=success]{color:#24634a!important;-webkit-text-fill-color:#24634a!important}
+html.hoe-editorial-guest body main :is(.vehicle-hero,.vehicle-winter,.cta,.cta-box,.hoe-fixed-contact) :is(.muted,.meta,.dek){color:#f5ecdc!important;-webkit-text-fill-color:#f5ecdc!important;opacity:1!important}
+}
