@@ -262,6 +262,24 @@ jobs:
           server.shutdown()
           PY
 
+      - name: Mobile performance budgets for public site
+        if: github.event_name == 'push' || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/'))
+        timeout-minutes: 5
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import gzip, json
+          # Compressed source budgets are distinct from real browser timings.
+          budgets = {"index.html": 85000, "homepage-mobile-critical-20261203.css": 65000, "homepage-mobile-clean-20261202.css": 105000, "hoe-editorial-guest-v1.css": 18000, "hoe-editorial-guest-v1.js": 22000, "website-lead-form.js": 35000, "spiti-valley-tours/index.html": 40000, "cabs/suzuki-jimny/index.html": 20000}
+          failures = []
+          for path, limit in budgets.items():
+              raw = Path(path).read_bytes()
+              size = len(gzip.compress(raw, compresslevel=6))
+              print("MOBILE_BUDGET " + json.dumps({"path":path,"raw_bytes":len(raw),"gzip_bytes":size,"limit":limit,"passed":size<=limit}), flush=True)
+              if size > limit: failures.append(path)
+          assert not failures, "Mobile compressed source budget exceeded: " + ", ".join(failures)
+          PY
+
       - name: Performance diagnostics for public pages
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/')
         timeout-minutes: 12
