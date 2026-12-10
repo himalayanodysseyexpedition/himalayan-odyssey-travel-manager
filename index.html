@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://ynkoiuyjevclypumnyes.supabase.co">
 
 <script>window.HOEHeroDOMReady=new Promise(resolve=>{window.hoeResolveHeroDOM=resolve;});window.HOEPublicCatalogueReady=new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));</script>
-<script src="/hero-promotions.js?v=custom-vs-fixed-20261206" async onerror="window.HOEHeroDOMReady.then(()=>{const t=document.getElementById('heroPromoTrack');if(t){const p=document.createElement('p');p.setAttribute('role','status');p.textContent='Current tour packages are temporarily unavailable. Please contact our team.';t.replaceChildren(p);}document.querySelector('#heroPromoCarousel .hero-promo-pagination')?.replaceChildren();document.documentElement.classList.remove('hoe-live-hero-pending');})"></script>
+<script src="/hero-promotions.js?v=optimized-photos-20261210-v1" async onerror="window.HOEHeroDOMReady.then(()=>{const t=document.getElementById('heroPromoTrack');if(t){const p=document.createElement('p');p.setAttribute('role','status');p.textContent='Current tour packages are temporarily unavailable. Please contact our team.';t.replaceChildren(p);}document.querySelector('#heroPromoCarousel .hero-promo-pagination')?.replaceChildren();document.documentElement.classList.remove('hoe-live-hero-pending');})"></script>
 <script id="hoe-hero-catalogue-prefetch">
 (()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000);
  const query=new URLSearchParams({select:"*",is_active:"eq.true",order:"sort_order.asc,created_at.asc"});
@@ -16,7 +16,7 @@
  const path=data[0]?.photo_path;
  if(typeof path==="string"&&/^hero-promotions\/[a-z0-9-]+\/[a-f0-9-]+\.webp$/.test(path)){
    const link=document.createElement("link");link.rel="preload";link.as="image";link.fetchPriority="high";
-   link.href="https://ynkoiuyjevclypumnyes.supabase.co/storage/v1/object/public/marketplace-service-photos/"+path;
+   const source="https://ynkoiuyjevclypumnyes.supabase.co/storage/v1/object/public/marketplace-service-photos/"+path;link.href=window.HOEHeroPhotoMap?.[source]||source;
    if(!document.querySelector('link[as="image"][href="'+link.getAttribute("href")+'"]'))document.head.append(link);
  }
  return {data,error:null};}).catch(()=>null).finally(()=>clearTimeout(timer));
