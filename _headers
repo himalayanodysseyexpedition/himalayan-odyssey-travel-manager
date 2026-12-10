@@ -105,7 +105,7 @@
   Cache-Control: public, max-age=3600, must-revalidate
 /website-lead-form.js
   ! Cache-Control
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: no-cache, max-age=0, must-revalidate
 /tour-reference-cards.js
   ! Cache-Control
   Cache-Control: public, max-age=3600, must-revalidate
@@ -132,7 +132,7 @@
   Cache-Control: public, max-age=3600, must-revalidate
 /hoe-shared-header-scroll.js
   ! Cache-Control
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: no-cache, max-age=0, must-revalidate
 /analytics.js
   ! Cache-Control
   Cache-Control: public, max-age=3600, must-revalidate
