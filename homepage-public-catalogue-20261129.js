@@ -305,7 +305,7 @@ async function loadCabs() {
 
     list.innerHTML = data.map(cab => {
 
-      const name = cab.name || "Himalayan Travel Vehicle";
+      const name = cab.name === "Traveller" ? "Tempo Traveller "+cab.seating_capacity+"-seater" : (cab.name || "Himalayan Travel Vehicle");
       const model = cab.model || "";
       const capacity = cab.seating_capacity || "Contact us";
       const description = cab.description || "";
@@ -321,7 +321,7 @@ async function loadCabs() {
         "\n\nPlease share availability and booking details.";
 
       const photo = image
-        ? `<img src="${safe(window.hoePublicMedia(image))}" alt="${safe(name)}" loading="lazy" decoding="async" fetchpriority="low" onerror="this.outerHTML=window.imageFallback('Vehicle photograph unavailable',220)">`
+        ? `<img src="${safe(window.hoePublicMedia(image))}" alt="${safe(name + " – Spiti Valley cab catalogue")}" loading="lazy" decoding="async" fetchpriority="low" onerror="this.outerHTML=window.imageFallback('Vehicle photograph unavailable',220)">`
         : imageFallback("Vehicle photograph unavailable",220);
 
       const price = cab.daily_price != null && cab.daily_price !== ""
