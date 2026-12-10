@@ -1,0 +1,5 @@
+# Free-first Sales Autopilot qualification
+This change adds optional vehicle-sharing, date flexibility, and per-person budget to generic enquiry dialogs and homepage all-package quotation. Existing consent, validation, catalogue checks, lead endpoint, analytics and WhatsApp handoff remain. These are preferences, not consent to change a date, book, or send unsolicited messages. No new provider, model, paid API, subscription, or database migration.
+The existing Calling Desk reads these fields from trip_details; verify live sync privately after merge. Existing data does not become opted in.
+## Activation policy
+Default paid spend is zero: do not enable paid plans, model/API calls or marketing/utility template sends unless a verified provider free allowance or explicit budget exists. Do not assume free credits from a paid account. Website text qualification and existing CRM are the no-new-API fallback. Direct UPI payment verification remains manual until a trusted payment reconciliation mechanism is available. Production autonomous outbound messaging is not active.

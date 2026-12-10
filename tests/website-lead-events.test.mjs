@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 const source=fs.readFileSync(new URL('../website-lead-form.js',import.meta.url),'utf8');
-function harness({saved=true,throws=false,analytics=true,honeypot='',valid=true,networkError=false,acquisitionError=false,acquisitionValue={channel:'google_search',landing:'/'},navigationError=false}={}){
+function harness({saved=true,throws=false,analytics=true,honeypot='',valid=true,networkError=false,acquisitionError=false,acquisitionValue={channel:'google_search',landing:'/'},navigationError=false,preferences={}}={}){
  const events=[],requests=[],handlers={};
  let activeLink=null;
  const status={dataset:{},textContent:'',after(link){activeLink=link;}};
  const button={disabled:false,textContent:''};
  const dateInput={};
  const fallback={dataset:{},remove(){activeLink=null;}};
- const fields={name:'Fixture Guest',phone:'9999999999',destination:'Spiti Valley',persons:'2',startCity:'Chandigarh',website:honeypot,consent:'on'};
+ const fields={name:'Fixture Guest',phone:'9999999999',destination:'Spiti Valley',persons:'2',startCity:'Chandigarh',website:honeypot,consent:'on',...preferences};
  const form={dataset:{},querySelector(sel){return sel.includes('travelDate')?dateInput:sel.includes('status')?status:sel.includes('submit')?button:sel.includes('fallback')?activeLink:null;},addEventListener(type,fn){handlers[type]=fn;},reportValidity(){return valid;}};
  let href='https://example.invalid/';
  const location={pathname:'/',search:'',get href(){return href;},set href(value){if(navigationError)throw Error('handoff blocked');href=value;}};
@@ -108,3 +108,6 @@ test('homepage uses full catalogue quote; existing modal and save-first WhatsApp
  assert.match(source,/allSelected\?\.departure\?allSelected.departure.start/);
  assert.match(source,/submit-website-enquiry/);
 });
+
+test('free shared departure qualification is saved in notes and WhatsApp but not analytics',async()=>{const h=harness({preferences:{groupSharing:'Yes',groupFlex:'3',groupBudget:'16000'}});await h.submit();const n=h.requests[0].body.notes;assert.match(n,/Group sharing: Yes\nDate flexibility days: 3\nGroup budget per person: 16000/);assert.match(decodeURIComponent(h.location.href),/Group sharing: Yes/);assert.ok(!JSON.stringify(h.events).includes('16000'));});
+test('private preference does not advertise date flexibility and invalid values are ignored',async()=>{const h=harness({preferences:{groupSharing:'No',groupFlex:'7',groupBudget:'1000001'}});await h.submit();assert.match(h.requests[0].body.notes,/Group sharing: No/);assert.doesNotMatch(h.requests[0].body.notes,/Date flexibility days:|Group budget per person:/);});

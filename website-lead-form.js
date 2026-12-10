@@ -273,7 +273,8 @@
       .replace('Pickup &amp; drop station<select name="startCity" required><option value="Chandigarh">Chandigarh</option><option value="Delhi">Delhi</option></select>','Pickup location<select name="startCity" required><option value="">Select pickup</option></select>')
       .replace('<label>Room sharing<select name="sharing"><option value="Triple">Triple sharing</option><option value="Double">Double sharing</option></select></label>','<label>Drop location<select name="dropCity" required><option value="">Select drop</option></select></label><label>Room sharing<select name="sharing" required><option value="">Select room sharing</option><option value="Double">Double sharing</option><option value="Triple">Triple sharing</option><option value="On request">Other arrangement / on request</option></select></label><label class="hoe-promo-package-field">Other requirements (optional)<input name="requirements" maxlength="600" placeholder="Vehicle, pickup on request, room preferences"></label>')
       .replace('<input type="hidden" name="service" value="Group tour">','<input type="hidden" name="service" value="Not decided">')
-      .replace('<input type="hidden" name="tourDays" value="8"><input type="hidden" name="travelDate">','<input type="hidden" name="tourDays">');
+      .replace('<input type="hidden" name="tourDays" value="8"><input type="hidden" name="travelDate">','<input type="hidden" name="tourDays">')
+      .replace('<label class="hoe-lead-consent">',"<details class=\"hoe-lead-more\"><summary>Save money with a shared departure (optional)</summary><div class=\"hoe-lead-grid\"><label>Open to sharing a vehicle?<select name=\"groupSharing\"><option value=\"\">Not decided</option><option value=\"Yes\">Yes — shared or private</option><option value=\"No\">No — private only</option></select></label><label>Can you shift your travel date?<select name=\"groupFlex\"><option value=\"\">Not decided</option><option value=\"0\">Exact date only</option><option value=\"1\">±1 day</option><option value=\"3\">±3 days</option><option value=\"5\">±5 days</option><option value=\"7\">±7 days</option></select></label><label>Target budget per person (₹)<input name=\"groupBudget\" type=\"number\" min=\"1\" max=\"1000000\" step=\"1\" placeholder=\"Optional\"></label></div><p class=\"hoe-lead-optional\">Sharing preferences are not a confirmed booking. Final date, cost and availability must be agreed separately.</p></details>"+'<label class="hoe-lead-consent">');
   }
   function allQuoteSelection(form){
     const pack=allQuoteState.get(form)?.items.find(p=>p.id===form.elements.destination.value);
@@ -351,6 +352,7 @@
                 <label>Other requirements<input name="requirements" maxlength="600" placeholder="Places, room, vehicle, etc."></label>
               </div>
             </details>
+            <details class="hoe-lead-more"><summary>Save money with a shared departure (optional)</summary><div class="hoe-lead-grid"><label>Open to sharing a vehicle?<select name="groupSharing"><option value="">Not decided</option><option value="Yes">Yes — shared or private</option><option value="No">No — private only</option></select></label><label>Can you shift your travel date?<select name="groupFlex"><option value="">Not decided</option><option value="0">Exact date only</option><option value="1">±1 day</option><option value="3">±3 days</option><option value="5">±5 days</option><option value="7">±7 days</option></select></label><label>Target budget per person (₹)<input name="groupBudget" type="number" min="1" max="1000000" step="1" placeholder="Optional"></label></div><p class="hoe-lead-optional">Sharing preferences are not a confirmed booking. Final date, cost and availability must be agreed separately.</p></details>
             <label class="hoe-lead-consent"><input name="consent" type="checkbox" required><span>I agree that Himalayan Odyssey Expedition may contact me about this travel enquiry.</span></label>
             <label class="hoe-lead-honeypot" aria-hidden="true">Leave this field empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
             <button type="submit" class="hoe-lead-submit">Submit enquiry & continue to WhatsApp</button>
@@ -435,6 +437,16 @@
         landing:typeof a.landing==="string"&&/^\/[a-z0-9/_.-]{0,99}$/i.test(a.landing)&&!/\d{7,}/.test(a.landing)?a.landing:"/"};
     } catch (_) { return unknown; }
   }
+  function groupPreferenceLines(values){
+ const sharing=String(values.get("groupSharing")||"");
+ const flex=String(values.get("groupFlex")??"");
+ const budget=String(values.get("groupBudget")||"");
+ const lines=[];
+ if(sharing==="Yes"||sharing==="No")lines.push("Group sharing: "+sharing);
+ if(sharing==="Yes"&&["0","1","3","5","7"].includes(flex))lines.push("Date flexibility days: "+flex);
+ if(/^[1-9]\d{0,6}$/.test(budget)&&Number(budget)<=1000000)lines.push("Group budget per person: "+budget);
+ return lines;
+}
   function bind(formElement) {
     if(!formElement || formElement.dataset.bound)return;
     formElement.dataset.bound="1";
@@ -503,7 +515,8 @@
       const acquisition = enquiryAcquisition();
       const enquiryPath = /^\/[a-z0-9/_.-]{0,99}$/i.test(location.pathname) && !/\d{7,}/.test(location.pathname) ? location.pathname : "/";
       const sourceDetails = "Website lead form · Channel: " + acquisition.channel + " · Landing: " + acquisition.landing + " · Enquiry: " + enquiryPath;
-      const notes = ["Home city: "+(homeCity||"Not provided"),"Starting city: "+startCity, "Tour days: "+(tourDays||"Flexible"),"Service: "+service,"Budget: "+(budget ? "INR "+budget : "Not decided"),"Drop: "+(dropCity||"Not decided"),"Requirements: "+(requirements||"Not specified"),"Enquiry page: "+enquiryPath,"Selected enquiry: "+(context||"General website enquiry")].join("\n");
+      const groupPreferences=groupPreferenceLines(values);
+      const notes = ["Home city: "+(homeCity||"Not provided"),"Starting city: "+startCity, "Tour days: "+(tourDays||"Flexible"),"Service: "+service,"Budget: "+(budget ? "INR "+budget : "Not decided"),"Drop: "+(dropCity||"Not decided"),"Requirements: "+(requirements||"Not specified"),"Enquiry page: "+enquiryPath,"Selected enquiry: "+(context||"General website enquiry"),...groupPreferences].join("\n");
       const message = [
         "Hello Himalayan Odyssey Expedition,",
         "I have submitted a trip enquiry through your website.",
@@ -521,6 +534,7 @@
         "Drop: " + (dropCity || "Not decided"),
         "Requirements: " + (requirements || "Not specified"),
         ...(context ? ["Selected enquiry: " + context] : []),
+        ...groupPreferences,
         "Please share the suitable itinerary and quotation."
       ].join("\n");
       const whatsappUrl = "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(message);
