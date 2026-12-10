@@ -8,13 +8,18 @@
     const m=String(medium||"").trim().toLowerCase();
     if(paid||/^(cpc|ppc|paid|paidsearch|paid_search|paid_social|display|cpm|ads)$/.test(m))return "paid_campaign";
     if(src==="google" && String(campaign||"").trim().toLowerCase()==="google_business_profile")return "google_business_profile";
-    const aliases={google:"google_search",bing:"bing_search",instagram:"instagram",ig:"instagram",facebook:"facebook",fb:"facebook",chatgpt:"chatgpt",openai:"chatgpt",gemini:"gemini",perplexity:"perplexity",tripoto:"tripoto",whatsapp:"whatsapp",wa:"whatsapp",medium:"travel_referral",blogger:"travel_referral",holidify:"travel_referral",pinterest:"pinterest",quora:"quora"};
+    const aliases={google:"google_search",bing:"bing_search",instagram:"instagram",ig:"instagram",facebook:"facebook",fb:"facebook",chatgpt:"chatgpt",openai:"chatgpt","chatgpt.com":"chatgpt",gemini:"gemini","gemini.google.com":"gemini",perplexity:"perplexity","perplexity.ai":"perplexity",claude:"claude",anthropic:"claude","claude.ai":"claude",copilot:"copilot","copilot.microsoft.com":"copilot",grok:"grok","grok.com":"grok",deepseek:"deepseek","deepseek.com":"deepseek",you_ai:"you_ai","you.com":"you_ai",tripoto:"tripoto",whatsapp:"whatsapp",wa:"whatsapp",medium:"travel_referral",blogger:"travel_referral",holidify:"travel_referral",pinterest:"pinterest",quora:"quora"};
     if(Object.prototype.hasOwnProperty.call(aliases,src))return aliases[src];
     if(src||m)return "other_campaign";
     if(!host)return "unknown";
     const h=host.toLowerCase();
     const domain=d=>h===d||h.endsWith("."+d);
     if(domain("gemini.google.com"))return "gemini";
+    if(domain("claude.ai"))return "claude";
+    if(domain("copilot.microsoft.com"))return "copilot";
+    if(domain("grok.com"))return "grok";
+    if(domain("deepseek.com"))return "deepseek";
+    if(domain("you.com"))return "you_ai";
     if(domain("google.com")||domain("google.co.in")||domain("google.co.uk"))return "google_search";
     if(domain("bing.com"))return "bing_search";
     if(domain("instagram.com"))return "instagram";
@@ -37,7 +42,7 @@
     const key = 'hoe-acquisition-v1';
     try {
       const previous = JSON.parse(sessionStorage.getItem(key) || 'null');
-      const known = /^(google_business_profile|google_search|bing_search|instagram|facebook|chatgpt|gemini|perplexity|tripoto|whatsapp|travel_referral|pinterest|quora|paid_campaign|other_campaign|referral|unknown)$/;
+      const known = /^(google_business_profile|google_search|bing_search|instagram|facebook|chatgpt|gemini|perplexity|claude|copilot|grok|deepseek|you_ai|tripoto|whatsapp|travel_referral|pinterest|quora|paid_campaign|other_campaign|referral|unknown)$/;
       if (previous && known.test(previous.channel) && typeof previous.landing === 'string' && safeLandingPath(previous.landing) === previous.landing) return {channel: previous.channel, landing: previous.landing};
       sessionStorage.setItem(key, JSON.stringify(current));
     } catch (_) { /* Storage may be disabled; use current page evidence. */ }
@@ -74,6 +79,7 @@
     if (["whatsapp_click", "generate_lead", "guide_to_booking_click"].includes(eventName)) {
       parameters = { ...parameters, audience_intent: audienceIntent(acquisition.landing), enquiry_page_intent: audienceIntent(location.pathname) };
     }
+    if (eventName === "generate_lead") parameters = { ...parameters, acquisition_channel: acquisition.channel, acquisition_landing: acquisition.landing };
     if (eventName === "whatsapp_click") {
       const service = parameters.enquiry_service ||
         (parameters.form_name === "website_enquiry" ? "website_form" :
