@@ -384,6 +384,8 @@
     const card=form.closest(".hoe-lead-card"),copy=card?.querySelector(".hoe-lead-copy");
     if(!copy)return;
     card.classList.add("hoe-enquiry-modern");
+    let heading=copy.querySelector(".hoe-enquiry-heading");
+    if(!heading){heading=document.createElement("div");heading.className="hoe-enquiry-heading";for(const node of [...copy.children])if(!node.classList.contains("hoe-enquiry-hero-img"))heading.append(node);copy.append(heading);const eyebrow=heading.querySelector(".hoe-lead-eyebrow");if(eyebrow){const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");icon.innerHTML='<path d="m2 19 7-12 4 7 3-5 6 10H2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>';eyebrow.prepend(icon);}}
     let hero=copy.querySelector(".hoe-enquiry-hero-img");
     if(!hero){
       hero=document.createElement("img");hero.className="hoe-enquiry-hero-img";hero.alt="";hero.decoding="async";hero.hidden=true;copy.prepend(hero);
@@ -425,8 +427,9 @@
       const src=hoeSafeImage(specific)||(!changed?triggerImage:"")||serviceImage||(changed&&!generic?hoeSafeImage(matches?.[1]):"")||pageImage||hoeSafeImage(matches?.[1])||hoeSafeImage("/responsive-media/spiti-640.webp");
       if(src&&hero.getAttribute("src")!==src){hero.hidden=true;hero.src=src;}
       if(kind&&id&&(changed||!triggerImage))hoeCataloguePhoto(kind,id).then(url=>{if(url&&form._hoeImageGeneration===generation&&hero.getAttribute("src")!==url){hero.hidden=true;hero.src=url;}});
-      let detail=copy.querySelector(".hoe-enquiry-context");if(!detail){detail=document.createElement("strong");detail.className="hoe-enquiry-context";copy.append(detail);}
+      let detail=copy.querySelector(".hoe-enquiry-context");if(!detail){detail=document.createElement("strong");detail.className="hoe-enquiry-context";heading.append(detail);}
       detail.textContent=(!changed&&triggerTitle)||(!changed&&params.get("topic")?String(params.get("topic")).replace(/^(?:Package|Itinerary|Property) enquiry:\s*/i,"").slice(0,140):"")||(!generic?title:"")||(name&&name!=="Not decided"?name:"Himalayan travel enquiry");
+      for(const [selector,color] of [[".hoe-lead-eyebrow","#ffb27f"],["h2","#f5ecdc"],["p","#f5ecdc"],[".hoe-enquiry-context","#ffe8c9"]]){const el=heading.querySelector(selector);if(el){el.style.setProperty("color",color,"important");el.style.setProperty("-webkit-text-fill-color",color,"important");}}
     };
     if(form._hoeHeroListener)form.removeEventListener("change",form._hoeHeroListener);
     form._hoeHeroListener=e=>{if(["destination","service"].includes(e.target?.name))apply(true);};
@@ -515,6 +518,22 @@
       html body #hoeWhatsAppLeadDialog .hoe-lead-close{position:absolute!important;top:10px!important;right:10px!important;z-index:5!important;width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important;background:#fffdf9!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;font:750 22px system-ui!important}
       html body #hoeWhatsAppLeadDialog .hoe-lead-copy{padding-right:58px!important}
       html body #hoeWhatsAppLeadDialog[open]{animation:hoeEnquiryOpen .25s ease-out both}
+
+      /* Split enquiry hero: isolate foreground text from the catalogue image. */
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy{position:relative!important;isolation:isolate!important;box-sizing:border-box!important;min-height:158px!important;padding:17px 16px!important;background:#14283e!important;text-align:left!important;overflow:hidden!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy::after{z-index:1!important;inset:0!important;background:linear-gradient(90deg,#14283e 0%,#14283e 49%,#14283ef5 54%,#14283e88 66%,#14283e00 86%)!important;pointer-events:none}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-hero-img:not([hidden]){inset:0 0 0 auto!important;width:54%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:65% center!important;z-index:0!important;filter:none!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading{position:relative!important;z-index:2!important;width:59%!important;min-width:0!important;text-align:left!important;overflow-wrap:anywhere!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading :is(h2,p,.hoe-lead-eyebrow,.hoe-enquiry-context){opacity:1!important;visibility:visible!important;text-shadow:none!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading .hoe-lead-eyebrow{display:flex!important;align-items:center!important;gap:5px!important;color:#ffb27f!important;-webkit-text-fill-color:#ffb27f!important;font:750 10px/1.3 system-ui!important;letter-spacing:.06em!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-eyebrow svg{width:16px!important;height:16px!important;flex:none!important;color:#ffb27f!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading h2{color:#f5ecdc!important;-webkit-text-fill-color:#f5ecdc!important;font:800 clamp(19px,5vw,28px)/1.15 system-ui!important;margin:7px 0!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading p{color:#f5ecdc!important;-webkit-text-fill-color:#f5ecdc!important;font:500 12px/1.4 system-ui!important;margin:5px 0!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-context{color:#ffe8c9!important;-webkit-text-fill-color:#ffe8c9!important;font:800 clamp(15px,4vw,20px)/1.25 system-ui!important;border-left:2px solid #f28b45!important;padding-left:7px!important;margin-top:8px!important}
+      html body #hoeWhatsAppLeadDialog .hoe-enquiry-heading{max-width:calc(100% - 48px)!important}
+      @media(max-width:350px){html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading{width:64%!important}}
+      @media(max-height:480px){html body #hoeWhatsAppLeadDialog .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy{min-height:0!important;padding-block:10px!important}}
+
       @keyframes hoeEnquiryOpen{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
       @keyframes hoeEnquiryFade{from{opacity:0}to{opacity:1}}
       @media(prefers-reduced-motion:reduce){#hoeWhatsAppLeadDialog,.hoe-enquiry-modern *{animation:none!important;transition:none!important}}
