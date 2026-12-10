@@ -418,12 +418,13 @@
       if(!kind&&currentRegular){kind="package";id=selection||currentRegular.id;if(!/^[a-f0-9-]{36}$/i.test(id))id=regularPackages.find(p=>p.label===selection)?.id||currentRegular.id;}
       if(!kind&&!changed){for(const k of ["package","itinerary","hotel"]){if(params.get(k)){kind=k;id=params.get(k);break;}}}
       const generation=(form._hoeImageGeneration||0)+1;form._hoeImageGeneration=generation;
-      const matches=hoeFallbackPhotos.find(([pattern])=>pattern.test(title+" "+context+" "+location.pathname));
+      const matches=hoeFallbackPhotos.find(([pattern])=>pattern.test(title))||hoeFallbackPhotos.find(([pattern])=>pattern.test(context+" "+location.pathname));
       const pageImage=hoeSafeImage(document.querySelector('meta[property="og:image"]')?.content)||hoeImageOf(document.querySelector("main .hero,main .page-hero"));
       const generic=/^(?:select|choose|checking|loading|custom himachal)/i.test(title);
-      const src=hoeSafeImage(specific)||(!changed?triggerImage:"")||(changed&&!generic?hoeSafeImage(matches?.[1]):"")||pageImage||hoeSafeImage(matches?.[1])||hoeSafeImage("/responsive-media/spiti-640.webp");
+      const serviceImage=name==="Cab / sightseeing"?hoeImageOf(document.querySelector(".cab-card")):name==="Hotel / homestay"?hoeImageOf(document.querySelector(".hotel-card")):"";
+      const src=hoeSafeImage(specific)||(!changed?triggerImage:"")||serviceImage||(changed&&!generic?hoeSafeImage(matches?.[1]):"")||pageImage||hoeSafeImage(matches?.[1])||hoeSafeImage("/responsive-media/spiti-640.webp");
       if(src&&hero.getAttribute("src")!==src){hero.hidden=true;hero.src=src;}
-      if(kind&&id&&!triggerImage)hoeCataloguePhoto(kind,id).then(url=>{if(url&&form._hoeImageGeneration===generation&&hero.getAttribute("src")!==url){hero.hidden=true;hero.src=url;}});
+      if(kind&&id&&(changed||!triggerImage))hoeCataloguePhoto(kind,id).then(url=>{if(url&&form._hoeImageGeneration===generation&&hero.getAttribute("src")!==url){hero.hidden=true;hero.src=url;}});
       let detail=copy.querySelector(".hoe-enquiry-context");if(!detail){detail=document.createElement("strong");detail.className="hoe-enquiry-context";copy.append(detail);}
       detail.textContent=(!changed&&triggerTitle)||(!changed&&params.get("topic")?String(params.get("topic")).replace(/^(?:Package|Itinerary|Property) enquiry:\s*/i,"").slice(0,140):"")||(!generic?title:"")||(name&&name!=="Not decided"?name:"Himalayan travel enquiry");
     };
