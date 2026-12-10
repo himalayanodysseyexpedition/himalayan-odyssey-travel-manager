@@ -783,3 +783,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 ## 2026-12-10 — Full sitemap inspection and crawl snippet cleanup (review candidate)
 - PR #1125 merged after all three CI checks passed. Google Search Console inspection of all 89 sitemap URLs: 88 indexed, all indexed canonicals matched, new Himachal snowfall page unknown to Google. Two inspected historical query-date variants unknown; main package indexed. Fresh 50-page OpenSEO crawl found zero critical issues, nine title-length and three description-length recommendations; stopped at the free page limit. All 20 Lighthouse attempts returned insufficient credits (0 remaining), no speed score available.
 - Refined title and/or meta descriptions and corresponding social fields across ten pages; preserved all non-metadata content, scripts, canonical URLs, forms and sitemap URL inventory. Lengths are snippet heuristics, not ranking guarantees. No paid service purchase, hosting or booking changes. CI and production verification separate; no traffic gain claimed.
+
+
+## 2026-12-10 — Package discovery SEO
+- 16 regional and standard package pages: distinct itinerary/duration search titles, descriptions, matching OG and WebPage metadata, corrected inconsistent custom-tour descriptor where present. Visible body, rates, enquiry and booking logic unchanged. Sitemap lastmod reflects these edits. Repo-level checks passed during edits; full CI and live checks pending. Search ranking and AI citations not guaranteed.
