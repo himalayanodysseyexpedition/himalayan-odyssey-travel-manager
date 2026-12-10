@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import { createServer } from 'node:http';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { spawn } from 'node:child_process';
 const source=fs.readFileSync(new URL('../website-lead-form.js',import.meta.url),'utf8');
 function harness({saved=true,throws=false,analytics=true,honeypot='',valid=true,networkError=false,acquisitionError=false,acquisitionValue={channel:'google_search',landing:'/'},navigationError=false,preferences={}}={}){
  const events=[],requests=[],handlers={};
@@ -145,13 +144,38 @@ test('Spiti taxi quotation opens the cab form on small and large screens', async
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
-  for (const size of ['390,844', '1440,900']) {
-    const {stdout} = await promisify(execFile)('google-chrome', [
-      '--headless', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
-      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost', '--window-size=' + size,
-      '--virtual-time-budget=2500', '--dump-dom',
-      'http://127.0.0.1:' + server.address().port + pagePath
-    ], {maxBuffer: 4 * 1024 * 1024, timeout: 30000});
-    assert.match(stdout.slice(0, 1024), /data-cab-quote-verified="yes"/, size);
+  const driver = spawn('chromedriver', ['--port=0'], {stdio:['ignore','pipe','pipe']});
+  t.after(() => driver.kill());
+  let log = '';
+  const port = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('ChromeDriver startup timed out')), 10000);
+    driver.stdout.on('data', chunk => {
+      log += chunk;
+      const match = log.match(/started successfully on port (\d+)/);
+      if (match) { clearTimeout(timer); resolve(match[1]); }
+    });
+    driver.once('error', err => { clearTimeout(timer); reject(err); });
+  });
+  const command = async (path, body, method='POST') => {
+    const response = await fetch('http://127.0.0.1:' + port + path, {
+      method, headers:{'Content-Type':'application/json'}, body:body && JSON.stringify(body)
+    });
+    const {value} = await response.json();
+    assert.ok(response.ok, value?.message);
+    return value;
+  };
+  const session = await command('/session', {capabilities:{alwaysMatch:{
+    browserName:'chrome', 'goog:chromeOptions':{args:['--headless','--no-sandbox','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost']}
+  }}});
+  const prefix = '/session/' + session.sessionId;
+  try {
+    for (const [width,height] of [[390,844],[1440,900]]) {
+      await command(prefix + '/goog/cdp/execute', {cmd:'Emulation.setDeviceMetricsOverride',params:{width,height,deviceScaleFactor:1,mobile:false}});
+      await command(prefix + '/url', {url:'http://127.0.0.1:' + server.address().port + pagePath});
+      const actual = await command(prefix + '/execute/sync', {script:'return [innerWidth, document.documentElement.dataset.cabQuoteVerified]',args:[]});
+      assert.deepEqual(actual,[width,'yes']);
+    }
+  } finally {
+    await command(prefix, undefined, 'DELETE');
   }
 });
