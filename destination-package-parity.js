@@ -29,11 +29,60 @@ submit.textContent="Submit enquiry & continue to WhatsApp";
 dialog.remove();
 let intentTracked=false,saved=false;
 function trackIntent(){if(!intentTracked){intentTracked=true;trackPackageEvent("promo_enquiry_open",{page_path:location.pathname,service:"tour_package"});}}
-root.querySelectorAll("[data-choose-action]").forEach(el=>el.addEventListener("click",ev=>{ev.preventDefault();document.getElementById("options").scrollIntoView({block:"start"});persons.focus({preventScroll:true});trackIntent();}));
+// Inline validation: never focus or invoke a native picker programmatically.
+form.noValidate=true;
+const quoteFields=()=>[...form.querySelectorAll("input,select,textarea")].filter(field=>field.willValidate);
+const validationStyle=document.createElement("style");
+validationStyle.id="hoe-inline-quote-validation";
+validationStyle.textContent='#tour #destination-options label .hoe-required-indicator{display:block!important;width:fit-content!important;margin:2px 0 0!important;padding:3px 7px!important;border-radius:6px!important;background:#fff1e9!important;color:#963c17!important;font:650 12px/1.3 system-ui!important} #tour #destination-options [aria-invalid="true"]{border-color:#b34d22!important;box-shadow:0 0 0 2px #f28b4533!important} #tour #destination-options label{scroll-margin-block:12px} #tour #destination-options .hoe-required-indicator[hidden]{display:none!important} #tour [data-quote-validation-summary]{display:block!important;color:#963c17!important;font:650 12px/1.4 system-ui!important;margin:4px 0!important} #tour [data-quote-validation-summary][hidden]{display:none!important}';
+document.head.append(validationStyle);
+const summary=document.createElement("p");summary.dataset.quoteValidationSummary="true";summary.setAttribute("role","status");summary.hidden=true;submit.before(summary);
+let validationStarted=false;
+function errorFor(field){
+  if(field.required&&!field.value.trim())return "Required";
+  if(field.name==="name"&&field.value.trim().length<2)return "Enter your full name";
+  if(field.validity.valid)return "";
+  if(field.name==="phone")return "Enter a valid 10-digit mobile number";
+  return field.validity.valueMissing?"Required":"Please check this field";
+}
+function markField(field){
+  const label=field.closest("label")||field.parentElement;
+  const id="hoe-quote-error-"+field.name;
+  let note=document.getElementById(id);
+  const message=errorFor(field);
+  if(message){
+    if(!note){note=document.createElement("span");note.id=id;note.className="hoe-required-indicator";field.after(note);}
+    note.textContent=message;note.hidden=false;field.setAttribute("aria-invalid","true");
+    const ids=new Set((field.getAttribute("aria-describedby")||"").split(/\s+/).filter(Boolean));ids.add(id);field.setAttribute("aria-describedby",[...ids].join(" "));
+  }else{
+    if(note)note.hidden=true;field.removeAttribute("aria-invalid");
+    const ids=(field.getAttribute("aria-describedby")||"").split(/\s+/).filter(x=>x&&x!==id);if(ids.length)field.setAttribute("aria-describedby",ids.join(" "));else field.removeAttribute("aria-describedby");
+  }
+  return message?label:null;
+}
+function checkQuoteFields(reveal=false){
+  const invalid=quoteFields().map(markField).filter(Boolean);
+  summary.hidden=!invalid.length;
+  summary.textContent=invalid.length?"Please complete the highlighted required fields.":"";
+  if(reveal&&invalid.length){
+    const target=invalid[0];
+    const header=document.querySelector("body > #winter-pilot-header")||document.querySelector("body > header");
+    const tabs=root.querySelector(".hoe-selected-trip-sticky")||root.querySelector(".tabs");
+    const top=Math.max(0,header?.getBoundingClientRect().bottom||0)+Math.max(0,tabs?.getBoundingClientRect().height||0)+18;
+    const y=Math.max(0,window.scrollY+target.getBoundingClientRect().top-top);
+    window.scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  }
+  return !invalid.length;
+}
+form.addEventListener("input",()=>{if(validationStarted)checkQuoteFields();});
+form.addEventListener("change",()=>{if(validationStarted)checkQuoteFields();});
+root.querySelectorAll("[data-choose-action]").forEach(el=>el.addEventListener("click",ev=>{ev.preventDefault();trackIntent();if(submit.disabled||saved)return;form.requestSubmit(submit);}));
+
 form.addEventListener("input",sync);form.addEventListener("change",()=>{sync();trackIntent();});
 form.addEventListener("submit",async ev=>{
   ev.preventDefault();
-  if(submit.disabled||saved||!form.reportValidity())return;
+  if(submit.disabled||saved)return;
+  validationStarted=true;if(!checkQuoteFields(true))return;
   const name=form.elements.name.value.trim(),phone=form.elements.phone.value.trim(),notes=details().join(" · ");
   const url="https://wa.me/919816929669?text="+encodeURIComponent(["Hello Himalayan Odyssey Expedition","Name: "+name,"WhatsApp: "+phone,...details()].join("\n"));
   a.href=url;a.hidden=true;submit.disabled=true;submit.textContent="Saving enquiry…";status.textContent="Saving your enquiry securely…";
