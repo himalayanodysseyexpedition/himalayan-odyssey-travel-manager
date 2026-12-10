@@ -14,10 +14,44 @@ function dateText(){return requestedDate()||(month.value?month.selectedOptions[0
 function details(){return ["Custom tour enquiry: "+title,"Travellers: "+persons.value,"Preferred travel date: "+dateText(),"Duration: "+duration.selectedOptions[0].textContent,"Preferred vehicle: "+vehicle.value,"Pickup/drop: "+pickup.value,"Room sharing: "+sharing.value,"Final quote requested (not a fixed departure)"];}
 function sync(){root.querySelectorAll("[data-live-price]").forEach(el=>el.textContent=price>0?money(price):"Price on request");root.querySelectorAll("[data-live-total]").forEach(el=>el.textContent="On request");root.querySelectorAll("[data-trip-fact=price]").forEach(el=>el.textContent=price>0?"From "+money(price)+" / person":"Price on request");root.querySelectorAll(".hoe-booking-context").forEach(el=>el.textContent="Custom trip · "+persons.value+" traveller(s)");root.querySelectorAll("[data-choose-action]").forEach(el=>{el.textContent=available?"Request a quote":"Contact our team";el.removeAttribute("aria-disabled");});root.querySelectorAll("[data-seats]").forEach(el=>el.remove());}
 function trackPackageEvent(eventName,parameters){try{window.HOEAnalytics?.track?.(eventName,parameters);}catch(_){}}
-function review(ev){ev?.preventDefault();if(!form.reportValidity())return;dialog.querySelector("[data-review]").textContent=details().join(" · ");dialog.querySelector("[data-wa]").hidden=true;dialog.querySelector("[role=status]").textContent="";if(!dialog.open){dialog.showModal();trackPackageEvent("promo_enquiry_open",{page_path:location.pathname,service:"tour_package"});}}
-root.querySelectorAll("[data-choose-action]").forEach(el=>el.addEventListener("click",ev=>{ev.preventDefault();document.getElementById("options").scrollIntoView({block:"start"});persons.focus({preventScroll:true});}));
-form.addEventListener("input",sync);form.addEventListener("change",sync);form.addEventListener("submit",review);dialog.querySelector("[data-close]").addEventListener("click",()=>dialog.close());
-dialog.querySelector("form").addEventListener("submit",async ev=>{ev.preventDefault();const f=ev.currentTarget,b=f.querySelector("button[type=submit]"),status=f.querySelector("[role=status]"),a=f.querySelector("[data-wa]");if(b.disabled||!form.reportValidity()||!f.reportValidity())return;const name=f.elements.name.value.trim(),phone=f.elements.phone.value.trim(),notes=details().join(" · ");a.href="https://wa.me/919816929669?text="+encodeURIComponent(["Hello Himalayan Odyssey Expedition","Name: "+name,"WhatsApp: "+phone,...details()].join("\n"));a.hidden=false;status.textContent="Continue on WhatsApp to send your enquiry. No booking is confirmed.";b.disabled=true;try{const res=await fetch("https://ynkoiuyjevclypumnyes.supabase.co/functions/v1/submit-website-enquiry",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-"},body:JSON.stringify({name,phone,destination:root.dataset.destination||title,persons:Number(persons.value),travelDate:requestedDate(),budget:0,sourceDetails:"Website · Custom package quote enquiry",notes,website:""})});const data=await res.json();if(!res.ok||data.saved!==true)throw Error("save failed");trackPackageEvent("generate_lead",{page_path:location.pathname,form_name:"destination_package_booking",service:"tour_package"});status.textContent="Enquiry saved. Continue on WhatsApp to send the details.";}catch(_){status.textContent="Website save unavailable; you can still send all details on WhatsApp.";}finally{b.disabled=false;}});sync();
+// Contact details belong in the same form as the trip preferences, never in a second dialog.
+const submit=form.querySelector('button[type="submit"]'),legacyForm=dialog.querySelector("form");
+for(const field of ["name","phone"]){
+  if(!form.elements[field]){
+    const label=legacyForm.elements[field].closest("label");
+    form.insertBefore(label,form.querySelector(".hoe-book-summary")||submit.parentElement);
+  }
+}
+const status=dialog.querySelector("[role=status]"),a=dialog.querySelector("[data-wa]");
+a.dataset.hoeDirect="1";a.hidden=true;
+submit.after(status,a);
+submit.textContent="Submit enquiry & continue to WhatsApp";
+dialog.remove();
+let intentTracked=false,saved=false;
+function trackIntent(){if(!intentTracked){intentTracked=true;trackPackageEvent("promo_enquiry_open",{page_path:location.pathname,service:"tour_package"});}}
+root.querySelectorAll("[data-choose-action]").forEach(el=>el.addEventListener("click",ev=>{ev.preventDefault();document.getElementById("options").scrollIntoView({block:"start"});persons.focus({preventScroll:true});trackIntent();}));
+form.addEventListener("input",sync);form.addEventListener("change",()=>{sync();trackIntent();});
+form.addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  if(submit.disabled||saved||!form.reportValidity())return;
+  const name=form.elements.name.value.trim(),phone=form.elements.phone.value.trim(),notes=details().join(" · ");
+  const url="https://wa.me/919816929669?text="+encodeURIComponent(["Hello Himalayan Odyssey Expedition","Name: "+name,"WhatsApp: "+phone,...details()].join("\n"));
+  a.href=url;a.hidden=true;submit.disabled=true;submit.textContent="Saving enquiry…";status.textContent="Saving your enquiry securely…";
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+  try{
+    const res=await fetch("https://ynkoiuyjevclypumnyes.supabase.co/functions/v1/submit-website-enquiry",{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",apikey:"sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-"},body:JSON.stringify({name,phone,destination:root.dataset.destination||title,persons:Number(persons.value),travelDate:requestedDate(),budget:0,sourceDetails:"Website · Custom package quote enquiry",notes,website:""})});
+    const data=await res.json();
+    if(!res.ok||data.saved!==true)throw Error("save failed");trackPackageEvent("generate_lead",{page_path:location.pathname,form_name:"destination_package_booking",service:"tour_package"});
+    saved=true;status.textContent="Enquiry saved. Tap Send in WhatsApp to share the details.";submit.textContent="Enquiry submitted";
+    a.textContent="Continue to WhatsApp";a.hidden=false;
+    trackPackageEvent("whatsapp_click",{page_path:location.pathname,form_name:"destination_package_booking"});
+    try{location.href=url;}catch(_){/* Direct continuation remains available. */}
+  }catch(_){
+    status.textContent="Website save unavailable; you can still send all details on WhatsApp.";
+    submit.textContent="Retry enquiry";submit.disabled=false;a.textContent="Open WhatsApp without confirmed save";a.hidden=false;
+  }finally{clearTimeout(timeout);}
+});
+sync();
 function setupPromoScrollSpy(){
   if(!premiumDetail||!root)return;
   if(!document.getElementById("hoe-tour-sticky-tabs-v2")){const style=document.createElement("style");style.id="hoe-tour-sticky-tabs-v2";style.textContent="@layer hoeTourSand{\nhtml.hoe-tour-sand body #tour :is(.layout,.content){overflow:visible!important;contain:none!important}\nhtml.hoe-tour-sand body #tour .content>.tabs,html.hoe-tour-sand body #tour .content>.hoe-selected-trip-sticky{position:sticky!important;top:var(--hoe-tour-visible-header,0px)!important;z-index:1200!important;margin-top:0!important;background:#fcf9f2!important;box-shadow:none!important}\nhtml.hoe-tour-sand body #tour .hoe-selected-trip-sticky>.tabs{position:static!important;top:auto!important;z-index:auto!important}\nhtml.hoe-tour-sand body #tour .tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:thin!important;scrollbar-color:#f28b45 #f2ebdc!important;overscroll-behavior-x:contain!important;padding:6px 0 8px!important;gap:6px!important}\nhtml.hoe-tour-sand body #tour .tabs::-webkit-scrollbar{height:4px!important}\nhtml.hoe-tour-sand body #tour .tabs::-webkit-scrollbar-track{background:#f2ebdc!important}\nhtml.hoe-tour-sand body #tour .tabs::-webkit-scrollbar-thumb{background:#f28b45!important;border-radius:99px!important}\nhtml.hoe-tour-sand body #tour .tabs a{flex:0 0 auto!important;min-height:40px!important;white-space:nowrap!important;box-shadow:none!important}\nhtml.hoe-tour-sand body #tour .tabs a:is(.is-active,[aria-current=location]){background:#f28b45!important;border-color:#f28b45!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;font-weight:750!important}\nhtml.hoe-tour-sand body #tour .content>section[id],html.hoe-tour-sand body #tour #trip-dates{scroll-margin-top:calc(var(--hoe-tour-visible-header,0px) + var(--hoe-tour-tabs-height,52px) + 12px)!important}\n}";document.head.append(style);}
