@@ -76,6 +76,9 @@
   };
 
   const track = (eventName, parameters = {}) => {
+    if (parameters?.page_path !== undefined) {
+      parameters = { ...parameters, page_path: safeLandingPath(parameters.page_path) };
+    }
     if (["whatsapp_click", "generate_lead", "guide_to_booking_click"].includes(eventName)) {
       parameters = { ...parameters, audience_intent: audienceIntent(acquisition.landing), enquiry_page_intent: audienceIntent(location.pathname) };
     }
@@ -189,7 +192,7 @@
       window.dataLayer = window.dataLayer || [];
       window.gtag = function(){ window.dataLayer.push(arguments); };
       window.gtag("js", new Date());
-      window.gtag("config", measurementId, { send_page_view: true, allow_google_signals: false, allow_ad_personalization_signals: false, page_location: window.location.origin + window.location.pathname });
+      window.gtag("config", measurementId, { send_page_view: true, allow_google_signals: false, allow_ad_personalization_signals: false, page_location: window.location.origin + safeLandingPath(window.location.pathname) });
 
       for (const [name, parameters] of pendingEvents.splice(0)) window.gtag("event", name, parameters);
 

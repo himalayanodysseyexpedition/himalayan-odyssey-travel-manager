@@ -212,3 +212,28 @@ test('cab quote entry and incomplete package enquiries work on small and large s
     await command(prefix, undefined, 'DELETE');
   }
 });
+
+test('GA4 filters unsafe paths in config, queued and immediate events while preserving commercial URLs', async () => {
+  const analytics = fs.readFileSync(new URL('../analytics.js', import.meta.url), 'utf8');
+  for (const [path, expected] of [
+    ['/guest/1234567890/', '/'],
+    ['/guest%40example.invalid/', '/'],
+    ['/spiti-valley-taxi-service/', '/spiti-valley-taxi-service/']
+  ]) {
+    const location = new URL('https://example.invalid' + path + '?utm_source=google&private=discard#secret');
+    const window = {location};
+    const document = {addEventListener(){}, createElement:()=>({}), head:{appendChild(){}}};
+    vm.runInNewContext(analytics, {window, document, location, URL, URLSearchParams,
+      fetch: async () => ({ok:true, json:async () => ({measurementId:'G-FIXTURE'})})});
+    window.HOEAnalytics.track('enquiry_whatsapp_fallback', {page_path:path});
+    await new Promise(resolve => setImmediate(resolve));
+    window.HOEAnalytics.track('whatsapp_click', {page_path:path});
+    const [, config, fallback, click] = window.dataLayer;
+    assert.equal(config[2].page_location, location.origin + expected);
+    assert.equal(fallback[2].page_path, expected);
+    assert.equal(click[2].page_path, expected);
+    assert.equal(click[2].acquisition_channel, 'google_search');
+    assert.equal(click[2].acquisition_landing, expected);
+    assert.equal(window.dataLayer.slice(2).map(args => args[1]).join(','), 'enquiry_whatsapp_fallback,whatsapp_click');
+  }
+});
