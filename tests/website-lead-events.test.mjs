@@ -104,7 +104,17 @@ test('homepage full quote catalogue includes published custom tours and actual g
  assert.ok(items.every(p=>p.kind==='fixed'||p.choices.length===0));
 });
 test('homepage uses full catalogue quote; existing modal and save-first WhatsApp route remain available',()=>{
- assert.match(source,/if\(!modal\)return location.pathname==="\/"\|\|location.pathname==="\/index.html"\?allQuoteMarkup\(\):promoFormMarkup\(true\)/);
+ const begin=source.indexOf('  function formMarkup('),end=source.indexOf('  // Shared presentation only:',begin);
+ assert.ok(begin>=0&&end>begin);
+ const location={pathname:'/'};
+ const ctx=vm.createContext({location,allQuoteMarkup:()=> 'all-catalogue',promoFormMarkup:inline=>inline?'fixed-inline':'fixed-modal',currentPromo:null,currentRegular:null,selectedDestination:()=> 'Spiti Valley',destinations:['Spiti Valley','Narkanda'],esc:String});
+ vm.runInContext(source.slice(begin,end)+'\n globalThis.render=formMarkup;',ctx);
+ for(const path of ['/','/index.html']){location.pathname=path;assert.equal(ctx.render(false),'all-catalogue');}
+ for(const path of ['/spiti-valley-tours/','/narkanda-tours/','/packages/','/narkanda-tours/index.html']){
+  location.pathname=path;const markup=ctx.render(false);assert.match(markup,/id="hoeWebsiteLeadForm"/);assert.match(markup,/name="groupSharing"/);assert.match(markup,/name="consent"/);assert.doesNotMatch(markup,/name="departureId"/);
+ }
+ location.pathname='/winter-spiti-tours/';assert.equal(ctx.render(false),'fixed-inline');
+ ctx.currentPromo={};assert.equal(ctx.render(true),'fixed-modal');
  assert.match(source,/if\(modal&&currentPromo\)return promoFormMarkup\(\)/);
  assert.match(source,/if\(allSelected\)\{\s*const fresh=await fetchAllQuoteCatalogue\(\)/);
  assert.match(source,/allSelected\?\.departure\?allSelected.departure.start/);
