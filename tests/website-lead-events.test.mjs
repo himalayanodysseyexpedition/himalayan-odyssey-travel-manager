@@ -237,3 +237,5 @@ test('GA4 filters unsafe paths in config, queued and immediate events while pres
     assert.equal(window.dataLayer.slice(2).map(args => args[1]).join(','), 'enquiry_whatsapp_fallback,whatsapp_click');
   }
 });
+
+test('public lower-cost matcher panel is removed while the live calendar remains',()=>{const page=fs.readFileSync(new URL('../live-departures/index.html',import.meta.url),'utf8');assert.doesNotMatch(page,/id="hoe-shared-match"|Find a lower-cost shared trip/);assert.match(page,/id="live-departures"[^>]*data-live-departures="all"/);assert.match(page,/src="\/live-departures\.js\?/);});
