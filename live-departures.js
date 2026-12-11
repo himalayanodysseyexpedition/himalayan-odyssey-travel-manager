@@ -12,7 +12,19 @@ const q=s=>root.querySelector(s),filter=q("[data-region]"),grid=q("[data-grid]")
 filter.add(new Option("All destinations",""));regions.forEach(r=>filter.add(new Option(r,r)));
 if(!staffMode){filter.value="Spiti Valley";const tools=q(".hoe-live-tools");const label=E("label","Pickup city"),city=E("select");city.dataset.pickup="";city.add(new Option("Any pickup",""));label.append(city);tools.append(label);city.onchange=()=>{render();renderDetail();};const metrics=E("div",null,"hoe-live-metrics");metrics.dataset.metrics="";tools.after(metrics);q(".hoe-live-legend").remove();const caption=E("p","Interested travellers","hoe-live-count-key");caption.prepend(E("span",null,"hoe-live-key-dot"));grid.before(caption);grid.before(state);q(".hoe-live-head h2").textContent="Find Your Travel Group";q(".hoe-live-head p").textContent="Choose a date, compare routes and request a compatible travel buddy.";}
 const headers={apikey:key,Accept:"application/json"};
-async function get(url,opts={}){const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(8000),...opts});if(!r.ok)throw Error("Request failed");return r.json();}
+async function get(url,opts={}){
+  const fallback=typeof AbortSignal==="undefined"||typeof AbortSignal.timeout!=="function";
+  const controller=fallback?new AbortController():null;
+  const timer=controller?setTimeout(()=>controller.abort(),8000):null;
+  try{
+    const signal=controller?controller.signal:AbortSignal.timeout(8000);
+    const r=await fetch(url,{cache:"no-store",signal,...opts});
+    if(!r.ok)throw Error("Request failed");
+    return await r.json();
+  }finally{
+    if(controller)clearTimeout(timer);
+  }
+}
 
 function matches(r){return (!filter.value||r.destination===filter.value)&&(staffMode||!q("[data-pickup]")?.value||r.pickup===q("[data-pickup]").value);}function interestFor(d){return interests.filter(r=>r.travel_date===d&&matches(r));}
 function travellerBadge(count){const badge=E("span",String(count),"hoe-live-pax");badge.dataset.digits=String(String(count).length);return badge;}

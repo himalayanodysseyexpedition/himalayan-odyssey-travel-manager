@@ -287,3 +287,47 @@ test('custom quotes tolerate unavailable acquisition and only hand off after con
     assert.equal(submit.disabled, confirmed);
   }
 });
+
+test('live calendar reads and join requests work without AbortSignal.timeout and still time out', async () => {
+  const js = fs.readFileSync(new URL('../live-departures.js', import.meta.url), 'utf8');
+  const start = js.indexOf('async function get(');
+  const end = js.indexOf('function matches(', start);
+  assert.ok(start >= 0 && end > start);
+  const calls = [];
+  let expire, active = false;
+  const get = vm.runInNewContext(js.slice(start, end) + '\nget', {
+    AbortSignal: {}, AbortController,
+    setTimeout(fn, ms) {
+      assert.equal(ms, 8000);
+      expire = fn;
+      active = true;
+      return 1;
+    },
+    clearTimeout(id) { assert.equal(id, 1); active = false; },
+    fetch: async (url, opts) => {
+      calls.push(opts);
+      assert.equal(opts.cache, 'no-store');
+      if (url === '/offline') throw Error('offline');
+      return {ok:true, json:async () => {
+        assert.equal(active, true);
+        if (url === '/slow') {
+          expire();
+          opts.signal.throwIfAborted();
+        }
+        return url === '/join' ? {saved:true} : [];
+      }};
+    }
+  });
+  assert.deepEqual(await get('/calendar'), []);
+  assert.equal(active, false);
+  assert.deepEqual(await get('/join', {method:'POST', body:'{}'}), {saved:true});
+  assert.equal(calls[1].method, 'POST');
+  assert.equal(calls[1].body, '{}');
+  assert.equal(active, false);
+  await assert.rejects(get('/slow'), {name:'AbortError'});
+  assert.equal(active, false);
+  assert.equal(calls[1].signal.aborted, false);
+  await assert.rejects(get('/offline'), /offline/);
+  assert.equal(active, false);
+  assert.equal(calls.length, 4);
+});
