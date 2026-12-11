@@ -239,3 +239,41 @@ test('GA4 filters unsafe paths in config, queued and immediate events while pres
 });
 
 test('public lower-cost matcher panel is removed while the live calendar remains',()=>{const page=fs.readFileSync(new URL('../live-departures/index.html',import.meta.url),'utf8');assert.doesNotMatch(page,/id="hoe-shared-match"|Find a lower-cost shared trip/);assert.match(page,/id="live-departures"[^>]*data-live-departures="all"/);assert.match(page,/src="\/live-departures\.js\?/);});
+
+test('custom quotes tolerate unavailable acquisition and only hand off after confirmed save', async () => {
+  const js = fs.readFileSync(new URL('../destination-package-parity.js', import.meta.url), 'utf8');
+  const start = js.indexOf('form.addEventListener("submit",async ev=>');
+  const end = js.indexOf('\nsync();', start);
+  assert.ok(start >= 0 && end > start);
+  const unavailable = () => { throw Error('storage unavailable'); };
+  const path = '/kinnaur-valley-tour-package/';
+  for (const [getAcquisition, channel, landing, confirmed] of [
+    [unavailable, 'unknown', '/', true],
+    [() => ({channel:'chatgpt', landing:'/spiti-valley-tours/'}), 'chatgpt', '/spiti-valley-tours/', true],
+    [() => ({channel:'guest-1234567890', landing:'/1234567890/'}), 'unknown', '/', true],
+    [unavailable, 'unknown', '/', false]
+  ]) {
+    const requests = [], events = [], location = {pathname:path, href:path};
+    let submitQuote;
+    const form = {elements:{name:{value:'Fixture'}, phone:{value:'9999999999'}},
+      addEventListener(_, handler){ submitQuote = handler; }};
+    const submit = {};
+    vm.runInNewContext(js.slice(start, end), {
+      form, submit, location, saved:false, validationStarted:false, status:{}, a:{},
+      root:{dataset:{destination:'Kinnaur'}}, persons:{value:'2'}, details:()=>[],
+      checkQuoteFields:()=>true, requestedDate:()=>'', AbortController, setTimeout, clearTimeout,
+      window:{HOEAnalytics:{getAcquisition}}, trackPackageEvent:name=>events.push(name),
+      fetch:async (_, options)=>{
+        requests.push(JSON.parse(options.body));
+        return {ok:true, json:async()=>({saved:confirmed})};
+      }
+    });
+    await submitQuote({preventDefault(){}});
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].sourceDetails,
+      'Website lead form · Channel: '+channel+' · Landing: '+landing+' · Enquiry: '+path+' · Custom package quote enquiry');
+    assert.deepEqual(events, confirmed ? ['generate_lead','whatsapp_click'] : []);
+    assert.equal(location.href.startsWith('https://wa.me/'), confirmed);
+    assert.equal(submit.disabled, confirmed);
+  }
+});
