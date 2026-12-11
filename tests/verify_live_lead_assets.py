@@ -14,6 +14,7 @@ def verify(fetch=retrieve,root=ROOT,*,commercial_only=False):
     rows=[]
     pages = {
         "/spiti-valley-tours/": ("website-lead-form.js",),
+        "/live-departures/": ("live-departures.js",),
         "/new-year-winter-spiti-group-tour-2026-2027/": ("destination-package-parity.js",),
         "/spiti-valley-taxi-service/": ("analytics.js", "website-lead-form.js"),
         "/smart-travel-hub/": ("hoe-editorial-guest-v1.js", "website-lead-form.js"),
