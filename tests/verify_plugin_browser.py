@@ -88,6 +88,31 @@ def verify_hub_contact(browser, base, width, height):
         page.close()
 
 
+def verify_calendar_timeout(browser, width, height):
+    page = browser.new_page(viewport={"width": width, "height": height}, offline=True)
+    try:
+        page.set_default_timeout(5000)
+        page.set_content('<section id="live-departures" class="hoe-live-calendar" data-live-departures="all"></section>')
+        page.add_style_tag(path=ROOT / "live-departures.css")
+        page.evaluate("""() => {
+            delete AbortSignal.timeout;
+            window.reads = 0;
+            window.fetch = async (url, options) => {
+                if (options.method === "POST") throw Error("Unexpected submission");
+                window.reads++;
+                return new Response("[]");
+            };
+        }""")
+        page.add_script_tag(path=ROOT / "live-departures.js")
+        page.wait_for_function("window.reads === 1")
+        page.locator(".hoe-live-day:enabled").first.click()
+        page.locator(".hoe-live-join").first.click()
+        expect(page.locator("#hoeLiveJoinDialog[open]")).to_be_visible()
+        print(f"PASS: {width}x{height} offline calendar and join dialog without AbortSignal.timeout")
+    finally:
+        page.close()
+
+
 def run():
     server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(ROOT)))
     threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -134,6 +159,7 @@ def run():
                 page.close()
                 verify_enquiry_reopen(browser, width, height)
                 verify_hub_contact(browser, base, width, height)
+                verify_calendar_timeout(browser, width, height)
             browser.close()
     finally:
         server.shutdown()
