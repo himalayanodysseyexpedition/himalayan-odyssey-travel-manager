@@ -86,9 +86,19 @@ form.addEventListener("submit",async ev=>{
   const name=form.elements.name.value.trim(),phone=form.elements.phone.value.trim(),notes=details().join(" · ");
   const url="https://wa.me/919816929669?text="+encodeURIComponent(["Hello Himalayan Odyssey Expedition","Name: "+name,"WhatsApp: "+phone,...details()].join("\n"));
   a.href=url;a.hidden=true;submit.disabled=true;submit.textContent="Saving enquiry…";status.textContent="Saving your enquiry securely…";
+  const safePath = path => typeof path === "string" && /^\/[a-z0-9/_.-]{0,99}$/i.test(path) && !/\d{7,}/.test(path) ? path : "/";
+  let channel = "unknown", landing = "/";
+  try {
+    const acquisition = window.HOEAnalytics?.getAcquisition?.();
+    const source = acquisition?.channel;
+    const known = /^(google_business_profile|google_search|bing_search|instagram|facebook|chatgpt|gemini|perplexity|claude|copilot|grok|deepseek|you_ai|tripoto|whatsapp|travel_referral|pinterest|quora|paid_campaign|other_campaign|referral|unknown)$/;
+    if (typeof source === "string" && known.test(source)) channel = source;
+    landing = safePath(acquisition?.landing);
+  } catch (_) { /* Optional attribution must never block the CRM request. */ }
+  const sourceDetails = "Website lead form · Channel: "+channel+" · Landing: "+landing+" · Enquiry: "+safePath(location.pathname)+" · Custom package quote enquiry";
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
   try{
-    const res=await fetch("https://ynkoiuyjevclypumnyes.supabase.co/functions/v1/submit-website-enquiry",{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",apikey:"sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-"},body:JSON.stringify({name,phone,destination:root.dataset.destination||title,persons:Number(persons.value),travelDate:requestedDate(),budget:0,sourceDetails:(()=>{const a=window.HOEAnalytics?.getAcquisition?.();return "Website lead form · Channel: "+(a?.channel||"unknown")+" · Landing: "+(a?.landing||"/")+" · Enquiry: "+location.pathname+" · Custom package quote enquiry"})(),notes,website:""})});
+    const res=await fetch("https://ynkoiuyjevclypumnyes.supabase.co/functions/v1/submit-website-enquiry",{method:"POST",signal:controller.signal,headers:{"Content-Type":"application/json",apikey:"sb_publishable_Y4JRhHCbljrd5catiUimJw_tr10Qvk-"},body:JSON.stringify({name,phone,destination:root.dataset.destination||title,persons:Number(persons.value),travelDate:requestedDate(),budget:0,sourceDetails,notes,website:""})});
     const data=await res.json();
     if(!res.ok||data.saved!==true)throw Error("save failed");trackPackageEvent("generate_lead",{page_path:location.pathname,form_name:"destination_package_booking",service:"tour_package"});
     saved=true;status.textContent="Enquiry saved. Tap Send in WhatsApp to share the details.";submit.textContent="Enquiry submitted";
