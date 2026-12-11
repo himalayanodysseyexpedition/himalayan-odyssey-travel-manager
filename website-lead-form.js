@@ -124,7 +124,8 @@
   }[char]));
   function selectedDestination() {
     const params = new URLSearchParams(location.search);
-    const raw = params.get("package") || params.get("topic") || pageDefaults[location.pathname] || "";
+    const pagePath=location.pathname.replace(/\/index\.html$/,"/");
+    const raw = params.get("package") || params.get("topic") || pageDefaults[pagePath] || "";
     const match = destinations.find(item => item.toLowerCase() === raw.toLowerCase());
     if (match) return match;
     const text = raw.toLowerCase();
@@ -132,7 +133,7 @@
     if (text.includes("spiti")) return location.pathname.includes("chandigarh") ? "Spiti from Chandigarh" : "Spiti Valley";
     if (text.includes("kinnaur")) return "Kinnaur";
     if (text.includes("narkanda")) return "Narkanda";
-    return pageDefaults[location.pathname] || "";
+    return pageDefaults[pagePath] || "";
   }
   // Inline personal quote: use the same active catalogue as the promotional carousel.
   const quoteState=new WeakMap();
@@ -317,7 +318,7 @@
   }
 
   function formMarkup(modal = false) {
-    if(!modal)return location.pathname==="/"||location.pathname==="/index.html"?allQuoteMarkup():promoFormMarkup(true);
+    if(!modal){if(location.pathname==="/"||location.pathname==="/index.html")return allQuoteMarkup();if(!/^\/(?:spiti-valley-tours|narkanda-tours|packages)\/(?:index\.html)?$/.test(location.pathname))return promoFormMarkup(true);}
     if(modal&&currentPromo)return promoFormMarkup();
     if(modal&&currentRegular)return regularFormMarkup();
     const selected = selectedDestination();
