@@ -400,6 +400,32 @@
       form.addEventListener("input",update);form.addEventListener("change",update);if(typeof MutationObserver!=="undefined")new MutationObserver(update).observe(form,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","required","hidden"]});
       update();
     }
+    // The homepage inline form sits well below the first screen. Keep its
+    // controls ready, but load the decorative photo only near the viewport.
+    // Modal and non-homepage forms retain immediate image loading.
+    const deferredHomePhoto=(location.pathname==="/"||location.pathname==="/index.html")&&form.id==="hoeWebsiteLeadForm"&&typeof IntersectionObserver==="function";
+    function requestPhoto(url){
+      if(!url)return;
+      if(!deferredHomePhoto||hero._hoePhotoReady){
+        if(hero.getAttribute("src")!==url){hero.hidden=true;hero.src=url;}
+        return;
+      }
+      hero._hoePendingPhoto=url;
+      if(hero._hoePhotoObserver)return;
+      const reveal=()=>{
+        hero._hoePhotoReady=true;
+        hero._hoePhotoObserver?.disconnect();
+        hero._hoePhotoObserver=null;
+        form.removeEventListener("focusin",reveal);
+        const pending=hero._hoePendingPhoto;
+        if(pending&&hero.getAttribute("src")!==pending){hero.hidden=true;hero.fetchPriority="low";hero.src=pending;}
+      };
+      hero._hoePhotoObserver=new IntersectionObserver(entries=>{
+        if(entries.some(entry=>entry.isIntersecting))reveal();
+      },{rootMargin:"600px 0px"});
+      hero._hoePhotoObserver.observe(copy);
+      form.addEventListener("focusin",reveal,{once:true});
+    }
     const trigger=options.trigger;
     const cardSource=trigger?.closest?.(".cab-card,.hotel-card,.itinerary-slide,.package-slide,.promotion-card,.hoe-inventory-row,article.card");
     const triggerImage=hoeSafeImage(options.image)||hoeImageOf(cardSource);
@@ -422,8 +448,8 @@
       const generation=(form._hoeImageGeneration||0)+1;form._hoeImageGeneration=generation;
       const generic=/^(?:select|choose|checking|loading|custom himachal)/i.test(title);
       const src=(!changed?triggerImage:"")||hoeSafeImage(specific)||hoeSafeImage(hoeDefaultEnquiryPhoto);
-      if(src&&hero.getAttribute("src")!==src){hero.hidden=true;hero.src=src;}
-      if(kind&&id&&(changed||!triggerImage))hoeCataloguePhoto(kind,id).then(url=>{if(url&&form._hoeImageGeneration===generation&&hero.getAttribute("src")!==url){hero.hidden=true;hero.src=url;}});
+      requestPhoto(src);
+      if(kind&&id&&(changed||!triggerImage))hoeCataloguePhoto(kind,id).then(url=>{if(url&&form._hoeImageGeneration===generation)requestPhoto(url);});
       let detail=copy.querySelector(".hoe-enquiry-context");if(!detail){detail=document.createElement("strong");detail.className="hoe-enquiry-context";heading.append(detail);}
       detail.textContent=(!changed&&triggerTitle)||(!changed&&params.get("topic")?String(params.get("topic")).replace(/^(?:Package|Itinerary|Property) enquiry:\s*/i,"").slice(0,140):"")||(!generic?title:"")||(name&&name!=="Not decided"?name:"Himalayan travel enquiry");
       for(const [selector,color] of [[".hoe-lead-eyebrow","#ffb27f"],["h2","#f5ecdc"],["p","#f5ecdc"],[".hoe-enquiry-context","#ffe8c9"]]){const el=heading.querySelector(selector);if(el){el.style.setProperty("color",color,"important");el.style.setProperty("-webkit-text-fill-color",color,"important");}}
