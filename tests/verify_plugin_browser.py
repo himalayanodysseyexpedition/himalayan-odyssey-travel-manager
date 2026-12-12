@@ -113,6 +113,52 @@ def verify_calendar_timeout(browser, width, height):
         page.close()
 
 
+def measure_home_catalogue_layout(browser, base, width, height):
+    """Compare the same initial cards with a populated and an empty local catalogue."""
+    for populated in (True, False):
+        page = browser.new_page(viewport={"width": width, "height": height}, service_workers="block")
+        try:
+            page.route("**/*", lambda route: route.continue_()
+                       if route.request.method == "GET" and route.request.url.startswith(base + "/")
+                       else route.abort())
+            page.add_init_script("""{
+                const pending = new Promise(resolve => { window.finishCatalogue = resolve; });
+                Object.defineProperty(window, 'HOEHeroCataloguePrefetch', {
+                    get: () => pending, set: () => {}
+                });
+            }""")
+            page.goto(base + "/", wait_until="load")
+            track = page.locator("#heroPromoTrack")
+            track.locator(".mobile-next-departure").first.wait_for(state="attached")
+            page.wait_for_function("!!window.heroPromotionsReady")
+            measure = """async () => {
+                await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+                const bounds = id => document.getElementById(id).getBoundingClientRect();
+                return {heroHeight: bounds('heroPromoTrack').height,
+                        kinnaurTop: bounds('kinnaur-tour-packages-home').top + scrollY,
+                        shimlaTop: bounds('shimla-tour-packages-home').top + scrollY};
+            }"""
+            before = page.evaluate(measure)
+            count = page.evaluate("""populated => {
+                const rows = Array.from(document.querySelectorAll('#heroPromoTrack .mobile-next-departure'),
+                    (card, index) => ({id: card.dataset.promoId || 'fixture-' + index,
+                                      title_line1: card.querySelector('h2').textContent.trim()}));
+                window.finishCatalogue({data: populated ? rows : [], error: null});
+                return rows.length;
+            }""", populated)
+            page.evaluate("window.heroPromotionsReady")
+            if populated:
+                expect(track.locator(".mobile-next-departure")).to_have_count(count)
+                assert page.evaluate("window.heroPromoRecords.length") == count
+            else:
+                expect(track.get_by_role("status")).to_contain_text("No current custom tour packages")
+            after = page.evaluate(measure)
+            state = "populated" if populated else "empty"
+            print(f"HOME_LAYOUT {width}x{height} {state}: {before} -> {after}", flush=True)
+        finally:
+            page.close()
+
+
 def run():
     server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Quiet,directory=str(ROOT)))
     threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -160,6 +206,7 @@ def run():
                 verify_enquiry_reopen(browser, width, height)
                 verify_hub_contact(browser, base, width, height)
                 verify_calendar_timeout(browser, width, height)
+                measure_home_catalogue_layout(browser, base, width, height)
             browser.close()
     finally:
         server.shutdown()
