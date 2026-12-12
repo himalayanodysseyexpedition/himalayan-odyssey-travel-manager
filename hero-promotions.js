@@ -2,7 +2,14 @@
 window.heroPromotionsReady=(async()=>{
  if(window.HOEHeroDOMReady)await window.HOEHeroDOMReady;
  const carousel=document.getElementById("heroPromoCarousel"),track=document.getElementById("heroPromoTrack");if(!carousel||!track)return;
- const unavailable=()=>{window.heroPromoRecords=[];const msg=document.createElement("p");msg.setAttribute("role","status");msg.textContent="Current tour packages are temporarily unavailable. Please contact our team.";track.replaceChildren(msg);carousel.querySelector(".hero-promo-pagination")?.replaceChildren();track.dispatchEvent(new Event("hoe:promotions-refreshed"));};
+ const unavailable=(message="Current tour packages are temporarily unavailable. Please contact our team.")=>{
+   window.heroPromoRecords=[];
+   if(window.hoeShowCatalogueStatus){window.hoeShowCatalogueStatus(track,message);return;}
+   const msg=document.createElement("p");
+   msg.setAttribute("role","status");msg.textContent=message;track.replaceChildren(msg);
+   carousel.querySelector(".hero-promo-pagination")?.replaceChildren();
+   track.dispatchEvent(new Event("hoe:promotions-refreshed"));
+ };
 
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  // The homepage begins this public, uncached read before loading the SDK.
@@ -22,7 +29,7 @@ window.heroPromotionsReady=(async()=>{
  }
  const{data,error}=result;
  if(error||!Array.isArray(data)){unavailable();return;}
- if(!data.length){unavailable();track.firstElementChild.textContent="No current custom tour packages are listed. Contact our team for a custom tour.";return;}
+ if(!data.length){unavailable("No current custom tour packages are listed. Contact our team for a custom tour.");return;}
  // Public card headlines are keyed by stable promotion IDs, not by mutable catalogue names.
  const seoTitles=Object.freeze({"e24fe087-b29a-461a-868a-852c2651ed67":"Winter Spiti Valley Tour Package","1d2b887f-e4dd-4216-a38f-e858e5a07201":"Spiti Valley Group Tour Package","77a1d9fc-b6a7-4cb9-a34d-566bfd710264":"New Year Spiti Valley Tour"});
  const cardTitle=c=>seoTitles[c.id]||[c.title_line1,c.title_emphasis,c.title_line2].filter(Boolean).join(" ");
