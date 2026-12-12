@@ -1,0 +1,55 @@
+name: Mobile Lighthouse SEO and performance
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 21 * * 0'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/mobile-lighthouse-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mobile-lighthouse-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Install Lighthouse CI
+        run: |
+          node --version
+          npm install --global @lhci/cli@0.16.0
+          lhci --version
+      - name: Test live mobile pages
+        run: |
+          set -euo pipefail
+          export CHROME_PATH="$(command -v google-chrome)"
+          lhci collect --url=https://himalayanexpedition.co.in/ --url=https://himalayanexpedition.co.in/spiti-valley-tours/ --numberOfRuns=1 --settings.chromeFlags="--headless --no-sandbox"
+          python3 - <<'PY'
+          import json, pathlib, os
+          reports = []
+          for p in pathlib.Path('.lighthouseci').glob('lhr-*.json'):
+              r = json.loads(p.read_text())
+              assert not r.get('runtimeError'), r.get('runtimeError')
+              assert r['configSettings']['formFactor'] == 'mobile'
+              scores = {k: round(v['score']*100) for k,v in r['categories'].items() if v.get('score') is not None}
+              metrics = {k: r['audits'][k].get('numericValue') for k in ('largest-contentful-paint','cumulative-layout-shift','total-blocking-time')}
+              reports.append({'url':r['finalDisplayedUrl'] if 'finalDisplayedUrl' in r else r['finalUrl'],'scores':scores,'metrics':metrics})
+          assert len(reports) == 2, reports
+          s = json.dumps(reports, indent=2)
+          print(s)
+          pathlib.Path('.lighthouseci/summary.json').write_text(s)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('Mobile Lighthouse lab results (not field Core Web Vitals):\n\n```json\n'+s+'\n```\n')
+          PY
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08
+        with:
+          name: mobile-lighthouse-audit
+          path: .lighthouseci/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
