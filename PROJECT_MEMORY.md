@@ -787,3 +787,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-11 — Premium outline icon refinement (review candidate)
 - Standardized existing navigation, search, interactive outline SVGs, lead-detail icons and enquiry section icons using 2.25-unit rounded strokes and dark navy on known light surfaces. Existing SVG geometry, brand marks, illustrations, touch targets and action behavior retained. Four UI assets updated; no new runtime dependency, booking, authentication, database or deployment change. Rebased onto latest main to preserve concurrent callback styling. Source comparison and brace-delta checks completed; CI, device and production verification pending.
+
+
+## 2026-12-12 — Package performance follow-up (review candidate)
+- Kinnaur package now exposes the existing hero and heading while live catalogue loads; price/details remain gated as before. Added same-image preload and aspect-ratio dimensions (1000:563), cached flag width outside scroll, and versioned shared package script reference. Shared scrollspy reads geometry before CSS writes and defers active-tab centering; redundant hero writes skipped. Public image cache increased from one to seven days; fingerprinted winter promo to thirty days. HTML, live inventory and private cache rules unchanged. Forms and JSON-LD source comparison passed on Kinnaur page. Browser, CI, actual cache headers, accessibility audit and new PageSpeed score require independent verification; no deployment settings changed.

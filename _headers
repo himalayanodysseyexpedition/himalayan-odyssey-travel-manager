@@ -22,10 +22,15 @@
 # Cache only public static assets; keep HTML and private pages revalidated.
 /public-media/*
   ! Cache-Control
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=604800
 /responsive-media/*
   ! Cache-Control
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=604800
+
+# Versioned image name; use a long lifetime only for this fingerprinted asset.
+/responsive-media/winter-spiti-promo-7dba4f87.webp
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000
 /cab-detail-boot-20261210.js
   ! Cache-Control
   Cache-Control: public, max-age=3600, must-revalidate
