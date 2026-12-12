@@ -161,6 +161,28 @@ def measure_home_catalogue_layout(browser, base, width, height):
                 assert abs(after[section] - before[section]) <= 1, (section, before, after)
             state = "populated" if populated else "empty"
             print(f"HOME_LAYOUT {width}x{height} {state}: {before} -> {after}", flush=True)
+            if width <= 760:
+                page.wait_for_function("document.documentElement.dataset.hoeMobileCss === 'full'")
+                # Compare the same DOM with each shipped mobile stylesheet active.
+                full_layout = page.evaluate(measure)
+                page.evaluate("""() => {
+                    const critical = document.querySelector('#hoe-mobile-breakpoint-css');
+                    const full = document.querySelector('#hoe-mobile-full-css');
+                    if (!critical.sheet || !full.sheet) throw Error('Mobile stylesheet missing');
+                    full.media = 'not all';
+                    critical.media = '(max-width:760px)';
+                }""")
+                critical_layout = page.evaluate(measure)
+                visible = track.locator("h2").first if populated else track.get_by_role("status")
+                expect(visible).to_be_visible()
+                page.evaluate("""() => {
+                    document.querySelector('#hoe-mobile-full-css').media = '(max-width:760px)';
+                    document.querySelector('#hoe-mobile-breakpoint-css').media = 'not all';
+                }""")
+                restored_layout = page.evaluate(measure)
+                for key in full_layout:
+                    assert abs(restored_layout[key] - full_layout[key]) <= 1, (key, full_layout, restored_layout)
+                print(f"MOBILE_CSS {state} critical={critical_layout} full={full_layout}", flush=True)
         finally:
             page.close()
 
