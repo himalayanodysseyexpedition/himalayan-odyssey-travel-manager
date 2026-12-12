@@ -22,7 +22,8 @@ jobs:
           curl --fail --silent --show-error --location --retry 2 --max-time 90 -o /tmp/siteone.deb https://github.com/janreges/siteone-crawler/releases/download/v2.5.1/siteone-crawler-static_2.5.1-1_amd64.deb
           echo '294add3b77f4b90c1a68c900cd2c18495f538b8212222b7433ae081e9c271181  /tmp/siteone.deb' | sha256sum --check
           sudo dpkg -i /tmp/siteone.deb
-          siteone-crawler --version
+          command -v siteone-crawler
+          test "$(dpkg-query -W -f='${Version}' siteone-crawler-static)" = '2.5.1-1'
       - name: Crawl public website and verify report
         shell: bash
         run: |
