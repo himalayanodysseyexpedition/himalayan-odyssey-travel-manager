@@ -153,6 +153,8 @@ def measure_home_catalogue_layout(browser, base, width, height):
             else:
                 expect(track.get_by_role("status")).to_contain_text("No current custom tour packages")
             after = page.evaluate(measure)
+            for section in ("kinnaurTop", "shimlaTop"):
+                assert abs(after[section] - before[section]) <= 1, (section, before, after)
             state = "populated" if populated else "empty"
             print(f"HOME_LAYOUT {width}x{height} {state}: {before} -> {after}", flush=True)
         finally:

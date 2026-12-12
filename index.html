@@ -6,8 +6,25 @@
 <noscript><style>img[data-hoe-deferred-photo]{display:none!important}</style></noscript>
 <link rel="preconnect" href="https://ynkoiuyjevclypumnyes.supabase.co">
 
-<script>window.HOEHeroDOMReady=new Promise(resolve=>{window.hoeResolveHeroDOM=resolve;});window.HOEPublicCatalogueReady=new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));</script>
-<script src="/hero-promotions.js?v=optimized-photos-20261210-v1" async onerror="window.HOEHeroDOMReady.then(()=>{const t=document.getElementById('heroPromoTrack');if(t){const p=document.createElement('p');p.setAttribute('role','status');p.textContent='Current tour packages are temporarily unavailable. Please contact our team.';t.replaceChildren(p);}document.querySelector('#heroPromoCarousel .hero-promo-pagination')?.replaceChildren();document.documentElement.classList.remove('hoe-live-hero-pending');})"></script>
+<script>
+window.hoeShowCatalogueStatus = function (track, message) {
+  const carousel = track.closest("#heroPromoCarousel");
+  if (carousel && track.querySelector(".hero-promo-slide")) {
+    // Reserve the current responsive footprint before removing unverified offers.
+    carousel.style.setProperty("min-height", getComputedStyle(carousel).height, "important");
+    track.style.setProperty("min-height", getComputedStyle(track).height, "important");
+    const dots = carousel.querySelector(".hero-promo-pagination");
+    if (dots) dots.style.setProperty("min-height", getComputedStyle(dots).height, "important");
+  }
+  const status = document.createElement("p");
+  status.setAttribute("role", "status");
+  status.textContent = message;
+  track.replaceChildren(status);
+  carousel?.querySelector(".hero-promo-pagination")?.replaceChildren();
+  track.dispatchEvent(new Event("hoe:promotions-refreshed"));
+};
+window.HOEHeroDOMReady=new Promise(resolve=>{window.hoeResolveHeroDOM=resolve;});window.HOEPublicCatalogueReady=new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));</script>
+<script src="/hero-promotions.js?v=stable-status-20261212" async onerror="window.HOEHeroDOMReady.then(()=>{const t=document.getElementById('heroPromoTrack');if(t)window.hoeShowCatalogueStatus(t,'Current tour packages are temporarily unavailable. Please contact our team.');document.documentElement.classList.remove('hoe-live-hero-pending');})"></script>
 <script id="hoe-hero-catalogue-prefetch">
 (()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000);
  const query=new URLSearchParams({select:"*",is_active:"eq.true",order:"sort_order.asc,created_at.asc"});
