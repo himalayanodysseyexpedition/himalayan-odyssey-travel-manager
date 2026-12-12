@@ -7,6 +7,11 @@
 <link rel="preconnect" href="https://ynkoiuyjevclypumnyes.supabase.co">
 
 <script>
+// Match only this uploaded photo. Future catalogue photos retain their own URL.
+window.HOEHeroPhotoMap = Object.freeze({
+  ...window.HOEHeroPhotoMap,
+  "https://ynkoiuyjevclypumnyes.supabase.co/storage/v1/object/public/marketplace-service-photos/hero-promotions/winter-spiti-expedition/7dba4f87-4252-4a39-9d0a-50d1195d5210.webp": "/responsive-media/winter-spiti-promo-7dba4f87.webp"
+});
 window.hoeShowCatalogueStatus = function (track, message) {
   const carousel = track.closest("#heroPromoCarousel");
   if (carousel && track.querySelector(".hero-promo-slide")) {
@@ -39,7 +44,7 @@ window.HOEHeroDOMReady=new Promise(resolve=>{window.hoeResolveHeroDOM=resolve;})
  return {data,error:null};}).catch(()=>null).finally(()=>clearTimeout(timer));
 })();
 </script>
-<link rel="preload" as="image" fetchpriority="high" href="https://ynkoiuyjevclypumnyes.supabase.co/storage/v1/object/public/marketplace-service-photos/hero-promotions/winter-spiti-expedition/7dba4f87-4252-4a39-9d0a-50d1195d5210.webp">
+<link rel="preload" as="image" fetchpriority="high" href="/responsive-media/winter-spiti-promo-7dba4f87.webp">
 <link rel="preload" fetchpriority="high" as="style" href="/homepage-mobile-critical-20261203.css?v=4" media="(max-width:760px)">
 <link rel="preload" as="style" href="/homepage-desktop-clean-20261202.css?v=3" media="(min-width:761px)">
 <script>(function(){var h=document.documentElement;h.classList.add("hoe-live-hero-pending","hoe-live-dest-pending");setTimeout(function(){if(h.classList.contains("hoe-live-hero-pending")||h.classList.contains("hoe-live-dest-pending"))h.classList.add("hoe-catalogue-delayed")},10000)})();</script>
@@ -1172,7 +1177,7 @@ html:root[data-hoe-theme="home"] body :is(#hoeCallbackDialog#hoeCallbackDialog#h
       <div class="hero-promo-track" id="heroPromoTrack">
         <div class="hero-promo-slide" role="group" aria-roledescription="slide" aria-label="1 of 3">
     <section id="home-promo" class="mobile-next-departure hoe-cinematic-ticket hoe-date-card" aria-label="Winter Spiti Valley Tour Package · Private tour" data-promo-id="e24fe087-b29a-461a-868a-852c2651ed67">
-      <img class="hoe-promo-thumb" src="https://ynkoiuyjevclypumnyes.supabase.co/storage/v1/object/public/marketplace-service-photos/hero-promotions/winter-spiti-expedition/7dba4f87-4252-4a39-9d0a-50d1195d5210.webp" data-custom-photo="hero-promotions/winter-spiti-expedition/7dba4f87-4252-4a39-9d0a-50d1195d5210.webp" alt="Winter Spiti Expedition promotional photograph" loading="eager" fetchpriority="high" decoding="async">
+      <img class="hoe-promo-thumb" src="/responsive-media/winter-spiti-promo-7dba4f87.webp" data-custom-photo="hero-promotions/winter-spiti-expedition/7dba4f87-4252-4a39-9d0a-50d1195d5210.webp" alt="Winter Spiti Expedition promotional photograph" loading="eager" fetchpriority="high" decoding="async">
       <span class="hoe-group-tour-label">TOUR PACKAGE</span><div class="mobile-departure-topline"><span class="mobile-departure-season">WINTER 2026–27</span></div>
       <p class="mobile-departure-kicker">HIMALAYAN ODYSSEY PRESENTS</p>
       <h2>Winter Spiti Valley Tour Package</h2>

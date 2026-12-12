@@ -117,6 +117,8 @@ def measure_home_catalogue_layout(browser, base, width, height):
     """Compare the same initial cards with a populated and an empty local catalogue."""
     for populated in (True, False):
         page = browser.new_page(viewport={"width": width, "height": height}, service_workers="block")
+        image_requests = []
+        page.on("request", lambda request: image_requests.append(request.url) if request.resource_type == "image" else None)
         try:
             page.route("**/*", lambda route: route.continue_()
                        if route.request.method == "GET" and route.request.url.startswith(base + "/")
@@ -143,9 +145,13 @@ def measure_home_catalogue_layout(browser, base, width, height):
                 .filter(name => new URL(name).pathname === '/hoe-homepage-design-system.css')""")
             assert len(set(theme_urls)) == 1, f"Expected a single homepage theme URL, got {theme_urls}"
             before = page.evaluate(measure)
+            first_photo = track.locator("img.hoe-promo-thumb").first
+            initial_source = first_photo.evaluate("img => img.currentSrc")
+            original_path = first_photo.get_attribute("data-custom-photo")
             count = page.evaluate("""populated => {
                 const rows = Array.from(document.querySelectorAll('#heroPromoTrack .mobile-next-departure'),
                     (card, index) => ({id: card.dataset.promoId || 'fixture-' + index,
+                                      photo_path: card.querySelector('img.hoe-promo-thumb')?.dataset.customPhoto,
                                       title_line1: card.querySelector('h2').textContent.trim()}));
                 window.finishCatalogue({data: populated ? rows : [], error: null});
                 return rows.length;
@@ -154,6 +160,12 @@ def measure_home_catalogue_layout(browser, base, width, height):
             if populated:
                 expect(track.locator(".mobile-next-departure")).to_have_count(count)
                 assert page.evaluate("window.heroPromoRecords.length") == count
+                assert initial_source.startswith(base + "/responsive-media/")
+                first_photo.evaluate("img => img.decode()")
+                assert first_photo.evaluate("img => img.currentSrc") == initial_source
+                assert image_requests.count(initial_source) == 1
+                assert not any(url.endswith("/" + original_path) for url in image_requests)
+                print(f"HOME_HERO {width}x{height}: photo decoded, one same-origin request", flush=True)
             else:
                 expect(track.get_by_role("status")).to_contain_text("No current custom tour packages")
             after = page.evaluate(measure)
