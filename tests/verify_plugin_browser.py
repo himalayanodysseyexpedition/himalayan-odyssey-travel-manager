@@ -138,6 +138,10 @@ def measure_home_catalogue_layout(browser, base, width, height):
                         kinnaurTop: bounds('kinnaur-tour-packages-home').top + scrollY,
                         shimlaTop: bounds('shimla-tour-packages-home').top + scrollY};
             }"""
+            theme_urls = page.evaluate("""() => performance.getEntriesByType('resource')
+                .map(entry => entry.name)
+                .filter(name => new URL(name).pathname === '/hoe-homepage-design-system.css')""")
+            assert len(set(theme_urls)) == 1, f"Expected a single homepage theme URL, got {theme_urls}"
             before = page.evaluate(measure)
             count = page.evaluate("""populated => {
                 const rows = Array.from(document.querySelectorAll('#heroPromoTrack .mobile-next-departure'),
