@@ -1,0 +1,44 @@
+name: SiteOne public SEO audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/siteone-seo-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: siteone-public-seo-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Install verified SiteOne Crawler 2.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 2 --max-time 90 -o /tmp/siteone.deb https://github.com/janreges/siteone-crawler/releases/download/v2.5.1/siteone-crawler-static_2.5.1-1_amd64.deb
+          echo '294add3b77f4b90c1a68c900cd2c18495f538b8212222b7433ae081e9c271181  /tmp/siteone.deb' | sha256sum --check
+          sudo dpkg -i /tmp/siteone.deb
+          siteone-crawler --version
+      - name: Crawl public website and verify report
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p seo-audit
+          curl --fail --silent --show-error --location --max-time 30 -o /dev/null https://himalayanexpedition.co.in/
+          siteone-crawler --url=https://himalayanexpedition.co.in/ --workers=2 --max-reqs-per-sec=2 --max-visited-urls=300 --remove-query-params --no-cache --no-color --hide-progress-bar '--ignore-regex=/(admin|api|auth|login|calling-desk|dashboard|staff|account|checkout)(/|[.]html|$)/i' --output-html-report=seo-audit/report.html --output-json-file=seo-audit/report.json --output-text-file=seo-audit/report.txt
+          test -s seo-audit/report.html
+          test -s seo-audit/report.txt
+          python3 -m json.tool seo-audit/report.json > /dev/null
+          echo 'SiteOne completed; HTML, TXT and valid JSON reports generated.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload SEO reports
+        if: always()
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08
+        with:
+          name: siteone-seo-audit
+          path: seo-audit/
+          if-no-files-found: warn
+          retention-days: 7
