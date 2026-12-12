@@ -11,7 +11,10 @@ window.hoeShowCatalogueStatus = function (track, message) {
   const carousel = track.closest("#heroPromoCarousel");
   if (carousel && track.querySelector(".hero-promo-slide")) {
     // Reserve the current responsive footprint before removing unverified offers.
-    carousel.style.minHeight = getComputedStyle(carousel).height;
+    carousel.style.setProperty("min-height", getComputedStyle(carousel).height, "important");
+    track.style.setProperty("min-height", getComputedStyle(track).height, "important");
+    const dots = carousel.querySelector(".hero-promo-pagination");
+    if (dots) dots.style.setProperty("min-height", getComputedStyle(dots).height, "important");
   }
   const status = document.createElement("p");
   status.setAttribute("role", "status");
