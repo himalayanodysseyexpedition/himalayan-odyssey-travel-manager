@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const routes={
 "1d2b887f-e4dd-4216-a38f-e858e5a07201":"kinnaur-spiti-group-tour-december-2026",
@@ -356,4 +357,23 @@ test('custom package quote uses one inline form and redirects only after CRM con
  assert.match(js,/if\(submit\.disabled\|\|saved\)return;\s*validationStarted=true;if\(!checkQuoteFields\(true\)\)return;/);
  assert.ok(js.indexOf('if(!res.ok||data.saved!==true)')<js.indexOf('location.href=url'));
  assert.match(js,/submit\.disabled=false;a\.textContent="Open WhatsApp without confirmed save"/);
+});
+
+test('catalogue hero keeps the optimized copy, falls back if broken and refreshes when identity changes',()=>{
+ const js=read('destination-package-parity.js');
+ const start=js.indexOf('function syncCatalogueHero('),end=js.indexOf('async function load(){',start);
+ assert.ok(start>=0&&end>start);
+ const sync=vm.runInNewContext(js.slice(start,end)+';syncCatalogueHero');
+ const original='https://example.test/old.webp',next='https://example.test/new.webp',local='/public-media/optimized-catalogue/0123456789abcdef01234567.webp';
+ function fixture(complete=false,naturalWidth=0){
+   const attrs={src:local,width:'960',height:'540'};let writes=0,handler;
+   const image={dataset:{hoeHeroOriginal:original},alt:'old',complete,naturalWidth,getAttribute:k=>attrs[k],removeAttribute:k=>delete attrs[k],addEventListener:(event,fn)=>{assert.equal(event,'error');handler=fn;},set src(v){writes++;attrs.src=v;},get src(){return attrs.src;}};
+   return {image,attrs,writes:()=>writes,fail:()=>handler?.()};
+ }
+ let f=fixture();sync(f.image,original,'new alt');assert.equal(f.image.src,local);assert.equal(f.writes(),0);assert.equal(f.image.alt,'new alt');f.fail();assert.equal(f.image.src,original);
+ f=fixture(true,0);sync(f.image,original,'alt');assert.equal(f.image.src,original);
+ f=fixture(true,960);sync(f.image,original,'alt');assert.equal(f.image.src,local);
+ f=fixture();sync(f.image,original,'alt');sync(f.image,next,'alt');assert.equal(f.image.src,next);assert.equal(f.image.dataset.hoeHeroOriginal,undefined);assert.equal(f.attrs.width,undefined);f.fail();assert.equal(f.image.src,next);
+ const build=read('scripts/optimize-public-photos.py');
+ assert.match(build,/data-hoe-hero-original/);assert.match(build,/width, height = optimized.size/);
 });
