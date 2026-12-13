@@ -364,7 +364,7 @@
   }
   // Shared presentation only: do not change consent, pricing, availability or CRM submission.
   const hoeBrandWA='<svg class="hoe-enquiry-wa" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.65 15.02L2 22l5.12-1.33A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 0 1 0 16.4 8.14 8.14 0 0 1-4.3-1.22l-.32-.2-2.83.74.75-2.75-.22-.35A8.2 8.2 0 0 1 12 3.8Zm-3.54 3.4c-.2-.45-.4-.46-.62-.46h-.52c-.18 0-.46.07-.7.33-.24.26-.92.9-.92 2.2s.95 2.57 1.08 2.75c.13.18 1.85 2.97 4.57 4.05 2.26.9 2.72.72 3.21.68.49-.05 1.58-.65 1.8-1.28.22-.63.22-1.17.15-1.28-.07-.11-.25-.18-.52-.32-.26-.13-1.55-.76-1.8-.85-.24-.09-.42-.13-.6.14-.17.27-.68.85-.83 1.03-.15.18-.3.2-.56.07-.26-.02-1.1-.41-2.09-1.3-.78-.7-1.31-1.55-1.47-1.81-.15-.26-.01-.4.12-.53.12-.12.26-.31.4-.46.13-.15.17-.26.26-.44.09-.18.04-.33-.02-.46Z"/></svg>';
-  const hoeDefaultEnquiryPhoto="/responsive-media/spiti-enquiry-default.jpg";
+  const hoeDefaultEnquiryPhoto="/responsive-media/spiti-enquiry-default-720.webp";
   const hoeSafeImage=raw=>{try{if(!raw)return "";const u=new URL(raw,location.href);return u.protocol==="https:"||u.origin===location.origin?u.href:"";}catch(_){return "";}};
   const hoeImageOf=node=>{const img=node?.querySelector?.("img:not(.hoe-enquiry-hero-img)");return hoeSafeImage(img?.currentSrc||img?.getAttribute("src"));};
   const hoeImageCache=new Map();

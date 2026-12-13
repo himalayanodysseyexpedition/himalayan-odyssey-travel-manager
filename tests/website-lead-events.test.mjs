@@ -5,6 +5,14 @@ import fs from 'node:fs';
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 const source=fs.readFileSync(new URL('../website-lead-form.js',import.meta.url),'utf8');
+test('default enquiry photo is a tracked compact WebP asset',()=>{
+ const match=source.match(/const hoeDefaultEnquiryPhoto="([^"]+)";/);
+ assert.ok(match);
+ assert.equal(match[1],'/responsive-media/spiti-enquiry-default-720.webp');
+ const optimized=new URL('..'+match[1],import.meta.url);
+ assert.ok(fs.existsSync(optimized));
+ assert.ok(fs.statSync(optimized).size<100_000);
+});
 function harness({saved=true,throws=false,analytics=true,honeypot='',valid=true,networkError=false,acquisitionError=false,acquisitionValue={channel:'google_search',landing:'/'},navigationError=false,preferences={}}={}){
  const events=[],requests=[],handlers={};
  let activeLink=null;
