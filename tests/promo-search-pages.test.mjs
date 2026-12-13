@@ -106,6 +106,13 @@ test('homepage links with shared visible copy expose destination-specific access
  for(const script of ['hero-promotions.js','homepage-destination-promotions.js','tour-reference-cards.js'])assert.ok(home.includes('/'+script+'?v=link-purpose-20261213'),script);
 });
 
+test('Winter Spiti booking controls retain explicit high-contrast text and background',()=>{
+ const h=read('winter-spiti-tours/index.html');
+ assert.ok(h.includes('#booking-quote#booking-quote a{background:#fff!important;color:#0b0b0b!important;-webkit-text-fill-color:#0b0b0b!important;border-color:#fff!important}'));
+ assert.ok(h.includes('>Enquire on WhatsApp ↗</a>'));
+ assert.ok(h.includes('href="tel:+919816929669">+91 98169 29669</a>'));
+});
+
 test('organic guide traffic reaches the two available departure pages and retains acquisition context',()=>{
  const guides=["blog/narkanda-winter-travel-guide-2027/index.html","blog/winter-vs-summer-spiti-2027/index.html","blog/is-spiti-open-in-winter-2027/index.html","blog/winter-spiti-tour-2027/index.html","spiti-tour-from-across-india/index.html","winter-spiti-tours/index.html"];
  for(const path of guides){const h=read(path);const b=h.match(/<section class="related" id="seasonal-group-departure-links">([\s\S]*?)<\/section>/)?.[1];assert.ok(b,path);assert.ok(b.includes('/kinnaur-spiti-group-tour-december-2026/'));assert.ok(b.includes('/new-year-winter-spiti-group-tour-2026-2027/'));}
