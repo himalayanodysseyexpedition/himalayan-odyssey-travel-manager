@@ -791,3 +791,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-12 — Package performance follow-up (review candidate)
 - Kinnaur package now exposes the existing hero and heading while live catalogue loads; price/details remain gated as before. Added same-image preload and aspect-ratio dimensions (1000:563), cached flag width outside scroll, and versioned shared package script reference. Shared scrollspy reads geometry before CSS writes and defers active-tab centering; redundant hero writes skipped. Public image cache increased from one to seven days; fingerprinted winter promo to thirty days. HTML, live inventory and private cache rules unchanged. Forms and JSON-LD source comparison passed on Kinnaur page. Browser, CI, actual cache headers, accessibility audit and new PageSpeed score require independent verification; no deployment settings changed.
+
+
+## 2026-12-13 — Source-managed enquiry photo optimization (review candidate)
+- Replaced the default enquiry form photograph reference with a tracked 548×720 WebP copy (70,760 bytes versus the retained 608,719-byte JPEG source) so the GitHub Pages source release can serve the saving without relying on a build-only rewrite. Bumped only the homepage form script query for immediate cache invalidation and removed the now-redundant build transformation. Enquiry, WhatsApp, CRM, analytics and visual layout logic are unchanged. Targeted regression, CI, merge, live byte size and fresh Lighthouse remain separate verification gates.
