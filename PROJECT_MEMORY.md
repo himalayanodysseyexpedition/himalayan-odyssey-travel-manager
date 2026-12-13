@@ -795,3 +795,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-13 — Source-managed enquiry photo optimization (review candidate)
 - Replaced the default enquiry form photograph reference with a tracked 548×720 WebP copy (70,760 bytes versus the retained 608,719-byte JPEG source) so the GitHub Pages source release can serve the saving without relying on a build-only rewrite. Bumped only the homepage form script query for immediate cache invalidation and removed the now-redundant build transformation. Enquiry, WhatsApp, CRM, analytics and visual layout logic are unchanged. Targeted regression, CI, merge, live byte size and fresh Lighthouse remain separate verification gates.
+
+
+## 2026-12-13 — Homepage main landmark (review candidate)
+- Wrapped the existing primary homepage content in one semantic `main` landmark, leaving the header, search dialog and footer outside it. This addresses the fresh Lighthouse accessibility finding without changing visible copy, layout, pricing, forms, analytics or booking behavior. Added a source regression assertion for landmark uniqueness and boundary order. CI, browser accessibility-tree and live deployment verification remain separate gates.
