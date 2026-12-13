@@ -130,12 +130,20 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
 html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper) a{color:#994018!important;-webkit-text-fill-color:#994018!important;text-decoration:underline!important}
 html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper) .hoe-itinerary-day-heading strong{font:inherit!important}
 @media(max-width:600px){html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper) .hoe-itinerary-day-heading{font-size:15px!important}html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper) .hoe-itinerary-entry{margin-bottom:21px!important}}
+html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper) :is(.hoe-route-estimate,.hoe-route-spots,.hoe-route-stay){display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:8px!important;min-width:0!important;max-width:100%!important;margin:0 0 9px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper) :is(.hoe-route-estimate,.hoe-route-spots,.hoe-route-stay)>svg,html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper) .hoe-itinerary-bullets>li>svg[viewBox="0 0 24 24"]{display:inline-block!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;flex:0 0 18px!important;margin:2px 0 0!important;padding:0!important;vertical-align:middle!important;fill:none!important;stroke:#9a4215!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;overflow:hidden!important;transform:none!important}
+html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper) :is(.hoe-route-estimate,.hoe-route-spots,.hoe-route-stay)>:is(div,span){flex:1 1 0!important;min-width:0!important;overflow-wrap:anywhere!important}
+html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper) .hoe-route-spots>div>strong{display:block!important;margin:0 0 5px!important;line-height:22px!important}
+html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper) .hoe-route-spots>div>ul{margin:0!important}
+html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-priority,.hoe-itinerary-paper) .hoe-route-stay>span{line-height:22px!important}
 `;
   function sentences(value) {
     return String(value||"").trim().split(/\n+|(?<=[.!?])\s+(?=[A-Z])|;\s+(?=[A-Z])/).map(s=>s.trim().replace(/^[•●]\s*/,"")).filter(Boolean);
   }
   function bullet(node, prefix="") {
     if (!node || !node.textContent.trim() || node.closest(".hoe-itinerary-bullets")) return;
+    // Keep semantic icon rows intact; moving their SVG into an unstyled list loses its dimensions.
+    if (node.matches(".hoe-route-stay,.hoe-route-estimate,.hoe-route-spots")) return;
     const ul=document.createElement("ul"); ul.className="hoe-itinerary-bullets";
     if(node.children.length && node.querySelector("a,button,svg,img,input,select,textarea,code,em")) {
       const li=document.createElement("li");
