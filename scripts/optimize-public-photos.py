@@ -44,6 +44,24 @@ def optimize_public_photos(root, dist):
         return
     media = json.loads(match.group(1))
     count = saved = 0
+    # The default enquiry image is the largest local transfer in the browser audit.
+    # Keep the exact guest-selected photo, and generate a smaller copy for its compact form.
+    enquiry_source = "/responsive-media/spiti-enquiry-default.jpg"
+    enquiry_script = dist / "website-lead-form.js"
+    enquiry_file = dist / enquiry_source.lstrip("/")
+    if enquiry_file.is_file() and enquiry_script.is_file():
+        try:
+            raw = enquiry_file.read_bytes()
+            optimized = convert(raw, 720, enquiry_source)
+            if optimized:
+                js = enquiry_script.read_text(encoding="utf-8")
+                old = 'const hoeDefaultEnquiryPhoto="' + enquiry_source + '";'
+                if old in js:
+                    enquiry_script.write_text(js.replace(old, 'const hoeDefaultEnquiryPhoto="' + optimized + '";', 1), encoding="utf-8")
+                    saved += len(raw) - (dist / optimized.lstrip("/")).stat().st_size
+                    count += 1
+        except Exception as exc:
+            print("Default enquiry photo retained:", type(exc).__name__)
     for url, asset in list(media.items()):
         if "/featured-travel-photos/" not in url:
             continue
@@ -105,7 +123,16 @@ def optimize_public_photos(root, dist):
                 tag = match.group(0)
                 if tag.startswith("<link") and not re.search(r'\bas=["\']image["\']', tag):
                     return tag
-                return re.sub(r'(\b(?:src|href)=["\'])([^"\']+)(["\'])', lambda m: m[1] + hero_map.get(m[2],m[2]) + m[3], tag)
+                original = re.search(r'\s+src=["\']([^"\']+)["\']', tag) if tag.startswith("<img") else None
+                tag = re.sub(r'(\b(?:src|href)=["\'])([^"\']+)(["\'])', lambda m: m[1] + hero_map.get(m[2],m[2]) + m[3], tag)
+                if original and original[1] in hero_map:
+                    # Mark the exact catalogue identity so live refresh keeps the optimized copy.
+                    # Derive intrinsic dimensions from actual output, not an assumed ratio.
+                    with Image.open(dist / hero_map[original[1]].lstrip("/")) as optimized:
+                        width, height = optimized.size
+                    tag = re.sub(r'\s+(?:width|height)=["\'][^"\']*["\']', "", tag)
+                    tag = tag.replace("<img", '<img data-hoe-hero-original="' + original[1] + '" width="' + str(width) + '" height="' + str(height) + '"', 1)
+                return tag
             html = re.sub(r'<(?:img|link)\b[^>]*>', replace_resource, html)
             page.write_text(html, encoding="utf-8")
         home = dist / "index.html"
