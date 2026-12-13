@@ -96,6 +96,15 @@ test('fixed departures are separate from homepage and have matching card actions
  assert.equal((home.match(/class="hoe-destination-description"/g)||[]).length,4);
 });
 
+test('homepage links with shared visible copy expose destination-specific accessible names',()=>{
+ const reference=read('tour-reference-cards.js'),destinations=read('homepage-destination-promotions.js'),hero=read('hero-promotions.js'),home=read('index.html');
+ assert.ok(reference.includes('"aria-label","View tour details for "+name'));
+ assert.ok(destinations.includes("aria-label=\"Explore and customize '+esc(t)+'\""));
+ assert.ok(hero.includes("aria-label=\"View tour details for '+esc(cardTitle(c))+'\""));
+ assert.ok(home.includes('aria-label="Start a general trip enquiry form"'));
+ assert.ok(home.includes('aria-label="Start a general trip enquiry on WhatsApp"'));
+});
+
 test('organic guide traffic reaches the two available departure pages and retains acquisition context',()=>{
  const guides=["blog/narkanda-winter-travel-guide-2027/index.html","blog/winter-vs-summer-spiti-2027/index.html","blog/is-spiti-open-in-winter-2027/index.html","blog/winter-spiti-tour-2027/index.html","spiti-tour-from-across-india/index.html","winter-spiti-tours/index.html"];
  for(const path of guides){const h=read(path);const b=h.match(/<section class="related" id="seasonal-group-departure-links">([\s\S]*?)<\/section>/)?.[1];assert.ok(b,path);assert.ok(b.includes('/kinnaur-spiti-group-tour-december-2026/'));assert.ok(b.includes('/new-year-winter-spiti-group-tour-2026-2027/'));}
