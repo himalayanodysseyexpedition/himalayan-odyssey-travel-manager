@@ -108,7 +108,8 @@ test('homepage links with shared visible copy expose destination-specific access
 
 test('Winter Spiti booking controls retain explicit high-contrast text and background',()=>{
  const h=read('winter-spiti-tours/index.html');
- assert.ok(h.includes('#booking-quote#booking-quote a{background:#fff!important;color:#0b0b0b!important;-webkit-text-fill-color:#0b0b0b!important;border-color:#fff!important}'));
+ assert.ok(h.includes('body #booking-quote#booking-quote a{background:#fff!important;color:#0b0b0b!important;-webkit-text-fill-color:#0b0b0b!important;border-color:#fff!important}'));
+ assert.ok(!h.includes('body main #booking-quote#booking-quote a{'));
  assert.ok(h.includes('>Enquire on WhatsApp ↗</a>'));
  assert.ok(h.includes('href="tel:+919816929669">+91 98169 29669</a>'));
 });
