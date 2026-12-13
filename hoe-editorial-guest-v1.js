@@ -98,3 +98,141 @@ function mountPublicMotion(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountPublicMotion,{once:true});else mountPublicMotion();
 })();
+
+
+/* Shared reference-style itinerary: readable day headings and bullet plans.
+   Source routes, distances, availability, inclusions and safety notes are untouched. */
+(() => {
+  "use strict";
+  const selectors = "#itinerary,#eight-day-itinerary,#winter-sample-itinerary,#itineraryContent .days,.hoe-package-itinerary-body,#promo-itinerary-text,#guest-itinerary-popup .guest-itinerary-content";
+  const css = String.raw`
+html body .hoe-itinerary-paper.hoe-itinerary-paper {background:#fff!important;background-image:none!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;opacity:1!important;border:1px solid #e4ded4!important;border-radius:10px!important;padding:clamp(16px,3vw,30px)!important;box-shadow:none!important;text-align:left!important;min-width:0!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper :is(h2,h3,h4,p,li,span,strong,div,summary,small){color:#14283e!important;-webkit-text-fill-color:#14283e!important;opacity:1!important;text-shadow:none!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper .hoe-itinerary-heading{color:#b94e22!important;-webkit-text-fill-color:#b94e22!important;font:750 clamp(21px,4vw,28px)/1.25 system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;margin:0 0 20px!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper .hoe-itinerary-entry{display:block!important;position:relative!important;grid-template-columns:none!important;background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0 0 23px!important;min-height:0!important;list-style:none!important;text-align:left!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper .hoe-itinerary-entry::before,html body .hoe-itinerary-paper.hoe-itinerary-paper .hoe-itinerary-entry::after{content:none!important;display:none!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper .hoe-itinerary-day-heading{display:block!important;position:static!important;background:none!important;border:0!important;padding:0!important;margin:0 0 11px!important;font:700 16px/1.5 system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;overflow-wrap:anywhere!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper .hoe-itinerary-day-heading :is(.day,.day-number,.journey-day-number){display:inline!important;font:inherit!important;background:none!important;padding:0!important;margin:0 4px 0 0!important;color:inherit!important;letter-spacing:0!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper summary.hoe-itinerary-day-heading{display:list-item!important;list-style:disclosure-open inside!important;cursor:pointer!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper details:not([open])>summary.hoe-itinerary-day-heading{list-style:disclosure-closed inside!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper .hoe-itinerary-day-heading::after{content:none!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper :is(.hoe-itinerary-bullets,.hoe-route-spots ul){display:block!important;list-style:disc outside!important;padding:0 0 0 21px!important;margin:0 0 9px!important;background:none!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper :is(.hoe-itinerary-bullets,.hoe-route-spots ul)>li{display:list-item!important;list-style:disc outside!important;padding:0!important;margin:0 0 8px!important;font:400 14px/1.65 system-ui,sans-serif!important;border:0!important;background:none!important;box-shadow:none!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper .hoe-itinerary-bullets>li::before{content:none!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper .hoe-itinerary-bullets>li::marker{color:#14283e!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper :is(.hoe-trip-timeline,.hoe-standard-itinerary-days,.hoe-itinerary-day-list,.promo-day-list){display:block!important;padding:0!important;margin:0!important;list-style:none!important;background:none!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper :is(.hoe-trip-timeline,.hoe-standard-itinerary-days)::before{display:none!important;content:none!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper :is(.hoe-route-estimate,.hoe-route-spots,.hoe-trip-chips,.hoe-trip-chip,.day-content,.hoe-package-day-field){display:block!important;padding:0!important;margin:0 0 9px!important;background:none!important;border:0!important;box-shadow:none!important;font:400 14px/1.65 system-ui,sans-serif!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper .hoe-trip-chip{display:inline-flex!important;align-items:center!important;gap:4px!important;margin-right:13px!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper :is(.hoe-trip-day-number,.journey-thumb,.hoe-package-day-field-label){display:none!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper :is(.overnight,.promo-day-stay,.hoe-package-day-stay){font:inherit!important;text-transform:none!important;letter-spacing:0!important;background:none!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper :is(.hoe-route-estimate,.hoe-route-spots,.hoe-route-stay) svg{width:15px!important;height:15px!important;vertical-align:middle!important;color:#14283e!important}
+html body .hoe-itinerary-paper.hoe-itinerary-paper a{color:#994018!important;-webkit-text-fill-color:#994018!important;text-decoration:underline!important}
+@media(max-width:600px){html body .hoe-itinerary-paper.hoe-itinerary-paper .hoe-itinerary-day-heading{font-size:15px!important}html body .hoe-itinerary-paper.hoe-itinerary-paper .hoe-itinerary-entry{margin-bottom:21px!important}}
+`;
+  function sentences(value) {
+    return String(value||"").trim().split(/\n+|(?<=[.!?])\s+(?=[A-Z])|;\s+(?=[A-Z])/).map(s=>s.trim().replace(/^[•●]\s*/,"")).filter(Boolean);
+  }
+  function bullet(node, prefix="") {
+    if (!node || !node.textContent.trim() || node.closest(".hoe-itinerary-bullets")) return;
+    const ul=document.createElement("ul"); ul.className="hoe-itinerary-bullets";
+    if(node.children.length) {
+      const li=document.createElement("li");
+      if(prefix)li.append(document.createTextNode(prefix));
+      while(node.firstChild)li.append(node.firstChild);
+      ul.append(li);
+    } else {
+      for(const s of sentences(node.textContent)){
+        const li=document.createElement("li");li.textContent=prefix+s;ul.append(li);
+      }
+    }
+    if(ul.children.length)node.replaceWith(ul);
+  }
+  function head(el, number) {
+    if(!el)return;
+    el.classList.add("hoe-itinerary-day-heading");
+    if(number&&!/^day\s+\d+/i.test(el.textContent.trim()))el.prepend(document.createTextNode("Day "+number+": "));
+    const label=el.querySelector(":scope > .day,:scope > .journey-day-number");
+    if(label){const m=label.textContent.match(/\d+/);if(m)label.textContent="Day "+Number(m[0])+": ";}
+  }
+  function entry(el) { el.classList.add("hoe-itinerary-entry"); }
+  function format(panel){
+    if(panel.id==="itinerary" && !panel.querySelector("details,.hoe-trip-timeline,ol, .hoe-itinerary-entry"))return;
+    if(panel.matches("#itineraryContent .days") && !panel.querySelector(".day-number")?.textContent.match(/day\s+\d/i))return;
+    const rows=panel.querySelectorAll("details,.hoe-standard-itinerary-day,.hoe-trip-timeline > li,.promo-day-card,.hoe-package-day-card,.day-content");
+    const simple=[...panel.querySelectorAll("ol")].filter(o=>o.children.length&&[...o.children].every(li=>li.tagName==="LI"&&/^day\s+\d/i.test(li.firstElementChild?.textContent.trim()||"")));
+    if(!rows.length&&!simple.length&&!panel.querySelector(".hoe-itinerary-entry"))return;
+    panel.classList.add("hoe-itinerary-paper");
+    let h=panel.querySelector(":scope > h2,:scope > h3");
+    if(!h){h=document.createElement("h2");h.textContent="Itinerary";panel.prepend(h);}
+    h.classList.add("hoe-itinerary-heading");
+    for(const row of rows){
+      if(row.dataset.hoeReferenceItinerary==="1")continue;
+      row.dataset.hoeReferenceItinerary="1";
+      if(row.matches("details")){
+        entry(row);row.open=true;head(row.querySelector("summary"));
+        [...row.querySelectorAll(":scope > p")].forEach(p=>bullet(p));
+      }else if(row.matches(".hoe-standard-itinerary-day")){
+        entry(row);row.removeAttribute("style");
+        const [title,meta,description]=row.children;
+        [title,meta,description].filter(Boolean).forEach(x=>x.removeAttribute("style"));
+        head(title);
+        if(meta){
+          const parts=meta.textContent.split(/\s*·\s*(?=Overnight:)/i);
+          meta.textContent=parts[0];bullet(meta);
+          if(parts[1]){const p=document.createElement("p");p.textContent=parts[1];row.append(p);bullet(p);}
+        }
+        bullet(description);
+      }else if(row.matches(".hoe-trip-timeline > li")){
+        entry(row);const a=row.querySelector("article");if(!a)continue;entry(a);head(a.querySelector("h3"));
+        [...a.querySelectorAll(":scope > p")].forEach(p=>bullet(p));
+      }else if(row.matches(".promo-day-card")){
+        entry(row);head(row.querySelector("h4"));const stay=row.querySelector(".promo-day-stay");bullet(row.querySelector(".promo-day-description"));if(stay){row.append(stay);bullet(stay);}
+      }else if(row.matches(".hoe-package-day-card")){
+        entry(row);const label=row.querySelector(".hoe-package-day-label"),title=row.querySelector("h3");head(title,label?.textContent.match(/\d+/)?.[0]);if(label)label.remove();
+        const desc=row.querySelector(".hoe-package-day-description"),stay=row.querySelector(".hoe-package-day-stay");
+        if(desc)bullet(desc);if(stay){const field=stay.parentElement;row.append(field);bullet(stay,"Overnight stay: ");}
+      }else if(row.matches(".day-content")){
+        const card=row.parentElement;const number=card.querySelector(".day-number");if(!number||!/^day\s+\d/i.test(number.textContent.trim()))continue;
+        entry(card);head(row.querySelector("h3"),number.textContent.match(/\d+/)?.[0]);number.remove();
+        [...row.querySelectorAll(":scope > p,:scope > .overnight")].forEach(p=>bullet(p));
+      }
+    }
+    for(const list of simple){
+      if(list.matches(".hoe-standard-itinerary-days"))continue;
+      list.classList.add("hoe-itinerary-day-list");
+      for(const li of [...list.children]){
+        if(li.dataset.hoeReferenceItinerary==="1")continue;
+        li.dataset.hoeReferenceItinerary="1";entry(li);
+        const title=li.firstElementChild;
+        if(!title)continue;head(title);
+        const rest=document.createElement("p");
+        for(const n of [...li.childNodes])if(n!==title)rest.append(n);
+        if(rest.textContent.trim()){li.append(rest);bullet(rest);}
+      }
+    }
+  }
+  function mount(){
+    if(document.getElementById("hoe-reference-itinerary-style"))return;
+    const style=document.createElement("style");style.id="hoe-reference-itinerary-style";style.textContent=css;document.head.append(style);
+    document.querySelectorAll(selectors).forEach(format);
+    const roots=[document.getElementById("tour"),document.getElementById("itineraryContent"),document.getElementById("promo-itinerary-modal"),document.getElementById("guest-itinerary-popup")].filter(Boolean);
+    const pending=new Set();let queued=false;
+    function schedule(panel){if(!panel)return;pending.add(panel);if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;for(const p of pending)if(p.isConnected)format(p);pending.clear();});}
+    const observer=new MutationObserver(records=>{
+      for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1){
+        if(n.matches(selectors))schedule(n);
+        n.querySelectorAll(selectors).forEach(schedule);
+        if(n.matches("details,.promo-day-card,.hoe-package-day-card,.day,.hoe-standard-itinerary-day,ol"))schedule(n.closest(selectors));
+      }
+    });
+    roots.forEach(r=>observer.observe(r,{childList:true,subtree:true}));
+    if(document.getElementById("heroPromoTrack")||document.getElementById("packageList")) {
+      const modalObserver=new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1&&n.matches(".hoe-package-itinerary-modal")){
+        observer.observe(n,{childList:true,subtree:true});n.querySelectorAll(selectors).forEach(schedule);
+      }});
+      modalObserver.observe(document.body,{childList:true});
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
+})();
