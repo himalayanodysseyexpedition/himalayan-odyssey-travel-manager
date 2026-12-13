@@ -29,7 +29,7 @@ window.hoeShowCatalogueStatus = function (track, message) {
   track.dispatchEvent(new Event("hoe:promotions-refreshed"));
 };
 window.HOEHeroDOMReady=new Promise(resolve=>{window.hoeResolveHeroDOM=resolve;});window.HOEPublicCatalogueReady=new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));</script>
-<script src="/hero-promotions.js?v=stable-status-20261212" async onerror="window.HOEHeroDOMReady.then(()=>{const t=document.getElementById('heroPromoTrack');if(t)window.hoeShowCatalogueStatus(t,'Current tour packages are temporarily unavailable. Please contact our team.');document.documentElement.classList.remove('hoe-live-hero-pending');})"></script>
+<script src="/hero-promotions.js?v=link-purpose-20261213" async onerror="window.HOEHeroDOMReady.then(()=>{const t=document.getElementById('heroPromoTrack');if(t)window.hoeShowCatalogueStatus(t,'Current tour packages are temporarily unavailable. Please contact our team.');document.documentElement.classList.remove('hoe-live-hero-pending');})"></script>
 <script id="hoe-hero-catalogue-prefetch">
 (()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000);
  const query=new URLSearchParams({select:"*",is_active:"eq.true",order:"sort_order.asc,created_at.asc"});
@@ -2607,7 +2607,7 @@ sync();if(mq.addEventListener)mq.addEventListener("change",sync);else mq.addList
 
 
 
-<script src="/homepage-destination-promotions.js?v=mobile-priority-20261210-v1" defer></script>
+<script src="/homepage-destination-promotions.js?v=link-purpose-20261213" defer></script>
 <script src="/hero-promo-itinerary-modal.js?v=direct-navigation-20261202-v2" defer></script>
 
 <script src="/homepage-promotion-carousel.js?v=manual-only-20261203" defer></script>
@@ -2678,7 +2678,7 @@ sync();if(mq.addEventListener)mq.addEventListener("change",sync);else mq.addList
   root.classList.toggle('hoe-hero-offscreen',!entries[0].isIntersecting);
  },{rootMargin:'100px 0px'}).observe(hero);
 })();
-</script><script src="/tour-reference-cards.js?v=weekly-spiti-20261201-v8" defer></script>
+</script><script src="/tour-reference-cards.js?v=link-purpose-20261213" defer></script>
 
 <script id="hoe-mobile-odyssey-ribbon-v4">
 (()=>{

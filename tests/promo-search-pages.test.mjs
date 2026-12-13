@@ -103,6 +103,7 @@ test('homepage links with shared visible copy expose destination-specific access
  assert.ok(hero.includes("aria-label=\"View tour details for '+esc(cardTitle(c))+'\""));
  assert.ok(home.includes('aria-label="Start a general trip enquiry form"'));
  assert.ok(home.includes('aria-label="Start a general trip enquiry on WhatsApp"'));
+ for(const script of ['hero-promotions.js','homepage-destination-promotions.js','tour-reference-cards.js'])assert.ok(home.includes('/'+script+'?v=link-purpose-20261213'),script);
 });
 
 test('organic guide traffic reaches the two available departure pages and retains acquisition context',()=>{
