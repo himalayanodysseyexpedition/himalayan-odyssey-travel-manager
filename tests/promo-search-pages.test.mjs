@@ -289,6 +289,17 @@ test('Spiti fixed departure page has crawlable FAQs and safe sold-out enquiry',(
  assert.ok(home.includes('Current hotel and homestay listings'));
  });
 
+test('homepage exposes one main landmark outside its header and footer',()=>{
+ const home=read('index.html');
+ const mainOpen=home.indexOf('<main id="main-content">');
+ const mainClose=home.indexOf('</main>',mainOpen);
+ assert.ok(mainOpen>home.indexOf('</header>'));
+ assert.ok(mainClose>mainOpen);
+ assert.ok(mainClose<home.indexOf('<footer id="siteFooter">'));
+ assert.equal((home.match(/<main\b/g)||[]).length,1);
+ assert.equal((home.match(/<\/main>/g)||[]).length,1);
+});
+
 
 test('New Year custom tour search uses its seven-day route, not fixed batch facts',()=>{
  for(const path of ['index.html','blog/winter-spiti-tour-2027/index.html']){
