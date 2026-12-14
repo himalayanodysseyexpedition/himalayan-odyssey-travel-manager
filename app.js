@@ -315,22 +315,26 @@ async function start() {
 ========================================= */
 
 async function rows(table) {
-  let result = await db
-    .from(table)
-    .select("*")
-    .order("created_at", { ascending: false });
+  // All 18 dashboard tables have a stable id primary key. Avoid the REST row cap.
+  const pageSize = 500;
+  const all = [];
+  let orderByCreated = true;
+  for (let offset = 0;; offset += pageSize) {
+    let query = db.from(table).select("*");
+    if (orderByCreated) query = query.order("created_at", { ascending: false });
+    let result = await query.order("id", { ascending: false }).range(offset, offset + pageSize - 1);
 
-  if (result.error && result.error.code === "42703") {
-    result = await db.from(table).select("*");
+    if (result.error && result.error.code === "42703" && offset === 0 && orderByCreated) {
+      orderByCreated = false;
+      result = await db.from(table).select("*").order("id", { ascending: false }).range(0, pageSize - 1);
+    }
+    if (result.error) {
+      throw new Error("Could not load " + table + ": " + result.error.message);
+    }
+    const page = result.data || [];
+    all.push(...page);
+    if (page.length < pageSize) return all;
   }
-
-  if (result.error) {
-    throw new Error(
-      "Could not load " + table + ": " + result.error.message
-    );
-  }
-
-  return result.data || [];
 }
 
 
