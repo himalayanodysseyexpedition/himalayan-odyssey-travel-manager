@@ -339,3 +339,20 @@ test('live calendar reads and join requests work without AbortSignal.timeout and
   assert.equal(active, false);
   assert.equal(calls.length, 4);
 });
+
+
+test('calling desk prioritizes untouched leads at least 24 hours old without exposing archived or contacted leads',()=>{
+ const html=fs.readFileSync(new URL('../calling-staff.html',import.meta.url),'utf8');
+ const a=html.indexOf('function staleNewLead('),b=html.indexOf('function due(',a);
+ assert.ok(a>=0&&b>a);
+ const classify=vm.runInNewContext(html.slice(a,b)+'\nstaleNewLead',{statusOf:l=>l.lead_status||'New',Date,Number});
+ const now=Date.parse('2026-12-14T12:00:00Z');
+ assert.equal(classify({created_at:'2026-12-13T12:00:00Z',lead_status:'New'},now),true);
+ assert.equal(classify({created_at:'2026-12-13T12:00:01Z',lead_status:'New'},now),false);
+ assert.equal(classify({created_at:'2026-12-12T12:00:00Z',lead_status:'Contacted'},now),false);
+ assert.equal(classify({created_at:'2026-12-12T12:00:00Z',archived_at:'2026-12-13T12:00:00Z'},now),false);
+ assert.equal(classify({created_at:'not-a-date'},now),false);
+ assert.ok(html.includes('id="staleLeadShortcut"'));
+ assert.ok(html.includes('value="stale-new"'));
+ assert.ok(html.includes("mode!=='stale-new'||staleNewLead(l)"));
+});
