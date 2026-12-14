@@ -7,6 +7,7 @@ These project-local skills use the open `SKILL.md` format and are discoverable b
 | Skill | Use |
 |---|---|
 | `himalayan-anti-slop` | Purposeful visual design, factual travel copy and accessibility review; adapted from muris11/anti-ai-slop v2.1.0 (MIT). |
+| `karpathy-guidelines` | Assumption checks, simple implementations, targeted edits and evidence-driven verification; project adaptation of multica-ai/andrej-karpathy-skills (upstream declares MIT). |
 | `frontend-ui` | Responsive UI, accessibility, component states and browser verification. |
 | `web-motion` | CSS/WAAPI/View Transition/scroll motion, performance and reduced-motion handling. |
 | `himalayan-growth-agent` | Project-specific SEO, AEO, GEO, lead measurement and safe recurring optimization. |
@@ -26,6 +27,8 @@ These project-local skills use the open `SKILL.md` format and are discoverable b
 - The three new Himalayan growth skills are project-local Markdown adaptations of [Marketing Skills](https://github.com/coreyhaines31/marketingskills), [Claude SEO](https://github.com/AgriciDaniel/claude-seo) and [GEO SEO Claude](https://github.com/zubair-trabzada/geo-seo-claude), respectively. Their source blob IDs and MIT notices are included in the skill folders. They are not complete upstream plugin installations.
 
 Each skill folder contains its upstream license text. For vendored skills, the source files and linked Markdown references are retained with attribution; the three adapted skills instead document their source references and use project-specific guidance. No upstream installer, hook, shell script, executable or runtime package was copied.
+
+- `karpathy-guidelines`: independently worded project guidance based on [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills); upstream declares MIT. No upstream plugin or executable installed; the guidance and attribution are in the skill file.
 
 ## Project-specific precedence
 
