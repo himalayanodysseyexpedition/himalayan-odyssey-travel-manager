@@ -1104,6 +1104,25 @@ html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-her
 html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-search .hoe-hero-icon{color:#14283e!important;stroke:#14283e!important}
 html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-cta-primary span{color:#14283e!important;-webkit-text-fill-color:#14283e!important}
 html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-cta-secondary span{color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important}
+/* Full-width editorial collage; retain the artwork title above the live booking interface. */
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-scenery{object-fit:cover!important;object-position:center top!important;filter:none!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-overlay{background:radial-gradient(ellipse at 50% 33%,transparent 34%,rgba(5,19,35,.31) 100%),linear-gradient(180deg,rgba(6,22,37,.06) 0%,rgba(8,25,42,.08) 34%,rgba(8,25,42,.55) 76%,rgba(8,25,42,.91) 100%)!important}
+#hoe-cinematic-hero .hoe-hero-layout{padding-top:clamp(175px,20vw,325px);gap:clamp(15px,3vw,44px);align-items:end;padding-bottom:58px}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-copy{padding:clamp(18px,2.5vw,34px);border:1px solid rgba(255,250,239,.6);border-radius:28px;background:linear-gradient(145deg,rgba(14,35,56,.78),rgba(10,29,48,.87));box-shadow:0 16px 40px #07182755,inset 0 1px 1px #ffffff70,inset 0 -1px 1px #f28b454d;backdrop-filter:blur(16px) saturate(125%);-webkit-backdrop-filter:blur(16px) saturate(125%)}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-glass{background:linear-gradient(145deg,rgba(18,42,65,.79),rgba(8,25,43,.9))!important;backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);box-shadow:0 18px 45px #07182760,inset 0 1px 1px #ffffff9c,inset 0 -1px 1px #f28b454d}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-title{font-size:clamp(30px,4vw,58px)!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-search{background:rgba(255,250,242,.96)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+@media(max-width:760px){
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-scenery{height:auto!important;aspect-ratio:1672/941;object-fit:contain!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-overlay{background:linear-gradient(180deg,transparent 0,rgba(9,28,46,.04) 14vw,rgba(9,28,46,.08) 42vw,#14283e 60vw)!important}
+#hoe-cinematic-hero .hoe-hero-layout{padding:calc(56.28vw - 15px) 12px 44px;gap:12px}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-copy{padding:16px 14px;border-radius:22px;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-title{font-size:clamp(28px,7.1vw,43px)!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-glass{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero :is(.hoe-hero-copy,.hoe-hero-glass){background:#14283e!important}}
+
 
 }
 </style>
@@ -1141,7 +1160,7 @@ html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-her
 <main id="main-content">
 <!-- Cinematic first fold: real destination photo, static content, existing search and booking links. -->
 <section id="hoe-cinematic-hero" aria-labelledby="hoe-hero-heading">
-  <img class="hoe-hero-scenery" src="/public-media/weekly-spiti-v11/winter-spiti-valley-group-tour-12-dec-2026.webp" width="1200" height="894" alt="Key Monastery overlooking the snow-covered Spiti Valley" loading="eager" fetchpriority="high" decoding="async">
+  <img class="hoe-hero-scenery" src="/public-media/spiti-hero-collage-1672.webp" srcset="/public-media/spiti-hero-collage-960.webp 960w, /public-media/spiti-hero-collage-1672.webp 1672w" sizes="100vw" width="1672" height="941" alt="Spiti: Stories from the Cold Deserts — illustrative collage of Buddhist landmarks, snowy mountains, cliff roads and Tibetan prayer flags" loading="eager" fetchpriority="high" decoding="async">
   <div class="hoe-hero-overlay" aria-hidden="true"></div>
   <div class="hoe-hero-layout">
     <div class="hoe-hero-copy">
@@ -1160,7 +1179,7 @@ html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-her
       <small style="display:block;margin-top:8px;font-size:10px;line-height:1.4;color:#fffaf2">*Confirm departure, pickup, current rate and seats.</small>
     </aside>
   </div>
-  <p class="hoe-hero-photo-credit">Key Monastery photograph: <a href="https://commons.wikimedia.org/wiki/File:Kee_monastery_Spiti_Valley_%28edited%29.jpg">Kulbhushan Singh Suryawanshi; edited by Aristeas</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · seasonal illustration</p>
+  <p class="hoe-hero-photo-credit">Spiti travel collage · illustrative artwork</p>
   <svg class="hoe-hero-wave" viewBox="0 0 1440 30" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill="#f28b45" fill-opacity=".70" d="M0 7C240 42 420 2 710 17S1190 38 1440 1V30H0Z"/><path fill="#f2ebdc" d="M0 13C240 43 430 9 710 22S1190 40 1440 9V30H0Z"/></svg>
 </section>
 <script>(function(){var link=document.getElementById('hoe-hero-search');if(!link)return;link.addEventListener('click',function(event){if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;var opener=document.querySelector('#winter-pilot-header .wp-search-open'),dialog=document.getElementById('winter-search-dialog');if(opener&&dialog){opener.click();if(dialog.open)event.preventDefault();}});})();</script>
