@@ -406,3 +406,20 @@ test('catalogue hero keeps the optimized copy, falls back if broken and refreshe
  const build=read('scripts/optimize-public-photos.py');
  assert.match(build,/data-hoe-hero-original/);assert.match(build,/width, height = optimized.size/);
 });
+
+
+test('catalogue reads have bounded deadlines and safe fallback without changing inventory',async()=>{
+ const fixed=read('fixed-group-departures.js'),custom=read('destination-package-parity.js');
+ const a=fixed.indexOf('async function fetchCatalogueJson('),b=fixed.indexOf('async function enquire(',a);
+ const x=vm.runInNewContext(fixed.slice(a,b)+'\nfetchCatalogueJson',{AbortController,setTimeout,clearTimeout,fetch:async()=>({ok:true,json:async()=>({data:[{id:'fixture'}]})})});
+ assert.equal((await x('/fixture',50)).data[0].id,'fixture');
+ const hanging=vm.runInNewContext(fixed.slice(a,b)+'\nfetchCatalogueJson',{AbortController,setTimeout,clearTimeout,fetch:(_,{signal})=>new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(Error('aborted')),{once:true}))});
+ await assert.rejects(hanging('/fixture',5),/aborted/);
+ const i=custom.indexOf('async function withCatalogueDeadline('),j=custom.indexOf('async function load(){',i);
+ const deadline=vm.runInNewContext(custom.slice(i,j)+'\nwithCatalogueDeadline',{setTimeout,clearTimeout});
+ assert.equal(await deadline(Promise.resolve(42),50),42);
+ await assert.rejects(deadline(new Promise(()=>{}),5),/Catalogue timeout/);
+ assert.ok(fixed.includes('Retry loading departures'));
+ assert.ok(fixed.includes('Live seat verification unavailable'));
+ assert.ok(custom.includes('Live rate unavailable. You may still send a custom quote enquiry.'));
+});
