@@ -122,3 +122,6 @@ Always inspect the current implementation and database before changing any of th
 
 ## Anti-slop delivery gate
 For public UI, content and growth work, read `.agents/skills/himalayan-anti-slop/SKILL.md` before editing. Apply its purpose, originality, accessibility and factual-content checks during implementation and review. Preserve verified business facts and do not remove useful shared safety or booking language solely because it repeats.
+
+## Karpathy coding discipline
+Before implementing, debugging, reviewing or refactoring code, read `.agents/skills/karpathy-guidelines/SKILL.md`. Apply its four principles: resolve material assumptions from evidence, prefer the simplest adequate implementation, restrict edits to the requested scope, and define and verify observable success criteria. Keep all existing project-specific approval, security, SEO, scope and merge rules in force. Use proportionate checks for documentation-only work and report unverified results honestly.
