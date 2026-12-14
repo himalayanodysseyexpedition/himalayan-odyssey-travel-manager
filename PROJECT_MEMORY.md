@@ -799,3 +799,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-13 — Homepage main landmark (review candidate)
 - Wrapped the existing primary homepage content in one semantic `main` landmark, leaving the header, search dialog and footer outside it. This addresses the fresh Lighthouse accessibility finding without changing visible copy, layout, pricing, forms, analytics or booking behavior. Added a source regression assertion for landmark uniqueness and boundary order. CI, browser accessibility-tree and live deployment verification remain separate gates.
+
+## 2026-12-14 — Karpathy coding guidelines (review candidate)
+- Added independently worded project-local `karpathy-guidelines` skill, registered it in the skill index and required its use in root `AGENTS.md` for coding, debugging, review and refactoring. Source attribution is included. Existing approval, security, SEO and scope requirements remain in force.
+- Implementation commits: `3b347725aeb2c6161b37c2403ea2b6c4b8f51867`, `2cc568ef2376840120828a1a3c07bfa2b5f05f8f`, `439c2b792d07042b5521a47daf4ef29682082c96`. Documentation-only; no website runtime, dependencies, deployment settings or database changes. PR review and CI status to be verified separately.
