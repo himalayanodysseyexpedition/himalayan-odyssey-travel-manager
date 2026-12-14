@@ -77,7 +77,14 @@ function setText(id, value) {
 }
 
 function setHTML(id, value) {
-  if ($(id)) $(id).innerHTML = value ?? "";
+  const node = $(id);
+  if (!node) return;
+  let html = value ?? "";
+  // Defer offscreen catalogue thumbnails, while keeping immediate dialog previews.
+  if (typeof html === "string" && /List$/.test(id)) {
+    html = html.replace(/<img\b(?![^>]*\bloading\s*=)/gi, '<img loading="lazy" decoding="async"');
+  }
+  node.innerHTML = html;
 }
 
 function show(id) {
@@ -349,9 +356,15 @@ async function load() {
     "supplier_payment_entries"
   ];
 
-  for (const table of tables) {
-    D[table] = await rows(table);
+  // Fetch independent tables concurrently in bounded batches to avoid 18 serial round trips.
+  const snapshot = {};
+  const concurrency = 6;
+  for (let i = 0; i < tables.length; i += concurrency) {
+    const batch = tables.slice(i, i + concurrency);
+    const results = await Promise.all(batch.map(table => rows(table)));
+    batch.forEach((table, index) => { snapshot[table] = results[index]; });
   }
+  Object.assign(D, snapshot);
 
   render();
   renderDestinationAdmin();
