@@ -710,7 +710,7 @@
       let saved = false;
       let availabilityChecked = !personal && !isPromo && !allSelected;
       const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 10000);
+      let timeout;
       try {
         if(allSelected){
           const fresh=await fetchAllQuoteCatalogue(),pack=fresh.items.find(p=>p.id===allSelected.pack.id);
@@ -720,6 +720,8 @@
         if(personal){const fresh=await fetchQuoteCatalogue();const match=fresh.find(p=>p.id===personal.pack.id)?.choices.find(d=>d.id===personal.departure.id);if(!match||match.start!==personal.departure.start||match.end!==personal.departure.end||match.seats<persons){quoteState.set(formElement,fresh);formElement.dataset.submitting="false";formElement.elements.destination.disabled=false;formElement.elements.persons.disabled=false;renderQuoteDates(formElement);button.textContent="Submit enquiry & continue to WhatsApp";status.dataset.state="error";status.textContent="Availability has changed. Please select another departure or reduce travellers.";return;}}
         if(isPromo){const fresh=await loadPromoCatalogue(reviewPack.id);const match=fresh?.choices.find(d=>d.id===selectedPromo.id);if(!match||match.start!==selectedPromo.start||match.end!==selectedPromo.end||match.seats<persons){formElement.dataset.submitting="false";formElement.elements.persons.disabled=false;formElement.elements.startCity.disabled=false;formElement.elements.sharing.disabled=false;button.textContent="Submit enquiry & continue to WhatsApp";await populatePromoPackages(formElement,selectedPromo.id,reviewPack.id);status.dataset.state="error";status.textContent="Availability has changed. Please choose a valid departure again.";return;}}
         availabilityChecked = true;
+        // Availability revalidation has its own network checks; budget the CRM save separately.
+        timeout = window.setTimeout(() => controller.abort(), 10000);
         const response = await fetch(SUPABASE_URL + "/functions/v1/submit-website-enquiry", {
           method: "POST",
           signal: controller.signal,
@@ -735,7 +737,7 @@
       } catch (_) {
         saved = false;
       } finally {
-        window.clearTimeout(timeout);
+        if(timeout!==undefined)window.clearTimeout(timeout);
       }
       if (!availabilityChecked && isAllQuote) {formElement.dataset.submitting="false";button.textContent="Submit enquiry & continue to WhatsApp";await initAllQuote(formElement);status.dataset.state="error";status.textContent="Could not verify the selected package or departure. Please select again.";return;}
       if (!availabilityChecked) {
@@ -820,9 +822,11 @@
     addStyles();
     let dialog=document.getElementById("hoeWhatsAppLeadDialog");
     if(dialog?.open)return true;
+    // A completed enquiry must not disable future enquiries on this page.
+    if(dialog?.querySelector(".hoe-lead-status")?.dataset.state==="success"){dialog.remove();dialog=null;}
     if(dialog&&!options.cabLabel&&dialog.querySelector("form")?.dataset.cabEnquiry==="true"){const prior=dialog.querySelector("form");if(prior.dataset.submitting==="true"&&prior.querySelector(".hoe-lead-status")?.dataset.state!=="success"){dialog.showModal();return true;}dialog.remove();dialog=null;}
     if(!dialog){dialog=document.createElement("dialog");dialog.id="hoeWhatsAppLeadDialog";dialog.className="hoe-lead-dialog";dialog.setAttribute("aria-labelledby","hoeLeadModalTitle");dialog.innerHTML='<button type="button" class="hoe-lead-close" aria-label="Close enquiry">×</button>'+formMarkup(true);document.body.appendChild(dialog);dialog.querySelector(".hoe-lead-close").onclick=()=>dialog.close();bind(dialog.querySelector("form"));}
-    const f=dialog.querySelector("form");if(f.dataset.promoForm==="true"&&f.dataset.submitting==="true")return true;if(f.dataset.promoForm!=="true"&&f.querySelector("button[type=submit]").disabled)return true;
+    const f=dialog.querySelector("form");if(f.dataset.submitting==="true"){dialog.showModal();return true;}
     f.reset();const more=f.querySelector(".hoe-lead-more");if(more)more.open=false;f.querySelector(".hoe-lead-fallback")?.remove();f.querySelector(".hoe-lead-status").textContent="No payment is required to send an enquiry.";f.querySelector(".hoe-lead-status").dataset.state="";f.querySelector("button[type=submit]").textContent="Submit enquiry & continue to WhatsApp";
     const message=String(url.searchParams.get("text")||"");
     hoeEnquiryDesign(f,{...options,message,trigger:options.trigger||enquiryClick?.target?.closest?.("a,button")});
