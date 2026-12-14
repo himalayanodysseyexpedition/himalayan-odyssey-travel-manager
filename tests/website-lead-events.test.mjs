@@ -356,3 +356,17 @@ test('calling desk prioritizes untouched leads at least 24 hours old without exp
  assert.ok(html.includes('value="stale-new"'));
  assert.ok(html.includes("mode!=='stale-new'||staleNewLead(l)"));
 });
+
+
+test('glass console V2 preserves existing views and is scoped to the two private consoles',()=>{
+ const admin=fs.readFileSync(new URL('../admin.html',import.meta.url),'utf8'),desk=fs.readFileSync(new URL('../calling-staff.html',import.meta.url),'utf8'),css=fs.readFileSync(new URL('../hoe-console-glass-v2.css',import.meta.url),'utf8');
+ for(const page of [admin,desk]){assert.match(page,/<html lang="en" class="hoe-console-v2">/);assert.ok(page.includes('/hoe-console-glass-v2.css?v=20261214'));assert.match(page,/<meta name="robots" content="noindex,\s*nofollow,\s*noarchive">/);}
+ const sidebar=desk.match(/<nav class="console-desk-sidebar"[\s\S]*?<\/nav>/)?.[0];assert.ok(sidebar);
+ const keys=[...sidebar.matchAll(/data-overview="([^"]+)"/g)].map(m=>m[1]);assert.equal(keys.length,8);
+ for(const key of keys)assert.ok(desk.includes('<option value="'+key+'"'),key);
+ assert.ok(desk.includes("document.querySelectorAll('[data-overview]')"));
+ assert.ok(css.includes('grid-template-columns:220px minmax(0,1fr)'));
+ assert.ok(css.includes('@media(max-width:1023px)'));
+ assert.ok(css.includes('prefers-reduced-motion:reduce'));
+ assert.ok(!css.includes('@import'));
+});
