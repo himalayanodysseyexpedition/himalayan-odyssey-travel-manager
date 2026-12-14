@@ -267,7 +267,7 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
   `;
   function mount(){
     if(document.getElementById(id))return;
-    if(/(?:^|\\/)(?:admin[^/]*|calling[^/]*|staff[^/]*|b2b-sales-desk[^/]*|research[^/]*)(?:\\/|$)/i.test(location.pathname))return;
+    if(location.pathname.split('/').some(part=>/^(admin|calling|staff|b2b-sales-desk|research)/i.test(part)))return;
     const footer=document.querySelector('footer#siteFooter,body > footer,footer.site-footer,footer.foot,footer.bp-footer,footer');
     if(!footer||!footer.parentNode)return;
     const style=document.createElement('style');style.id=id+'-style';style.textContent=css;
