@@ -414,8 +414,60 @@ html body #hoeCabEnquiryDialog#hoeCabEnquiryDialog#hoeCabEnquiryDialog [data-cab
 }
 
 /* LOAD PUBLISHED CABS */
+// Distinguish deliberate taps from horizontal swipes and vertical page scrolling.
+function bindCabTapGuard(list) {
+  if (!list || list.dataset.hoeTapGuard === "1") return;
+  list.dataset.hoeTapGuard = "1";
+  let gesture = null;
+  const cardOf = event => event.target?.closest?.(".cab-card");
+  const positions = () => [list.scrollLeft, list.scrollTop, window.scrollX, window.scrollY,
+    document.body?.scrollLeft || 0, document.body?.scrollTop || 0,
+    document.scrollingElement?.scrollLeft || 0, document.scrollingElement?.scrollTop || 0];
+  const moved = (g, event) => Math.hypot(event.clientX - g.x, event.clientY - g.y) > 5;
+  const scrolled = g => positions().some((value, index) => Math.abs(value - g.positions[index]) > 1);
+  const passiveCapture = {capture:true, passive:true};
+  window.addEventListener("pointerdown", event => {
+    const card = cardOf(event);
+    if (!event.isPrimary) { if (gesture) gesture.cancelled = true; return; }
+    gesture = card && list.contains(card) && event.button === 0
+      ? {card, id:event.pointerId, x:event.clientX, y:event.clientY, positions:positions(), started:performance.now(), cancelled:false, ended:false}
+      : null;
+  }, passiveCapture);
+  window.addEventListener("pointermove", event => {
+    if (gesture && event.pointerId === gesture.id && (moved(gesture,event) || scrolled(gesture))) gesture.cancelled = true;
+  }, passiveCapture);
+  window.addEventListener("pointercancel", event => {
+    if (gesture && event.pointerId === gesture.id) { gesture.cancelled = true; gesture.ended = true; }
+  }, passiveCapture);
+  window.addEventListener("pointerup", event => {
+    if (gesture && event.pointerId === gesture.id) {
+      gesture.cancelled ||= moved(gesture,event) || scrolled(gesture);
+      gesture.ended = true;
+    }
+  }, passiveCapture);
+  window.addEventListener("scroll", () => {
+    if (gesture && scrolled(gesture)) gesture.cancelled = true;
+  }, passiveCapture);
+  window.addEventListener("keydown", event => {
+    if ((event.key === "Enter" || event.key === " ") && cardOf(event)) gesture = null;
+  }, passiveCapture);
+  // Capture before native links, card handlers and enquiry buttons can activate.
+  window.addEventListener("click", event => {
+    const card = cardOf(event);
+    if (!card || !list.contains(card)) return;
+    const g = gesture;
+    gesture = null;
+    const keyboard = event.isTrusted && event.detail === 0 && !g &&
+      event.target.closest("a,button");
+    const valid = event.isTrusted && (keyboard || g && g.card === card && g.ended &&
+      !g.cancelled && !scrolled(g) && performance.now() - g.started < 1500);
+    if (!valid) { event.preventDefault(); event.stopImmediatePropagation(); }
+  }, {capture:true});
+  window.addEventListener("pageshow", () => { gesture = null; });
+}
 async function loadCabs() {
   const list = document.getElementById("cabList");
+  bindCabTapGuard(list);
 
   if (!db) {
     showLoadingError(list,"Vehicles Temporarily Unavailable","The website connection could not be started.","Please share your available cabs.");
