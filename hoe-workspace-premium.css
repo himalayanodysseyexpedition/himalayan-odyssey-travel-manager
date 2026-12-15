@@ -170,3 +170,18 @@ body.hoe-workspace.hoe-embedded[data-workspace-module="callingDesk"]>header{bord
 }
 @media(max-width:330px){body.hoe-workspace #staffDepartureCalendar .hoe-live-day .hoe-live-pax{width:18px!important;height:18px!important;flex-basis:18px!important;font-size:9px!important}}
 }
+/* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/strong-zebra-87
+MIT License, Copyright (c) adamgiebl (Adam Giebl) */
+@layer hoeWorkspaceCorrections {
+ html:root body.hoe-workspace:is(.hoe-crm-admin,.hoe-crm-desk) :is(#app,#desk) :is(.card,.stat,.lead,.ai-module,.ai-box,.finance-entry,.provider-payment-group,.item,.enquiry,.source-card,.crm-recent,.crm-payment-chart,.crm-schedule,.crm-insight-metric,.crm-pipeline-column,.crm-duplicate-group,.ai-v-panel,.ai-v-stat,.calendar-guest,.hoe-live-trip,.hoe-live-shell,#adminStaffActivity,#leadOverview,#quoteCalculator,.lead-summary-counts>h2):not([hidden]){
+  border-radius:30px!important;
+  box-shadow:8px 8px 16px rgba(0,0,0,.33),-8px -8px 16px rgba(94,129,160,.12)!important;
+ }
+ @media(max-width:760px){
+  html:root body.hoe-workspace:is(.hoe-crm-admin,.hoe-crm-desk) :is(#app,#desk) :is(.card,.stat,.lead,.ai-module,.ai-box,.finance-entry,.provider-payment-group,.item,.enquiry,.source-card,.crm-recent,.crm-payment-chart,.crm-schedule,.crm-insight-metric,.crm-pipeline-column,.crm-duplicate-group,.ai-v-panel,.ai-v-stat,.calendar-guest,.hoe-live-trip,.hoe-live-shell,#adminStaffActivity,#leadOverview,#quoteCalculator,.lead-summary-counts>h2):not([hidden]){
+   border-radius:clamp(16px,5vw,30px)!important;
+   box-shadow:4px 4px 9px rgba(0,0,0,.33),-4px -4px 9px rgba(94,129,160,.12)!important;
+  }
+ }
+ @media(forced-colors:active){html:root body.hoe-workspace:is(.hoe-crm-admin,.hoe-crm-desk) :is(#app,#desk) :is(.card,.stat,.lead,.ai-module,.ai-box,.finance-entry,.provider-payment-group,.item,.enquiry,.source-card,.crm-recent,.crm-payment-chart,.crm-schedule,.crm-insight-metric,.crm-pipeline-column,.crm-duplicate-group,.ai-v-panel,.ai-v-stat,.calendar-guest,.hoe-live-trip,.hoe-live-shell,#adminStaffActivity,#leadOverview,#quoteCalculator,.lead-summary-counts>h2):not([hidden]){box-shadow:none!important}}
+}
