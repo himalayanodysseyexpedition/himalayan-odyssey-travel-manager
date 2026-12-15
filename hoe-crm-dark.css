@@ -66,7 +66,7 @@ html body.hoe-crm-desk #desk :is(input:not([type=checkbox]):not([type=radio]),se
 html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app :is(input,textarea)::placeholder,
 html body.hoe-crm-desk #desk :is(input,textarea)::placeholder{color:#b0bfcc!important}
 html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app :is(button:not(.danger):not([data-tab]),.ai-link),
-html body.hoe-crm-desk #desk :is(button:not(.danger),a.button){
+html body.hoe-crm-desk #desk :is(button:not(.danger),a.button):not(.crm-side-nav>button){
  background:#f28b45!important;background-image:none!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;
  border:1px solid #f28b45!important;border-radius:8px!important;box-shadow:none!important;transition:none!important;transform:none!important;min-height:44px!important;
 }
@@ -124,3 +124,27 @@ html body.hoe-crm-desk #desk :is(button,a,input,textarea,select,summary):focus-v
  html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .stats .stat{padding:12px!important}
 }
 @media(prefers-reduced-motion:reduce){.hoe-crm-admin,.hoe-crm-desk{scroll-behavior:auto!important}.hoe-crm-admin *, .hoe-crm-desk *{animation:none!important;transition:none!important}}
+
+/* Nested controls, tables and native dialogs retain explicit readable foregrounds. */
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app :is(.finance-quantity,.finance-breakdown>div,.finance-profit-line,.provider-payment-totals>div,.form-check,.day-entry,.package-day-entry,.hotel-photo),
+html body.hoe-crm-desk #desk :is(.hoe-live-shell,.hoe-live-trip,.calendar-guest,.ai-v-row){background:#14283e!important;color:#f2ebdc!important;border-color:#385167!important}
+html body.hoe-crm-desk #desk :is(.hoe-live-head p,.hoe-live-week,.hoe-live-legend,.hoe-live-kicker,.hoe-live-shell [data-state]){color:#bdc9d3!important}
+html body.hoe-crm-desk #desk .hoe-live-day{background:#20374b!important;color:#f2ebdc!important;-webkit-text-fill-color:#f2ebdc!important;border-color:#385167!important;padding:3px 1px!important;min-width:0!important}
+html body.hoe-crm-desk #desk .hoe-live-day .hoe-live-pax{color:#14283e!important;-webkit-text-fill-color:#14283e!important}
+html body.hoe-crm-desk #desk .hoe-live-day[aria-pressed=true]{outline:2px solid #ffbc8b!important;outline-offset:1px}
+html body.hoe-crm-admin:has(>main>#app:not([hidden]))>dialog,
+html body.hoe-crm-desk:has(>main>#desk:not([hidden]))>dialog{color-scheme:light;background:#fff!important;color:#14283e!important}
+html body.hoe-crm-desk #desk #staffCalendarGuestDetails .calendar-guest{background:#14283e!important;color:#f2ebdc!important}
+html body.hoe-crm-desk #desk #list .lead-head .pill{background:#23394c!important;color:#f2ebdc!important;border-color:#496178!important}
+html body.hoe-crm-desk #desk #list [data-lead-status="New"] .lead-head .pill{background:#4b3025!important;color:#ffc59b!important;border-color:#a56846!important}
+html body.hoe-crm-desk #desk #leadOverview .desk-source-strip>button b{color:#ffc291!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .crm-payment-chart{padding:16px!important;margin:0 0 14px!important}
+.crm-payment-chart h3{margin:0 0 12px!important}
+.crm-payment-chart .crm-chart-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:14px 0}
+.crm-payment-chart meter{grid-column:1/-1;width:100%;height:18px;appearance:none;accent-color:#f28b45}
+.crm-payment-chart meter::-webkit-meter-bar{background:#0b1927;border:1px solid #385167;border-radius:5px}
+.crm-payment-chart meter::-webkit-meter-optimum-value{background:#9bcfc4;border-radius:4px}
+.crm-payment-chart meter.crm-pending::-webkit-meter-optimum-value{background:#f28b45}
+.crm-payment-chart meter::-moz-meter-bar{background:#9bcfc4;border-radius:4px}
+.crm-payment-chart meter.crm-pending::-moz-meter-bar{background:#f28b45}
+@media(min-width:1050px){html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .crm-revenue-schedule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}}
