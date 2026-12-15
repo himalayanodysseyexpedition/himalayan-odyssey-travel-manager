@@ -471,9 +471,9 @@ html body #app:not([hidden]) #dashboard #adminStaffActivity{padding:clamp(10px,2
 html body #app:not([hidden]) #dashboard #adminStaffActivity th{text-align:left;white-space:nowrap;color:#14283e!important}
 html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{outline:2px solid #9a4215!important;outline-offset:2px}
 @media(max-width:760px){html body #app:not([hidden]) #dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}html body #app:not([hidden]) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){font-size:16px!important}}
-</style></head>
+</style><link rel="stylesheet" href="/hoe-workspace-premium.css?v=20261215-1"></head>
 
-<body class="hoe-crm-admin">
+<body class="hoe-crm-admin hoe-workspace">
 <header>
   <div class="topline">
     <a class="admin-brand" href="/" aria-label="Himalayan Odyssey Expedition guest website">
@@ -506,7 +506,7 @@ html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{o
 <nav aria-label="Admin workspace">
   <button class="active" data-tab="dashboard"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard Overview</button>
   <button data-tab="aiControlCentre"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>AI Control Centre</button>
-  <a href="/admin-hero-promotions.html" style="display:inline-flex;align-items:center;padding:10px 13px;border-radius:8px;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M9 5v5m6-5v5"/></svg>Website Travel Packages</a>
+  <button type="button" data-tab="websitePackages"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M9 5v5m6-5v5"/></svg>Website Travel Packages</button>
 
 
   <button data-tab="featuredPhotography"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="2"/><path d="M3 17l5-5 4 4 4-6 5 7"/></svg>Featured Travel Photography</button>
@@ -514,7 +514,7 @@ html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{o
   <button data-tab="hotels"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20V4h13v16M3 20h18V9h-5M7 8h2m3 0h1M7 12h2m3 0h1M7 16h2"/></svg>Hotels & Properties</button>
   <button data-tab="cabs"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17V11l3-6h12l3 6v6M3 11h18M6 15h2m8 0h2M5 17v3m14-3v3"/></svg>Our Vehicles &amp; Cabs</button>
   <button data-tab="leads"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0112 0v2M16 4a3 3 0 010 6m2 3a5 5 0 013 5v2"/></svg>Guest Leads</button>
-  <a href="/calling-staff.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#14283e;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2C10 21 3 14 3 5a2 2 0 012-2z"/></svg>Calling Staff CRM ↗</a>
+  <button type="button" data-tab="callingDesk"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2C10 21 3 14 3 5a2 2 0 012-2z"/></svg>Calling Staff CRM</button>
   <button data-tab="bookings"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg>Bookings</button>
   <button data-tab="vendors"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M9 5v5m6-5v5"/></svg>Vendors</button>
 
@@ -522,8 +522,17 @@ html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{o
 
 
 
-  <a href="research.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#a9d8f2;color:#244a66;font-weight:700;text-decoration:none;white-space:nowrap"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg>Research Centre ↗</a>
+  <button type="button" data-tab="researchCentre"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg>Research Centre</button>
+  <button type="button" data-tab="serviceCards"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 14h8"/></svg>Service Cards</button>
+  <button type="button" data-tab="serviceMarketplace"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 14h8"/></svg>Service Marketplace</button>
+  <button type="button" data-tab="b2bSales"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 14h8"/></svg>B2B Sales Desk</button>
 </nav>
+<section id="websitePackages" class="panel crm-module-panel"><h2>Website Travel Packages</h2><iframe class="crm-module-frame" title="Website Travel Packages" referrerpolicy="same-origin"></iframe></section>
+<section id="callingDesk" class="panel crm-module-panel"><h2>Calling Staff CRM</h2><iframe class="crm-module-frame" title="Calling Staff CRM" referrerpolicy="same-origin"></iframe></section>
+<section id="researchCentre" class="panel crm-module-panel"><h2>Research Centre</h2><iframe class="crm-module-frame" title="Research Centre" referrerpolicy="same-origin"></iframe></section>
+<section id="serviceCards" class="panel crm-module-panel"><h2>Service Cards</h2><iframe class="crm-module-frame" title="Service Cards" referrerpolicy="same-origin"></iframe></section>
+<section id="serviceMarketplace" class="panel crm-module-panel"><h2>Service Marketplace</h2><iframe class="crm-module-frame" title="Service Marketplace" referrerpolicy="same-origin"></iframe></section>
+<section id="b2bSales" class="panel crm-module-panel"><h2>B2B Sales Desk</h2><iframe class="crm-module-frame" title="B2B Sales Desk" referrerpolicy="same-origin"></iframe></section>
 
 <section id="aiControlCentre" class="panel" aria-labelledby="aiCentreHeading">
 <style>
@@ -1168,5 +1177,5 @@ html body:has(>main>:is(#app,#auth):not([hidden])){font-family:system-ui,-apple-
 })();
 </script>
 <link rel="stylesheet" href="/hoe-crm-dark.css?v=20261215-2">
-</body>
+<script src="/hoe-workspace-modules.js?v=20261215-1"></script></body>
 </html>
