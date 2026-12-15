@@ -250,3 +250,35 @@ html body.hoe-crm-desk #desk #list .lead .desk-followup-line{color:#e0c7ff!impor
 html body.hoe-crm-desk #desk #list .lead .desk-followup-line[data-due="true"]{color:#ffb9b5!important;-webkit-text-fill-color:#ffb9b5!important;}
 @media(max-width:420px){html body.hoe-crm-desk #desk #leadOverview .lead-summary-counts h2{padding:10px!important;}html body.hoe-crm-desk #desk #leadOverview .lead-summary-counts h2 b{font-size:25px!important;}html body.hoe-crm-desk #desk #leadOverview .lead-summary-counts h2::after{opacity:.15;}}
 @media(forced-colors:active){html body.hoe-crm-desk #desk>.crm-side-nav>button[data-overview][aria-pressed=true]{outline:2px solid Highlight!important;}html body.hoe-crm-desk #desk #leadOverview .lead-summary-counts h2::after{display:none;}}
+
+/* Sales pipeline and insight views: bounded card rendering, native meters and scroll. */
+html body.hoe-crm-desk #desk #list>:is(.crm-pipeline-shell,.crm-insights,.crm-duplicate-shell){grid-column:1/-1;min-width:0;width:100%;}
+html body.hoe-crm-desk #desk #list .crm-pipeline-shell{padding:4px 0;}
+html body.hoe-crm-desk #desk #list .crm-pipeline-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,320px);gap:12px;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;padding:4px 2px 12px;align-items:start;scrollbar-width:thin;}
+html body.hoe-crm-desk #desk #list .crm-pipeline-column{--stage-accent:#a9d6ff;background:#101f30;border:1px solid #385167;border-top:3px solid var(--stage-accent);border-radius:12px;padding:10px;min-width:0;}
+html body.hoe-crm-desk #desk #list :is(.crm-pipeline-column,.crm-insight-row)[data-stage="new"]{--stage-accent:#83f1ee;}
+html body.hoe-crm-desk #desk #list :is(.crm-pipeline-column,.crm-insight-row)[data-stage="contacted"]{--stage-accent:#a9d6ff;}
+html body.hoe-crm-desk #desk #list :is(.crm-pipeline-column,.crm-insight-row)[data-stage="interested"],html body.hoe-crm-desk #desk #list :is(.crm-pipeline-column,.crm-insight-row)[data-stage="booked"]{--stage-accent:#a0edbd;}
+html body.hoe-crm-desk #desk #list :is(.crm-pipeline-column,.crm-insight-row)[data-stage="followup"]{--stage-accent:#ffda9a;}
+html body.hoe-crm-desk #desk #list :is(.crm-pipeline-column,.crm-insight-row)[data-stage="quoted"]{--stage-accent:#e0c7ff;}
+html body.hoe-crm-desk #desk #list :is(.crm-pipeline-column,.crm-insight-row)[data-stage="closed"]{--stage-accent:#ffb9b5;}
+html body.hoe-crm-desk #desk #list .crm-pipeline-column>h3{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--stage-accent)!important;-webkit-text-fill-color:var(--stage-accent)!important;}
+html body.hoe-crm-desk #desk #list .crm-pipeline-column>h3>span{font-variant-numeric:tabular-nums;background:#23394c;border-radius:7px;padding:3px 8px;}
+html body.hoe-crm-desk #desk #list .crm-pipeline-column>.lead{border-inline-start:3px solid var(--stage-accent)!important;padding:10px!important;}
+html body.hoe-crm-desk #desk #list .crm-pipeline-column .lead-quick{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+html body.hoe-crm-desk #desk #list .crm-pipeline-more{width:100%!important;}
+html body.hoe-crm-desk #desk #list .crm-insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0 18px;}
+html body.hoe-crm-desk #desk #list .crm-insight-metric{display:flex;flex-direction:column;gap:6px;min-width:0;background:#102133;border:1px solid #385167;border-radius:10px;padding:12px;color:#bdc9d3;}
+html body.hoe-crm-desk #desk #list .crm-insight-metric strong{font-size:26px;font-variant-numeric:tabular-nums;color:#ffc18c!important;-webkit-text-fill-color:#ffc18c!important;}
+html body.hoe-crm-desk #desk #list .crm-insight-metric:nth-child(2n) strong{color:#a9d6ff!important;-webkit-text-fill-color:#a9d6ff!important;}
+html body.hoe-crm-desk #desk #list .crm-insight-row{--stage-accent:#a9d6ff;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;margin:12px 0;}
+html body.hoe-crm-desk #desk #list .crm-insight-row meter{grid-column:1/-1;width:100%;height:14px;accent-color:var(--stage-accent);}
+html body.hoe-crm-desk #desk #list .crm-insight-row meter::-webkit-meter-bar{background:#101f30;border:1px solid #385167;border-radius:5px;}
+html body.hoe-crm-desk #desk #list .crm-insight-row meter::-webkit-meter-optimum-value{background:var(--stage-accent);border-radius:4px;}
+html body.hoe-crm-desk #desk #list .crm-insight-row meter::-moz-meter-bar{background:var(--stage-accent);border-radius:4px;}
+html body.hoe-crm-desk #desk #list .crm-duplicate-group{border:1px solid #385167;border-radius:10px;padding:10px;margin:10px 0;background:#101f30;}
+html body.hoe-crm-desk #desk #list .crm-duplicate-group>summary{min-height:44px;align-content:center;}
+html body.hoe-crm-desk #desk>.crm-side-nav>button[data-overview="pipeline"]{border-color:#ad89ed!important;color:#e0c7ff!important;-webkit-text-fill-color:#e0c7ff!important;background:#362951!important;}
+html body.hoe-crm-desk #desk>.crm-side-nav>button[data-overview="insights"]{border-color:#579ee9!important;color:#a9d6ff!important;-webkit-text-fill-color:#a9d6ff!important;background:#163552!important;}
+html body.hoe-crm-desk #desk>.crm-side-nav>button[data-overview="duplicates"]{border-color:#d9a452!important;color:#ffda9a!important;-webkit-text-fill-color:#ffda9a!important;background:#49361e!important;}
+@media(max-width:420px){html body.hoe-crm-desk #desk #list .crm-pipeline-board{grid-auto-columns:min(290px,calc(100% - 12px));}}
