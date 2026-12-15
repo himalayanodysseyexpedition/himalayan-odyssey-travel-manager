@@ -823,3 +823,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-15 — Admin header company wordmark (review candidate)
 - Restored the full Himalayan Odyssey Expedition text wordmark in Admin header, including the missing EXPEDITION line, using Calling Desk's Nunito typography and navy/tangerine/sand contrast. Real markup replaces incomplete pseudo-element text; existing homepage link and image assets retained, with no change to navigation, auth, data or public pages. Scoped header rules only; authenticated and sign-in states covered. Source anchor comparison passed; CI and live device rendering separate. Commit `410f67c6fd5950bbd3041c54abac701f2f8f0eed`.
+
+
+## 2026-12-15 — Admin wordmark colour cascade correction (review candidate)
+- Fixed shared important-layer override of the Admin wordmark. Scoped correction layer preserves website name hierarchy (Odyssey in brand tangerine #f28b45; Himalayan and Expedition in sand #f2ebdc on the dark workspace header). Calculated contrast on #20374b: 5.00:1 and 10.35:1. Header layout, typography, public pages, Calling Desk and all functionality unchanged. Commit `51deefd434c9729c8256d3c6e891767627ac4e43`; actual device rendering and deployment not yet verified.
