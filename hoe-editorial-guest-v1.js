@@ -425,7 +425,7 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
     // Capture the iOS body scroll shell as well as the standard document viewport.
     window.addEventListener("scroll",e=>{if(e.target===document||e.target===window||e.target===pageRoot()||e.target===document.body)pageUpdate();},{capture:true,passive:true});
     function attach(el){
-      if(records.has(el))return;
+      if(records.has(el)||el.matches(".hoe-destination-rail"))return;
       const rec=makeBar(false,el);records.set(el,rec);
       el.classList.add("hoe-auto-scroll-host");el.insertAdjacentElement("afterend",rec.track);
       for(const sibling of el.parentElement?.children||[]){
@@ -553,14 +553,14 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
   const style=document.createElement("style");
   style.id="hoe-callback-morph-v1";
   style.textContent=
-    "html.hoe-editorial-guest body dialog[data-hoe-morph='opening'][open]{animation:hoeMorphFormIn .43s cubic-bezier(.2,.75,.25,1) both!important;clip-path:none;}" +
-    "html.hoe-editorial-guest body dialog[data-hoe-morph='opening'][open]::backdrop{animation:hoeMorphBackdropIn .43s cubic-bezier(.22,.68,.22,1) both!important;}" +
+    "html.hoe-editorial-guest body dialog[data-hoe-morph='opening'][open]{animation:hoeMorphFormIn .72s cubic-bezier(.22,.68,.22,1) both!important;clip-path:none;}" +
+    "html.hoe-editorial-guest body dialog[data-hoe-morph='opening'][open]::backdrop{animation:hoeMorphBackdropIn .72s cubic-bezier(.22,.68,.22,1) both!important;}" +
     "html.hoe-editorial-guest body dialog[data-hoe-morph='ready'][open],html.hoe-editorial-guest body dialog[data-hoe-morph='ready'][open]::backdrop{animation:none!important;clip-path:none!important;}" +
     "html.hoe-editorial-guest body dialog[data-hoe-morph='closing'][open]{animation:hoeMorphFormOut .24s ease both!important;}" +
     "html.hoe-editorial-guest body dialog[data-hoe-morph='closing'][open]::backdrop{animation:hoeMorphBackdropOut .30s ease both!important;}" +
     "@keyframes hoeMorphBackdropIn{0%{clip-path:inset(var(--hoe-morph-pill) round 999px);background-color:rgba(20,40,62,.98)}28%{clip-path:inset(var(--hoe-morph-dot) round 999px);background-color:rgba(20,40,62,.98)}100%{clip-path:inset(-100% round 0);}}" +
     "@keyframes hoeMorphBackdropOut{0%{clip-path:inset(-100% round 0)}72%{clip-path:inset(var(--hoe-morph-dot) round 999px)}100%{clip-path:inset(var(--hoe-morph-pill) round 999px);opacity:0}}" +
-    "@keyframes hoeMorphFormIn{0%,32%{clip-path:inset(49% 49% round 50%);opacity:0}100%{clip-path:inset(0 round 20px);opacity:1}}" +
+    "@keyframes hoeMorphFormIn{0%{translate:var(--hoe-morph-x,0px) var(--hoe-morph-y,0px);scale:var(--hoe-morph-sx,.4) var(--hoe-morph-sy,.1);clip-path:inset(0 round 999px);opacity:.12}28%{translate:var(--hoe-morph-x,0px) var(--hoe-morph-y,0px);scale:var(--hoe-morph-dot-x,.12) var(--hoe-morph-dot-y,.12);clip-path:inset(0 round 999px);opacity:.24}100%{translate:0px 0px;scale:1;clip-path:inset(0 round 20px);opacity:1}}" +
     "@keyframes hoeMorphFormOut{0%{opacity:1;clip-path:inset(0 round 20px)}100%{opacity:0;clip-path:inset(49% 49% round 50%)}}" +
     "@media(prefers-reduced-motion:reduce){html.hoe-editorial-guest body dialog[data-hoe-morph][open],html.hoe-editorial-guest body dialog[data-hoe-morph][open]::backdrop{animation:none!important;clip-path:none!important;opacity:1!important}}";
   const geometry=document.createElement("style");geometry.id="hoe-callback-morph-geometry";
@@ -590,14 +590,18 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
     dialog.removeAttribute("data-hoe-morph");
   }
   function enter(dialog,trigger,rect){
-    if(!enabled()||!dialog.open||!setGeometry(rect))return;
+    if(!enabled()||!dialog.open||states.has(dialog)||!setGeometry(rect))return;
     cleanup(dialog);
     const state={trigger,timer:0};states.set(dialog,state);
+    const bounds=dialog.getBoundingClientRect(),dot=Math.min(44,rect.height,rect.width);
+    if(bounds.width>0&&bounds.height>0){dialog.style.setProperty("--hoe-morph-x",(rect.left+rect.width/2-bounds.left-bounds.width/2)+"px");dialog.style.setProperty("--hoe-morph-y",(rect.top+rect.height/2-bounds.top-bounds.height/2)+"px");dialog.style.setProperty("--hoe-morph-sx",String(rect.width/bounds.width));dialog.style.setProperty("--hoe-morph-sy",String(rect.height/bounds.height));dialog.style.setProperty("--hoe-morph-dot-x",String(dot/bounds.width));dialog.style.setProperty("--hoe-morph-dot-y",String(dot/bounds.height));}
     dialog.dataset.hoeMorph="opening";
     // Native dialog and CSS keyframes preserve immediate access to the existing form.
-    state.timer=setTimeout(()=>{if(dialog.dataset.hoeMorph==="opening")dialog.dataset.hoeMorph="ready";},450);
+    state.timer=setTimeout(()=>{if(dialog.dataset.hoeMorph==="opening")dialog.dataset.hoeMorph="ready";},740);
     dialog.addEventListener("close",()=>cleanup(dialog),{once:true});
   }
+  // Direct hook: invoked by the destination card immediately after showModal, before paint.
+  document.addEventListener("hoe:callback-opened",event=>{const dialog=event.detail?.dialog,trigger=event.detail?.trigger,rect=event.detail?.rect;if(dialog?.matches?.(dialogs)&&trigger&&rect)enter(dialog,trigger,rect);});
   function exit(dialog){
     const state=states.get(dialog);
     if(!state||!enabled()||!state.trigger.isConnected||!setGeometry(state.trigger.getBoundingClientRect()))return false;
