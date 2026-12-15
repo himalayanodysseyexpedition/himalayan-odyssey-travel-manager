@@ -82,8 +82,13 @@ if(!document.querySelector('script[src*="hoe-navigation-swipe-controls.js"]')){c
 function mountCardPress(){
  if(!document.body||document.getElementById("hoe-card-press-style-v1"))return;
  const style=document.createElement("style");style.id="hoe-card-press-style-v1";
- style.textContent='html.hoe-editorial-guest body .hoe-card-press-active{outline:2px solid #f28b45!important;outline-offset:-2px!important;filter:brightness(.94)!important;} @media(prefers-reduced-motion:reduce){html.hoe-editorial-guest body .hoe-card-press-active{filter:none!important}}';
+ // Card press keeps brightness/scale only; scroll rails must not gain an outer ring from touch.
+ style.textContent='html.hoe-editorial-guest:not(.hoe-card-keyboard-nav) body .hoe-card-press-active{outline:none!important;outline-offset:0!important;} html.hoe-editorial-guest body .hoe-card-press-active{filter:brightness(.94)!important;} html.hoe-editorial-guest body :is(.hoe-destination-rail,.packages-carousel,.featured-travel-carousel,#packageList,#heroPromoTrack):focus{outline:none!important;outline-offset:0!important;} html.hoe-editorial-guest.hoe-card-keyboard-nav body :is(.hoe-destination-rail,.packages-carousel,.featured-travel-carousel,#packageList,#heroPromoTrack):focus-visible{outline:2px solid #9a4215!important;outline-offset:-3px!important;} @media(prefers-reduced-motion:reduce){html.hoe-editorial-guest body .hoe-card-press-active{filter:none!important}}';
  document.head.append(style);
+ const focusRoot=document.documentElement;
+ focusRoot.classList.add("hoe-card-keyboard-nav");
+ document.addEventListener("pointerdown",()=>focusRoot.classList.remove("hoe-card-keyboard-nav"),{capture:true,passive:true});
+ document.addEventListener("keydown",e=>{if(["Tab","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","PageUp","PageDown"].includes(e.key))focusRoot.classList.add("hoe-card-keyboard-nav");},{capture:true});
  const selector=".mobile-next-departure,.hoe-destination-card,.card,.destination-card,.featured-travel-slide,.odyssey-place-card,.odyssey-experience-card,.journey-item,.journal-card,.article-card,.guide-card,.tour-card,.package-card,.trip-card,.hotel-card,.cab-card,.blog-card,.service-card,.wp-result";
  let pressed=null,gesture=null,timer=0;
  function find(target){const card=target?.closest?.(selector);return card&&!card.closest("[aria-hidden=true],[hidden],[inert]")?card:null;}
