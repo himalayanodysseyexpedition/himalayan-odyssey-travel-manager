@@ -1100,6 +1100,23 @@ function render() {
   setText("nPaid", cash(income));
   setText("nPending", cash(pending));
 
+  // Read-only schedule from the same authorised booking snapshot.
+  if ($("crmUpcomingTrips")) {
+    const istNow = Date.now() + 19800000;
+    const today = new Date(istNow).toISOString().slice(0, 10);
+    const until = new Date(istNow + 29 * 86400000).toISOString().slice(0, 10);
+    const formatDay = new Intl.DateTimeFormat("en-GB", {timeZone:"UTC",day:"2-digit",month:"short"});
+    const upcoming = bookings.filter(item =>
+      item.status === "Confirmed" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(String(item.start_date || "")) &&
+      item.start_date >= today && item.start_date <= until &&
+      Number.isFinite(Date.parse(item.start_date + "T00:00:00Z"))
+    ).sort((a,b)=>a.start_date.localeCompare(b.start_date));
+    setHTML("crmUpcomingTrips", upcoming.slice(0,6).map(item =>
+      '<div class="crm-schedule-row"><time datetime="'+esc(item.start_date)+'">'+esc(formatDay.format(new Date(item.start_date+"T00:00:00Z")))+'</time><div><strong>'+esc(item.destination || "Confirmed trip")+'</strong><small>Confirmed booking</small></div></div>'
+    ).join("") + (upcoming.length > 6 ? '<p class="muted">Showing 6 of '+upcoming.length+' upcoming bookings.</p>' : "") || '<p class="muted">No confirmed departures in the next 30 days.</p>');
+  }
+
   setText("received", cash(income));
   setText("expenses", cash(expenses));
   setText("net", cash(income - expenses));

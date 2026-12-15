@@ -473,7 +473,7 @@ html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{o
 @media(max-width:760px){html body #app:not([hidden]) #dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}html body #app:not([hidden]) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){font-size:16px!important}}
 </style></head>
 
-<body>
+<body class="hoe-crm-admin">
 <header>
   <div class="topline">
     <a class="admin-brand" href="/" aria-label="Himalayan Odyssey Expedition guest website">
@@ -484,6 +484,7 @@ html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{o
       <h2>HIMALAYAN ODYSSEY EXPEDITION</h2>
       <p>Travel Management Dashboard</p>
     </div>
+    <form id="crmModuleSearch" class="crm-module-search" role="search" aria-label="Find a dashboard section"><label for="crmSectionQuery" class="crm-sr-only">Find a dashboard section</label><input id="crmSectionQuery" type="search" placeholder="Search dashboard sections" autocomplete="off" list="crmSectionOptions"><datalist id="crmSectionOptions"></datalist><button type="submit">Go</button><span id="crmSearchStatus" role="status" class="crm-sr-only"></span></form>
     <button id="logout" hidden class="secondary">Logout</button>
   </div>
   <div id="msg"></div>
@@ -502,26 +503,26 @@ html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{o
 </section>
 
 <section id="app" hidden>
-<nav>
-  <button class="active" data-tab="dashboard">Dashboard Overview</button>
-  <button data-tab="aiControlCentre">AI Control Centre</button>
-  <a href="/admin-hero-promotions.html" style="display:inline-flex;align-items:center;padding:10px 13px;border-radius:8px;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap">Website Travel Packages</a>
+<nav aria-label="Admin workspace">
+  <button class="active" data-tab="dashboard"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard Overview</button>
+  <button data-tab="aiControlCentre"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>AI Control Centre</button>
+  <a href="/admin-hero-promotions.html" style="display:inline-flex;align-items:center;padding:10px 13px;border-radius:8px;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M9 5v5m6-5v5"/></svg>Website Travel Packages</a>
 
 
-  <button data-tab="featuredPhotography">Featured Travel Photography</button>
+  <button data-tab="featuredPhotography"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="2"/><path d="M3 17l5-5 4 4 4-6 5 7"/></svg>Featured Travel Photography</button>
 
-  <button data-tab="hotels">Hotels & Properties</button>
-  <button data-tab="cabs">Our Vehicles &amp; Cabs</button>
-  <button data-tab="leads">Guest Leads</button>
-  <a href="/calling-staff.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#14283e;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap">Calling Staff CRM ↗</a>
-  <button data-tab="bookings">Bookings</button>
-  <button data-tab="vendors">Vendors</button>
+  <button data-tab="hotels"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20V4h13v16M3 20h18V9h-5M7 8h2m3 0h1M7 12h2m3 0h1M7 16h2"/></svg>Hotels & Properties</button>
+  <button data-tab="cabs"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17V11l3-6h12l3 6v6M3 11h18M6 15h2m8 0h2M5 17v3m14-3v3"/></svg>Our Vehicles &amp; Cabs</button>
+  <button data-tab="leads"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0112 0v2M16 4a3 3 0 010 6m2 3a5 5 0 013 5v2"/></svg>Guest Leads</button>
+  <a href="/calling-staff.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#14283e;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2C10 21 3 14 3 5a2 2 0 012-2z"/></svg>Calling Staff CRM ↗</a>
+  <button data-tab="bookings"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg>Bookings</button>
+  <button data-tab="vendors"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M9 5v5m6-5v5"/></svg>Vendors</button>
 
-  <button data-tab="finance">Finance</button>
+  <button data-tab="finance"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h10M7 3v4m10 10v4"/></svg>Finance</button>
 
 
 
-  <a href="research.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#a9d8f2;color:#244a66;font-weight:700;text-decoration:none;white-space:nowrap">Research Centre ↗</a>
+  <a href="research.html" style="display:inline-flex;align-items:center;padding:11px 15px;border-radius:7px;background:#a9d8f2;color:#244a66;font-weight:700;text-decoration:none;white-space:nowrap"><svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg>Research Centre ↗</a>
 </nav>
 
 <section id="aiControlCentre" class="panel" aria-labelledby="aiCentreHeading">
@@ -628,13 +629,22 @@ html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{o
     <div class="stat">Received<strong id="nPaid">₹0</strong></div>
     <div class="stat">Pending<strong id="nPending">₹0</strong></div>
   </div>
+  <div class="crm-overview-grid">
+    <section class="card crm-payment-chart" aria-label="Recorded payments overview">
+      <h3>Payment overview</h3>
+      <div class="crm-chart-row"><span>Received</span><strong id="crmReceivedValue">—</strong><meter id="crmReceivedBar" min="0" max="1" value="0" aria-label="Received amount relative to largest displayed amount"></meter></div>
+      <div class="crm-chart-row"><span>Pending</span><strong id="crmPendingValue">—</strong><meter class="crm-pending" id="crmPendingBar" min="0" max="1" value="0" aria-label="Pending amount relative to largest displayed amount"></meter></div>
+      <p class="muted">Current recorded totals, shown on a shared scale.</p>
+    </section>
+    <section class="card crm-schedule" aria-label="Upcoming confirmed trips"><div class="crm-section-heading"><h3>Upcoming departures</h3><span class="crm-caption">Next 30 days · IST</span></div><div id="crmUpcomingTrips" aria-live="polite"><p class="muted">Waiting for booking data…</p></div></section>
+  </div>
+  <section class="crm-recent"><h3>Recent Bookings</h3><div id="recent"></div></section>
   <div id="adminStaffActivity" style="margin:14px 0;padding:12px;border:1px solid #d8cbb5;border-radius:10px;background:#fcf7ee;color:#14283e">
     <h3 style="margin:0 0 5px;color:#14283e">Staff dashboard activity</h3>
     <p id="adminStaffActiveStatus" role="status" style="font-size:12px;margin:0 0 8px;color:#435468">Loading activity…</p>
     <div style="overflow-x:auto"><table style="width:100%;min-width:560px;font-size:13px"><thead><tr><th>Staff</th><th>Status</th><th>Today active</th><th>This month</th><th>Last seen (IST)</th></tr></thead><tbody id="adminStaffActiveRows"></tbody></table></div>
   </div>
-  <h3>Recent Bookings</h3>
-  <div id="recent"></div>
+
 </section>
 
 <section id="packages" class="panel">
@@ -1097,7 +1107,7 @@ Publish this cab on the guest website
 </form>
 </dialog>
 
-<script src="app.js?v=20261214-admin-performance"></script>
+<script src="app.js?v=20261215-crm-overview"></script>
 <script src="admin-room-management.js?v=2"></script>
 <script src="admin-ai-control-centre.js?v=10-lead-growth"></script>
 <script src="admin-automation-centre.js?v=4"></script>
@@ -1140,5 +1150,23 @@ html body:has(>main>#app:not([hidden])) #app>nav :is(button[data-tab],a){backgro
 html body:has(>main>#app:not([hidden])) #app>nav button[data-tab]:is(.active,:hover,:focus-visible){background:#f28b45!important;border-color:#f28b45!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important}
 html body:has(>main>#app:not([hidden])) #app :is(.stat,.card,article,.finance-entry,.provider-payment-group,.item,.enquiry,.source-card){border-color:#d8cbb5!important;border-radius:9px!important;box-shadow:none!important}
 html body:has(>main>:is(#app,#auth):not([hidden])){font-family:system-ui,-apple-system,Arial,sans-serif!important}
-</style></body>
+</style><script>
+(function(){
+ const paid=document.getElementById('nPaid'),pending=document.getElementById('nPending');
+ const nodes=[paid,pending],labels=['crmReceivedValue','crmPendingValue'],bars=['crmReceivedBar','crmPendingBar'];
+ function draw(){const raw=nodes.map(n=>n.textContent.trim()),values=raw.map(v=>Number(v.replace(/[₹,\s]/g,'')));if(values.some(v=>!Number.isFinite(v)||v<0))return;const max=Math.max(1,...values);for(let i=0;i<2;i++){document.getElementById(labels[i]).textContent=raw[i];const bar=document.getElementById(bars[i]);bar.max=max;bar.value=values[i];}}
+ const observer=new MutationObserver(draw);for(const n of nodes)observer.observe(n,{childList:true,characterData:true,subtree:true});draw();
+})();
+</script>
+<script>
+(function(){
+ const form=document.getElementById('crmModuleSearch'),input=document.getElementById('crmSectionQuery'),list=document.getElementById('crmSectionOptions'),status=document.getElementById('crmSearchStatus');
+ const items=Array.from(document.querySelectorAll('#app>nav button[data-tab],#app>nav a')).map(el=>({el,label:el.textContent.trim()}));
+ for(const item of items){const option=document.createElement('option');option.value=item.label;list.append(option);}
+ form.addEventListener('submit',event=>{event.preventDefault();const q=input.value.trim().toLowerCase();if(!q)return;const match=items.find(x=>x.label.toLowerCase()===q)||items.find(x=>x.label.toLowerCase().includes(q));if(!match){status.textContent='No dashboard section matches.';input.setCustomValidity('Choose an available dashboard section.');input.reportValidity();return;}input.setCustomValidity('');status.textContent='Opening '+match.label;match.el.click();input.value='';});
+ input.addEventListener('input',()=>input.setCustomValidity(''));
+})();
+</script>
+<link rel="stylesheet" href="/hoe-crm-dark.css?v=20261215-2">
+</body>
 </html>
