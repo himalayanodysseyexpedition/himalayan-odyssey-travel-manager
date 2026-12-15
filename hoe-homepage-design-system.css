@@ -1,5 +1,22 @@
+/* HOE Figma typography v2 — public site only, all viewport widths.
+   SF is native on Apple; Inter is the cross-platform visual counterpart. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@layer hoeAppleTypography;
+:root{--hoe-apple-font:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Segoe UI",Roboto,Arial,sans-serif}
+html:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest){--hoe-font:var(--hoe-apple-font);--hoe-ui-font:var(--hoe-apple-font)}
+@layer hoeAppleTypography {
+html:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest) body,
+html:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest) body :is(main,header,nav,footer,section,article,aside,dialog,form,h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,blockquote,figcaption,summary,th,td,input,textarea,select,button,a,small,strong,b,span):not(:where(.brand,.brand *,.wp-wordmark,.wp-wordmark *,.wordmark,.wordmark *,.logo,.logo *,.hoe-mobile-3d-logo,.hoe-mobile-3d-logo *,.material-icons,.material-icons-outlined,.material-symbols-outlined,.material-symbols-rounded,.fa,.fas,.far,.fab,[class^="icon-"],[class*=" icon-"],[class^="fa-"],[class*=" fa-"],[aria-hidden="true"],[aria-hidden="true"] *)){
+ font-family:var(--hoe-apple-font)!important;
+}
+html:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest) body :is(h1,h2,h3,h4,h5,h6):not(:where(.brand,.brand *,.wp-wordmark,.wp-wordmark *,.wordmark,.wordmark *,.logo,.logo *)){
+ letter-spacing:-.035em!important;font-weight:700!important;font-optical-sizing:auto;
+}
+html:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest) body :is(button,.btn,.cta-button,summary):not(:where(.brand *,.wp-wordmark *)){font-weight:600!important}
+html:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest) body :is(.price,.package-price,.tour-price,.wp-result-price){font-variant-numeric:tabular-nums}
+}
 /* Homepage design tokens shared by public and private inner pages. */
-:root{--hoe-navy:#14283e;--hoe-sand:#f2ebdc;--hoe-light-sand:#fcf7ee;--hoe-tangerine:#f28b45;--hoe-border:#d8cbb5;--hoe-paper:#fff;--hoe-font:system-ui,-apple-system,Arial,sans-serif}
+:root{--hoe-navy:#14283e;--hoe-sand:#f2ebdc;--hoe-light-sand:#fcf7ee;--hoe-tangerine:#f28b45;--hoe-border:#d8cbb5;--hoe-paper:#fff;--hoe-font:var(--hoe-apple-font)}
 html:not([data-hoe-theme="home"]){color-scheme:light;background:var(--hoe-sand)!important}
 html:not([data-hoe-theme="home"]) body{background:var(--hoe-sand)!important;background-image:none!important;color:var(--hoe-navy)!important;font-family:var(--hoe-font)!important}
 html:not([data-hoe-theme="home"]) body :is(h1,h2,h3,h4){font-family:var(--hoe-font)!important;letter-spacing:-.02em;color:var(--hoe-navy)!important;text-shadow:none!important}
