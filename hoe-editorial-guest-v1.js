@@ -458,3 +458,81 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
 })();
+
+
+/* HOE GSAP public motion: progressive enhancement, no first-paint or workspace changes. */
+(()=>{
+  "use strict";
+  const root=document.documentElement, reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  const selector="main h2, #home h2, .hoe-destination-heading h2, .hoe-promo-section-title, .hoe-destination-card h3, .hoe-itinerary-day-heading:not(summary)";
+  const seen=new WeakSet(), active=new Map();
+  let observer, loading=false, stopped=false;
+  function eligible(){
+    return root.classList.contains("hoe-editorial-guest") &&
+      !document.body?.classList.contains("hoe-workspace") &&
+      !/(?:admin|calling|staff|dashboard|sales-desk|login|account|checkout|reference)/i.test(location.pathname);
+  }
+  function safe(el){
+    if(!el.isConnected||!el.getClientRects().length||el.closest("header,nav,footer,dialog,[role=dialog],form,[hidden],details:not([open]),.hoe-workspace"))return false;
+    const style=getComputedStyle(el);
+    return style.transform==="none" && !el.style.transform && style.animationName==="none" && style.position!=="fixed" && style.position!=="sticky" && style.visibility==="visible";
+  }
+  function scan(){
+    if(!observer||reduced.matches||!eligible())return;
+    let count=0;
+    for(const el of document.querySelectorAll(selector)){
+      if(++count>100)break;
+      if(seen.has(el)||!safe(el))continue;
+      seen.add(el);
+      if(el.getBoundingClientRect().top<=innerHeight)continue;
+      observer.observe(el);
+    }
+  }
+  function animate(el){
+    if(reduced.matches||!eligible()||!safe(el))return;
+    const tween=window.gsap.fromTo(el,{y:6},{y:0,duration:.42,ease:"power2.out",overwrite:false,clearProps:"transform",onComplete:()=>active.delete(el)});
+    active.set(el,tween);
+  }
+  function mount(){
+    if(stopped||reduced.matches||!eligible()||!window.gsap||observer)return;
+    observer=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        observer.unobserve(entry.target);
+        animate(entry.target);
+      }
+    },{threshold:.15});
+    scan();
+    document.addEventListener("hoe:destination-render",scan,true);
+    document.addEventListener("hoe:promotions-refreshed",scan,true);
+  }
+  function start(){
+    if(loading||stopped||reduced.matches||!eligible()||!("IntersectionObserver" in window))return;
+    loading=true;
+    if(window.gsap){mount();return;}
+    const script=document.createElement("script");
+    script.src="/vendor/gsap-3.15.1.min.js";
+    script.async=true;
+    script.onload=mount;
+    script.onerror=()=>{stopped=true;};
+    document.head.appendChild(script);
+  }
+  function clear(){
+    for(const [el,tween] of active){tween.kill();window.gsap?.set(el,{clearProps:"transform"});}
+    active.clear();
+  }
+  function stop(){
+    stopped=true;
+    observer?.disconnect();
+    clear();
+    document.removeEventListener("hoe:destination-render",scan,true);
+    document.removeEventListener("hoe:promotions-refreshed",scan,true);
+  }
+  function ready(){
+    if(!eligible()||reduced.matches)return;
+    window.addEventListener("scroll",start,{passive:true,once:true});
+    reduced.addEventListener?.("change",()=>{if(reduced.matches)stop();});
+    window.addEventListener("pagehide",clear);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready();
+})();
