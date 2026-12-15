@@ -3,6 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style id="hoe-closed-overlay-first-paint-20261215">
+/* Closed overlays must never paint while the full mobile CSS is deferred.
+   Keep the existing open/close handlers and modal design unchanged. */
+html[data-hoe-theme="home"] #hotelDetailModal:not(.is-open),
+html[data-hoe-theme="home"] #hotelDetailModal[aria-hidden="true"] {
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+</style>
 <style id="hoe-cab-card-photo-parity-20261215">
 /* Equal responsive media slots for linked and unlinked catalogue photos. */
 @layer hoeCabPhotoParity {
@@ -1497,6 +1507,7 @@ sync();if(mq.addEventListener)mq.addEventListener("change",sync);else mq.addList
 
 <!-- PROPERTY MODAL -->
 <div id="hotelDetailModal"
+     style="display:none"
      aria-hidden="true"
      class="hotel-detail-modal"
      role="dialog"
