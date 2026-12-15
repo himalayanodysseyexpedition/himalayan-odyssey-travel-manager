@@ -279,3 +279,150 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
   window.addEventListener('load',mount,{once:true});
 })();
+
+
+/* Public auto-hide scrollbars — page and horizontal card rails. */
+(()=>{
+  "use strict";
+  if (window.hoeAutoScrollbars || location.pathname.split("/").some(part=>/^(admin|calling|staff|b2b-sales-desk|research)/i.test(part))) return;
+  window.hoeAutoScrollbars=true;
+  function mount(){
+    if (!document.body) return;
+    const root=document.documentElement;
+    const selector="#heroPromoTrack,.hoe-destination-rail,#cabList,#galleryList,#featuredTravelTrack,#itineraryList,#packageList,#destinationsCarousel,.packages-carousel,.guides-carousel,.destinations-carousel,.hoe-odyssey-ribbon,.odyssey-place-grid,.odyssey-experiences,.hoe-card-rail,.card-carousel,.cards-carousel,.hoe-gallery-rail,.hoe-horizontal-rail";
+    const style=document.createElement("style");
+    style.id="hoe-public-auto-scrollbars";
+    style.textContent=`
+      html.hoe-auto-scrollbars,html.hoe-auto-scrollbars body,html.hoe-auto-scrollbars .hoe-auto-scroll-host{scrollbar-width:none!important}
+      html.hoe-auto-scrollbars::-webkit-scrollbar,html.hoe-auto-scrollbars body::-webkit-scrollbar,html.hoe-auto-scrollbars .hoe-auto-scroll-host::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+      html.hoe-auto-scrollbars .hoe-auto-scroll-track{box-sizing:border-box!important;position:relative;display:block;flex:0 0 auto;grid-column:1/-1;align-self:stretch;width:100%;max-width:100%;height:10px;margin:5px auto 1px;padding:0;border:0;border-radius:99px;background:transparent;opacity:0;visibility:visible;pointer-events:none;transition:opacity .22s ease;touch-action:pan-y;user-select:none;cursor:pointer}
+      html.hoe-auto-scrollbars .hoe-auto-scroll-track::before{content:"";position:absolute;inset:3px 0;border-radius:99px;background:rgba(20,40,62,.14);pointer-events:none}
+      html.hoe-auto-scrollbars .hoe-auto-scroll-track .hoe-auto-scroll-thumb{position:absolute;left:0;top:3px;height:4px;min-width:0;border-radius:99px;background:#14283e;box-shadow:0 0 0 1px rgba(255,255,255,.32);pointer-events:none}
+      html.hoe-auto-scrollbars .hoe-auto-scroll-track.is-visible,html.hoe-auto-scrollbars .hoe-auto-scroll-track:focus-visible{opacity:1;pointer-events:auto}
+      html.hoe-auto-scrollbars .hoe-auto-scroll-track:focus-visible{outline:2px solid #f28b45;outline-offset:2px}
+      html.hoe-auto-scrollbars .hoe-auto-scroll-track[hidden]{display:none!important}
+      html.hoe-auto-scrollbars .hoe-auto-page-scroll{position:fixed!important;z-index:9997;right:2px;top:10vh;bottom:10vh;width:10px;height:auto;max-width:none;margin:0;touch-action:none}
+      html.hoe-auto-scrollbars .hoe-auto-page-scroll::before{inset:0 3px}
+      html.hoe-auto-scrollbars .hoe-auto-page-scroll .hoe-auto-scroll-thumb{top:0;left:3px;width:4px;min-height:0;height:24px}
+      html.hoe-auto-scrollbars .hoe-auto-scroll-track.is-dragging{touch-action:none}
+      html.hoe-auto-scrollbars .hoe-auto-scroll-legacy{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+      html.hoe-auto-scrollbars #scrollProgress{opacity:0!important;transition:opacity .22s ease}
+      html.hoe-auto-scrollbars.hoe-page-scrolling #scrollProgress{opacity:1!important}
+      @media(max-width:760px){html.hoe-auto-scrollbars .hoe-auto-scroll-track{height:8px;margin:4px auto 1px}html.hoe-auto-scrollbars .hoe-auto-scroll-track::before{inset:2px 0}html.hoe-auto-scrollbars .hoe-auto-scroll-track .hoe-auto-scroll-thumb{top:2px;height:4px}html.hoe-auto-scrollbars .hoe-auto-page-scroll{right:1px;width:8px;height:auto;margin:0}html.hoe-auto-scrollbars .hoe-auto-page-scroll::before{inset:0 2px}html.hoe-auto-scrollbars .hoe-auto-page-scroll .hoe-auto-scroll-thumb{top:0;left:2px;width:4px}}
+      @media(prefers-reduced-motion:reduce){html.hoe-auto-scrollbars .hoe-auto-scroll-track,html.hoe-auto-scrollbars #scrollProgress{transition:none!important}}
+    `;
+    document.head.append(style);
+    root.classList.add("hoe-auto-scrollbars");
+    const records=new Map();
+    let scanFrame=0, pageFrame=0, count=0;
+    const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+    const pageRoot=()=>root.classList.contains("hoe-ios26-scroll-shell")?document.body:(document.scrollingElement||root);
+    function makeBar(vertical, host){
+      const track=document.createElement("div"),thumb=document.createElement("span");
+      track.className="hoe-auto-scroll-track"+(vertical?" hoe-auto-page-scroll":"");
+      thumb.className="hoe-auto-scroll-thumb";
+      track.append(thumb);
+      track.setAttribute("role","scrollbar");
+      track.setAttribute("aria-label",vertical?"Page scroll position":((host.getAttribute("aria-label")||"Cards")+" scroll position"));
+      track.setAttribute("aria-orientation",vertical?"vertical":"horizontal");
+      track.setAttribute("aria-valuemin","0");
+      track.setAttribute("aria-valuemax","100");
+      track.setAttribute("aria-valuenow","0");
+      const controlled=vertical?document.body:host;
+      if(!controlled.id)controlled.id="hoe-scroll-region-"+(++count);
+      track.setAttribute("aria-controls",controlled.id);
+      track.tabIndex=0;
+      const rec={track,thumb,vertical,host,timer:0,frame:0,drag:null,hover:false,max:0,travel:0};
+      const target=()=>vertical?pageRoot():host;
+      const measure=()=>{
+        const el=target(), size=vertical?el.clientHeight:el.clientWidth, full=vertical?el.scrollHeight:el.scrollWidth;
+        const max=Math.max(0,full-size), length=vertical?track.clientHeight:track.clientWidth;
+        rec.max=max;
+        track.hidden=max<=2||size<=0;
+        if(track.hidden)return;
+        const actualLength=vertical?track.clientHeight:track.clientWidth;
+        const thumbSize=clamp(actualLength*size/full,Math.min(actualLength,vertical?24:28),actualLength);
+        rec.travel=Math.max(0,actualLength-thumbSize);
+        const offset=vertical?el.scrollTop:el.scrollLeft, fraction=clamp(offset/max,0,1);
+        thumb.style[vertical?"height":"width"]=thumbSize+"px";
+        thumb.style.transform=(vertical?"translateY(":"translateX(")+(rec.travel*fraction)+"px)";
+        track.setAttribute("aria-valuenow",String(Math.round(fraction*100)));
+      };
+      const hide=()=>{if(rec.drag||rec.hover||track.matches(":focus-visible"))return;track.classList.remove("is-visible");if(vertical)root.classList.remove("hoe-page-scrolling");};
+      const reveal=()=>{
+        if(track.hidden)return;
+        track.classList.add("is-visible");
+        if(vertical)root.classList.add("hoe-page-scrolling");
+        clearTimeout(rec.timer);rec.timer=setTimeout(hide,1100);
+      };
+      rec.update=(show=false)=>{if(rec.frame)cancelAnimationFrame(rec.frame);rec.frame=requestAnimationFrame(()=>{rec.frame=0;measure();if(show)reveal();});};
+      const setOffset=value=>{const el=target(),next=clamp(value,0,rec.max);if(vertical)el.scrollTop=next;else el.scrollLeft=next;};
+      const coordinate=e=>vertical?e.clientY:e.clientX;
+      track.addEventListener("pointerdown",e=>{
+        if(e.button!==0||!rec.max||!rec.travel)return;
+        e.preventDefault();e.stopPropagation();
+        const rect=track.getBoundingClientRect(),start=vertical?rect.top:rect.left;
+        const thumbRect=thumb.getBoundingClientRect(),thumbStart=vertical?thumbRect.top:thumbRect.left,thumbSize=vertical?thumbRect.height:thumbRect.width;
+        const pos=coordinate(e),inside=pos>=thumbStart&&pos<=thumbStart+thumbSize;
+        rec.drag={id:e.pointerId,offset:inside?pos-thumbStart:thumbSize/2};
+        track.classList.add("is-dragging");track.setPointerCapture?.(e.pointerId);
+        setOffset((pos-start-rec.drag.offset)/rec.travel*rec.max);reveal();
+      });
+      track.addEventListener("pointermove",e=>{if(rec.drag?.id!==e.pointerId)return;const rect=track.getBoundingClientRect();setOffset((coordinate(e)-(vertical?rect.top:rect.left)-rec.drag.offset)/rec.travel*rec.max);});
+      const stop=e=>{if(rec.drag?.id!==e.pointerId)return;rec.drag=null;track.classList.remove("is-dragging");reveal();};
+      track.addEventListener("pointerup",stop);track.addEventListener("pointercancel",stop);track.addEventListener("lostpointercapture",stop);
+      track.addEventListener("keydown",e=>{
+        const el=target(),pos=vertical?el.scrollTop:el.scrollLeft,step=(vertical?el.clientHeight:el.clientWidth)*.8;
+        const next={Home:0,End:rec.max,PageUp:pos-step,PageDown:pos+step,ArrowUp:pos-40,ArrowDown:pos+40,ArrowLeft:pos-40,ArrowRight:pos+40}[e.key];
+        if(next===undefined)return;e.preventDefault();setOffset(next);reveal();
+      });
+      track.addEventListener("focus",()=>{measure();reveal();});
+      track.addEventListener("blur",()=>{rec.hover=false;hide();});
+      track.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){rec.hover=true;reveal();}});
+      track.addEventListener("pointerleave",()=>{rec.hover=false;clearTimeout(rec.timer);rec.timer=setTimeout(hide,1100);});
+      rec.measure=measure;rec.reveal=reveal;rec.hide=hide;
+      return rec;
+    }
+    const page=makeBar(true,document.body);document.body.append(page.track);
+    const pageUpdate=()=>{if(!pageFrame)pageFrame=requestAnimationFrame(()=>{pageFrame=0;page.measure();page.reveal();});};
+    // Capture the iOS body scroll shell as well as the standard document viewport.
+    window.addEventListener("scroll",e=>{if(e.target===document||e.target===window||e.target===pageRoot()||e.target===document.body)pageUpdate();},{capture:true,passive:true});
+    function attach(el){
+      if(records.has(el))return;
+      const rec=makeBar(false,el);records.set(el,rec);
+      el.classList.add("hoe-auto-scroll-host");el.insertAdjacentElement("afterend",rec.track);
+      for(const sibling of el.parentElement?.children||[]){
+        if(sibling!==el&&sibling.matches(".hoe-destination-progress,.guides-progress,.packages-progress"))sibling.classList.add("hoe-auto-scroll-legacy");
+      }
+      el.addEventListener("scroll",()=>rec.update(true),{passive:true});
+      el.addEventListener("pointerdown",()=>{rec.measure();rec.reveal();},{passive:true});
+      el.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){rec.measure();rec.reveal();}},{passive:true});
+      el.addEventListener("focusin",()=>{rec.measure();rec.reveal();});
+      resize?.observe(el);
+      rec.measure();
+    }
+    function scan(){
+      scanFrame=0;
+      for(const el of document.querySelectorAll(selector)){
+        if(!(el instanceof HTMLElement)||!el.parentElement)continue;
+        const overflow=getComputedStyle(el).overflowX;
+        if((overflow==="auto"||overflow==="scroll")&&el.clientWidth>0&&el.scrollWidth>el.clientWidth+2)attach(el);
+        const rec=records.get(el);if(rec)rec.measure();
+      }
+      for(const [el,rec] of records){if(!el.isConnected){resize?.unobserve(el);clearTimeout(rec.timer);rec.track.remove();records.delete(el);}}
+      page.measure();
+    }
+    const schedule=()=>{if(!scanFrame)scanFrame=requestAnimationFrame(scan);};
+    const resize=typeof ResizeObserver==="function"?new ResizeObserver(schedule):null;
+    resize?.observe(document.body);
+    if(typeof MutationObserver==="function")new MutationObserver(mutations=>{
+      if(mutations.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&!n.classList?.contains("hoe-auto-scroll-track")&&!n.classList?.contains("hoe-auto-scroll-thumb"))))schedule();
+    }).observe(document.body,{childList:true,subtree:true});
+    window.addEventListener("resize",schedule,{passive:true});
+    window.addEventListener("load",schedule,{once:true});
+    window.addEventListener("pageshow",schedule);
+    document.fonts?.ready?.then(schedule);
+    schedule();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
+})();
