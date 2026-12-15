@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html data-hoe-theme="home" lang="en" class="hoe-editorial-guest hoe-editorial-header-ready" data-hoe-first-render="v1">
 <head>
+<style id="hoe-card-contact-priority-20261215">
+/* First cascade layer: important contact icon styles outrank generic important button themes. */
+@layer hoeCardContactPriority {
+html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-actions > a[href^="tel:"],
+html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-actions > a:is(.hoe-destination-wa,[href^="https://wa.me/"]) {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  color:#14283e!important;
+  -webkit-text-fill-color:#14283e!important;
+}
+html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-actions > a:is(.hoe-destination-wa,[href^="https://wa.me/"]) {
+  color:#25d366!important;
+  -webkit-text-fill-color:#25d366!important;
+}
+html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-actions > a:is([href^="tel:"],.hoe-destination-wa,[href^="https://wa.me/"]):is(:hover,:active,:focus-visible)::before,
+html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-actions > a:is([href^="tel:"],.hoe-destination-wa,[href^="https://wa.me/"])::after {
+  background-color:transparent!important;
+  box-shadow:none!important;
+}
+}
+</style>
 <style id="hoe-lift-buttons-first-paint">/* From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/stale-rattlesnake-87
 MIT License, Copyright (c) cssbuttons-io (cssbuttons.io) */
 /* Click reliability: keep the hit target stationary; shadows provide lift and press feedback. */
