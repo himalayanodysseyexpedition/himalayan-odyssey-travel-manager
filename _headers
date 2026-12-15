@@ -42,7 +42,7 @@
   Cache-Control: public, max-age=3600, must-revalidate
 /hoe-editorial-guest-v1.css
   ! Cache-Control
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: no-cache, max-age=0, must-revalidate
 /hoe-editorial-guest-v1.js
   ! Cache-Control
   Cache-Control: public, max-age=3600, must-revalidate
@@ -74,7 +74,7 @@
   Cache-Control: public, max-age=3600, must-revalidate
 /hoe-homepage-design-system.css
   ! Cache-Control
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: no-cache, max-age=0, must-revalidate
 /hero-promotions.js
   ! Cache-Control
   Cache-Control: public, max-age=3600, must-revalidate
@@ -159,10 +159,14 @@
   Cache-Control: public, max-age=3600, must-revalidate
 /destination-package-parity.css
   ! Cache-Control
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: no-cache, max-age=0, must-revalidate
 /live-departures.css
   ! Cache-Control
   Cache-Control: public, max-age=3600, must-revalidate
 /manifest.webmanifest
   ! Cache-Control
   Cache-Control: public, max-age=3600, must-revalidate
+
+/tour-detail.js
+  ! Cache-Control
+  Cache-Control: no-cache, max-age=0, must-revalidate
