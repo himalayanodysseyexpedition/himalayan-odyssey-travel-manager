@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html data-hoe-theme="home" lang="en" class="hoe-editorial-guest hoe-editorial-header-ready" data-hoe-first-render="v1">
 <head>
+<style id="hoe-callback-reference-priority-20261216">
+/* CodePen reference: George Martsoukos / Tuts+ https://codepen.io/tutsplus/pen/wBwPgZV
+   Dark pill adapted to HOE navy; preserve all existing callback handlers. */
+@layer hoeCallbackReferencePriority {
+html[data-hoe-theme="home"] body :is(.hoe-destination-actions>button[data-callback],.hoe-contact-row>button,.hoe-destination-actions>a[href$="#quote"]) {
+ background:#14283e!important;background-image:none!important;color:#fcf9f2!important;-webkit-text-fill-color:#fcf9f2!important;
+ border:0!important;border-radius:999px!important;box-shadow:none!important;font:700 13px/1.2 system-ui,-apple-system,sans-serif!important;
+ text-transform:none!important;letter-spacing:0!important;min-height:44px!important;white-space:normal!important;
+}
+html[data-hoe-theme="home"] body :is(.hoe-destination-actions>button[data-callback],.hoe-contact-row>button,.hoe-destination-actions>a[href$="#quote"]) :is(span,strong,b) {color:inherit!important;-webkit-text-fill-color:inherit!important}
+html[data-hoe-theme="home"] body :is(.hoe-destination-actions>button[data-callback],.hoe-contact-row>button,.hoe-destination-actions>a[href$="#quote"])::before,
+html[data-hoe-theme="home"] body :is(.hoe-destination-actions>button[data-callback],.hoe-contact-row>button,.hoe-destination-actions>a[href$="#quote"])::after {content:none!important}
+html[data-hoe-theme="home"] body :is(.hoe-destination-actions>button[data-callback],.hoe-contact-row>button,.hoe-destination-actions>a[href$="#quote"]):active{background:#1e3c57!important;box-shadow:none!important}
+html[data-hoe-theme="home"] body :is(.hoe-destination-rail,#heroPromoTrack,#packageList,.packages-carousel):focus {outline:none!important;outline-offset:0!important}
+html[data-hoe-theme="home"].hoe-card-keyboard-nav body :is(.hoe-destination-rail,#heroPromoTrack,#packageList,.packages-carousel):focus-visible {outline:2px solid #14283e!important;outline-offset:-3px!important}
+html[data-hoe-theme="home"]:not(.hoe-card-keyboard-nav) body .hoe-card-press-active{outline:none!important;outline-offset:0!important}
+}
+</style>
+
 <style id="hoe-card-contact-priority-20261215">
 /* First cascade layer: important contact icon styles outrank generic important button themes. */
 @layer hoeCardContactPriority {
@@ -895,7 +914,7 @@ html[data-hoe-theme="home"] body :is(#winter-pilot-header,#siteFooter,.journey-s
 }
 </style>
 <link rel="stylesheet" href="/hoe-editorial-guest-v1.css?v=button-hitfix-20261215">
-<script src="/hoe-editorial-guest-v1.js?v=unified-slider-menu-20261215" defer></script>
+<script src="/hoe-editorial-guest-v1.js?v=callback-reference-20261216-v2" defer></script>
 <style id="hoe-promo-layout-single-20261202">
 html:root[data-hoe-theme="home"] body #home#home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;gap:10px!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;padding:8px 5px 12px!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;scroll-padding-inline:5px!important;box-sizing:border-box!important;touch-action:pan-x pan-y!important}
 html:root[data-hoe-theme="home"] body #home#home#home#home #heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack#heroPromoTrack > .hero-promo-slide{display:flex!important;flex:0 0 95%!important;width:95%!important;min-width:0!important;max-width:95%!important;height:auto!important;min-height:0!important;max-height:none!important;scroll-snap-align:start!important;padding:0!important;margin:0!important;overflow:visible!important}
