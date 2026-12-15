@@ -187,3 +187,48 @@ html body.hoe-crm-desk:has(>main>#desk:not([hidden])) #leadInbox :is(h3,p,small,
  html body.hoe-crm-desk #desk #leadOverview .desk-source-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  html body.hoe-crm-desk #desk #leadOverview .desk-source-strip>button{min-width:0;white-space:normal}
 }
+
+/* CRM contrast correction: explicitly override legacy light-theme text and text-fill. */
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>.panel :is(b,span,time,em,dt,dd,legend,summary,output,figcaption),
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>.panel :is(.card,article,.stat,.finance-entry,.provider-payment-group) :is(b,strong,h1,h2,h3,h4,h5,h6){
+ color:#f2ebdc!important;-webkit-text-fill-color:#f2ebdc!important;opacity:1;
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>.panel :is(a:not(.button):not(.btn):not(.ai-link)){color:#ffc59b!important;-webkit-text-fill-color:#ffc59b!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .crm-schedule-row time{
+ background:#23394c!important;color:#ffc59b!important;-webkit-text-fill-color:#ffc59b!important;opacity:1;
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .crm-caption{color:#bdc9d3!important;-webkit-text-fill-color:#bdc9d3!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .crm-payment-chart .crm-chart-row>span,
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard #recent article>div>b{
+ color:#f2ebdc!important;-webkit-text-fill-color:#f2ebdc!important;opacity:1;
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>.panel :is(button:not(.danger),.ai-link) :is(span,b,strong,svg),
+html body.hoe-crm-desk #desk :is(button:not(.danger),a.button) :is(span,b,strong,svg){color:inherit!important;-webkit-text-fill-color:currentColor!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>.panel button.danger :is(span,b,strong),
+html body.hoe-crm-desk #desk button.danger :is(span,b,strong){color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* Shared old light-theme variables must not leak into the authenticated desk. */
+html body.hoe-crm-desk:has(>main>#desk:not([hidden])){
+ --navy:#f2ebdc;--muted:#bdc9d3;--paper:#14283e;--sand:#1c3449;--border:#385167;--rust:#ffc59b;
+}
+html body.hoe-crm-desk:has(>main>#desk:not([hidden])) #status,
+html body.hoe-crm-desk:has(>main>#desk:not([hidden])) #desk :is(.guest-fields,.guest-note,.guest-requirements,.lead-fold,.history,.meta,.pitch,.ai-v-note,.ai-v-page,.ai-v-row) :is(b,strong,span,small,p,summary,dt,dd){
+ color:#f2ebdc!important;-webkit-text-fill-color:#f2ebdc!important;
+}
+html body.hoe-crm-desk #desk #list :is(.guest-fields,.guest-note,.guest-requirements,.meta>div,.history,.pitch){
+ background:#102133!important;color:#f2ebdc!important;border-color:#385167!important;
+}
+html body.hoe-crm-desk #desk #list .lead-quick>button:not([data-dial]):not(.danger),
+html body.hoe-crm-desk #desk #leadOverview .desk-source-strip>button,
+html body.hoe-crm-desk #desk #soloSalesCounts>button{
+ background:#20374b!important;background-image:none!important;color:#f2ebdc!important;-webkit-text-fill-color:#f2ebdc!important;border-color:#385167!important;box-shadow:none!important;
+}
+html body.hoe-crm-desk #desk #list .lead-quick>button[data-dial],
+html body.hoe-crm-desk #desk>.row:first-child #addLead{
+ background:#f28b45!important;background-image:none!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;border-color:#f28b45!important;box-shadow:none!important;
+}
+html body.hoe-crm-desk:has(>main>#desk:not([hidden]))>header :is(button,a.button){-webkit-text-fill-color:#f2ebdc!important}
+html body.hoe-crm-desk #desk #list .lead-quick>button::before{color:inherit!important}
+html body.hoe-crm-desk #desk #leadOverview .desk-source-strip>button b,
+html body.hoe-crm-desk #desk #soloSalesCounts>button b{color:#ffc291!important;-webkit-text-fill-color:#ffc291!important}
+html body.hoe-crm-desk:has(>main>#desk:not([hidden]))>dialog{--navy:#14283e;--muted:#435468;--paper:#fff;--sand:#f2ebdc;--border:#d8cbb5;--rust:#9a4215}
+@media(max-width:1049px){html body.hoe-crm-desk #desk>.crm-side-nav{max-width:100%!important;min-height:56px}}
