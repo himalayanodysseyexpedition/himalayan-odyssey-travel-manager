@@ -1,4 +1,22 @@
 @import url("/hoe-homepage-design-system.css?v=social-20261211-v1");
+/* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/strong-zebra-87
+MIT License, Copyright (c) adamgiebl (Adam Giebl) */
+@layer hoeNeumorphicCards {
+html:root:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest) body:not(.hoe-workspace) :is(.card,.tour-card,.package-card,.package-slide,.itinerary-slide,.group-departure-card,.destination-card,.hoe-destination-card,.cab-card,.hotel-card,.hotel-survi-card,.guide-card,.journal-card,.article-card,.blog-card,.service-card,.trip-card,.booking-card,.stat-card,.review-card,.review-panel,.review-point,.faq-card,.faq-item,.form-card,.enquiry-card,.contact-card,.spiti-book-card,.hoe-inventory-row,.odyssey-place-card,.odyssey-experience-card,.odyssey-flex-note,.featured-travel-slide,.journey-item,.mobile-next-departure,.hoe-date-card,.info-box,.hoe-lead-card,.hoe-checkout-quote,.hoe-lead-more,.promo-day-card,.package-itinerary-day,.hoe-package-day-card):not([hidden]){
+ border-radius:30px!important;
+ box-shadow:9px 9px 18px rgba(20,40,62,.15),-9px -9px 18px rgba(255,255,255,.82)!important;
+}
+@media(max-width:760px){
+ html:root:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest) body:not(.hoe-workspace) :is(.card,.tour-card,.package-card,.package-slide,.itinerary-slide,.group-departure-card,.destination-card,.hoe-destination-card,.cab-card,.hotel-card,.hotel-survi-card,.guide-card,.journal-card,.article-card,.blog-card,.service-card,.trip-card,.booking-card,.stat-card,.review-card,.review-panel,.review-point,.faq-card,.faq-item,.form-card,.enquiry-card,.contact-card,.spiti-book-card,.hoe-inventory-row,.odyssey-place-card,.odyssey-experience-card,.odyssey-flex-note,.featured-travel-slide,.journey-item,.mobile-next-departure,.hoe-date-card,.info-box,.hoe-lead-card,.hoe-checkout-quote,.hoe-lead-more,.promo-day-card,.package-itinerary-day,.hoe-package-day-card):not([hidden]){
+  border-radius:clamp(16px,5vw,30px)!important;
+  box-shadow:5px 5px 10px rgba(20,40,62,.15),-5px -5px 10px rgba(255,255,255,.72)!important;
+ }
+}
+@media(forced-colors:active){
+ html:root:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest) body:not(.hoe-workspace) :is(.card,.tour-card,.package-card,.package-slide,.itinerary-slide,.group-departure-card,.destination-card,.hoe-destination-card,.cab-card,.hotel-card,.hotel-survi-card,.guide-card,.journal-card,.article-card,.blog-card,.service-card,.trip-card,.booking-card,.stat-card,.review-card,.review-panel,.review-point,.faq-card,.faq-item,.form-card,.enquiry-card,.contact-card,.spiti-book-card,.hoe-inventory-row,.odyssey-place-card,.odyssey-experience-card,.odyssey-flex-note,.featured-travel-slide,.journey-item,.mobile-next-departure,.hoe-date-card,.info-box,.hoe-lead-card,.hoe-checkout-quote,.hoe-lead-more,.promo-day-card,.package-itinerary-day,.hoe-package-day-card):not([hidden]){box-shadow:none!important}
+}
+}
+
 /* Public guest design system — derived from Winter Spiti Travel Journal. No layout/booking state changes. */
 
 html.hoe-editorial-guest body{padding-top:0!important}html.hoe-editorial-guest{scroll-padding-top:145px}html.hoe-editorial-guest body>.hoe-mobile-utility-nav{display:none!important}
