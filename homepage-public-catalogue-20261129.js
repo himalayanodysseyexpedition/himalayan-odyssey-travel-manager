@@ -423,14 +423,14 @@ function bindCabTapGuard(list) {
   const positions = () => [list.scrollLeft, list.scrollTop, window.scrollX, window.scrollY,
     document.body?.scrollLeft || 0, document.body?.scrollTop || 0,
     document.scrollingElement?.scrollLeft || 0, document.scrollingElement?.scrollTop || 0];
-  const moved = (g, event) => Math.hypot(event.clientX - g.x, event.clientY - g.y) > 5;
-  const scrolled = g => positions().some((value, index) => Math.abs(value - g.positions[index]) > 1);
+  const moved = (g, event) => Math.hypot(event.clientX - g.x, event.clientY - g.y) > (g.pointerType === "touch" ? 12 : 6);
+  const scrolled = g => positions().some((value, index) => Math.abs(value - g.positions[index]) > (g.pointerType === "touch" ? 4 : 2));
   const passiveCapture = {capture:true, passive:true};
   window.addEventListener("pointerdown", event => {
     const card = cardOf(event);
     if (!event.isPrimary) { if (gesture) gesture.cancelled = true; return; }
     gesture = card && list.contains(card) && event.button === 0
-      ? {card, id:event.pointerId, x:event.clientX, y:event.clientY, positions:positions(), started:performance.now(), cancelled:false, ended:false}
+      ? {card, id:event.pointerId, pointerType:event.pointerType, x:event.clientX, y:event.clientY, positions:positions(), started:performance.now(), cancelled:false, ended:false}
       : null;
   }, passiveCapture);
   window.addEventListener("pointermove", event => {
@@ -457,10 +457,10 @@ function bindCabTapGuard(list) {
     if (!card || !list.contains(card)) return;
     const g = gesture;
     gesture = null;
-    const keyboard = event.isTrusted && event.detail === 0 && !g &&
-      event.target.closest("a,button");
+    const keyboard = event.isTrusted && event.detail === 0 &&
+      event.target.closest("a[href],button:not(:disabled)");
     const valid = event.isTrusted && (keyboard || g && g.card === card && g.ended &&
-      !g.cancelled && !scrolled(g) && performance.now() - g.started < 1500);
+      !g.cancelled && !scrolled(g) && performance.now() - g.started < 2500);
     if (!valid) { event.preventDefault(); event.stopImmediatePropagation(); }
   }, {capture:true});
   window.addEventListener("pageshow", () => { gesture = null; });
