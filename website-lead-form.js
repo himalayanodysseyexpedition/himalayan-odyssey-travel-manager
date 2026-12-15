@@ -387,6 +387,10 @@
     card.classList.add("hoe-enquiry-modern");
     let heading=copy.querySelector(".hoe-enquiry-heading");
     if(!heading){heading=document.createElement("div");heading.className="hoe-enquiry-heading";for(const node of [...copy.children])if(!node.classList.contains("hoe-enquiry-hero-img"))heading.append(node);copy.append(heading);const eyebrow=heading.querySelector(".hoe-lead-eyebrow");if(eyebrow){const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");icon.innerHTML='<path d="m2 19 7-12 4 7 3-5 6 10H2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>';eyebrow.prepend(icon);}}
+    // Keep spacing on the actual text wrapper, even when page-specific themes reset the hero padding.
+    copy.style.setProperty("padding","0","important");
+    heading.style.setProperty("box-sizing","border-box","important");
+    heading.style.setProperty("padding","var(--hoe-enquiry-heading-padding, 20px)","important");
     let hero=copy.querySelector(".hoe-enquiry-hero-img");
     if(!hero){
       hero=document.createElement("img");hero.className="hoe-enquiry-hero-img";hero.alt="";hero.decoding="async";hero.hidden=true;copy.prepend(hero);
@@ -543,20 +547,21 @@
       html body #hoeWhatsAppLeadDialog[open]{animation:hoeEnquiryOpen .25s ease-out both}
 
       /* Full-width enquiry hero: preserve explicit catalogue photography, with a readable navy fade. */
-      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy{position:relative!important;isolation:isolate!important;box-sizing:border-box!important;min-height:clamp(210px,54vw,285px)!important;padding:20px 17px!important;background:#14283e!important;text-align:left!important;overflow:hidden!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy{position:relative!important;isolation:isolate!important;box-sizing:border-box!important;min-height:210px!important;padding:0!important;background:#14283e!important;text-align:left!important;overflow:hidden!important;display:flex!important;align-items:center!important;width:100%!important}
       html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy::after{z-index:1!important;inset:0!important;background:linear-gradient(90deg,#14283ef5 0%,#14283edb 32%,#14283e9e 52%,#14283e33 75%,#14283e00 100%)!important;pointer-events:none}
       html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-hero-img:not([hidden]){inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center 65%!important;z-index:0!important;filter:none!important}
-      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading{position:relative!important;z-index:2!important;width:62%!important;min-width:0!important;text-align:left!important;overflow-wrap:anywhere!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading{position:relative!important;z-index:2!important;--hoe-enquiry-heading-padding:24px 28px;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:9px!important;width:76%!important;max-width:580px!important;min-width:0!important;margin:0!important;text-align:left!important;overflow-wrap:break-word!important}
       html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading :is(h2,p,.hoe-lead-eyebrow,.hoe-enquiry-context){opacity:1!important;visibility:visible!important;text-shadow:0 1px 5px #14283e!important}
-      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading .hoe-lead-eyebrow{display:flex!important;align-items:center!important;gap:5px!important;color:#ffb27f!important;-webkit-text-fill-color:#ffb27f!important;font:750 10px/1.3 system-ui!important;letter-spacing:.06em!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading .hoe-lead-eyebrow{display:flex!important;align-items:center!important;gap:5px!important;color:#ffb27f!important;-webkit-text-fill-color:#ffb27f!important;font:750 10px/1.4 system-ui!important;letter-spacing:.06em!important;margin:0!important}
       html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-eyebrow svg{width:16px!important;height:16px!important;flex:none!important;color:#ffb27f!important}
-      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading h2{color:#f5ecdc!important;-webkit-text-fill-color:#f5ecdc!important;font:800 clamp(19px,5vw,28px)/1.15 system-ui!important;margin:7px 0!important}
-      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading p{color:#f5ecdc!important;-webkit-text-fill-color:#f5ecdc!important;font:500 12px/1.4 system-ui!important;margin:5px 0!important}
-      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-context{color:#ffe8c9!important;-webkit-text-fill-color:#ffe8c9!important;font:800 clamp(15px,4vw,20px)/1.25 system-ui!important;border-left:2px solid #f28b45!important;padding-left:7px!important;margin-top:8px!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading h2{color:#f5ecdc!important;-webkit-text-fill-color:#f5ecdc!important;font:800 clamp(21px,4.8vw,30px)/1.16 system-ui!important;margin:0!important;max-width:100%!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading p{color:#f5ecdc!important;-webkit-text-fill-color:#f5ecdc!important;font:500 13px/1.55 system-ui!important;margin:0!important;max-width:42ch!important}
+      html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-context{color:#ffe8c9!important;-webkit-text-fill-color:#ffe8c9!important;font:750 clamp(14px,3.8vw,19px)/1.3 system-ui!important;border-left:3px solid #f28b45!important;padding:2px 0 2px 10px!important;margin:3px 0 0!important;max-width:100%!important;overflow-wrap:anywhere!important}
       html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-section-title{color:#14283e!important;-webkit-text-fill-color:#14283e!important;opacity:1!important;visibility:visible!important;text-shadow:none!important}
-      html body #hoeWhatsAppLeadDialog .hoe-enquiry-heading{max-width:calc(100% - 48px)!important}
-      @media(max-width:350px){html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading{width:64%!important}}
-      @media(max-height:480px){html body #hoeWhatsAppLeadDialog .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy{min-height:0!important;padding-block:10px!important}}
+      html body #hoeWhatsAppLeadDialog .hoe-enquiry-heading{--hoe-enquiry-heading-padding:20px 48px 20px 20px;width:100%!important;max-width:580px!important}
+      @media(max-width:760px){html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy{min-height:0!important}html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading{--hoe-enquiry-heading-padding:20px 18px;width:100%!important;max-width:100%!important;gap:9px!important}html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy::after{background:linear-gradient(90deg,#14283ef5 0%,#14283edb 45%,#14283e88 100%)!important}html body #hoeWhatsAppLeadDialog .hoe-enquiry-heading{--hoe-enquiry-heading-padding:18px 48px 18px 18px}}
+      @media(max-width:350px){html body .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-enquiry-heading{--hoe-enquiry-heading-padding:16px 14px}html body #hoeWhatsAppLeadDialog .hoe-enquiry-heading{--hoe-enquiry-heading-padding:16px 44px 16px 14px}}
+      @media(max-height:480px){html body #hoeWhatsAppLeadDialog .hoe-lead-card.hoe-enquiry-modern.hoe-enquiry-modern .hoe-lead-copy{min-height:0!important}html body #hoeWhatsAppLeadDialog .hoe-enquiry-heading{--hoe-enquiry-heading-padding:12px 48px 12px 18px}}
 
       @keyframes hoeEnquiryOpen{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
       @keyframes hoeEnquiryFade{from{opacity:0}to{opacity:1}}
