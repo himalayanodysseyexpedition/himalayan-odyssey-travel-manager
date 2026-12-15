@@ -3,6 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style id="hoe-cab-card-photo-parity-20261215">
+/* Equal responsive media slots for linked and unlinked catalogue photos. */
+@layer hoeCabPhotoParity {
+html[data-hoe-theme="home"] #cabs #cabList > .cab-card > a:first-child:has(> :is(img,.image-fallback)){
+ display:block!important;position:relative!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/10!important;flex:0 0 auto!important;align-self:stretch!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important;background:#f2ebdc!important;
+}
+html[data-hoe-theme="home"] #cabs #cabList > .cab-card > a:first-child > :is(img,.image-fallback){
+ position:absolute!important;inset:0!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-width:0!important;max-width:none!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;object-fit:cover!important;object-position:center!important;margin:0!important;padding:0!important;border-radius:0!important;transform:none!important;
+}
+html[data-hoe-theme="home"] #cabs #cabList > .cab-card > :is(img,.image-fallback){
+ display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/10!important;flex:0 0 auto!important;object-fit:cover!important;object-position:center!important;margin:0!important;padding:0!important;border-radius:0!important;transform:none!important;background:#f2ebdc!important;
+}
+}
+</style>
 <style id="hoe-destination-card-contrast-20261215">
 /* First cascade layer: important card contrast must win over legacy link colours. */
 @layer hoeDestinationCardContrast {
