@@ -434,6 +434,38 @@ def apply_spiti_reference(html, name):
     spiti_design_applied.add(name)
     return html
 
+# Figma reference typography: native SF on Apple; equivalent local UI fonts elsewhere.
+# Preserve brand wordmarks, icon fonts, layout, colour palette and booking logic.
+apple_type_css = """
+html[data-hoe-apple-type]{--hoe-apple-font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Noto Sans",system-ui,Arial,sans-serif;--hoe-font:var(--hoe-apple-font);--hoe-ui-font:var(--hoe-apple-font)}
+html[data-hoe-apple-type][data-hoe-apple-type] body,
+html[data-hoe-apple-type][data-hoe-apple-type] body :is(main,header,footer,nav,section,article,aside,dialog,form),
+html[data-hoe-apple-type][data-hoe-apple-type] body :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,blockquote,figcaption,summary,th,td,input,textarea,select,button,a,small,strong,b,span):not(:where(.brand,.brand *, .wp-wordmark,.wp-wordmark *, .wordmark,.wordmark *, .logo,.logo *, .hoe-mobile-3d-logo,.hoe-mobile-3d-logo *, .material-icons,.material-icons-outlined,.material-symbols-outlined,.material-symbols-rounded,.fa,.fas,.far,.fab,[class^="icon-"],[class*=" icon-"],[class^="fa-"],[class*=" fa-"],[aria-hidden="true"],[aria-hidden="true"] *)){
+  font-family:var(--hoe-apple-font)!important;
+}
+html[data-hoe-apple-type][data-hoe-apple-type] body :is(h1,h2,h3,h4,h5,h6):not(:where(.brand,.brand *, .wp-wordmark,.wp-wordmark *, .wordmark,.wordmark *, .logo,.logo *)){
+  letter-spacing:-.025em;
+  font-optical-sizing:auto;
+}
+html[data-hoe-apple-type] body :is(button,input,select,textarea){font-optical-sizing:auto}
+html[data-hoe-apple-type] body :is(.price,.package-price,.tour-price,.wp-result-price){font-variant-numeric:tabular-nums}
+"""
+apple_type_applied = set()
+def apply_apple_typography(html, name):
+    if private_names.search(name) or re.search(r'(?:^|/)(?:b2b-sales-desk|internal[^/]*)(?:[./]|$)', name, re.I):
+        return html
+    if not re.search(r'<html\b', html, re.I) or not re.search(r'<head\b', html, re.I) or not re.search(r'<body\b', html, re.I):
+        return html
+    if 'id="hoe-apple-typography-v1"' in html:
+        raise SystemExit("Duplicate public typography: " + name)
+    html = re.sub(r'<html\b', '<html data-hoe-apple-type="v1"', html, count=1, flags=re.I)
+    style = '<style id="hoe-apple-typography-v1">' + apple_type_css + '</style>\n'
+    html, changed = re.subn(r'</head>', lambda m: style + m[0], html, count=1, flags=re.I)
+    if changed != 1:
+        raise SystemExit("Missing typography head: " + name)
+    apple_type_applied.add(name)
+    return html
+
 count = 0
 for name in filter(None, tracked):
     if name in retired:
@@ -457,7 +489,8 @@ for name in filter(None, tracked):
             html, changed = re.subn(r'</head>', lambda m: link + m.group(0), html, count=1, flags=re.I)
             if changed != 1:
                 raise SystemExit(f"Missing head on themed page: {name}")
-        target.write_text(apply_spiti_reference(correct_new_year_search(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name)), name), encoding="utf-8")
+        rendered = apply_spiti_reference(correct_new_year_search(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name)), name)
+        target.write_text(apply_apple_typography(rendered, name), encoding="utf-8")
     elif path.suffix.lower() == ".css":
         css = source.read_text(encoding="utf-8")
         # Do not recolor approved brand/contrast tokens in the shared stylesheet.
@@ -478,6 +511,14 @@ missing_design = {name for name in spiti_design_pages if (root / name).is_file()
 if missing_design:
     raise SystemExit("Public design coverage incomplete: " + str(sorted(missing_design)))
 print("Spiti reference design applied:", len(spiti_design_applied), "public pages")
+missing_type = spiti_design_applied - apple_type_applied
+if missing_type or "index.html" not in apple_type_applied:
+    raise SystemExit("Public typography coverage incomplete: " + str(sorted(missing_type)))
+for name in apple_type_applied:
+    output = (dist / name).read_text(encoding="utf-8")
+    if output.count('id="hoe-apple-typography-v1"') != 1:
+        raise SystemExit("Typography missing or duplicate: " + name)
+print("Apple-style typography applied:", len(apple_type_applied), "public pages")
 if package_search_applied != set(PACKAGE_SEARCH):
     raise SystemExit("Package SEO coverage incomplete: " + str(set(PACKAGE_SEARCH) - package_search_applied))
 print(f"Package SEO: {len(package_search_applied)} pages enhanced")
