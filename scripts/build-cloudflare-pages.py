@@ -398,7 +398,7 @@ def apply_spiti_reference(html, name):
     html = re.sub(r'<html\b[^>]*>', root_class, html, count=1, flags=re.I)
     # Version the same asset everywhere; avoid another stylesheet download.
     css_url = "/hoe-editorial-guest-v1.css?v=spiti-reference-20261210-v1"
-    js_url = "/hoe-editorial-guest-v1.js?v=slider-menu-20261215"
+    js_url = "/hoe-editorial-guest-v1.js?v=unified-slider-menu-20261215"
     css_pattern = r'/hoe-editorial-guest-v1\.css(?:\?[^"\']*)?'
     js_pattern = r'/hoe-editorial-guest-v1\.js(?:\?[^"\']*)?'
     if re.search(css_pattern, html):
@@ -466,6 +466,37 @@ def apply_apple_typography(html, name):
     apple_type_applied.add(name)
     return html
 
+
+# One first-paint hamburger design across every public HTML document.
+# Keep the native details/summary toggle and the existing navigation links.
+slider_menu_icon = "<span class=\"hoe-menu-slider-icon\" aria-hidden=\"true\"><span class=\"hoe-menu-slider-bar hoe-menu-slider-bar1\"></span><span class=\"hoe-menu-slider-bar hoe-menu-slider-bar2\"></span></span>"
+slider_menu_style = "<style id=\"hoe-slider-menu-style\">\n html body #winter-pilot-header#winter-pilot-header .wp-menu > summary.hoe-slider-menu-toggle{list-style:none!important;transition:transform .18s ease,box-shadow .2s ease!important;flex-shrink:0}\n html body #winter-pilot-header .wp-menu > summary.hoe-slider-menu-toggle::-webkit-details-marker{display:none!important}\n html body #winter-pilot-header .wp-menu > summary.hoe-slider-menu-toggle::marker{content:\"\"}\n html body #winter-pilot-header .wp-menu > summary.hoe-slider-menu-toggle:focus-visible{outline:2px solid #f28b45!important;outline-offset:3px!important}\n html body #winter-pilot-header .wp-menu > summary.hoe-slider-menu-toggle:active{transform:scale(.94)!important}\n html body #winter-pilot-header#winter-pilot-header .hoe-menu-slider-icon{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:24px!important;height:24px!important;flex:none!important;pointer-events:none!important}\n html body #winter-pilot-header#winter-pilot-header .hoe-menu-slider-icon > .hoe-menu-slider-bar{display:block!important;position:relative!important;width:22px!important;height:2px!important;min-height:2px!important;flex:none!important;margin:0!important;padding:0!important;border-radius:2px!important;background:#f2ebdc!important;box-shadow:none!important}\n html body #winter-pilot-header#winter-pilot-header .hoe-menu-slider-bar::before{content:\"\"!important;position:absolute!important;top:50%!important;left:calc(50% - 4px)!important;box-sizing:border-box!important;width:8px!important;height:8px!important;border-radius:50%!important;background:#f28b45!important;border:2px solid #fcf7ee!important;box-shadow:0 0 4px #f28b4560!important;transition:transform .3s ease!important}\n html body #winter-pilot-header .hoe-menu-slider-bar1::before{transform:translate(-4px,-50%)}\n html body #winter-pilot-header .hoe-menu-slider-bar2::before{transform:translate(4px,-50%)}\n html body #winter-pilot-header .wp-menu[open] .hoe-menu-slider-bar1::before,html body #winter-pilot-header summary.hoe-slider-menu-toggle:focus-visible .hoe-menu-slider-bar1::before{transform:translate(4px,-50%)}\n html body #winter-pilot-header .wp-menu[open] .hoe-menu-slider-bar2::before,html body #winter-pilot-header summary.hoe-slider-menu-toggle:focus-visible .hoe-menu-slider-bar2::before{transform:translate(-4px,-50%)}\n @media(hover:hover){html body #winter-pilot-header summary.hoe-slider-menu-toggle:hover .hoe-menu-slider-bar1::before{transform:translate(4px,-50%)}html body #winter-pilot-header summary.hoe-slider-menu-toggle:hover .hoe-menu-slider-bar2::before{transform:translate(-4px,-50%)}}\n @media(prefers-reduced-motion:reduce){html body #winter-pilot-header .hoe-slider-menu-toggle,html body #winter-pilot-header .hoe-menu-slider-bar::before{transition:none!important}}\n \nhtml body #winter-pilot-header#winter-pilot-header .wp-menu > summary.hoe-slider-menu-toggle{display:flex!important;align-items:center!important;justify-content:center!important;width:45px!important;height:45px!important;min-width:45px!important;min-height:45px!important;box-sizing:border-box!important;padding:0!important;border-radius:10px!important;background:#14283e!important;border:1px solid #d8cbb5!important;box-shadow:0 0 0 2px #f2ebdc!important;cursor:pointer!important}\nhtml.hoe-unified-menu body .header-menu-toggle{display:none!important}</style>"
+slider_menu_applied = set()
+def apply_slider_menu(html, name):
+    if private_names.search(name) or re.search(r'(?:^|/)(?:b2b-sales-desk|internal[^/]*)(?:[./]|$)', name, re.I):
+        return html
+    if 'id="winter-pilot-header"' not in html:
+        if name in spiti_design_pages:
+            raise SystemExit("Public header missing: " + name)
+        return html
+    pattern = r'(<details\b[^>]*\bclass=["\'][^"\']*\bwp-menu\b[^"\']*["\'][^>]*>\s*)<summary\b[^>]*>[\s\S]*?</summary>'
+    def replace_menu(match):
+        return match[1] + '<summary class="hoe-slider-menu-toggle" aria-label="Navigation menu">' + slider_menu_icon + '</summary>'
+    html, changed = re.subn(pattern, replace_menu, html, flags=re.I)
+    if changed != 1:
+        raise SystemExit("Expected exactly one public hamburger: " + name + " (found " + str(changed) + ")")
+    # Inline the tiny design so the old SVG cannot flash during deferred JS startup.
+    html = re.sub(r'<style\b[^>]*\bid=["\']hoe-slider-menu-style["\'][^>]*>[\s\S]*?</style>', '', html, flags=re.I)
+    html = re.sub(r'</head>', lambda m: slider_menu_style + m[0], html, count=1, flags=re.I)
+    def add_root_class(match):
+        tag = match[0]
+        if re.search(r'\bclass=["\']', tag):
+            return re.sub(r'(\bclass=["\'])([^"\']*)(["\'])', lambda m: m[1] + m[2] + ("" if "hoe-unified-menu" in m[2].split() else " hoe-unified-menu") + m[3], tag, count=1)
+        return tag[:-1] + ' class="hoe-unified-menu">'
+    html = re.sub(r'<html\b[^>]*>', add_root_class, html, count=1, flags=re.I)
+    slider_menu_applied.add(name)
+    return html
+
 count = 0
 for name in filter(None, tracked):
     if name in retired:
@@ -490,7 +521,7 @@ for name in filter(None, tracked):
             if changed != 1:
                 raise SystemExit(f"Missing head on themed page: {name}")
         rendered = apply_spiti_reference(correct_new_year_search(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name)), name)
-        target.write_text(apply_apple_typography(rendered, name), encoding="utf-8")
+        target.write_text(apply_slider_menu(apply_apple_typography(rendered, name), name), encoding="utf-8")
     elif path.suffix.lower() == ".css":
         css = source.read_text(encoding="utf-8")
         # Do not recolor approved brand/contrast tokens in the shared stylesheet.
@@ -511,6 +542,14 @@ missing_design = {name for name in spiti_design_pages if (root / name).is_file()
 if missing_design:
     raise SystemExit("Public design coverage incomplete: " + str(sorted(missing_design)))
 print("Spiti reference design applied:", len(spiti_design_applied), "public pages")
+missing_menu = spiti_design_applied - slider_menu_applied
+if missing_menu:
+    raise SystemExit("Public slider menu coverage incomplete: " + str(sorted(missing_menu)))
+for name in slider_menu_applied:
+    output = (dist / name).read_text(encoding="utf-8")
+    if output.count('<summary class="hoe-slider-menu-toggle"') != 1 or output.count('id="hoe-slider-menu-style"') != 1:
+        raise SystemExit("Public slider menu missing or duplicated: " + name)
+print("Unified slider hamburger applied:", len(slider_menu_applied), "public pages")
 missing_type = spiti_design_applied - apple_type_applied
 if missing_type or "index.html" not in apple_type_applied:
     raise SystemExit("Public typography coverage incomplete: " + str(sorted(missing_type)))
