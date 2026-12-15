@@ -1,0 +1,126 @@
+/* Authenticated HOE workspaces only. Static gradients and opaque glass avoid scroll-time blur. */
+html body.hoe-crm-admin:has(>main>#app:not([hidden])),
+html body.hoe-crm-desk:has(>main>#desk:not([hidden])){
+ --crm-bg:#091422;--crm-panel:#14283e;--crm-raised:#1c3449;--crm-line:#385167;--crm-text:#f2ebdc;--crm-muted:#bdc9d3;--crm-accent:#f28b45;
+ background:#091422!important;background-image:none!important;background-attachment:scroll!important;color:var(--crm-text)!important;color-scheme:dark;
+ font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;animation:none!important;
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden]))>main,
+html body.hoe-crm-desk:has(>main>#desk:not([hidden]))>main{
+ max-width:1600px!important;width:100%!important;margin:auto!important;background:transparent!important;color:var(--crm-text)!important;min-width:0;padding:20px 24px 64px!important;
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden]))>header,
+html body.hoe-crm-desk:has(>main>#desk:not([hidden]))>header{
+ background:#101f30!important;background-image:none!important;color:var(--crm-text)!important;box-shadow:none!important;
+ border:0!important;border-bottom:1px solid var(--crm-line)!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ width:100%!important;max-width:none!important;margin:0!important;position:relative!important;padding:12px 24px!important;overflow:visible!important;
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden]))>header>.topline{justify-content:space-between!important;width:100%!important;max-width:1552px!important;height:auto!important;min-height:44px!important;gap:12px!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden]))>header .admin-brand{position:static!important;transform:none!important;width:auto!important;max-width:none!important;background:none!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden]))>header .admin-brand::after,
+html body.hoe-crm-admin:has(>main>#app:not([hidden]))>header #msg,
+html body.hoe-crm-desk:has(>main>#desk:not([hidden]))>header :is(.desk-wordmark,.desk-wordmark span,.desk-wordmark small,h1,#connection){color:var(--crm-text)!important;-webkit-text-fill-color:var(--crm-text)!important}
+html body.hoe-crm-desk:has(>main>#desk:not([hidden]))>header :is(button,a.button){background:#1c3449!important;color:var(--crm-text)!important;border:1px solid var(--crm-line)!important;box-shadow:none!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app{background:transparent!important;color:var(--crm-text)!important;min-width:0}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>nav,
+html body.hoe-crm-desk #desk>.crm-side-nav{
+ display:flex!important;align-items:stretch!important;gap:5px!important;overflow:auto!important;min-width:0;
+ border:1px solid var(--crm-line)!important;border-radius:12px!important;background:#101f30!important;background-image:none!important;
+ padding:8px!important;margin:0 0 16px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>nav :is(button[data-tab],a),
+html body.hoe-crm-desk #desk>.crm-side-nav>button{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;
+ min-height:44px!important;flex:0 0 auto!important;white-space:nowrap!important;text-align:left!important;
+ color:var(--crm-muted)!important;-webkit-text-fill-color:var(--crm-muted)!important;background:transparent!important;background-image:none!important;
+ border:1px solid transparent!important;border-radius:8px!important;box-shadow:none!important;padding:9px 10px!important;margin:0!important;
+ font:600 13px/1.3 system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;transform:none!important;
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>nav button[data-tab]:is(.active,:hover,:focus-visible),
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>nav a:is(:hover,:focus-visible),
+html body.hoe-crm-desk #desk>.crm-side-nav>button:is([aria-pressed=true],:hover,:focus-visible){
+ background:#23374b!important;border-color:#a56846!important;color:#ffbd8d!important;-webkit-text-fill-color:#ffbd8d!important;
+}
+.crm-nav-icon{width:17px;height:17px;flex:0 0 17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>.panel{
+ background:transparent!important;border:0!important;box-shadow:none!important;color:var(--crm-text)!important;animation:none!important;padding:0!important;min-width:0
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app :is(.card,.stat,article,.ai-module,.ai-box,.finance-entry,.provider-payment-group,.item,.enquiry,.source-card,#adminStaffActivity,.crm-recent),
+html body.hoe-crm-desk #desk :is(.card,.stat,#leadOverview,#deskMoreTools,#list>.card,#quoteCalculator,.ai-v-panel,.ai-v-stat,.ai-visibility){
+ background:linear-gradient(145deg,#192e43,#102133)!important;color:var(--crm-text)!important;border:1px solid var(--crm-line)!important;border-radius:11px!important;
+ box-shadow:none!important;transform:none!important;animation:none!important;transition:none!important;min-width:0;
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>.panel :is(h1,h2,h3,h4,h5,h6,p,small,label,.muted,.status,.finance-intro,.stat,strong,th,td,li),
+html body.hoe-crm-desk #desk :is(h1,h2,h3,h4,h5,h6,.muted,label,.lead-line,.meta span,.meta strong,.pitch,summary,.desk-sync-state,#identity,#leadOverview h2 b){
+ color:var(--crm-text)!important;-webkit-text-fill-color:var(--crm-text)!important;
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>.panel :is(p,small,.muted,.status,.finance-intro),
+html body.hoe-crm-desk #desk :is(.muted,.meta span,#identity){color:var(--crm-muted)!important;-webkit-text-fill-color:var(--crm-muted)!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>.panel :is(h2,h3),
+html body.hoe-crm-desk #desk :is(h2,h3){font-family:system-ui,sans-serif!important;letter-spacing:-.025em!important;font-weight:650!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>.panel h2{font-size:25px!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+html body.hoe-crm-desk #desk :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+ background:#0c1d2c!important;color:var(--crm-text)!important;-webkit-text-fill-color:var(--crm-text)!important;border:1px solid var(--crm-line)!important;border-radius:8px!important;box-shadow:none!important;min-height:44px!important;
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app :is(input,textarea)::placeholder,
+html body.hoe-crm-desk #desk :is(input,textarea)::placeholder{color:#b0bfcc!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app :is(button:not(.danger):not([data-tab]),.ai-link),
+html body.hoe-crm-desk #desk :is(button:not(.danger),a.button){
+ background:#f28b45!important;background-image:none!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;
+ border:1px solid #f28b45!important;border-radius:8px!important;box-shadow:none!important;transition:none!important;transform:none!important;min-height:44px!important;
+}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app button.secondary:not(.danger),
+html body.hoe-crm-desk #desk :is(button.secondary,a.secondary){
+ background:#20374b!important;color:var(--crm-text)!important;-webkit-text-fill-color:var(--crm-text)!important;border-color:var(--crm-line)!important;
+}
+html body.hoe-crm-desk #desk :is(.pitch,.pill,.desk-ai-source,.history,.meta){background:#101f30!important;border-color:var(--crm-line)!important;color:var(--crm-text)!important}
+html body.hoe-crm-desk #desk #list [data-lead-status="New"] .pill{background:#4b3025!important;color:#ffc59b!important}
+html body.hoe-crm-desk #desk #list>.card.lead[data-lead-status="New"]{border-inline-start:3px solid #f28b45!important}
+html body.hoe-crm-desk #desk #list .lead-quick>button[data-dial]{background:#f28b45!important;color:#14283e!important}
+html body.hoe-crm-desk #desk #list .lead-fold{border-color:var(--crm-line)!important}
+html body.hoe-crm-desk #desk #leadOverview .row>.lead-summary-counts{width:100%!important;max-width:none!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+html body.hoe-crm-desk #desk #leadOverview .lead-summary-counts h2{display:flex!important;flex-direction:column!important;align-items:flex-start!important;background:#102133!important;padding:14px!important;border:1px solid var(--crm-line)!important;border-radius:9px!important;font-size:12px!important;white-space:normal!important}
+html body.hoe-crm-desk #desk #leadOverview .lead-summary-counts h2 b{font-size:27px!important;line-height:1.15!important}
+html body.hoe-crm-desk #desk #leadOverview .desk-source-strip>button{background:#20374b!important;color:var(--crm-text)!important;border:1px solid var(--crm-line)!important}
+html body.hoe-crm-desk #desk #soloSalesCounts .stat{display:block!important;text-align:left!important;color:var(--crm-text)!important;background:#102133!important;border-color:var(--crm-line)!important;padding:12px!important}
+html body.hoe-crm-desk #desk #soloSalesCounts .stat b{color:#ffc291!important;font-variant-numeric:tabular-nums}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .stats .stat{background:linear-gradient(145deg,#1c3449,#102133)!important;border-color:var(--crm-line)!important;color:var(--crm-muted)!important;padding:18px!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .stats .stat strong{font:650 clamp(22px,3vw,34px)/1.2 system-ui,sans-serif!important;color:var(--crm-text)!important;-webkit-text-fill-color:var(--crm-text)!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .stats .stat:nth-child(2) strong{color:#a6d6cf!important;-webkit-text-fill-color:#a6d6cf!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .stats .stat:nth-child(4) strong{color:#ffc291!important;-webkit-text-fill-color:#ffc291!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard #adminStaffActivity th,
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app th{background:#0c1d2c!important;color:var(--crm-text)!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app :is(table,td,th){border-color:var(--crm-line)!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .crm-recent{padding:14px!important;margin-top:14px;overflow:hidden}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .crm-recent h3{margin:0 0 10px!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .crm-recent article{background:#102133!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .crm-overview-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .crm-overview-grid>*{min-width:0;margin:0!important}
+html body.hoe-crm-admin:has(>main>#app:not([hidden])) :is(#app,dialog) :is(button,a,input,textarea,select):focus-visible,
+html body.hoe-crm-desk #desk :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid #ffbc8b!important;outline-offset:2px}
+@media(min-width:1050px){
+ html body.hoe-crm-admin:has(>main>#app:not([hidden]))>main,
+ html body.hoe-crm-desk:has(>main>#desk:not([hidden]))>main{padding-inline-start:244px!important}
+ html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>nav,
+ html body.hoe-crm-desk #desk>.crm-side-nav{
+ position:fixed!important;top:110px!important;bottom:20px!important;left:max(14px,calc((100vw - 1600px)/2 + 14px))!important;
+ width:214px!important;flex-direction:column!important;z-index:20!important;overflow-y:auto!important;overflow-x:hidden!important;margin:0!important;
+ }
+ html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>nav :is(button[data-tab],a),
+ html body.hoe-crm-desk #desk>.crm-side-nav>button{white-space:normal!important;flex-shrink:0!important;width:100%!important}
+}
+@media(max-width:1049px){
+ html body.hoe-crm-admin:has(>main>#app:not([hidden]))>main,
+ html body.hoe-crm-desk:has(>main>#desk:not([hidden]))>main{padding:14px 12px 56px!important}
+ html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app>nav,
+ html body.hoe-crm-desk #desk>.crm-side-nav{position:relative!important;top:auto!important;flex-direction:row!important;overflow-x:auto!important;scrollbar-width:thin}
+ html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .crm-overview-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px){
+ html body.hoe-crm-admin:has(>main>#app:not([hidden]))>header,
+ html body.hoe-crm-desk:has(>main>#desk:not([hidden]))>header{padding:10px 12px!important}
+ html body.hoe-crm-desk #desk #list{grid-template-columns:minmax(0,1fr)!important}
+ html body.hoe-crm-admin:has(>main>#app:not([hidden])) #app #dashboard .stats .stat{padding:12px!important}
+}
+@media(prefers-reduced-motion:reduce){.hoe-crm-admin,.hoe-crm-desk{scroll-behavior:auto!important}.hoe-crm-admin *, .hoe-crm-desk *{animation:none!important;transition:none!important}}
