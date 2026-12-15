@@ -255,3 +255,64 @@ html body #winter-pilot-header .wp-menu nav a>svg.wp-menu-icon[fill="none"]{widt
 html.hoe-editorial-guest body main :is(a,button,summary) svg[viewBox="0 0 24 24"][fill="none"][stroke="currentColor"]{stroke-width:var(--hoe-icon-stroke)!important;stroke-linecap:round!important;stroke-linejoin:round!important;flex-shrink:0;opacity:1}
 html.hoe-editorial-guest body main :is(.cta,.cta-box,.hoe-fixed-contact) a[href^="tel:"] svg[fill="none"]{color:inherit!important;stroke:currentColor!important}
 }
+
+/* Mobile expanding search — adapted from Uiverse.io by Yaya12085.
+   The existing search dialog, catalogue and keyboard behavior remain intact. */
+@media (max-width:760px){
+ html:root.hoe-editorial-guest body #winter-pilot-header#winter-pilot-header .wp-top{
+   grid-template-columns:minmax(0,1fr) 44px 44px!important;
+   gap:6px!important;
+ }
+ html:root.hoe-editorial-guest body #winter-pilot-header#winter-pilot-header .wp-search-open{
+   grid-column:2!important;grid-row:1!important;display:flex!important;
+   align-items:center!important;justify-content:center!important;
+   width:44px!important;min-width:44px!important;max-width:44px!important;
+   height:44px!important;min-height:44px!important;max-height:44px!important;
+   padding:0!important;margin:0!important;gap:0!important;
+   border:1px solid #f28b45!important;border-radius:10px!important;
+   background:#14283e!important;background-image:none!important;
+   color:#f28b45!important;-webkit-text-fill-color:#f28b45!important;box-shadow:none!important;
+   overflow:hidden!important;transition:background-color .2s ease!important;
+ }
+ html:root.hoe-editorial-guest body #winter-pilot-header#winter-pilot-header .wp-search-open span{display:none!important}
+ html:root.hoe-editorial-guest body #winter-pilot-header#winter-pilot-header .wp-search-open svg{
+   width:21px!important;height:21px!important;flex:0 0 21px!important;
+   color:#f28b45!important;stroke:#f28b45!important;
+ }
+ html:root.hoe-editorial-guest body #winter-pilot-header#winter-pilot-header .wp-search-open:active{background:#203b53!important}
+ html:root.hoe-editorial-guest body #winter-pilot-header#winter-pilot-header .wp-search-open:focus-visible{outline:2px solid #f28b45!important;outline-offset:2px!important}
+ html:root.hoe-editorial-guest body #winter-search-dialog#winter-search-dialog .wp-input-wrap{
+   box-sizing:border-box!important;display:flex!important;align-items:center!important;
+   width:100%!important;max-width:100%!important;min-width:0!important;
+   min-height:46px!important;gap:10px!important;padding:0 12px!important;overflow:hidden!important;
+   border:1px solid #f28b45!important;border-radius:10px!important;
+   background:#14283e!important;background-image:none!important;color:#f3ead9!important;
+ }
+ html:root.hoe-editorial-guest body #winter-search-dialog#winter-search-dialog[open] .wp-input-wrap{
+   animation:hoeMobileSearchExpand20261215 .5s ease-in-out both!important;
+ }
+ @keyframes hoeMobileSearchExpand20261215{from{width:44px}to{width:100%}}
+ html:root.hoe-editorial-guest body #winter-search-dialog#winter-search-dialog .wp-input-wrap>svg{
+   color:#f28b45!important;stroke:#f28b45!important;width:20px!important;height:20px!important;flex:0 0 20px!important;
+ }
+ html:root.hoe-editorial-guest body #winter-search-dialog#winter-search-dialog #wp-query{
+   flex:1 1 0;min-width:0!important;width:100%!important;min-height:44px!important;
+   color:#f3ead9!important;-webkit-text-fill-color:#f3ead9!important;
+   caret-color:#f28b45;font-size:16px!important;cursor:text;color-scheme:dark;
+ }
+ html:root.hoe-editorial-guest body #winter-search-dialog#winter-search-dialog #wp-query::placeholder{
+   color:#d8cbb5!important;-webkit-text-fill-color:#d8cbb5!important;
+ }
+ html:root.hoe-editorial-guest body #winter-search-dialog#winter-search-dialog .wp-input-wrap:focus-within{
+   border-color:#f28b45!important;
+ }
+}
+@media (max-width:760px) and (hover:hover) and (pointer:fine){
+ html:root.hoe-editorial-guest body #winter-pilot-header#winter-pilot-header .wp-search-open svg{transition:transform .2s ease-in-out}
+ html:root.hoe-editorial-guest body #winter-pilot-header#winter-pilot-header .wp-search-open:hover svg{transform:rotate(360deg)}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){
+ html:root.hoe-editorial-guest body #winter-search-dialog#winter-search-dialog[open] .wp-input-wrap{animation:none!important}
+ html:root.hoe-editorial-guest body #winter-pilot-header#winter-pilot-header .wp-search-open,
+ html:root.hoe-editorial-guest body #winter-pilot-header#winter-pilot-header .wp-search-open svg{transition:none!important;transform:none!important}
+}
