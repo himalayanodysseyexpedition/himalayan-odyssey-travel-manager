@@ -83,3 +83,20 @@ html[data-hoe-theme="home"] body :is(#itineraries,#odyssey-difference-mobile) .h
 html[data-hoe-theme="home"] body :is(#galleryList,#hotelDetailBody) .hotel-location svg{stroke:var(--hoe-icon-ink)!important;stroke-width:var(--hoe-icon-stroke)!important;stroke-linecap:round!important;stroke-linejoin:round!important;opacity:1!important}
 html[data-hoe-theme="home"] body .hoe-destination-actions svg[fill="none"]{stroke-width:var(--hoe-icon-stroke)!important;stroke-linecap:round!important;stroke-linejoin:round!important;flex-shrink:0}
 }
+
+/* Resolve pre-existing first-paint cascade layers; preserve all non-font styles. */
+@layer hoeHomeSand {
+html:root:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest):is(#hoe-font-priority,html):is(#hoe-font-priority,html) body,
+html:root:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest):is(#hoe-font-priority,html):is(#hoe-font-priority,html) body :is(main,header,nav,footer,section,article,aside,dialog,form,h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,blockquote,figcaption,summary,th,td,input,textarea,select,button,a,small,strong,b,span):not(:where(.brand,.brand *,.wp-wordmark,.wp-wordmark *,.wordmark,.wordmark *,.logo,.logo *,.hoe-mobile-3d-logo,.hoe-mobile-3d-logo *,.material-icons,.material-icons-outlined,.material-symbols-outlined,.material-symbols-rounded,.fa,.fas,.far,.fab,[class^="icon-"],[class*=" icon-"],[class^="fa-"],[class*=" fa-"],[aria-hidden="true"],[aria-hidden="true"] *)){
+ font-family:var(--hoe-apple-font)!important;
+}
+@layer hoeEditorialGuest {
+html:root:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest):is(#hoe-font-priority,html):is(#hoe-font-priority,html) body,
+html:root:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest):is(#hoe-font-priority,html):is(#hoe-font-priority,html) body :is(main,header,nav,footer,section,article,aside,dialog,form,h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,blockquote,figcaption,summary,th,td,input,textarea,select,button,a,small,strong,b,span):not(:where(.brand,.brand *,.wp-wordmark,.wp-wordmark *,.wordmark,.wordmark *,.logo,.logo *,.hoe-mobile-3d-logo,.hoe-mobile-3d-logo *,.material-icons,.material-icons-outlined,.material-symbols-outlined,.material-symbols-rounded,.fa,.fas,.far,.fab,[class^="icon-"],[class*=" icon-"],[class^="fa-"],[class*=" fa-"],[aria-hidden="true"],[aria-hidden="true"] *)){
+ font-family:var(--hoe-apple-font)!important;
+}
+@layer hoeCompactInnerSearch {
+html:root:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest):is(#hoe-font-priority,html):is(#hoe-font-priority,html) body,
+html:root:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-guest):is(#hoe-font-priority,html):is(#hoe-font-priority,html) body :is(main,header,nav,footer,section,article,aside,dialog,form,h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,blockquote,figcaption,summary,th,td,input,textarea,select,button,a,small,strong,b,span):not(:where(.brand,.brand *,.wp-wordmark,.wp-wordmark *,.wordmark,.wordmark *,.logo,.logo *,.hoe-mobile-3d-logo,.hoe-mobile-3d-logo *,.material-icons,.material-icons-outlined,.material-symbols-outlined,.material-symbols-rounded,.fa,.fas,.far,.fab,[class^="icon-"],[class*=" icon-"],[class^="fa-"],[class*=" fa-"],[aria-hidden="true"],[aria-hidden="true"] *)){
+ font-family:var(--hoe-apple-font)!important;
+}
