@@ -558,7 +558,7 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
     "html.hoe-editorial-guest body dialog[data-hoe-morph='ready'][open],html.hoe-editorial-guest body dialog[data-hoe-morph='ready'][open]::backdrop{animation:none!important;clip-path:none!important;}" +
     "html.hoe-editorial-guest body dialog[data-hoe-morph='closing'][open]{animation:hoeMorphFormOut .24s ease both!important;}" +
     "html.hoe-editorial-guest body dialog[data-hoe-morph='closing'][open]::backdrop{animation:hoeMorphBackdropOut .30s ease both!important;}" +
-    "@keyframes hoeMorphBackdropIn{0%{clip-path:inset(var(--hoe-morph-pill) round 999px);background-color:rgba(242,139,69,.94)}28%{clip-path:inset(var(--hoe-morph-dot) round 999px);background-color:rgba(242,139,69,.94)}100%{clip-path:inset(-100% round 0);}}" +
+    "@keyframes hoeMorphBackdropIn{0%{clip-path:inset(var(--hoe-morph-pill) round 999px);background-color:rgba(20,40,62,.98)}28%{clip-path:inset(var(--hoe-morph-dot) round 999px);background-color:rgba(20,40,62,.98)}100%{clip-path:inset(-100% round 0);}}" +
     "@keyframes hoeMorphBackdropOut{0%{clip-path:inset(-100% round 0)}72%{clip-path:inset(var(--hoe-morph-dot) round 999px)}100%{clip-path:inset(var(--hoe-morph-pill) round 999px);opacity:0}}" +
     "@keyframes hoeMorphFormIn{0%,32%{clip-path:inset(49% 49% round 50%);opacity:0}100%{clip-path:inset(0 round 20px);opacity:1}}" +
     "@keyframes hoeMorphFormOut{0%{opacity:1;clip-path:inset(0 round 20px)}100%{opacity:0;clip-path:inset(49% 49% round 50%)}}" +
