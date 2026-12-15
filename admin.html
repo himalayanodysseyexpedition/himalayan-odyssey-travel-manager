@@ -629,14 +629,20 @@ html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{o
     <div class="stat">Pending<strong id="nPending">₹0</strong></div>
   </div>
   <div class="crm-overview-grid">
+    <section class="card crm-payment-chart" aria-label="Recorded payments overview">
+      <h3>Payment overview</h3>
+      <div class="crm-chart-row"><span>Received</span><strong id="crmReceivedValue">—</strong><meter id="crmReceivedBar" min="0" max="1" value="0" aria-label="Received amount relative to largest displayed amount"></meter></div>
+      <div class="crm-chart-row"><span>Pending</span><strong id="crmPendingValue">—</strong><meter class="crm-pending" id="crmPendingBar" min="0" max="1" value="0" aria-label="Pending amount relative to largest displayed amount"></meter></div>
+      <p class="muted">Current recorded totals, shown on a shared scale.</p>
+    </section>
+    <section class="crm-recent"><h3>Recent Bookings</h3><div id="recent"></div></section>
+  </div>
   <div id="adminStaffActivity" style="margin:14px 0;padding:12px;border:1px solid #d8cbb5;border-radius:10px;background:#fcf7ee;color:#14283e">
     <h3 style="margin:0 0 5px;color:#14283e">Staff dashboard activity</h3>
     <p id="adminStaffActiveStatus" role="status" style="font-size:12px;margin:0 0 8px;color:#435468">Loading activity…</p>
     <div style="overflow-x:auto"><table style="width:100%;min-width:560px;font-size:13px"><thead><tr><th>Staff</th><th>Status</th><th>Today active</th><th>This month</th><th>Last seen (IST)</th></tr></thead><tbody id="adminStaffActiveRows"></tbody></table></div>
   </div>
-  <section class="crm-recent"><h3>Recent Bookings</h3>
-  <div id="recent"></div></section>
-  </div>
+
 </section>
 
 <section id="packages" class="panel">
@@ -1142,6 +1148,14 @@ html body:has(>main>#app:not([hidden])) #app>nav :is(button[data-tab],a){backgro
 html body:has(>main>#app:not([hidden])) #app>nav button[data-tab]:is(.active,:hover,:focus-visible){background:#f28b45!important;border-color:#f28b45!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important}
 html body:has(>main>#app:not([hidden])) #app :is(.stat,.card,article,.finance-entry,.provider-payment-group,.item,.enquiry,.source-card){border-color:#d8cbb5!important;border-radius:9px!important;box-shadow:none!important}
 html body:has(>main>:is(#app,#auth):not([hidden])){font-family:system-ui,-apple-system,Arial,sans-serif!important}
-</style><link rel="stylesheet" href="/hoe-crm-dark.css?v=20261215-1">
+</style><script>
+(function(){
+ const paid=document.getElementById('nPaid'),pending=document.getElementById('nPending');
+ const nodes=[paid,pending],labels=['crmReceivedValue','crmPendingValue'],bars=['crmReceivedBar','crmPendingBar'];
+ function draw(){const raw=nodes.map(n=>n.textContent.trim()),values=raw.map(v=>Number(v.replace(/[₹,\s]/g,'')));if(values.some(v=>!Number.isFinite(v)||v<0))return;const max=Math.max(1,...values);for(let i=0;i<2;i++){document.getElementById(labels[i]).textContent=raw[i];const bar=document.getElementById(bars[i]);bar.max=max;bar.value=values[i];}}
+ const observer=new MutationObserver(draw);for(const n of nodes)observer.observe(n,{childList:true,characterData:true,subtree:true});draw();
+})();
+</script>
+<link rel="stylesheet" href="/hoe-crm-dark.css?v=20261215-1">
 </body>
 </html>
