@@ -291,7 +291,7 @@ html.hoe-editorial-guest body main :is(.cta,.cta-box,.hoe-fixed-contact) a[href^
  html:root.hoe-editorial-guest body #winter-search-dialog#winter-search-dialog[open] .wp-input-wrap{
    animation:hoeMobileSearchExpand20261215 .5s ease-in-out both!important;
  }
- @keyframes hoeMobileSearchExpand20261215{from{width:44px}to{width:100%}}
+ @keyframes hoeMobileSearchExpand20261215{from{clip-path:inset(0 calc(100% - 44px) 0 0 round 10px)}to{clip-path:inset(0 0 0 0 round 10px)}}
  html:root.hoe-editorial-guest body #winter-search-dialog#winter-search-dialog .wp-input-wrap>svg{
    color:#f28b45!important;stroke:#f28b45!important;width:20px!important;height:20px!important;flex:0 0 20px!important;
  }
