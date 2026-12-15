@@ -1191,6 +1191,17 @@ html body.hoe-crm-admin:has(>main>#app:not([hidden]))>header .admin-brand-wordma
 html body.hoe-crm-admin:has(>main>#app:not([hidden]))>header .admin-brand-wordmark>span{color:#ffc18c!important;-webkit-text-fill-color:#ffc18c!important}
 html body.hoe-crm-admin>header .admin-brand:focus-visible{outline:2px solid #f28b45!important;outline-offset:4px}
 @media(max-width:760px){html body.hoe-crm-admin:has(>main>:is(#app,#auth):not([hidden]))>header .admin-brand{max-width:calc(100% - 78px)!important}html body.hoe-crm-admin>header .admin-brand-wordmark{font-size:clamp(15px,4.45vw,21px)!important;letter-spacing:-.6px!important}html body.hoe-crm-admin>header .admin-brand-wordmark>small{font-size:8px!important;letter-spacing:.17em!important;margin-top:3px!important}}
+
+/* Match the site wordmark hierarchy; important layer beats blanket workspace text rules. */
+@layer hoeWorkspaceCorrections {
+ html body.hoe-workspace.hoe-crm-admin>header .admin-brand-wordmark,
+ html body.hoe-workspace.hoe-crm-admin>header .admin-brand-wordmark>small {
+  color:#f2ebdc!important;-webkit-text-fill-color:#f2ebdc!important;
+ }
+ html body.hoe-workspace.hoe-crm-admin>header .admin-brand-wordmark>span {
+  color:#f28b45!important;-webkit-text-fill-color:#f28b45!important;
+ }
+}
 </style>
 <script src="/hoe-workspace-modules.js?v=20261215-2"></script></body>
 </html>
