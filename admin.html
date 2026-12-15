@@ -484,6 +484,7 @@ html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{o
       <h2>HIMALAYAN ODYSSEY EXPEDITION</h2>
       <p>Travel Management Dashboard</p>
     </div>
+    <form id="crmModuleSearch" class="crm-module-search" role="search" aria-label="Find a dashboard section"><label for="crmSectionQuery" class="crm-sr-only">Find a dashboard section</label><input id="crmSectionQuery" type="search" placeholder="Search dashboard sections" autocomplete="off" list="crmSectionOptions"><datalist id="crmSectionOptions"></datalist><button type="submit">Go</button><span id="crmSearchStatus" role="status" class="crm-sr-only"></span></form>
     <button id="logout" hidden class="secondary">Logout</button>
   </div>
   <div id="msg"></div>
@@ -635,8 +636,9 @@ html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{o
       <div class="crm-chart-row"><span>Pending</span><strong id="crmPendingValue">—</strong><meter class="crm-pending" id="crmPendingBar" min="0" max="1" value="0" aria-label="Pending amount relative to largest displayed amount"></meter></div>
       <p class="muted">Current recorded totals, shown on a shared scale.</p>
     </section>
-    <section class="crm-recent"><h3>Recent Bookings</h3><div id="recent"></div></section>
+    <section class="card crm-schedule" aria-label="Upcoming confirmed trips"><div class="crm-section-heading"><h3>Upcoming departures</h3><span class="crm-caption">Next 30 days · IST</span></div><div id="crmUpcomingTrips" aria-live="polite"><p class="muted">Waiting for booking data…</p></div></section>
   </div>
+  <section class="crm-recent"><h3>Recent Bookings</h3><div id="recent"></div></section>
   <div id="adminStaffActivity" style="margin:14px 0;padding:12px;border:1px solid #d8cbb5;border-radius:10px;background:#fcf7ee;color:#14283e">
     <h3 style="margin:0 0 5px;color:#14283e">Staff dashboard activity</h3>
     <p id="adminStaffActiveStatus" role="status" style="font-size:12px;margin:0 0 8px;color:#435468">Loading activity…</p>
@@ -1105,7 +1107,7 @@ Publish this cab on the guest website
 </form>
 </dialog>
 
-<script src="app.js?v=20261214-admin-performance"></script>
+<script src="app.js?v=20261215-crm-overview"></script>
 <script src="admin-room-management.js?v=2"></script>
 <script src="admin-ai-control-centre.js?v=10-lead-growth"></script>
 <script src="admin-automation-centre.js?v=4"></script>
@@ -1156,6 +1158,15 @@ html body:has(>main>:is(#app,#auth):not([hidden])){font-family:system-ui,-apple-
  const observer=new MutationObserver(draw);for(const n of nodes)observer.observe(n,{childList:true,characterData:true,subtree:true});draw();
 })();
 </script>
-<link rel="stylesheet" href="/hoe-crm-dark.css?v=20261215-1">
+<script>
+(function(){
+ const form=document.getElementById('crmModuleSearch'),input=document.getElementById('crmSectionQuery'),list=document.getElementById('crmSectionOptions'),status=document.getElementById('crmSearchStatus');
+ const items=Array.from(document.querySelectorAll('#app>nav button[data-tab],#app>nav a')).map(el=>({el,label:el.textContent.trim()}));
+ for(const item of items){const option=document.createElement('option');option.value=item.label;list.append(option);}
+ form.addEventListener('submit',event=>{event.preventDefault();const q=input.value.trim().toLowerCase();if(!q)return;const match=items.find(x=>x.label.toLowerCase()===q)||items.find(x=>x.label.toLowerCase().includes(q));if(!match){status.textContent='No dashboard section matches.';input.setCustomValidity('Choose an available dashboard section.');input.reportValidity();return;}input.setCustomValidity('');status.textContent='Opening '+match.label;match.el.click();input.value='';});
+ input.addEventListener('input',()=>input.setCustomValidity(''));
+})();
+</script>
+<link rel="stylesheet" href="/hoe-crm-dark.css?v=20261215-2">
 </body>
 </html>
