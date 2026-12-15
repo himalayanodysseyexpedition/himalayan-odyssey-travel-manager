@@ -803,6 +803,7 @@
       if (touchGesture && event.pointerId === touchGesture.id) {
         touchGesture.moved = true;
         touchGesture.active = false;
+        touchGesture.endedAt = performance.now();
       }
     }, {capture:true, passive:true});
     window.addEventListener("pointerup", event => {
@@ -810,6 +811,7 @@
       if (g && event.pointerId === g.id) {
         if (Math.hypot(event.clientX - g.x, event.clientY - g.y) > 10) g.moved = true;
         g.active = false;
+        g.endedAt = performance.now();
       }
     }, {capture:true, passive:true});
     window.addEventListener("scroll", () => {
@@ -817,7 +819,9 @@
     }, {capture:true, passive:true});
   }
   function intentionalEnquiryClick(event) {
-    return event.isTrusted && (event.detail === 0 || !touchGesture || !touchGesture.moved);
+    const gesture = touchGesture;
+    touchGesture = null;
+    return event.isTrusted && (event.detail === 0 || !gesture || !gesture.moved || (!gesture.active && performance.now() - (gesture.endedAt || 0) > 1200));
   }
   function openEnquiry(rawUrl, options = {}) {
     let url;
