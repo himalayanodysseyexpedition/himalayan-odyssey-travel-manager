@@ -60,6 +60,25 @@ def run():
                 expect(page.locator("#winter-search-dialog")).to_be_hidden()
                 print(f"Initial hub CLS: {initial_cls:.4f} at {width}px",flush=True)
                 expect(page.locator("#planner")).to_be_visible()
+                # The displayed controls (including shadow glass triggers) share the same height.
+                expect(page.locator("#planner hoe-glass-select")).to_have_count(3)
+                geometry = page.locator("#planner").evaluate("""form => {
+                    const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}};
+                    return {fields:[...form.querySelectorAll('.grid > label')].map(l=>rect(l.querySelector('hoe-glass-select')?.shadowRoot.querySelector('.trigger')||l.querySelector('input,select'))),
+                    actions:[...form.querySelectorAll('.actions > button,.actions > a.button')].map(rect)};
+                }""")
+                assert all(abs(r["h"]-48)<=1 for r in geometry["fields"]), geometry
+                assert abs(geometry["actions"][0]["w"]-geometry["actions"][1]["w"])<=1, geometry
+                assert abs(geometry["actions"][0]["h"]-geometry["actions"][1]["h"])<=1, geometry
+                for first in geometry["fields"]:
+                    for second in geometry["fields"]:
+                        if first["x"]!=second["x"] and abs(first["y"]-second["y"])<24:
+                            assert abs(first["y"]-second["y"])<=1, geometry
+                weather_sizes=page.locator(".weather-toolbar").evaluate("""e=>[e.querySelector('hoe-glass-select').shadowRoot.querySelector('.trigger').getBoundingClientRect().height,e.querySelector('#weatherLoad').getBoundingClientRect().height]""")
+                assert all(abs(h-48)<=1 for h in weather_sizes), weather_sizes
+                nav_sizes=page.locator(".hub-nav > a").evaluate_all("els=>els.map(e=>e.getBoundingClientRect().width)")
+                assert max(nav_sizes)-min(nav_sizes)<=1, nav_sizes
+                print(f"PASS: equal hub controls and actions at {width}px",flush=True)
                 page.locator('#planner [name="pickup"]').select_option("Delhi")
                 page.locator('#planner [name="sharing"]').select_option("Double")
                 page.locator('#planner .actions > button').click()
