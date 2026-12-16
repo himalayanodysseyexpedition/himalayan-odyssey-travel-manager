@@ -92,6 +92,32 @@ def run():
                 expect(dialog.locator('[name="startCity"]')).to_have_value("Delhi")
                 expect(dialog.locator('[name="travelDate"]')).to_have_value(date)
                 assert dialog.locator('[name="consent"]').evaluate("e=>e.required&&!e.checked")
+                # The scrollable modal does not composite a nested full-surface blur.
+                assert dialog.evaluate("e=>getComputedStyle(e).backdropFilter") == "none"
+                if width<=760:
+                    assert dialog.evaluate("e=>getComputedStyle(e,'::backdrop').backdropFilter") == "none"
+                expect(dialog.locator('[name="service"] + hoe-glass-select .trigger')).to_be_visible()
+                assert dialog.locator('[name="service"] + hoe-glass-select .trigger').evaluate("e=>getComputedStyle(e).backdropFilter") == "none"
+                name_field=dialog.locator('[name="name"]')
+                progress=dialog.locator(".hoe-enquiry-track")
+                name_field.fill("Fixture")
+                page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+                completed=progress.get_attribute("aria-valuenow")
+                assert int(completed)>0
+                dialog.evaluate("""e=>{
+                    window.hoeProgressWrites=0;
+                    const bar=e.querySelector(".hoe-enquiry-track");
+                    new MutationObserver(rs=>window.hoeProgressWrites+=rs.length).observe(bar,{subtree:true,attributes:true});
+                }""")
+                name_field.press_sequentially(" Traveller")
+                page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+                expect(progress).to_have_attribute("aria-valuenow",completed)
+                assert page.evaluate("window.hoeProgressWrites")==0
+                dialog.locator('[name="service"] + hoe-glass-select .trigger').click()
+                dialog.locator('[name="service"] + hoe-glass-select').get_by_role("option",name="Hotel / homestay",exact=True).click()
+                expect(dialog.locator('[name="service"]')).to_have_value("Hotel / homestay")
+                expect(dialog.locator('[name="name"]')).to_have_value("Fixture Traveller")
+                print(f"PASS: lightweight enquiry modal, no redundant progress writes, glass selection at {width}px",flush=True)
                 dialog.get_by_role("button",name="Close enquiry").click()
                 expect(dialog).to_be_hidden()
                 page.locator("#hotelSearch .actions > button").click()
