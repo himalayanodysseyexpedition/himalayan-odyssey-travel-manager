@@ -89,9 +89,15 @@ def run():
                 expect(page.locator("#weatherResult")).to_contain_text("MET Norway")
                 expect(page.locator("#weatherResult")).to_contain_text("CC BY 4.0")
                 expect(page.locator(".hoe-weather-high")).to_have_text("5°")
+                expect(page.locator(".hoe-weather-display")).to_have_attribute("data-kind", "snow")
+                for selector in [".hoe-weather-high", ".hoe-weather-city", ".hoe-weather-condition span", ".hoe-weather-date"]:
+                    assert page.locator(selector).evaluate("e=>getComputedStyle(e).color === 'rgb(255, 255, 255)' && getComputedStyle(e).webkitTextFillColor === 'rgb(255, 255, 255)'"), selector
+                assert page.locator(".forecast-day").nth(0).evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(247, 161, 92)"
+                assert page.locator(".forecast-day").nth(1).evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(36, 63, 89)"
                 expect(page.locator(".forecast-day").nth(0)).to_have_attribute("aria-pressed", "true")
                 page.locator(".forecast-day").nth(1).click()
                 expect(page.locator(".hoe-weather-high")).to_have_text("4°")
+                expect(page.locator(".hoe-weather-display")).to_have_attribute("data-kind", "neutral")
                 expect(page.locator(".hoe-weather-condition")).to_contain_text("No snow signal")
                 expect(page.locator(".forecast-day").nth(1)).to_have_attribute("aria-pressed", "true")
                 page.locator(".forecast-day").nth(2).click()
