@@ -34,13 +34,13 @@ function forecastCard(days,place,data){
  const temp=n=>Number.isFinite(n)?(Math.round(n*10)/10)+"°":"—";
  const fmt=(d,options)=>new Intl.DateTimeFormat("en-GB",{...options,timeZone:"UTC"}).format(new Date(d+"T00:00:00Z"));
  const buttons=days.map((day,i)=>{
-  const [kind,state]=weatherSymbol(day),button=el("button",undefined,"forecast-day hoe-weather-day");button.type="button";button.setAttribute("aria-pressed","false");
+  const [kind,state]=weatherSymbol(day),button=el("button",undefined,"forecast-day hoe-weather-day");button.type="button";button.dataset.kind=kind;button.setAttribute("aria-pressed","false");
   button.setAttribute("aria-label",fmt(day.date,{weekday:"long",day:"numeric",month:"short"})+": "+state+", low "+temp(day.min_c)+", high "+temp(day.max_c)+" Celsius");button.title=state;
   button.append(el("span",fmt(day.date,{weekday:"short"}).toUpperCase(),"hoe-weather-weekday"),weatherIcon(kind),el("span",temp(day.min_c)+"/"+temp(day.max_c),"hoe-weather-day-range"));
   button.addEventListener("click",()=>select(i));return button;
  });
  function select(i){
-  const day=days[i],[kind,state]=weatherSymbol(day);condition.replaceChildren(weatherIcon(kind),el("span",state));high.textContent=temp(day.max_c);range.textContent="Low / High "+temp(day.min_c)+" / "+temp(day.max_c)+" C";date.dateTime=day.date;date.textContent=fmt(day.date,{weekday:"short",day:"numeric",month:"short"});
+  const day=days[i],[kind,state]=weatherSymbol(day);card.dataset.kind=kind;condition.replaceChildren(weatherIcon(kind),el("span",state));high.textContent=temp(day.max_c);range.textContent="Low / High "+temp(day.min_c)+" / "+temp(day.max_c)+" C";date.dateTime=day.date;date.textContent=fmt(day.date,{weekday:"short",day:"numeric",month:"short"});
   if(Number.isFinite(day.snow_chance_percent))range.textContent+=" · Snow "+day.snow_chance_percent+"%";
   buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)));
  }
