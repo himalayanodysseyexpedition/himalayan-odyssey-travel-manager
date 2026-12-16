@@ -562,7 +562,7 @@ def apply_uiverse_checkboxes(html, name):
 
 # All deployed documents use the same progressive select enhancement, including
 # first-paint shells and private tools; native controls remain in their forms.
-glass_select_script = '<script src="/hoe-glass-select.js?v=20261216-v1" defer></script>'
+glass_select_script = '<script src="/hoe-glass-select.js?v=20261216-v2" defer></script>'
 glass_select_pages = set()
 def apply_glass_select(html, name):
     if not re.search(r'<head\b', html, re.I) or not re.search(r'<body\b', html, re.I):
