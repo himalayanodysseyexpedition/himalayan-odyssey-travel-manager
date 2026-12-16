@@ -1,5 +1,29 @@
 <!doctype html>
-<html lang="en"><head><style id="hoe-calling-desk-glass-buttons">
+<html lang="en"><head><style id="hoe-calling-auth-neumorphic-20261216">
+/* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/good-mouse-67
+MIT License, Copyright (c) adamgiebl (Adam Giebl) */
+@layer hoeCallingAuthNeu {
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth{width:min(100%,400px)!important;max-width:100%!important;margin:clamp(20px,5vh,52px) auto!important;padding:clamp(20px,4vw,32px)!important;box-sizing:border-box!important;background:#f2ebdc!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;background-image:none!important;border:1px solid #d8cbb5!important;border-radius:28px!important;box-shadow:0 12px 30px #06132155!important;color-scheme:light!important}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth [hidden]{display:none!important}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth :is(.hoe-auth-title,#emailPending h2){color:#14283e!important;-webkit-text-fill-color:#14283e!important;font-family:system-ui,-apple-system,sans-serif!important;text-shadow:none!important}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth :is(.hoe-auth-intro,.hoe-auth-help,.hoe-auth-note,.muted,#emailPending p){color:#435468!important;-webkit-text-fill-color:#435468!important;line-height:1.5!important}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth input{background:#fcf9f2!important;background-image:none!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;border:1px solid #d8cbb5!important;border-radius:16px!important;box-shadow:inset 3px 3px 8px #d0c8b9,inset -3px -3px 8px #fff!important;min-height:48px!important;font-size:16px!important}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth input::placeholder{color:#586777!important;-webkit-text-fill-color:#586777!important;opacity:1!important}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth :is(button,a.button):not([hidden]),html body.hoe-crm-desk.hoe-workspace #installDesk:not([hidden]){--auth-fill:#14283e;--auth-edge:#30485f;--auth-ink:#fcf7ee;--auth-shadow:#09192a;--auth-light:#41566a;background:var(--auth-fill)!important;background-image:none!important;border:2px solid var(--auth-edge)!important;border-radius:50px!important;color:var(--auth-ink)!important;-webkit-text-fill-color:var(--auth-ink)!important;box-shadow:inset 4px 4px 10px var(--auth-shadow),inset -4px -4px 10px var(--auth-light)!important;min-height:46px!important;transform:none!important;transition:box-shadow .2s ease-in-out!important;font:650 13px/1.3 system-ui,-apple-system,sans-serif!important;letter-spacing:0!important;text-transform:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth :is(.hoe-auth-primary,#emailPending .button:not(.secondary)),html body.hoe-crm-desk.hoe-workspace #installDesk:not([hidden]){--auth-fill:#f28b45;--auth-edge:#d57b40;--auth-ink:#14283e;--auth-shadow:#b86631;--auth-light:#ffc69d}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth .hoe-auth-google{--auth-fill:#fcf9f2;--auth-edge:#d8cbb5;--auth-ink:#14283e;--auth-shadow:#d0c8b9;--auth-light:#fff}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth .hoe-auth-apple{--auth-fill:#171d25;--auth-edge:#35404e;--auth-ink:#fff;--auth-shadow:#080d13;--auth-light:#3a4653}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth .hoe-auth-link{--auth-fill:#f2ebdc;--auth-edge:#d8cbb5;--auth-ink:#14283e;--auth-shadow:#d0c8b9;--auth-light:#fffaf3}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth .hoe-auth-link span{color:#8d4219!important;-webkit-text-fill-color:#8d4219!important;text-decoration:underline!important}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth :is(button,a.button):not(:disabled):is(:active,:focus),html body.hoe-crm-desk.hoe-workspace #installDesk:is(:active,:focus){box-shadow:inset 2px 2px 5px var(--auth-shadow),inset -2px -2px 5px var(--auth-light)!important;outline:none!important}
+@media(hover:hover) and (pointer:fine){html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth :is(button,a.button):not(:disabled):hover,html body.hoe-crm-desk.hoe-workspace #installDesk:hover{box-shadow:inset 2px 2px 5px var(--auth-shadow),inset -2px -2px 5px var(--auth-light)!important}}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth :is(button,input,a):focus-visible,html body.hoe-crm-desk.hoe-workspace #installDesk:focus-visible{outline:2px solid #8d4219!important;outline-offset:-4px!important}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth button:disabled{opacity:.62!important;cursor:not-allowed!important}
+html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth #hoeSocialStatus{margin:2px 0 0!important;font-size:12px!important}
+@media(prefers-reduced-motion:reduce){html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth :is(button,a.button),html body.hoe-crm-desk.hoe-workspace #installDesk{transition:none!important}}
+@media(forced-colors:active){html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth,html body.hoe-crm-desk.hoe-workspace #login.hoe-uiverse-auth :is(button,input,a.button){box-shadow:none!important;forced-color-adjust:auto!important}}
+}
+</style><style id="hoe-calling-desk-glass-buttons">
 /* Calling Desk only. Register first so important glass declarations beat legacy button layers. */
 @layer hoeCallingDeskGlass {
  body.hoe-crm-desk :is(button,a.button,a.btn,a.ai-link,nav>a,input[type="submit"],input[type="button"],input[type="reset"],[role="button"],#installDesk,details.compact-tools>summary,#deskMoreTools>summary):not([hidden]){
@@ -678,29 +702,49 @@ $('resendVerification').onclick=async()=>{const email=pendingAddress,b=$('resend
 // Social login authenticates an identity only; start(session) still enforces the existing staff/admin access check.
 const hoeSocialButtons=[...document.querySelectorAll('#login [data-hoe-social-provider]')];
 const hoeSocialStatus=$('hoeSocialStatus');
+let hoeSocialAvailability=null,hoeSocialBusy=false;
+async function hoeLoadSocialAvailability(){
+ const settings=await fetch(callingAuthUrl+'/auth/v1/settings',{headers:{apikey:callingAuthPublicKey},cache:'no-store',signal:AbortSignal.timeout(10000)});
+ if(!settings.ok)throw new Error('Unable to check sign-in availability.');
+ const config=await settings.json();
+ if(!config.external||typeof config.external!=='object')throw new Error('Provider availability unknown.');
+ hoeSocialAvailability={google:config.external.google===true,apple:config.external.apple===true};
+ return hoeSocialAvailability;
+}
+function hoeRenderSocialAvailability(){
+ hoeSocialButtons.forEach(button=>{
+  const unavailable=hoeSocialAvailability!==null&&hoeSocialAvailability[button.dataset.hoeSocialProvider]===false;
+  button.disabled=hoeSocialBusy||unavailable;
+  button.title=unavailable?'Not available yet — use email and password.':'';
+ });
+}
+async function hoeCheckSocialAvailability(){
+ try{
+  await hoeLoadSocialAvailability();
+  if(!hoeSocialBusy)hoeSocialStatus.textContent=hoeSocialAvailability.google||hoeSocialAvailability.apple?'Use your registered staff email. Some sign-in methods may be unavailable.':'Google and Apple sign-in are not available yet. Please use email and password.';
+ }catch(_){if(!hoeSocialBusy)hoeSocialStatus.textContent='Use your registered staff email and password, or try social sign-in.';}
+ finally{hoeRenderSocialAvailability();}
+}
 async function hoeSocialLogin(event){
  const provider=event.currentTarget.dataset.hoeSocialProvider;
- if(!['google','apple'].includes(provider)||hoeSocialButtons.some(button=>button.disabled))return;
+ if(!['google','apple'].includes(provider)||hoeSocialBusy||event.currentTarget.disabled)return;
  const label=provider==='google'?'Google':'Apple';
- let redirecting=false;
- hoeSocialButtons.forEach(button=>button.disabled=true);
+ let redirecting=false;hoeSocialBusy=true;hoeRenderSocialAvailability();
  hoeSocialStatus.textContent='Checking '+label+' sign-in…';
  try{
-  const settings=await fetch(callingAuthUrl+'/auth/v1/settings',{headers:{apikey:callingAuthPublicKey},cache:'no-store',signal:AbortSignal.timeout(10000)});
-  if(!settings.ok)throw new Error('Unable to check sign-in availability.');
-  const config=await settings.json();
-  if(config.external?.[provider]!==true){hoeSocialStatus.textContent=label+' sign-in is not configured yet. Please contact your administrator or use email and password.';return;}
+  const availability=await hoeLoadSocialAvailability();
+  if(!availability[provider]){hoeSocialStatus.textContent=label+' sign-in is unavailable. Please use email and password.';return;}
   const {data,error}=await db.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+'/calling-staff.html',skipBrowserRedirect:true}});
   if(error||!data?.url)throw error||new Error('Sign-in could not start.');
   const target=new URL(data.url);
   if(target.origin!==new URL(callingAuthUrl).origin||target.protocol!=='https:')throw new Error('Invalid sign-in redirect.');
-  window.location.assign(target.href);
-  redirecting=true;
+  window.location.assign(target.href);redirecting=true;
  }catch(err){hoeSocialStatus.textContent='Unable to start '+label+' sign-in. Try again or use your email and password.';}
- finally{if(!redirecting)hoeSocialButtons.forEach(button=>button.disabled=false);}
+ finally{if(!redirecting){hoeSocialBusy=false;hoeRenderSocialAvailability();}}
 }
 hoeSocialButtons.forEach(button=>button.addEventListener('click',hoeSocialLogin));
-window.addEventListener('pageshow',event=>{if(event.persisted){hoeSocialButtons.forEach(button=>button.disabled=false);hoeSocialStatus.textContent='Use your registered staff email with Google or Apple.';}});
+hoeCheckSocialAvailability();
+window.addEventListener('pageshow',event=>{if(event.persisted){hoeSocialBusy=false;hoeSocialAvailability=null;hoeRenderSocialAvailability();hoeCheckSocialAvailability();}});
 $('showSignup').onclick=()=>showSignup(true);$('backLogin').onclick=()=>showSignup(false);if(new URLSearchParams(location.search).get('register')==='1')showSignup(true);
 if(new URLSearchParams(location.search).get('verified')==='1'){showSignup(false);say('Sign in with your registered email and password.');history.replaceState(null,'',location.pathname)}
 $('signupForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter||$('signupSubmit');if(b.disabled)return;signupNotice('');if($('signupPassword').value!==$('confirmPassword').value){signupNotice('Passwords do not match.');return}b.disabled=true;b.textContent='Creating account…';try{const email=$('signupEmail').value.trim();const {data,error}=await db.auth.signUp({email,password:$('signupPassword').value,options:{data:{calling_name:$('signupName').value.trim(),calling_portal:'staff'},emailRedirectTo:location.origin+'/staff-verify.html'}});if(error)throw error;$('signupPassword').value='';$('confirmPassword').value='';$('email').value=email;if(!data.session&&Array.isArray(data.user?.identities)&&data.user.identities.length===0){showSignup(false);$('password').focus();say('This signup did not create a new account. If you registered previously, sign in using your original password. If verification is needed, sign in will offer resend.');return}showSignup(false);if(!data.session)showPending(email);else say('Account created. Opening your Calling Desk…')}catch(err){signupNotice(err.message||'Account creation failed. Please try again.')}finally{b.disabled=false;b.textContent='Create account'}});
