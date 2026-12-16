@@ -526,7 +526,11 @@ html:root body input[type="checkbox"]:not([hidden]):indeterminate {
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M2 5h8' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")!important;
  animation:none!important;
 }
-html:root body input[type="checkbox"]:not([hidden]):focus-visible {outline:2px solid #506eec!important;outline-offset:3px!important}
+/* Pointer activation must not draw an outside focus rectangle. Keyboard focus remains visible inside the control. */
+html:root body input[type="checkbox"]:not([hidden]):focus {outline:none!important;outline-offset:0!important}
+html:root body input[type="checkbox"]:not([hidden]):focus-visible {outline:none!important;box-shadow:inset 0 0 0 2px #14283e!important}
+html:root body :is(button,input[type="button"],input[type="submit"],a[role="button"],a.btn,a.button,a.cta,a.cta-button,a.hoe-hero-cta,a.hoe-4x4-cta,a.wx-cta,a.hoe-destination-details,a.mobile-departure-cta):focus:not(:focus-visible){outline:none!important;outline-offset:0!important}
+html:root body :is(button,input[type="button"],input[type="submit"],a[role="button"],a.btn,a.button,a.cta,a.cta-button,a.hoe-hero-cta,a.hoe-4x4-cta,a.wx-cta,a.hoe-destination-details,a.mobile-departure-cta):active:not(:focus-visible){outline:none!important;outline-offset:0!important}
 html:root body input[type="checkbox"]:not([hidden]):disabled {opacity:.5!important;cursor:not-allowed!important;animation:none!important}
 @keyframes hoe-checkbox-wave-46 {
  0% {transform:scale(1);box-shadow:0 0 0 0 #506eec90;background-size:0 0}
