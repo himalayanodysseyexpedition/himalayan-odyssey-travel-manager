@@ -497,6 +497,65 @@ def apply_slider_menu(html, name):
     slider_menu_applied.add(name)
     return html
 
+# One accessible checkbox treatment across all published HTML, including dynamic forms.
+# Keep native inputs, labels, validation, event listeners and checked values intact.
+checkbox_css = """
+/* From Uiverse.io by vishnupprajapat - https://uiverse.io/vishnupprajapat/wicked-catfish-29
+MIT License, Copyright (c) vishnupprajapat */
+@layer hoeUiverseCheckbox {
+@supports (appearance:none) {
+html:root body input[type="checkbox"]:not([hidden]) {
+  -webkit-appearance:none!important;appearance:none!important;
+  box-sizing:border-box!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;
+  flex:0 0 18px!important;padding:0!important;vertical-align:middle!important;
+  border:1px solid #9098a9!important;border-radius:3px!important;
+  background-color:#fff!important;background-image:none!important;background-repeat:no-repeat!important;background-position:center!important;background-size:12px 10px;
+  cursor:pointer;transition:border-color .2s ease,background-color .2s ease!important;
+}
+@media(hover:hover) {
+html:root body input[type="checkbox"]:not([hidden]):not(:disabled):hover,
+html:root body label:hover input[type="checkbox"]:not([hidden]):not(:disabled) {border-color:#506eec!important}
+}
+html:root body input[type="checkbox"]:not([hidden]):checked {
+  background-color:#506eec!important;border-color:#506eec!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpolyline points='1.5 6 4.5 9 10.5 1' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+}
+html:root body input[type="checkbox"]:not([hidden]):checked:not(:disabled) {animation:hoe-checkbox-wave-46 .6s ease both!important}
+html:root body input[type="checkbox"]:not([hidden]):indeterminate {
+ background-color:#506eec!important;border-color:#506eec!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M2 5h8' stroke='%23ffffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")!important;
+ animation:none!important;
+}
+html:root body input[type="checkbox"]:not([hidden]):focus-visible {outline:2px solid #506eec!important;outline-offset:3px!important}
+html:root body input[type="checkbox"]:not([hidden]):disabled {opacity:.5!important;cursor:not-allowed!important;animation:none!important}
+@keyframes hoe-checkbox-wave-46 {
+ 0% {transform:scale(1);box-shadow:0 0 0 0 #506eec90;background-size:0 0}
+ 25% {transform:scale(.9);background-size:0 0}
+ 60% {transform:scale(1);background-size:12px 10px}
+ 100% {transform:scale(1);box-shadow:0 0 0 12px #506eec00;background-size:12px 10px}
+}
+@media(prefers-reduced-motion:reduce) {
+ html:root body input[type="checkbox"]:not([hidden]) {animation:none!important;transition:none!important}
+}
+@media(forced-colors:active) {
+ html:root body input[type="checkbox"]:not([hidden]) {-webkit-appearance:auto!important;appearance:auto!important;background:none!important;border:revert!important;animation:none!important;accent-color:auto!important}
+}
+}
+}
+"""
+def apply_uiverse_checkboxes(html, name):
+    if not re.search(r'<head\b', html, re.I) or not re.search(r'<body\b', html, re.I):
+        return html
+    if 'id="hoe-uiverse-checkbox-v1"' in html:
+        raise SystemExit("Duplicate shared checkbox style: " + name)
+    style = '<style id="hoe-uiverse-checkbox-v1">' + checkbox_css + '</style>\n'
+    # Declare our important cascade layer before existing layered component rules,
+    # while keeping the charset declaration in its original position.
+    charset = re.search(r'<meta\b[^>]*\bcharset\s*=[^>]+>', html, re.I)
+    head = re.search(r'<head\b[^>]*>', html, re.I)
+    at = charset.end() if charset and charset.start() > head.end() and charset.start() - head.end() < 512 else head.end()
+    return html[:at] + '\n' + style + html[at:]
+
 count = 0
 for name in filter(None, tracked):
     if name in retired:
@@ -521,7 +580,7 @@ for name in filter(None, tracked):
             if changed != 1:
                 raise SystemExit(f"Missing head on themed page: {name}")
         rendered = apply_spiti_reference(correct_new_year_search(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name)), name)
-        target.write_text(apply_slider_menu(apply_apple_typography(rendered, name), name), encoding="utf-8")
+        target.write_text(apply_uiverse_checkboxes(apply_slider_menu(apply_apple_typography(rendered, name), name), name), encoding="utf-8")
     elif path.suffix.lower() == ".css":
         css = source.read_text(encoding="utf-8")
         # Do not recolor approved brand/contrast tokens in the shared stylesheet.
