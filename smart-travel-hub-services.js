@@ -46,47 +46,6 @@ function forecastCard(days,place,data){
  }
  tabs.append(...buttons);tabs.style.setProperty("--hoe-weather-days",String(buttons.length));card.append(info,tabs);select(0);const host=document.createElement("hoe-weather-card");const template=$("hoe-uiverse-weather-card");if(!template?.content)throw Error("weather_styles_missing");const root=host.attachShadow({mode:"open"});root.append(template.content.cloneNode(true),card);return host;
 }
-// Enhance the native select progressively; keep its value and change event as the forecast source of truth.
-function initWeatherGlassPicker(){
- const native=$("weatherPlace"),template=$("hoe-weather-glass-picker"),label=native?.closest("label");
- if(!native||!label||!template?.content||!Element.prototype.attachShadow)return;
- const host=document.createElement("hoe-weather-picker"),root=host.attachShadow({mode:"open"});root.append(template.content.cloneNode(true));
- const trigger=root.querySelector(".trigger"),menu=root.querySelector(".menu"),value=root.querySelector("#picker-value");
- const topLayer=typeof menu.showPopover==="function";if(!topLayer){menu.removeAttribute("popover");menu.classList.add("fallback")}
- let open=false,active=0;
- const options=Array.from(native.options).map((item,index)=>{
-  const button=el("div",undefined,"option");button.id="weather-option-"+index;button.setAttribute("role","option");button.setAttribute("tabindex","-1");
-  const mark=el("span","✓","mark");mark.setAttribute("aria-hidden","true");button.append(el("span",item.textContent),mark);
-  button.addEventListener("click",()=>choose(index));menu.append(button);return button;
- });
- function sync(){value.textContent=native.options[native.selectedIndex]?.textContent||"";options.forEach((o,i)=>o.setAttribute("aria-selected",String(i===native.selectedIndex)))}
- function position(){
-  const rect=trigger.getBoundingClientRect(),viewport=window.visualViewport,screenH=viewport?.height||window.innerHeight,screenW=viewport?.width||window.innerWidth;
-  const below=screenH-rect.bottom-12,above=rect.top-12,up=below<180&&above>below,space=Math.max(44,up?above:below);
-  const width=Math.min(rect.width,screenW-16);
-  menu.style.width=width+"px";menu.style.left=Math.max(8,Math.min(rect.left,screenW-width-8))+"px";menu.style.maxHeight=Math.min(360,space)+"px";
-  menu.style.top=up?"auto":rect.bottom+6+"px";menu.style.bottom=up?screenH-rect.top+6+"px":"auto";
- }
- function focusOption(index){active=(index+options.length)%options.length;options[active].focus({preventScroll:true});options[active].scrollIntoView({block:"nearest",inline:"nearest"})}
- function show(){if(open||!options.length)return;open=true;menu.hidden=false;position();if(topLayer)menu.showPopover();trigger.setAttribute("aria-expanded","true");focusOption(Math.max(0,native.selectedIndex))}
- function close(restore=false){if(!open)return;open=false;if(topLayer&&menu.matches(":popover-open"))menu.hidePopover();menu.hidden=true;trigger.setAttribute("aria-expanded","false");if(restore)trigger.focus({preventScroll:true})}
- function choose(index){if(native.selectedIndex!==index){native.selectedIndex=index;native.dispatchEvent(new Event("change",{bubbles:true}))}sync();close(true)}
- trigger.addEventListener("click",()=>open?close(true):show());
- trigger.addEventListener("keydown",e=>{if(["ArrowDown","ArrowUp"].includes(e.key)){e.preventDefault();show()}else if(e.key==="Escape")close(true)});
- menu.addEventListener("keydown",e=>{
-  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();focusOption(active+(e.key==="ArrowDown"?1:-1))}
-  else if(e.key==="Home"||e.key==="End"){e.preventDefault();focusOption(e.key==="Home"?0:options.length-1)}
-  else if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(active)}
-  else if(e.key==="Escape"){e.preventDefault();close(true)}
-  else if(e.key==="Tab"){close(true)}
-  else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const index=options.findIndex(o=>o.textContent.trim().toLowerCase().startsWith(e.key.toLowerCase()));if(index>=0){e.preventDefault();focusOption(index)}}
- });
- document.addEventListener("pointerdown",e=>{if(open&&!e.composedPath().includes(host))close()});
- window.addEventListener("resize",()=>{if(open)position()});window.addEventListener("scroll",()=>{if(open)position()},{passive:true});
- native.addEventListener("change",sync);sync();
- const wrapper=el("div",undefined,"hoe-weather-picker-field");wrapper.style.minWidth="0";label.replaceWith(wrapper);wrapper.append(label,host);label.style.setProperty("display","none","important");
-}
-initWeatherGlassPicker();
 $("weatherLoad").addEventListener("click",async()=>{const b=$("weatherLoad"),out=$("weatherResult"),place=$("weatherPlace").value;b.disabled=true;out.textContent="Checking forecast…";try{const data=await json("/api/v1/weather?place="+encodeURIComponent(place));if($("weatherPlace").value!==place)return;if(!Array.isArray(data.forecast_days)||!data.forecast_days.length)throw Error("missing");const days=data.forecast_days.filter(day=>/^\d{4}-\d{2}-\d{2}$/.test(day.date)&&Number.isFinite(Date.parse(day.date))).slice(0,4);if(!days.length)throw Error("missing");const cards=forecastCard(days,place,data);const meta=el("div",undefined,"forecast-meta"),a=el("a",data.provider==="MET Norway"?"MET Norway · derived forecast":"WeatherAPI.com");a.href=data.provider==="MET Norway"?"https://api.met.no/":"https://www.weatherapi.com/";meta.append(a);if(data.provider==="MET Norway"){const license=el("a"," · CC BY 4.0");license.href="https://creativecommons.org/licenses/by/4.0/";meta.append(license)}if(data.model_updated_at&&Number.isFinite(Date.parse(data.model_updated_at)))meta.append(el("div","Model updated "+new Intl.DateTimeFormat("en-IN",{dateStyle:"short",timeStyle:"short",timeZone:"Asia/Kolkata"}).format(new Date(data.model_updated_at))+" IST"));out.replaceChildren(el("div",place+" · Forecast · Min / Max °C","forecast-heading"),cards,meta,el("p",data.notice,"forecast-note"))}catch{out.textContent="Forecast not available. Check the official IMD link below."}finally{b.disabled=false}});
 $("weatherPlace").addEventListener("change",()=>$("weatherResult").replaceChildren());
 $("roadLoad").addEventListener("click",async()=>{const b=$("roadLoad"),out=$("roadResult");b.disabled=true;out.textContent="Checking official notice…";try{const data=await json("/api/v1/road-status");out.textContent=data.notice_start_date?"Official listing begins "+data.notice_start_date+". This is not a confirmed road-condition timestamp. Read the report below.":"Notice date not verified. Read official report below."}catch{out.textContent="Automatic notice check unavailable. Use the government links below."}finally{b.disabled=false}});
