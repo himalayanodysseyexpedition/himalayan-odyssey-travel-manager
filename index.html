@@ -47,6 +47,30 @@ html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-actions > a:i
 MIT License, Copyright (c) cssbuttons-io (cssbuttons.io) */
 /* Click reliability: keep the hit target stationary; shadows provide lift and press feedback. */
 @layer hoeLiftButtons {
+/* Scoped first-paint card and hero performance correction. Glass is painted once, not backdrop-sampled. */
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo{box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center!important;gap:clamp(16px,3vw,32px)!important;width:calc(100% - 32px)!important;max-width:1100px!important;margin:24px auto 32px!important;padding:clamp(14px,2.3vw,24px)!important;background:linear-gradient(145deg,#fffaf2,#f2ebdc)!important;color:#14283e!important;border:1px solid #fffaf2!important;border-radius:30px!important;box-shadow:9px 9px 18px #14283e26,-9px -9px 18px #ffffffd1!important;animation:none!important;opacity:1!important;visibility:visible!important;transform:none!important;text-align:left!important;overflow:visible!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo *{box-sizing:border-box}
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo .hoe-4x4-photo{display:block!important;width:100%!important;height:auto!important;aspect-ratio:16/10!important;object-fit:cover!important;object-position:center 95%!important;margin:0!important;border-radius:20px!important;opacity:1!important;visibility:visible!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo .hoe-4x4-copy{display:grid;gap:9px;min-width:0}
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo :is(h2,p,li,span,strong){margin:0!important;padding:0!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;opacity:1!important;visibility:visible!important;text-shadow:none!important;text-align:left!important;white-space:normal!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo h2{font:800 clamp(23px,2.6vw,32px)/1.15 system-ui,sans-serif!important;letter-spacing:-.025em!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo .hoe-4x4-kicker{font:750 12px/1.45 system-ui,sans-serif!important;color:#9a4215!important;-webkit-text-fill-color:#9a4215!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo .hoe-4x4-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;list-style:none!important;margin:3px 0!important;padding:0!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo .hoe-4x4-facts li{padding:7px 8px!important;border:1px solid #d9cbb7;border-radius:9px;background:#fffaf2b0;font:650 12px/1.35 system-ui,sans-serif!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo :is(.hoe-4x4-date,.hoe-4x4-note){font:500 13px/1.5 system-ui,sans-serif!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo .hoe-4x4-price{font:600 13px/1.45 system-ui,sans-serif!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo .hoe-4x4-price strong{font:800 clamp(21px,2.4vw,27px)/1.2 system-ui,sans-serif!important}
+html:root[data-hoe-theme="home"] body #main-content :is(#hoe-winter-4x4-promo .hoe-4x4-cta,#hoe-cinematic-hero .hoe-hero-cta){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;box-sizing:border-box!important;min-height:48px!important;height:auto!important;max-height:none!important;max-width:100%!important;padding:12px 19px!important;border:1px solid #ffdabd!important;border-radius:45px!important;background:linear-gradient(155deg,#ffd3ad 0%,#f7a76d 43%,#f28b45 80%)!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;box-shadow:inset 0 1px 2px #ffffffb0,inset 0 -2px 4px #a84a202b,0 5px 12px #14283e26!important;font:750 14px/1.35 system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;text-decoration:none!important;text-align:center!important;white-space:normal!important;overflow:visible!important;transform:none!important;animation:none!important;transition:box-shadow .16s ease!important}
+html:root[data-hoe-theme="home"] body #main-content :is(#hoe-winter-4x4-promo .hoe-4x4-cta,#hoe-cinematic-hero .hoe-hero-cta) span{color:inherit!important;-webkit-text-fill-color:inherit!important}
+html:root[data-hoe-theme="home"] body #main-content :is(#hoe-winter-4x4-promo .hoe-4x4-cta,#hoe-cinematic-hero .hoe-hero-cta)::before,html:root[data-hoe-theme="home"] body #main-content :is(#hoe-winter-4x4-promo .hoe-4x4-cta,#hoe-cinematic-hero .hoe-hero-cta)::after{content:none!important;display:none!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo .hoe-4x4-cta{justify-self:start;margin-top:5px!important}
+html:root[data-hoe-theme="home"] body #main-content :is(#hoe-winter-4x4-promo .hoe-4x4-cta,#hoe-cinematic-hero .hoe-hero-cta):active{box-shadow:inset 0 2px 5px #14283e38!important}
+html:root[data-hoe-theme="home"] body #main-content :is(#hoe-winter-4x4-promo .hoe-4x4-cta,#hoe-cinematic-hero .hoe-hero-cta):focus-visible{outline:3px solid #9a4215!important;outline-offset:3px!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero :is(.hoe-hero-copy,.hoe-hero-glass,.hoe-hero-search){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;will-change:auto!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero :is(.hoe-hero-copy,.hoe-hero-glass){background:linear-gradient(145deg,#18374ce8,#0b2135f2)!important;box-shadow:inset 0 1px 1px #ffffff70,0 8px 20px #07182740!important}
+@media(max-width:760px){html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo{grid-template-columns:minmax(0,1fr)!important;width:calc(100% - 24px)!important;margin:16px auto 24px!important;border-radius:22px!important;box-shadow:5px 5px 10px #14283e26,-5px -5px 10px #ffffffb8!important}html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo .hoe-4x4-photo{border-radius:14px!important}html:root[data-hoe-theme="home"] body #main-content #hoe-winter-4x4-promo .hoe-4x4-cta{width:100%!important;justify-self:stretch}html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-cta{font-size:12px!important;padding:10px 8px!important}}
+@media(prefers-reduced-motion:reduce){html:root[data-hoe-theme="home"] body #main-content :is(#hoe-winter-4x4-promo .hoe-4x4-cta,#hoe-cinematic-hero .hoe-hero-cta){transition:none!important}}
+
 /* Keep direct card contact controls neutral; primary trip and callback CTAs retain tangerine. */
 html:root[data-hoe-theme="home"] body:not(.hoe-workspace) .hoe-destination-card .hoe-destination-actions > a:is([href^="tel:"],.hoe-destination-wa,[href^="https://wa.me/"]):not([hidden]) {
  background:transparent!important;background-image:none!important;border-radius:45px!important;
@@ -187,14 +211,14 @@ window.HOEHeroDOMReady=new Promise(resolve=>{window.hoeResolveHeroDOM=resolve;})
  // Discover the current first card's actual photo as soon as its fresh catalogue record arrives.
  const path=data[0]?.photo_path;
  if(typeof path==="string"&&/^hero-promotions\/[a-z0-9-]+\/[a-f0-9-]+\.webp$/.test(path)){
-   const link=document.createElement("link");link.rel="preload";link.as="image";link.fetchPriority="high";
+   const link=document.createElement("link");link.rel="preload";link.as="image";link.fetchPriority="low";
    const source="https://ynkoiuyjevclypumnyes.supabase.co/storage/v1/object/public/marketplace-service-photos/"+path;link.href=window.HOEHeroPhotoMap?.[source]||source;
    if(!document.querySelector('link[as="image"][href="'+link.getAttribute("href")+'"]'))document.head.append(link);
  }
  return {data,error:null};}).catch(()=>null).finally(()=>clearTimeout(timer));
 })();
 </script>
-<link rel="preload" as="image" fetchpriority="high" href="/responsive-media/winter-spiti-promo-7dba4f87.webp">
+<link rel="preload" as="image" fetchpriority="high" imagesrcset="/public-media/spiti-hero-collage-960.webp 960w, /public-media/spiti-hero-collage-1672.webp 1672w" imagesizes="100vw">
 <link rel="preload" fetchpriority="high" as="style" href="/homepage-mobile-critical-20261203.css?v=4" media="(max-width:760px)">
 <link rel="preload" as="style" href="/homepage-desktop-clean-20261202.css?v=3" media="(min-width:761px)">
 <script>(function(){var h=document.documentElement;h.classList.add("hoe-live-hero-pending","hoe-live-dest-pending");setTimeout(function(){if(h.classList.contains("hoe-live-hero-pending")||h.classList.contains("hoe-live-dest-pending"))h.classList.add("hoe-catalogue-delayed")},10000)})();</script>
@@ -1356,7 +1380,18 @@ html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero :is(.hoe
     </aside>
   </div>
   <svg class="hoe-hero-wave" viewBox="0 0 1440 30" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill="#f28b45" fill-opacity=".70" d="M0 7C240 42 420 2 710 17S1190 38 1440 1V30H0Z"/><path fill="#f2ebdc" d="M0 13C240 43 430 9 710 22S1190 40 1440 9V30H0Z"/></svg>
-</section><section id="hoe-winter-4x4-promo" aria-label="Winter Spiti 4x4 expedition 2027" style="margin:16px auto;max-width:1100px;width:calc(100% - 28px);box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:center;gap:20px;background:#14283e!important;color:#fffaf2!important;padding:20px;border-radius:18px"><img src="/responsive-media/winter-spiti-4x4-convoy-640.webp" srcset="/responsive-media/winter-spiti-4x4-convoy-640.webp 640w, /responsive-media/winter-spiti-4x4-convoy-1000.webp 1000w" sizes="(max-width:600px) 90vw, 480px" width="640" height="835" alt="4x4 convoy beneath snowy Himalayan mountains" loading="lazy" decoding="async" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center 95%;border-radius:12px;display:block"><div style="min-width:0"><p style="color:#ffb17b!important;-webkit-text-fill-color:#ffb17b!important;font-weight:700;margin:0">WINTER 2027 · BOOKING DEADLINE 15 JANUARY</p><h2 style="color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important;margin:8px 0;opacity:1!important">Winter Spiti 4×4 Expedition</h2><p style="color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important">40 travellers maximum · 10 planned 4×4 vehicles · 7 nights / 8 days · Chandigarh round trip. Late January or early February 2027; exact date pending.</p><p style="color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important"><strong style="color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important">₹25,000–₹30,000 per person (estimated)</strong> · Final quotation and availability to be confirmed.</p><a class="hoe-hero-cta hoe-hero-cta-secondary" href="/winter-spiti-4x4-expedition/" style="display:inline-flex;color:#14283e!important;-webkit-text-fill-color:#14283e!important;background:#f28b45!important" aria-label="Explore Winter Spiti 4x4 Expedition 2027">Explore 4×4 Expedition <span aria-hidden="true">→</span></a></div></section>
+</section><section id="hoe-winter-4x4-promo" aria-labelledby="hoe-4x4-heading">
+  <img class="hoe-4x4-photo" src="/responsive-media/winter-spiti-4x4-convoy-640.webp" srcset="/responsive-media/winter-spiti-4x4-convoy-640.webp 640w, /responsive-media/winter-spiti-4x4-convoy-1000.webp 1000w" sizes="(max-width:760px) 88vw, (max-width:1200px) 46vw, 540px" width="640" height="835" alt="4x4 convoy beneath snowy Himalayan mountains" loading="lazy" fetchpriority="low" decoding="async">
+  <div class="hoe-4x4-copy">
+    <p class="hoe-4x4-kicker">Bookings open · Deadline 15 January 2027</p>
+    <h2 id="hoe-4x4-heading">Winter Spiti 4×4 Expedition</h2>
+    <ul class="hoe-4x4-facts" aria-label="Expedition details"><li>7 nights / 8 days</li><li>40 travellers maximum</li><li>10 planned 4×4 vehicles</li><li>Chandigarh round trip</li></ul>
+    <p class="hoe-4x4-date">Late January or early February 2027 · Exact date pending.</p>
+    <p class="hoe-4x4-price"><strong>₹25,000–₹30,000</strong> <span>per person (estimated)</span></p>
+    <p class="hoe-4x4-note">Final quotation and availability to be confirmed.</p>
+    <a class="hoe-4x4-cta" href="/winter-spiti-4x4-expedition/" aria-label="Explore Winter Spiti 4x4 Expedition 2027"><span>Explore 4×4 Expedition</span><span aria-hidden="true">→</span></a>
+  </div>
+</section>
 <script>(function(){var link=document.getElementById('hoe-hero-search');if(!link)return;link.addEventListener('click',function(event){if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;var opener=document.querySelector('#winter-pilot-header .wp-search-open'),dialog=document.getElementById('winter-search-dialog');if(opener&&dialog){opener.click();if(dialog.open)event.preventDefault();}});})();</script>
 <!-- HERO -->
 <div class="hero" id="home" style="background:#f2ebdc!important;background-image:none!important;color:#14283e!important">
@@ -1374,7 +1409,7 @@ html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero :is(.hoe
       <div class="hero-promo-track" id="heroPromoTrack">
         <div class="hero-promo-slide" role="group" aria-roledescription="slide" aria-label="1 of 3">
     <section id="home-promo" class="mobile-next-departure hoe-cinematic-ticket hoe-date-card" aria-label="Winter Spiti Valley Tour Package · Private tour" data-promo-id="e24fe087-b29a-461a-868a-852c2651ed67">
-      <img class="hoe-promo-thumb" src="/responsive-media/winter-spiti-promo-7dba4f87.webp" data-custom-photo="hero-promotions/winter-spiti-expedition/7dba4f87-4252-4a39-9d0a-50d1195d5210.webp" alt="Winter Spiti Expedition promotional photograph" loading="eager" fetchpriority="high" decoding="async">
+      <img class="hoe-promo-thumb" src="/responsive-media/winter-spiti-promo-7dba4f87.webp" data-custom-photo="hero-promotions/winter-spiti-expedition/7dba4f87-4252-4a39-9d0a-50d1195d5210.webp" alt="Winter Spiti Expedition promotional photograph" loading="lazy" fetchpriority="low" decoding="async">
       <span class="hoe-group-tour-label">TOUR PACKAGE</span><div class="mobile-departure-topline"><span class="mobile-departure-season">WINTER 2026–27</span></div>
       <p class="mobile-departure-kicker">HIMALAYAN ODYSSEY PRESENTS</p>
       <h2>Winter Spiti Valley Tour Package</h2>
