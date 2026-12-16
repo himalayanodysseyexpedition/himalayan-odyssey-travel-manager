@@ -5,6 +5,10 @@
 /* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/good-mouse-67
 MIT License, Copyright (c) adamgiebl (Adam Giebl) */
 @layer hoeCardActionFinal {
+/* Match Spiti and destination card Explore controls, without arrow glyphs. */
+html:root[data-hoe-theme="home"] body :is(.mobile-next-departure,.hoe-destination-card) :is(a.hoe-select-dates,a.hoe-destination-details){box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;height:44px!important;padding:6px 8px!important;line-height:1.25!important;text-align:center!important;white-space:normal!important;overflow-wrap:normal!important}
+html:root[data-hoe-theme="home"] body :is(.mobile-next-departure,.hoe-destination-card) :is(a.hoe-select-dates,a.hoe-destination-details)::before,html:root[data-hoe-theme="home"] body :is(.mobile-next-departure,.hoe-destination-card) :is(a.hoe-select-dates,a.hoe-destination-details)::after{content:none!important}
+
 
 /* Explicit card contact and Explore action priority. */
 html:root body:not(.hoe-workspace) :is(.hoe-contact-row,.hoe-destination-actions) > a:is([href*="wa.me"],[href*="api.whatsapp.com"],.hoe-destination-wa),html:root body:not(.hoe-workspace) :is(.hoe-contact-row,.hoe-destination-actions) > a:is([href*="wa.me"],[href*="api.whatsapp.com"],.hoe-destination-wa):is(:hover,:focus,:active,:focus-visible){background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;filter:none!important;transform:none!important;color:#25d366!important;-webkit-text-fill-color:#25d366!important}
@@ -1507,7 +1511,7 @@ html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero :is(.hoe
       <div class="mobile-departure-price"><span class="hoe-first-paint-price-status" role="status">Checking current price…</span><strong>₹22,999</strong> <s>₹25,999</s><span class="hoe-save">Save ₹3,000</span><small>/ person</small></div>
       
       
-      <a class="hoe-select-dates" href="/winter-spiti-expedition-december-2026/" aria-label="View the Winter Spiti itinerary">Explore &amp; Customize Trip →</a>
+      <a class="hoe-select-dates" href="/winter-spiti-expedition-december-2026/" aria-label="View the Winter Spiti itinerary">Explore &amp; Customize Trip</a>
       
     <ol class="hoe-ticket-route" aria-label="Overnight destinations in route order" data-route='["Narkanda","Sangla","Tabo","Kaza","Kalpa","Shimla"]'><li>Narkanda</li><li>Sangla</li><li>Tabo</li><li>Kaza</li><li>Kalpa</li><li>Shimla</li></ol>
     </section>
@@ -1523,7 +1527,7 @@ html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero :is(.hoe
             <div class="mobile-departure-price"><span class="hoe-first-paint-price-status" role="status">Checking current price…</span><strong>₹15,999</strong> <s>₹18,999</s><span class="hoe-save">Save ₹3,000</span><small>/ person</small></div>
             
             
-            <a class="hoe-select-dates" href="/kinnaur-spiti-group-tour-december-2026/" aria-label="View Kinnaur and Spiti tour itinerary and dates">Explore &amp; Customize Trip →</a>
+            <a class="hoe-select-dates" href="/kinnaur-spiti-group-tour-december-2026/" aria-label="View Kinnaur and Spiti tour itinerary and dates">Explore &amp; Customize Trip</a>
             
           <ol class="hoe-ticket-route" aria-label="Overnight destinations in route order" data-route='["Narkanda","Sangla","Tabo","Kaza","Kalpa","Shimla"]'><li>Narkanda</li><li>Sangla</li><li>Tabo</li><li>Kaza</li><li>Kalpa</li><li>Shimla</li></ol>
     </section>
@@ -1538,7 +1542,7 @@ html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero :is(.hoe
             <div class="mobile-departure-price"><span class="hoe-first-paint-price-status" role="status">Checking current price…</span><strong>₹16,999</strong> <s>₹19,999</s><span class="hoe-save">Save ₹3,000</span><small>/ person</small></div>
             
             
-            <a class="hoe-select-dates" href="/new-year-winter-spiti-group-tour-2026-2027/" data-itinerary-promo="77a1d9fc-b6a7-4cb9-a34d-566bfd710264">Explore &amp; Customize Trip →</a>
+            <a class="hoe-select-dates" href="/new-year-winter-spiti-group-tour-2026-2027/" data-itinerary-promo="77a1d9fc-b6a7-4cb9-a34d-566bfd710264">Explore &amp; Customize Trip</a>
             
           <ol class="hoe-ticket-route" aria-label="Overnight destinations in route order" data-route='["Narkanda","Sangla","Tabo","Kaza","Kalpa","Shimla"]'><li>Narkanda</li><li>Sangla</li><li>Tabo</li><li>Kaza</li><li>Kalpa</li><li>Shimla</li></ol>
     </section>
@@ -3334,7 +3338,7 @@ function refresh(){
   const route=card.querySelector(".hoe-ticket-route");
   if(route&&!route.children.length&&!record){const stays=savedRoutes.get(id)||[];route.replaceChildren(...stays.map(stay=>{const li=document.createElement("li");li.textContent=stay;return li;}));route.hidden=!stays.length;}
   const heading=card.querySelector("h2");if(heading){for(const br of heading.querySelectorAll("br"))br.replaceWith(document.createTextNode(" "));}
-  const a=document.createElement("a");a.className="hoe-select-dates hoe-destination-details";a.href=destination.pathname+destination.search;a.textContent="Explore & Customize Trip →";a.setAttribute("aria-label","Explore and customize "+(heading?.textContent||"this tour"));card.append(a);
+  const a=document.createElement("a");a.className="hoe-select-dates hoe-destination-details";a.href=destination.pathname+destination.search;a.textContent="Explore & Customize Trip";a.setAttribute("aria-label","Explore and customize "+(heading?.textContent||"this tour"));card.append(a);
  }
 }
 refresh();
