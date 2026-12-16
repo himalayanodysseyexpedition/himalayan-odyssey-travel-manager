@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html data-hoe-theme="home" lang="en" class="hoe-editorial-guest hoe-editorial-header-ready" data-hoe-first-render="v1">
 <head>
+<style id="hoe-card-call-transparent-20261216">
+@layer hoeCardCallTransparent {
+html[data-hoe-theme="home"] body .hoe-destination-actions > a[href^="tel:"] {
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ -webkit-tap-highlight-color:transparent;min-width:44px;min-height:44px;
+}
+html[data-hoe-theme="home"] body .hoe-destination-actions > a[href^="tel:"]::before,
+html[data-hoe-theme="home"] body .hoe-destination-actions > a[href^="tel:"]::after {
+ content:none!important;background:transparent!important;box-shadow:none!important;
+}
+html[data-hoe-theme="home"] body .hoe-destination-actions > a[href^="tel:"]:focus:not(:focus-visible) {outline:none!important}
+}
+</style>
 <style id="hoe-callback-reference-priority-20261216">
 /* CodePen reference: George Martsoukos / Tuts+ https://codepen.io/tutsplus/pen/wBwPgZV
    Dark pill adapted to HOE navy; preserve all existing callback handlers. */
@@ -172,7 +185,7 @@ html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-details{backg
 html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-details :is(span,strong,b){color:#fcf9f2!important;-webkit-text-fill-color:#fcf9f2!important}
 html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-details:hover{background:#203b55!important}
 html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-actions :is(button,a[href$="#quote"]){background:#f28b45!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important}
-html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-actions a[href^="tel:"]{background:#f2ebdc!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important}
+html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-actions a[href^="tel:"]{background:transparent!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important}
 html[data-hoe-theme="home"] .hoe-destination-card .hoe-destination-actions a.hoe-destination-wa{background:transparent!important;color:#25d366!important;-webkit-text-fill-color:#25d366!important}
 html[data-hoe-theme="home"] .hoe-destination-card :is(a,button):focus-visible{outline:2px solid #9a4215!important;outline-offset:2px!important}
 }
@@ -2903,7 +2916,7 @@ sync();if(mq.addEventListener)mq.addEventListener("change",sync);else mq.addList
 
 
 
-<script src="/homepage-destination-promotions.js?v=callback-direct-20261216" defer></script>
+<script src="/homepage-destination-promotions.js?v=clear-call-20261216" defer></script>
 <script src="/hero-promo-itinerary-modal.js?v=direct-navigation-20261202-v2" defer></script>
 
 <script src="/homepage-promotion-carousel.js?v=manual-only-20261203" defer></script>
