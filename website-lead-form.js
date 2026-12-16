@@ -400,9 +400,26 @@
         const trip=document.createElement("div");trip.className="hoe-enquiry-section-title hoe-enquiry-trip";trip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Trip details';const dest=form.elements.destination?.closest("label");if(dest&&dest.parentNode===grid)dest.before(trip);}
       const progress=document.createElement("div");progress.className="hoe-enquiry-progress";progress.innerHTML='<span>Enquiry details</span><span data-hoe-progress-label></span><div class="hoe-enquiry-track" role="progressbar" aria-label="Required details completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>';form.prepend(progress);
       const button=form.querySelector(".hoe-lead-submit");if(button){const logo=document.createElement("span");logo.className="hoe-enquiry-wa-wrap";logo.innerHTML=hoeBrandWA;button.before(logo);button.parentElement.classList.add("hoe-enquiry-has-wa");}
-      const update=()=>{const fields=[...form.querySelectorAll("[required]")].filter(f=>!f.disabled&&f.type!=="hidden"&&!f.closest("[hidden]"));const complete=fields.filter(f=>f.validity.valid&&(f.type==="checkbox"?f.checked:!!f.value.trim())).length;const n=fields.length?Math.round(100*complete/fields.length):0;const label=progress.querySelector("[data-hoe-progress-label]");if(label.textContent!==n+"% complete")label.textContent=n+"% complete";progress.querySelector(".hoe-enquiry-track").setAttribute("aria-valuenow",String(n));progress.querySelector("i").style.width=n+"%";};
-      form.addEventListener("input",update);form.addEventListener("change",update);if(typeof MutationObserver!=="undefined")new MutationObserver(update).observe(form,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","required","hidden"]});
-      update();
+      const progressLabel=progress.querySelector("[data-hoe-progress-label]"),track=progress.querySelector(".hoe-enquiry-track"),bar=progress.querySelector("i");
+      let progressFrame=0,lastPercent=-1,requiredFields=null;
+      const update=()=>{
+        progressFrame=0;if(!form.isConnected)return;
+        if(!requiredFields)requiredFields=[...form.querySelectorAll("[required]")];
+        const fields=requiredFields.filter(f=>!f.disabled&&f.type!=="hidden"&&!f.closest("[hidden]"));
+        const complete=fields.filter(f=>f.validity.valid&&(f.type==="checkbox"?f.checked:!!f.value.trim())).length;
+        const n=fields.length?Math.round(100*complete/fields.length):0;
+        if(n===lastPercent)return;lastPercent=n;
+        progressLabel.textContent=n+"% complete";track.setAttribute("aria-valuenow",String(n));bar.style.width=n+"%";
+      };
+      const schedule=()=>{if(!progressFrame)progressFrame=requestAnimationFrame(update)};
+      form.addEventListener("input",schedule);form.addEventListener("change",schedule);form.addEventListener("reset",schedule);
+      if(typeof MutationObserver!=="undefined")new MutationObserver(records=>{
+        // Progress rendering itself and decorative glass-select updates must not trigger another scan.
+        if(records.some(r=>!progress.contains(r.target)&&!r.target.closest?.("hoe-glass-select"))){
+          requiredFields=null;schedule();
+        }
+      }).observe(form,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","required","hidden"]});
+      form._hoeRefreshProgress=schedule;update();
     }
     // The homepage inline form sits well below the first screen. Keep its
     // controls ready, but load the decorative photo only near the viewport.
@@ -460,7 +477,7 @@
     };
     if(form._hoeHeroListener)form.removeEventListener("change",form._hoeHeroListener);
     form._hoeHeroListener=e=>{if(["destination","service"].includes(e.target?.name))apply(true);};
-    form.addEventListener("change",form._hoeHeroListener);apply();
+    form.addEventListener("change",form._hoeHeroListener);apply();form._hoeRefreshProgress?.();
     // Pickup and drop are limited to the three supported private-tour stations.
     for(const field of [form.elements.startCity,form.elements.dropCity]){
       if(!field||field.tagName!=="INPUT"||field.type==="hidden")continue;
@@ -604,8 +621,15 @@ html:root body .hoe-lead-form :is(button,a[role="button"]):focus:not(:focus-visi
     border-radius:24px!important;
     box-shadow:0 22px 64px rgba(20,40,62,.25),inset 0 1px 0 rgba(255,255,255,.94)!important;
   }
-  #hoeWhatsAppLeadDialog {backdrop-filter:blur(20px) saturate(145%)!important;-webkit-backdrop-filter:blur(20px) saturate(145%)!important;overflow:auto!important;overscroll-behavior:contain;max-height:calc(100dvh - 24px)!important}
-  #hoeWhatsAppLeadDialog::backdrop {background:rgba(20,40,62,.46)!important;backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}
+  #hoeWhatsAppLeadDialog {--hoe-select-trigger-filter:none;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(145deg,#fffdf8,#eee6d7)!important;overflow:auto!important;overscroll-behavior:contain;max-height:calc(100dvh - 24px)!important;-webkit-overflow-scrolling:touch;scroll-behavior:auto!important}
+  #hoeWhatsAppLeadDialog::backdrop {background:rgba(20,40,62,.56)!important;backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important}
+  #hoeWhatsAppLeadDialog[open],#hoeWhatsAppLeadDialog .hoe-enquiry-hero-img{animation:none!important;transition:none!important}
+  #hoeWhatsAppLeadDialog :is(input,select,textarea,.hoe-lead-submit,.hoe-enquiry-track i){transition:none!important}
+  @media (pointer:coarse),(max-width:760px){
+    #hoeWhatsAppLeadDialog::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(20,40,62,.62)!important}
+    #hoeWhatsAppLeadDialog :is(.hoe-enquiry-progress,.hoe-lead-grid,.hoe-lead-more,.hoe-lead-consent,.hoe-checkout-quote){box-shadow:inset 0 1px 0 #ffffffd9!important}
+    #hoeWhatsAppLeadDialog .hoe-lead-submit{box-shadow:inset 0 1px 0 #ffffffd9!important}
+  }
   #hoeWhatsAppLeadDialog .hoe-lead-card.hoe-enquiry-modern {background:transparent!important;border:0!important;box-shadow:none!important;border-radius:inherit!important}
   .hoe-enquiry-modern .hoe-lead-form {background:transparent!important;padding:12px 14px 16px!important}
   .hoe-enquiry-modern .hoe-enquiry-progress {margin:0 0 12px!important;padding:11px 12px!important}
