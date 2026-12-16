@@ -982,3 +982,6 @@ html:root body .hoe-lead-form :is(button,a[role="button"]):focus:not(:focus-visi
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once:true });
   else mount();
 })();
+
+/* Shared dropdown loader for pages served without the Cloudflare build transform. */
+(()=>{if(!document.head?.append||typeof document.createElement!=="function"||window.HOEGlassSelectLoaded||document.querySelector('script[src*="/hoe-glass-select.js"]'))return;const script=document.createElement("script");script.src="/hoe-glass-select.js?v=20261216-v2";script.defer=true;document.head.append(script)})();

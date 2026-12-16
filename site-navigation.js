@@ -245,3 +245,6 @@
 
 /* Activate the public-only editorial theme after loading the existing application. */
 (()=>{if(document.querySelector('script[src*="hoe-editorial-guest-v1.js"]'))return;const script=document.createElement('script');script.src='/hoe-editorial-guest-v1.js?v=20261202-compact-row-v2';script.defer=true;document.head.appendChild(script)})();
+
+/* Shared dropdown loader for pages served without the Cloudflare build transform. */
+(()=>{if(window.HOEGlassSelectLoaded||document.querySelector('script[src*="/hoe-glass-select.js"]'))return;const script=document.createElement("script");script.src="/hoe-glass-select.js?v=20261216-v2";script.defer=true;document.head.append(script)})();
