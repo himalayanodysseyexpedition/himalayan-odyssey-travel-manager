@@ -15,12 +15,10 @@ function mountContact(){
  const link=document.createElement('a');link.href=url;link.setAttribute('aria-label','Contact Himalayan Odyssey Expedition on WhatsApp');
  link.innerHTML='<span class="hoe-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.3 11.6a8.2 8.2 0 0 1-12.1 7.2L3.1 20l1.2-4.8a8.2 8.2 0 1 1 16-3.6Z"/><path d="M8.5 8c.4-.5 1-.2 1.3.4l.8 1.6c.2.4 0 .7-.5 1.2.8 1.4 2 2.5 3.5 3.1.5-.6.8-.9 1.2-.7l1.6.8c.7.4.5 1 .1 1.5-.8 1-2.2.9-4-.1-2.9-1.6-5.7-5.2-4-7.8Z"/></svg></span>';
  wrap.append(link);document.body.append(wrap);document.documentElement.classList.add('hoe-contact-ready');
- // The existing delegated WhatsApp lead handler receives this real anchor click; direct URL is the no-script fallback.
  document.querySelectorAll('#hoe-mobile-dock-host,.mobile-app-dock,.desktop-app-dock,#dockMenuPopup,.dock-menu-popup,#footerContactBar,.footer-contact-bar,nav.quick-nav-bar,nav.quick-nav').forEach(el=>el.remove());
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountContact,{once:true});else mountContact();
 
-// Compact one-row search for interior public pages; homepage excluded.
 if(path!=='/'){
  const html=document.documentElement;html.classList.add('hoe-compact-inner-search');
  if(!html.hasAttribute('data-hoe-first-render')&&!document.getElementById('hoe-compact-inner-search-v2')){
@@ -44,7 +42,6 @@ function syncSliderMenuButton(header){
    toggle.replaceChildren(icon);
  }
  toggle.classList.add("hoe-slider-menu-toggle");
- // Explicitly preserve the square touch target against legacy page theme overrides.
  for(const [key,value] of Object.entries({display:"flex","align-items":"center","justify-content":"center",width:"45px",height:"45px","min-width":"45px","min-height":"45px","box-sizing":"border-box",padding:"0","border-radius":"10px",background:"#14283e",border:"1px solid #d8cbb5","box-shadow":"0 0 0 2px #f2ebdc",cursor:"pointer"}))toggle.style.setProperty(key,value,"important");
  if(document.getElementById("hoe-slider-menu-style"))return;
  const style=document.createElement("style");style.id="hoe-slider-menu-style";
@@ -82,7 +79,6 @@ if(!document.querySelector('script[src*="hoe-navigation-swipe-controls.js"]')){c
 function mountCardPress(){
  if(!document.body||document.getElementById("hoe-card-press-style-v1"))return;
  const style=document.createElement("style");style.id="hoe-card-press-style-v1";
- // Card press keeps brightness/scale only; scroll rails must not gain an outer ring from touch.
  style.textContent='html.hoe-editorial-guest:not(.hoe-card-keyboard-nav) body .hoe-card-press-active{outline:none!important;outline-offset:0!important;} html.hoe-editorial-guest body .hoe-card-press-active{filter:brightness(.94)!important;} html.hoe-editorial-guest body :is(.hoe-destination-rail,.packages-carousel,.featured-travel-carousel,#packageList,#heroPromoTrack):focus{outline:none!important;outline-offset:0!important;} html.hoe-editorial-guest.hoe-card-keyboard-nav body :is(.hoe-destination-rail,.packages-carousel,.featured-travel-carousel,#packageList,#heroPromoTrack):focus-visible{outline:2px solid #9a4215!important;outline-offset:-3px!important;} @media(prefers-reduced-motion:reduce){html.hoe-editorial-guest body .hoe-card-press-active{filter:none!important}}';
  document.head.append(style);
  const focusRoot=document.documentElement;
@@ -179,7 +175,6 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
   }
   function bullet(node, prefix="") {
     if (!node || !node.textContent.trim() || node.closest(".hoe-itinerary-bullets")) return;
-    // Keep semantic icon rows intact; moving their SVG into an unstyled list loses its dimensions.
     if (node.matches(".hoe-route-stay,.hoe-route-estimate,.hoe-route-spots")) return;
     const ul=document.createElement("ul"); ul.className="hoe-itinerary-bullets";
     if(node.children.length && node.querySelector("a,button,svg,img,input,select,textarea,code,em")) {
@@ -422,7 +417,6 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
     }
     const page=makeBar(true,document.body);document.body.append(page.track);
     const pageUpdate=()=>{if(!pageFrame)pageFrame=requestAnimationFrame(()=>{pageFrame=0;page.measure();page.reveal();});};
-    // Capture the iOS body scroll shell as well as the standard document viewport.
     window.addEventListener("scroll",e=>{if(e.target===document||e.target===window||e.target===pageRoot()||e.target===document.body)pageUpdate();},{capture:true,passive:true});
     function attach(el){
       if(records.has(el)||el.matches(".hoe-destination-rail"))return;
@@ -580,7 +574,6 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
     if(size<1)return false;
     const pill=inset(rect.left,rect.top,rect.width,rect.height,vw,vh);
     const dot=inset(cx-size/2,cy-size/2,size,size,vw,vh);
-    // Explicit pseudo-element variables also support browsers without backdrop inheritance.
     geometry.textContent="html.hoe-editorial-guest body dialog[data-hoe-morph]::backdrop{--hoe-morph-pill:"+pill+";--hoe-morph-dot:"+dot+";}";
     return true;
   }
@@ -596,11 +589,9 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
     const bounds=dialog.getBoundingClientRect(),dot=Math.min(44,rect.height,rect.width);
     if(bounds.width>0&&bounds.height>0){dialog.style.setProperty("--hoe-morph-x",(rect.left+rect.width/2-bounds.left-bounds.width/2)+"px");dialog.style.setProperty("--hoe-morph-y",(rect.top+rect.height/2-bounds.top-bounds.height/2)+"px");dialog.style.setProperty("--hoe-morph-sx",String(rect.width/bounds.width));dialog.style.setProperty("--hoe-morph-sy",String(rect.height/bounds.height));dialog.style.setProperty("--hoe-morph-dot-x",String(dot/bounds.width));dialog.style.setProperty("--hoe-morph-dot-y",String(dot/bounds.height));}
     dialog.dataset.hoeMorph="opening";
-    // Native dialog and CSS keyframes preserve immediate access to the existing form.
     state.timer=setTimeout(()=>{if(dialog.dataset.hoeMorph==="opening")dialog.dataset.hoeMorph="ready";},740);
     dialog.addEventListener("close",()=>cleanup(dialog),{once:true});
   }
-  // Direct hook: invoked by the destination card immediately after showModal, before paint.
   document.addEventListener("hoe:callback-opened",event=>{const dialog=event.detail?.dialog,trigger=event.detail?.trigger,rect=event.detail?.rect;if(dialog?.matches?.(dialogs)&&trigger&&rect)enter(dialog,trigger,rect);});
   function exit(dialog){
     const state=states.get(dialog);
@@ -617,7 +608,6 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
     const rect=trigger.getBoundingClientRect();
     if(rect.width<1||rect.height<1)return;
     const previous=new Set(document.querySelectorAll("dialog[open]"));
-    // Observe existing handlers' result; do not intercept navigation or open a second form.
     requestAnimationFrame(()=>{
       const dialog=[...document.querySelectorAll(dialogs)].find(d=>d.open&&!previous.has(d));
       if(dialog)enter(dialog,trigger,rect);
