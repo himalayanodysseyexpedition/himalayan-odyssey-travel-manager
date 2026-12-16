@@ -191,6 +191,25 @@ def run():
                 assert not errors,errors
                 print(f"PASS: {width}x{height} — group consent modal, hotel/cab results, three forecast cards, truthful icons, source, weather fallback, itinerary/route, theme, road notice, packing; no writes",flush=True)
                 page.close()
+            # Older Android WebView: Shadow DOM works but native Popover API is missing.
+            fallback = browser.new_page(viewport={"width":390,"height":844})
+            fallback.set_content('<form id="f"><label>Destination<select name="dest"><option>Kaza</option><option>Tabo</option></select></label></form>')
+            fallback.evaluate("Object.defineProperty(HTMLElement.prototype,'showPopover',{value:undefined,configurable:true})")
+            fallback.add_script_tag(path=str(ROOT / "hoe-glass-select.js"))
+            picker = fallback.locator("hoe-glass-select")
+            expect(picker.locator(".trigger")).to_be_visible()
+            picker.locator(".trigger").click()
+            popup = fallback.locator("hoe-glass-popup")
+            expect(popup.locator(".menu")).to_be_visible()
+            popup.get_by_role("option",name="Tabo",exact=True).click()
+            expect(picker.locator(".trigger")).to_contain_text("Tabo")
+            assert fallback.locator("#f").evaluate("e=>new FormData(e).get('dest')") == "Tabo"
+            expect(popup).to_have_count(0)
+            picker.locator(".trigger").click()
+            fallback.keyboard.press("Escape")
+            expect(popup).to_have_count(0)
+            print("PASS: 390px WebView fallback without Popover API",flush=True)
+            fallback.close()
             browser.close()
     finally:
         server.shutdown()
