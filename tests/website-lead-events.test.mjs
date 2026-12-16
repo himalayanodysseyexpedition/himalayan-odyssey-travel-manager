@@ -356,3 +356,17 @@ test('calling desk prioritizes untouched leads at least 24 hours old without exp
  assert.ok(html.includes('value="stale-new"'));
  assert.ok(html.includes("mode!=='stale-new'||staleNewLead(l)"));
 });
+
+
+test('4x4 expedition lead view identifies campaign without counting general Spiti leads as bookings',()=>{
+ const html=fs.readFileSync(new URL('../calling-staff.html',import.meta.url),'utf8');
+ const a=html.indexOf('function spiti4x4Lead('),b=html.indexOf('function render(){',a);
+ assert.ok(a>=0&&b>a);
+ const classify=vm.runInNewContext(html.slice(a,b)+'\\nspiti4x4Lead'.replace('\\n','\n'));
+ assert.equal(classify({source_details:'Website lead form · Channel: google · Landing: / · Enquiry: /winter-spiti-4x4-expedition/'}),true);
+ assert.equal(classify({trip_details:'Winter Spiti 4×4 Expedition 2027'}),true);
+ assert.equal(classify({destination:'Spiti Valley'}),false);
+ assert.equal(classify({destination:'Winter Spiti 4x4'}),false);
+ assert.ok(html.includes("mode==='spiti4x4'?leads.filter(spiti4x4Lead)"));
+ assert.ok(html.includes('id="spiti4x4Shortcut"'));
+});
