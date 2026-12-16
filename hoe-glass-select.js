@@ -9,7 +9,7 @@ const css=`
 :host{display:inline-block;vertical-align:middle;min-width:0;max-width:100%;font:inherit;color:#14283e;-webkit-text-fill-color:#14283e;letter-spacing:normal;text-transform:none}
 :host([hidden]){display:none!important}
 *,*::before,*::after{box-sizing:border-box}
-.trigger{width:100%;min-width:0;min-height:44px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #b9b6ad;border-radius:12px;background:linear-gradient(135deg,#ffffffdc,#f3ead999);box-shadow:inset 0 1px 0 #fff,0 3px 10px #14283e0c;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#14283e;-webkit-text-fill-color:#14283e;font:inherit;font-size:16px;font-weight:650;cursor:pointer;text-align:left;line-height:1.3}
+.trigger{width:100%;min-width:0;min-height:44px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #b9b6ad;border-radius:12px;background:linear-gradient(135deg,#ffffffbe,#f3ead97a);box-shadow:inset 0 1px 0 #fff,0 3px 10px #14283e0c;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#14283e;-webkit-text-fill-color:#14283e;font:inherit;font-size:16px;font-weight:650;cursor:pointer;text-align:left;line-height:1.3}
 .trigger .value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trigger svg{width:18px;height:18px;flex:none;transition:transform .18s ease;stroke:#14283e;fill:none}
 .trigger[aria-expanded=true] svg{transform:rotate(180deg)}
@@ -17,7 +17,7 @@ const css=`
 .trigger:focus-visible,.option:focus-visible{outline:2px solid #14283e;outline-offset:-3px}
 .trigger[aria-invalid=true]{border-color:#a43b30}
 .error{display:block;font:inherit;font-size:.75rem;color:#a43b30;-webkit-text-fill-color:#a43b30;margin-top:4px}.error[hidden]{display:none}
-.menu{position:fixed;inset:auto;margin:0;padding:6px;min-width:0;overflow:auto;overscroll-behavior:contain;border:1px solid #ffffffb3;border-radius:18px;background:linear-gradient(145deg,#fffdf3e8,#e9eff0d9 65%,#f4e3cde0);box-shadow:0 14px 38px #14283e38,inset 0 1px 0 #fff;backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);color:#14283e;-webkit-text-fill-color:#14283e;scrollbar-width:thin;max-width:calc(100vw - 16px)}
+.menu{position:fixed;inset:auto;margin:0;padding:6px;min-width:0;overflow:auto;overscroll-behavior:contain;border:1px solid #ffffffb3;border-radius:18px;background:linear-gradient(145deg,#fffdf3b8,#e9eff0a8 65%,#f4e3cdbb);box-shadow:0 16px 42px #14283e40,inset 0 1px 0 #fff,inset 0 -1px 0 #fff8;backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);color:#14283e;-webkit-text-fill-color:#14283e;scrollbar-width:thin;max-width:calc(100vw - 16px)}
 .menu[hidden]{display:none!important}
 .option{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin:0;border:1px solid transparent;border-radius:11px;background:transparent;color:#14283e;-webkit-text-fill-color:#14283e;font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer;line-height:1.3;overflow-wrap:anywhere}
 .option[aria-disabled=true]{opacity:.45;cursor:not-allowed}.option:not([aria-disabled=true]):hover{background:#ffffffa8}
@@ -35,7 +35,8 @@ select:not([data-hoe-glass-native]){border-radius:12px!important;background-colo
 }
 `;
 const style=document.createElement("style");style.id="hoe-glass-select-native";style.textContent=nativeCss;document.head.append(style);
-if(!Element.prototype.attachShadow||typeof HTMLElement.prototype.showPopover!=="function")return;
+if(!Element.prototype.attachShadow)return;
+const hasPopover=typeof HTMLElement.prototype.showPopover==="function";
 const make=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 const eligible=s=>s instanceof HTMLSelectElement&&!s.multiple&&s.size<=1&&!s.hasAttribute("data-hoe-native-select");
 function accessibleName(s){
@@ -59,7 +60,8 @@ function enhance(s){
  const fill=parent?.matches("label")||computed.display==="block"||computed.width===getComputedStyle(parent).width||/width\s*:\s*100%/.test(originalStyle);
  host.style.width=s.style.width||(fill?"100%":"auto");
  host.style.flex=computed.flex;host.style.alignSelf=computed.alignSelf;host.style.gridArea=computed.gridArea;host.style.margin=computed.margin;
- let options=[],active=-1,open=false,lastText=null,lastDisabled=null,optionSignature="";
+ let options=[],active=-1,open=false,lastText=null,lastDisabled=null,optionSignature="",portal=null,usingPopover=false;
+ if(!hasPopover)menu.removeAttribute("popover");
  const disabled=o=>o.disabled||o.parentElement?.matches("optgroup:disabled");
  function sync(){
   if(!s.isConnected)return;
@@ -106,12 +108,18 @@ function enhance(s){
   sync();if(open||trigger.disabled||!s.options.length)return;
   closeOpened();build();if(!options.length)return;
   menu.hidden=false;position();
-  try{menu.showPopover()}catch(_){menu.hidden=true;return}
+  usingPopover=false;
+  if(hasPopover){try{menu.showPopover();usingPopover=true}catch(_){menu.removeAttribute("popover")}}
+  if(!usingPopover){
+   menu.removeAttribute("popover");portal=make("hoe-glass-popup");portal.style.cssText="position:fixed;inset:0;z-index:2147483000;pointer-events:none";
+   const overlay=portal.attachShadow({mode:"open"});const sheet=make("style");sheet.textContent=css+"\n:host{position:fixed;inset:0;pointer-events:none;z-index:2147483000}.menu{pointer-events:auto;z-index:2147483000}";
+   overlay.append(sheet,menu);const parentDialog=s.closest("dialog[open]");(parentDialog||document.body).append(portal);
+  }
   open=true;opened=state;trigger.setAttribute("aria-expanded","true");position();const selected=options.findIndex(o=>o.index===s.selectedIndex&&!o.disabled);focusAt(selected<0?0:selected);
  }
  function close(restore=false){
   if(!open)return;open=false;if(opened===state)opened=null;
-  if(menu.matches(":popover-open"))menu.hidePopover();menu.hidden=true;trigger.setAttribute("aria-expanded","false");if(restore&&host.isConnected&&!trigger.disabled)trigger.focus({preventScroll:true});
+  if(usingPopover){try{menu.hidePopover()}catch(_){}}menu.hidden=true;if(portal){root.append(menu);portal.remove();portal=null}usingPopover=false;trigger.setAttribute("aria-expanded","false");if(restore&&host.isConnected&&!trigger.disabled)trigger.focus({preventScroll:true});
  }
  function choose(index){
   const item=s.options[index];if(!item||disabled(item)||item.hidden||s.matches(":disabled"))return;
@@ -128,7 +136,7 @@ function enhance(s){
   if(originalAria===null)s.removeAttribute("aria-hidden");else s.setAttribute("aria-hidden",originalAria);
   s.removeEventListener("focus",onFocus);s.removeEventListener("invalid",onInvalid);s.removeEventListener("input",sync);s.removeEventListener("change",sync);
  }
- const state={host,sync,close,position,destroy};
+ const state={host,sync,close,position,destroy,contains:path=>path.includes(host)||(portal&&path.includes(portal))};
  trigger.addEventListener("click",e=>{e.preventDefault();open?close(true):show()});
  trigger.addEventListener("keydown",e=>{if(["ArrowDown","ArrowUp"].includes(e.key)){e.preventDefault();show()}else if(e.key==="Escape"&&open){e.preventDefault();e.stopPropagation();close(true)}});
  menu.addEventListener("keydown",e=>{
@@ -148,6 +156,7 @@ function update(){for(const [s,state] of controls){if(!s.isConnected)state.destr
 let pending=false;function schedule(){if(pending)return;pending=true;queueMicrotask(()=>{pending=false;update()})}
 function start(){
  scan(document);
+ document.documentElement.dataset.hoeGlassSelect="v2";
  const observer=new MutationObserver(records=>{
   let relevant=false;
   for(const r of records){
@@ -160,8 +169,8 @@ function start(){
   if(relevant)schedule();
  });
  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","selected","label","value","hidden","style","class","multiple","size","required"]});
- document.addEventListener("pointerdown",e=>{if(opened&&!e.composedPath().includes(opened.host))closeOpened()},{capture:true,passive:true});
- document.addEventListener("focusin",e=>{if(opened&&!e.composedPath().includes(opened.host))closeOpened()});
+ document.addEventListener("pointerdown",e=>{if(opened&&!opened.contains(e.composedPath()))closeOpened()},{capture:true,passive:true});
+ document.addEventListener("focusin",e=>{if(opened&&!opened.contains(e.composedPath()))closeOpened()});
  document.addEventListener("reset",()=>setTimeout(update,0),true);
  document.addEventListener("close",()=>closeOpened(),true);
  window.addEventListener("scroll",schedulePosition,{capture:true,passive:true});window.addEventListener("resize",schedulePosition);
