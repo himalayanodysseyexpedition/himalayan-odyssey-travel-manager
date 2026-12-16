@@ -1,0 +1,173 @@
+/* Shared glassmorphism select: preserve original native controls, form data and validation. */
+(()=>{
+"use strict";
+if(window.HOEGlassSelectLoaded)return;
+window.HOEGlassSelectLoaded=true;
+const controls=new Map();
+let opened=null,frame=0,invalidFocus=false;
+const css=`
+:host{display:inline-block;vertical-align:middle;min-width:0;max-width:100%;font:inherit;color:#14283e;-webkit-text-fill-color:#14283e;letter-spacing:normal;text-transform:none}
+:host([hidden]){display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+.trigger{width:100%;min-width:0;min-height:44px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #b9b6ad;border-radius:12px;background:linear-gradient(135deg,#ffffffdc,#f3ead999);box-shadow:inset 0 1px 0 #fff,0 3px 10px #14283e0c;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#14283e;-webkit-text-fill-color:#14283e;font:inherit;font-size:16px;font-weight:650;cursor:pointer;text-align:left;line-height:1.3}
+.trigger .value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trigger svg{width:18px;height:18px;flex:none;transition:transform .18s ease;stroke:#14283e;fill:none}
+.trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.trigger:disabled{opacity:.55;cursor:not-allowed}
+.trigger:focus-visible,.option:focus-visible{outline:2px solid #14283e;outline-offset:-3px}
+.trigger[aria-invalid=true]{border-color:#a43b30}
+.error{display:block;font:inherit;font-size:.75rem;color:#a43b30;-webkit-text-fill-color:#a43b30;margin-top:4px}.error[hidden]{display:none}
+.menu{position:fixed;inset:auto;margin:0;padding:6px;min-width:0;overflow:auto;overscroll-behavior:contain;border:1px solid #ffffffb3;border-radius:18px;background:linear-gradient(145deg,#fffdf3e8,#e9eff0d9 65%,#f4e3cde0);box-shadow:0 14px 38px #14283e38,inset 0 1px 0 #fff;backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);color:#14283e;-webkit-text-fill-color:#14283e;scrollbar-width:thin;max-width:calc(100vw - 16px)}
+.menu[hidden]{display:none!important}
+.option{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin:0;border:1px solid transparent;border-radius:11px;background:transparent;color:#14283e;-webkit-text-fill-color:#14283e;font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer;line-height:1.3;overflow-wrap:anywhere}
+.option[aria-disabled=true]{opacity:.45;cursor:not-allowed}.option:not([aria-disabled=true]):hover{background:#ffffffa8}
+.option[aria-selected=true]{background:#f28b4545;border-color:#f28b4580;font-weight:750}
+.mark{font-size:16px;font-weight:800;color:#994719;visibility:hidden;flex:none}.option[aria-selected=true] .mark{visibility:visible}
+.group{padding:8px 12px 3px;color:#435468;font-size:.75rem;font-weight:750}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.menu{background:#f8f4e9}}
+@media(prefers-reduced-motion:reduce){.trigger svg{transition:none}}
+@media(forced-colors:active){.trigger,.option{border:1px solid ButtonText}.option[aria-selected=true]{outline:2px solid Highlight}}
+`;
+const nativeCss=`
+@layer hoeGlassNative {
+select[data-hoe-glass-native]{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;max-width:1px!important;max-height:1px!important;padding:0!important;margin:0!important;border:0!important;clip-path:inset(50%)!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;flex:none!important}
+select:not([data-hoe-glass-native]){border-radius:12px!important;background-color:#fcf7ee!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+}
+`;
+const style=document.createElement("style");style.id="hoe-glass-select-native";style.textContent=nativeCss;document.head.append(style);
+if(!Element.prototype.attachShadow||typeof HTMLElement.prototype.showPopover!=="function")return;
+const make=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+const eligible=s=>s instanceof HTMLSelectElement&&!s.multiple&&s.size<=1&&!s.hasAttribute("data-hoe-native-select");
+function accessibleName(s){
+ const direct=s.getAttribute("aria-label");if(direct)return direct;
+ const ids=(s.getAttribute("aria-labelledby")||"").trim().split(/\s+/).filter(Boolean);
+ if(ids.length){const text=ids.map(id=>document.getElementById(id)?.textContent.trim()||"").join(" ").trim();if(text)return text}
+ for(const label of s.labels||[]){const copy=label.cloneNode(true);copy.querySelectorAll("select,hoe-glass-select,input,button").forEach(n=>n.remove());const text=copy.textContent.replace(/\s+/g," ").trim();if(text)return text}
+ return (s.name||s.id||"Select option").replace(/[_-]/g," ");
+}
+function closeOpened(restore=false){if(opened)opened.close(restore)}
+function schedulePosition(){if(!opened||frame)return;frame=requestAnimationFrame(()=>{frame=0;opened?.position()})}
+function enhance(s){
+ if(controls.has(s)||!eligible(s)||!s.isConnected)return;
+ const name=accessibleName(s),computed=getComputedStyle(s),parent=s.parentElement;
+ const host=make("hoe-glass-select"),root=host.attachShadow({mode:"open"});
+ root.innerHTML='<style>'+css+'</style><button class="trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu"><span class="value"></span><svg aria-hidden="true" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div id="menu" class="menu" role="listbox" popover="manual" hidden></div><span class="error" id="error" aria-live="polite" hidden></span>';
+ const trigger=root.querySelector(".trigger"),menu=root.querySelector(".menu"),value=root.querySelector(".value"),error=root.querySelector(".error");
+ menu.setAttribute("aria-label",name);
+ const originalTab=s.getAttribute("tabindex"),originalAria=s.getAttribute("aria-hidden");
+ const originalStyle=s.getAttribute("style")||"";
+ const fill=parent?.matches("label")||computed.display==="block"||computed.width===getComputedStyle(parent).width||/width\s*:\s*100%/.test(originalStyle);
+ host.style.width=s.style.width||(fill?"100%":"auto");
+ host.style.flex=computed.flex;host.style.alignSelf=computed.alignSelf;host.style.gridArea=computed.gridArea;host.style.margin=computed.margin;
+ let options=[],active=-1,open=false,lastText=null,lastDisabled=null,optionSignature="";
+ const disabled=o=>o.disabled||o.parentElement?.matches("optgroup:disabled");
+ function sync(){
+  if(!s.isConnected)return;
+  if(!eligible(s)){destroy();return}
+  if(host.previousElementSibling!==s)s.after(host);
+  const text=s.options[s.selectedIndex]?.label||"Select option",off=s.matches(":disabled");
+  const hidden=s.hidden||getComputedStyle(s).display==="none"||getComputedStyle(s).visibility==="hidden";
+  if(host.hidden!==hidden)host.hidden=hidden;
+  if(text!==lastText){value.textContent=text;trigger.setAttribute("aria-label",name+": "+text);lastText=text}
+  if(off!==lastDisabled){trigger.disabled=off;lastDisabled=off}
+  if((off||hidden)&&open)close();
+  if(s.validity.valid&&trigger.hasAttribute("aria-invalid")){trigger.removeAttribute("aria-invalid");trigger.removeAttribute("aria-describedby");error.hidden=true}
+  if(open){
+   const signature=Array.from(s.options,o=>[o.index,o.label,o.hidden,disabled(o),o.parentElement?.label||""]).map(x=>JSON.stringify(x)).join("|");
+   if(signature!==optionSignature)build();
+   options.forEach(o=>o.node.setAttribute("aria-selected",String(o.index===s.selectedIndex)));
+  }
+ }
+ function build(){
+  menu.replaceChildren();options=[];let group=null;const sig=[];
+  for(const item of s.options){
+   sig.push(JSON.stringify([item.index,item.label,item.hidden,disabled(item),item.parentElement?.label||""]));
+   if(item.hidden||item.parentElement?.hidden)continue;
+   const g=item.parentElement?.matches("optgroup")?item.parentElement:null;
+   if(g&&g!==group){const heading=make("div","group",g.label);heading.setAttribute("aria-hidden","true");menu.append(heading)}group=g;
+   const node=make("div","option");node.id="option-"+item.index;node.setAttribute("role","option");node.tabIndex=-1;node.setAttribute("aria-selected",String(item.index===s.selectedIndex));node.setAttribute("aria-disabled",String(!!disabled(item)));
+   const mark=make("span","mark","✓");mark.setAttribute("aria-hidden","true");node.append(make("span","",item.label),mark);
+   const index=item.index;node.addEventListener("click",e=>{e.preventDefault();choose(index)});menu.append(node);options.push({node,index,disabled:!!disabled(item)});
+  }
+  optionSignature=sig.join("|");
+ }
+ function position(){
+  const r=trigger.getBoundingClientRect(),v=window.visualViewport,h=v?.height||innerHeight,w=v?.width||innerWidth,ox=v?.offsetLeft||0,oy=v?.offsetTop||0;
+  const below=oy+h-r.bottom-12,above=r.top-oy-12,up=below<180&&above>below;
+  const width=Math.min(Math.max(r.width,160),w-16);
+  menu.style.width=width+"px";menu.style.left=Math.max(ox+8,Math.min(r.left,ox+w-width-8))+"px";menu.style.maxHeight=Math.max(44,Math.min(360,up?above:below))+"px";
+  menu.style.top=up?"auto":r.bottom+6+"px";menu.style.bottom=up?innerHeight-r.top+6+"px":"auto";
+ }
+ function focusAt(i,direction=1){
+  if(!options.length)return;
+  for(let n=0;n<options.length;n++){const j=(i+n*direction+options.length*2)%options.length;if(options[j].disabled)continue;active=j;const o=options[j].node;o.focus({preventScroll:true});const r=o.getBoundingClientRect(),m=menu.getBoundingClientRect();if(r.top<m.top)menu.scrollTop-=m.top-r.top;else if(r.bottom>m.bottom)menu.scrollTop+=r.bottom-m.bottom;return}
+ }
+ function show(){
+  sync();if(open||trigger.disabled||!s.options.length)return;
+  closeOpened();build();if(!options.length)return;
+  menu.hidden=false;position();
+  try{menu.showPopover()}catch(_){menu.hidden=true;return}
+  open=true;opened=state;trigger.setAttribute("aria-expanded","true");position();const selected=options.findIndex(o=>o.index===s.selectedIndex&&!o.disabled);focusAt(selected<0?0:selected);
+ }
+ function close(restore=false){
+  if(!open)return;open=false;if(opened===state)opened=null;
+  if(menu.matches(":popover-open"))menu.hidePopover();menu.hidden=true;trigger.setAttribute("aria-expanded","false");if(restore&&host.isConnected&&!trigger.disabled)trigger.focus({preventScroll:true});
+ }
+ function choose(index){
+  const item=s.options[index];if(!item||disabled(item)||item.hidden||s.matches(":disabled"))return;
+  if(s.selectedIndex!==index){s.selectedIndex=index;s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))}sync();close(true);
+ }
+ function onFocus(){if(!trigger.disabled&&!host.hidden)trigger.focus({preventScroll:true})}
+ function onInvalid(e){
+  if(host.hidden||trigger.disabled)return;e.preventDefault();trigger.setAttribute("aria-invalid","true");trigger.setAttribute("aria-describedby","error");error.textContent=s.validationMessage||"Select an option.";error.hidden=false;
+  if(!invalidFocus){invalidFocus=true;trigger.focus();queueMicrotask(()=>{invalidFocus=false})}
+ }
+ function destroy(){
+  close();controls.delete(s);host.remove();s.removeAttribute("data-hoe-glass-native");
+  if(originalTab===null)s.removeAttribute("tabindex");else s.setAttribute("tabindex",originalTab);
+  if(originalAria===null)s.removeAttribute("aria-hidden");else s.setAttribute("aria-hidden",originalAria);
+  s.removeEventListener("focus",onFocus);s.removeEventListener("invalid",onInvalid);s.removeEventListener("input",sync);s.removeEventListener("change",sync);
+ }
+ const state={host,sync,close,position,destroy};
+ trigger.addEventListener("click",e=>{e.preventDefault();open?close(true):show()});
+ trigger.addEventListener("keydown",e=>{if(["ArrowDown","ArrowUp"].includes(e.key)){e.preventDefault();show()}else if(e.key==="Escape"&&open){e.preventDefault();e.stopPropagation();close(true)}});
+ menu.addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const dir=e.key==="ArrowDown"?1:-1;focusAt(active+dir,dir)}
+  else if(e.key==="Home"||e.key==="End"){e.preventDefault();focusAt(e.key==="Home"?0:options.length-1,e.key==="Home"?1:-1)}
+  else if(e.key==="Enter"||e.key===" "){e.preventDefault();if(active>=0)choose(options[active].index)}
+  else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close(true)}
+  else if(e.key==="Tab"){close(true)}
+  else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const i=options.findIndex(o=>!o.disabled&&o.node.textContent.trim().toLowerCase().startsWith(e.key.toLowerCase()));if(i>=0){e.preventDefault();focusAt(i)}}
+ });
+ menu.addEventListener("toggle",e=>{if(e.newState==="closed"&&open)close()});
+ s.addEventListener("focus",onFocus);s.addEventListener("invalid",onInvalid);s.addEventListener("input",sync);s.addEventListener("change",sync);
+ s.after(host);controls.set(s,state);s.setAttribute("data-hoe-glass-native","");s.tabIndex=-1;s.setAttribute("aria-hidden","true");sync();
+}
+function scan(n){if(n instanceof HTMLSelectElement)enhance(n);if(n instanceof Element||n instanceof Document)n.querySelectorAll("select").forEach(enhance)}
+function update(){for(const [s,state] of controls){if(!s.isConnected)state.destroy();else state.sync()}}
+let pending=false;function schedule(){if(pending)return;pending=true;queueMicrotask(()=>{pending=false;update()})}
+function start(){
+ scan(document);
+ const observer=new MutationObserver(records=>{
+  let relevant=false;
+  for(const r of records){
+   if(r.type==="childList"){
+    if(r.target instanceof HTMLSelectElement||r.target.parentElement?.closest("select"))relevant=true;
+    for(const n of r.addedNodes)if(n instanceof Element&&(n.matches("select")||n.querySelector("select"))){scan(n);relevant=true}
+    for(const n of r.removedNodes)if(n instanceof Element&&(n.matches("select")||n.querySelector("select"))){relevant=true;break}
+   }else if(r.target instanceof HTMLSelectElement||r.target instanceof HTMLOptionElement||r.target instanceof HTMLOptGroupElement||r.target instanceof HTMLFieldSetElement){if(r.target instanceof HTMLSelectElement)enhance(r.target);relevant=true}
+  }
+  if(relevant)schedule();
+ });
+ observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","selected","label","value","hidden","style","class","multiple","size","required"]});
+ document.addEventListener("pointerdown",e=>{if(opened&&!e.composedPath().includes(opened.host))closeOpened()},{capture:true,passive:true});
+ document.addEventListener("focusin",e=>{if(opened&&!e.composedPath().includes(opened.host))closeOpened()});
+ document.addEventListener("reset",()=>setTimeout(update,0),true);
+ document.addEventListener("close",()=>closeOpened(),true);
+ window.addEventListener("scroll",schedulePosition,{capture:true,passive:true});window.addEventListener("resize",schedulePosition);
+ window.visualViewport?.addEventListener("resize",schedulePosition);window.visualViewport?.addEventListener("scroll",schedulePosition);
+ // Native value assignments do not emit change. Keep the mirror current without patching native setters.
+ setInterval(()=>{if(!document.hidden&&controls.size)update()},750);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
