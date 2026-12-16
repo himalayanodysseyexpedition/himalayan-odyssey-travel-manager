@@ -591,6 +591,57 @@ html:root body .hoe-lead-form :is(button,a[role="button"]):focus:not(:focus-visi
 `;
     style.textContent += consentCheckboxCSS;
     document.head.appendChild(style);
+    // Insert the scoped important layer before legacy sitewide themes.
+    const glassStyle=document.createElement("style");
+    glassStyle.id="hoe-enquiry-glass-20261216";
+    glassStyle.textContent=`
+@layer hoeEnquiryGlass {
+  /* One backdrop-filter per surface; nested controls use lightweight translucent highlights. */
+  #hoeWhatsAppLeadDialog, .hoe-lead-card.hoe-enquiry-modern {
+    color-scheme:light!important;
+    background:linear-gradient(145deg,rgba(255,255,255,.89),rgba(242,234,217,.76))!important;
+    border:1px solid rgba(255,255,255,.86)!important;
+    border-radius:24px!important;
+    box-shadow:0 22px 64px rgba(20,40,62,.25),inset 0 1px 0 rgba(255,255,255,.94)!important;
+  }
+  #hoeWhatsAppLeadDialog {backdrop-filter:blur(20px) saturate(145%)!important;-webkit-backdrop-filter:blur(20px) saturate(145%)!important;overflow:auto!important;overscroll-behavior:contain;max-height:calc(100dvh - 24px)!important}
+  #hoeWhatsAppLeadDialog::backdrop {background:rgba(20,40,62,.46)!important;backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}
+  #hoeWhatsAppLeadDialog .hoe-lead-card.hoe-enquiry-modern {background:transparent!important;border:0!important;box-shadow:none!important;border-radius:inherit!important}
+  .hoe-enquiry-modern .hoe-lead-form {background:transparent!important;padding:12px 14px 16px!important}
+  .hoe-enquiry-modern .hoe-enquiry-progress {margin:0 0 12px!important;padding:11px 12px!important}
+  .hoe-enquiry-modern :is(.hoe-enquiry-progress,.hoe-lead-grid,.hoe-lead-more,.hoe-lead-consent,.hoe-checkout-quote) {
+    background:linear-gradient(145deg,rgba(255,255,255,.77),rgba(245,236,220,.46))!important;
+    border:1px solid rgba(255,255,255,.92)!important;border-radius:16px!important;
+    box-shadow:0 4px 14px rgba(20,40,62,.08),inset 0 1px 0 rgba(255,255,255,.85)!important;
+  }
+  .hoe-enquiry-modern .hoe-lead-grid {padding:12px!important;gap:5px 10px!important;margin:0 0 12px!important}
+  .hoe-enquiry-modern .hoe-lead-more .hoe-lead-grid {background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 0 0!important;margin:0!important}
+  .hoe-enquiry-modern .hoe-lead-more {padding:12px!important;margin:0 0 10px!important}
+  .hoe-enquiry-modern .hoe-lead-consent {margin:10px 0!important;padding:12px!important}
+  .hoe-enquiry-modern .hoe-enquiry-section-title svg {background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(242,234,217,.52))!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:0 2px 7px rgba(20,40,62,.10)!important;border-radius:10px!important}
+  .hoe-enquiry-modern .hoe-lead-form :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) {
+    background:linear-gradient(155deg,rgba(255,255,255,.92),rgba(255,250,240,.55))!important;
+    border:1px solid rgba(20,40,62,.20)!important;border-radius:12px!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.97),0 3px 8px rgba(20,40,62,.07)!important;
+    color:#14283e!important;-webkit-text-fill-color:#14283e!important;min-height:44px!important;
+  }
+  .hoe-enquiry-modern .hoe-lead-form :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea):focus {border-color:#b85222!important;box-shadow:inset 0 0 0 1px #b85222!important;outline:none!important}
+  .hoe-enquiry-modern .hoe-lead-form select option {background:#fcf9f2;color:#14283e}
+  .hoe-enquiry-modern .hoe-lead-form :is(input,textarea)::placeholder {color:#536477!important;-webkit-text-fill-color:#536477!important;opacity:1!important}
+  .hoe-enquiry-modern .hoe-enquiry-track {background:rgba(20,40,62,.12)!important;border-radius:99px!important;box-shadow:inset 0 1px 3px rgba(20,40,62,.12)!important;height:6px!important}
+  .hoe-enquiry-modern .hoe-enquiry-track i {background:linear-gradient(90deg,#b85222,#f28b45)!important;border-radius:99px!important}
+  #hoeWhatsAppLeadDialog .hoe-lead-close,.hoe-enquiry-modern :is(.hoe-person-stepper button,.hoe-quote-retry) {background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(245,236,220,.78))!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;border:1px solid rgba(255,255,255,.94)!important;box-shadow:0 4px 12px rgba(20,40,62,.16),inset 0 1px 0 #fff!important}
+  .hoe-enquiry-modern .hoe-lead-submit {background:linear-gradient(155deg,#ffd1ad 0%,#f28b45 52%,#e77c39 100%)!important;color:#14283e!important;-webkit-text-fill-color:#14283e!important;border:1px solid rgba(255,255,255,.75)!important;border-radius:14px!important;box-shadow:0 7px 16px rgba(154,66,21,.19),inset 0 1px 0 rgba(255,255,255,.84)!important;transform:none!important}
+  .hoe-enquiry-modern .hoe-lead-submit::before {background:currentColor!important}
+  .hoe-enquiry-modern :is(.hoe-lead-submit,.hoe-person-stepper button,.hoe-quote-retry):active:not(:disabled) {box-shadow:inset 0 2px 5px rgba(20,40,62,.19)!important;transform:none!important}
+  .hoe-enquiry-modern :is(button,summary):focus-visible,#hoeWhatsAppLeadDialog .hoe-lead-close:focus-visible {outline:2px solid #9a4215!important;outline-offset:2px!important}
+  .hoe-enquiry-modern label.hoe-lead-consent>input:not(:checked)+.hoe-consent-checkmark {background:linear-gradient(145deg,#fff,rgba(245,236,220,.6))!important}
+  .hoe-enquiry-modern label.hoe-lead-consent>input:checked+.hoe-consent-checkmark {background:#14283e!important;border-color:#14283e!important}
+  @media(max-width:480px){.hoe-enquiry-modern .hoe-lead-form{padding:10px 10px 14px!important}.hoe-enquiry-modern .hoe-lead-grid{padding:10px!important;gap:4px 8px!important}}
+  @media(prefers-reduced-transparency:reduce),(forced-colors:active){#hoeWhatsAppLeadDialog,.hoe-lead-card.hoe-enquiry-modern{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fcf9f2!important}#hoeWhatsAppLeadDialog::backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.hoe-enquiry-modern :is(.hoe-lead-grid,.hoe-lead-more,.hoe-lead-consent,.hoe-enquiry-progress){background:#fcf9f2!important}}
+}
+`;
+    document.head.prepend(glassStyle);
   }
   function mount() {
     if (document.getElementById("hoeWebsiteLeadForm")) return;
