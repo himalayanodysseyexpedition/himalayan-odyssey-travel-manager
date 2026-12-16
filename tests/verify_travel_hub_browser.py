@@ -94,20 +94,31 @@ def run():
                 # Reproduce aggressive shared-theme rules that hid the weather labels on Android.
                 page.add_style_tag(content="html body main #weather #weatherResult :is(span,strong,button,svg){color:#14283e!important;-webkit-text-fill-color:#14283e!important;background:#f28b45!important;stroke:#14283e!important}")
                 for selector in [".hoe-weather-high", ".hoe-weather-city", ".hoe-weather-condition span", ".hoe-weather-date"]:
-                    assert page.locator(selector).evaluate("e=>getComputedStyle(e).color === 'rgb(255, 255, 255)' && getComputedStyle(e).webkitTextFillColor === 'rgb(255, 255, 255)'"), selector
-                assert page.locator(".hoe-weather-label").evaluate("e=>getComputedStyle(e).webkitTextFillColor") == "rgb(255, 243, 223)"
-                assert page.locator(".hoe-weather-condition svg").evaluate("e=>getComputedStyle(e).stroke") == "rgb(255, 255, 255)"
+                    assert page.locator(selector).evaluate("e=>getComputedStyle(e).color === 'rgb(20, 40, 62)' && getComputedStyle(e).webkitTextFillColor === 'rgb(20, 40, 62)'"), selector
+                assert page.locator(".hoe-weather-label").evaluate("e=>getComputedStyle(e).webkitTextFillColor") == "rgb(20, 40, 62)"
+                assert page.locator(".hoe-weather-condition svg").evaluate("e=>getComputedStyle(e).stroke") == "rgb(20, 40, 62)"
                 assert page.locator(".forecast-day").nth(0).evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(247, 161, 92)"
-                assert page.locator(".forecast-day").nth(1).evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(36, 63, 89)"
+                assert page.locator(".forecast-day").nth(1).evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(251, 226, 206)"
                 expect(page.locator(".forecast-day").nth(0)).to_have_attribute("aria-pressed", "true")
+                expect(page.locator(".hoe-weather-display")).to_have_attribute("data-day", "0")
+                first_gradient = page.locator(".hoe-weather-info").evaluate("e=>getComputedStyle(e).backgroundImage")
+                assert "rgb(220, 238, 255)" in first_gradient
                 page.locator(".forecast-day").nth(1).click()
                 expect(page.locator(".hoe-weather-high")).to_have_text("4°")
                 expect(page.locator(".hoe-weather-display")).to_have_attribute("data-kind", "neutral")
                 expect(page.locator(".hoe-weather-condition")).to_contain_text("No snow signal")
                 expect(page.locator(".forecast-day").nth(1)).to_have_attribute("aria-pressed", "true")
+                expect(page.locator(".hoe-weather-display")).to_have_attribute("data-day", "1")
+                second_gradient = page.locator(".hoe-weather-info").evaluate("e=>getComputedStyle(e).backgroundImage")
+                assert "rgb(255, 240, 216)" in second_gradient and second_gradient != first_gradient
                 page.locator(".forecast-day").nth(2).click()
                 expect(page.locator(".hoe-weather-condition")).to_contain_text("Cloudy")
                 expect(page.locator(".hoe-weather-high")).to_have_text("6°")
+                expect(page.locator(".hoe-weather-display")).to_have_attribute("data-day", "2")
+                third_gradient = page.locator(".hoe-weather-info").evaluate("e=>getComputedStyle(e).backgroundImage")
+                assert "rgb(226, 248, 239)" in third_gradient and third_gradient != second_gradient
+                page.locator(".forecast-day").nth(0).click()
+                assert page.locator(".hoe-weather-info").evaluate("e=>getComputedStyle(e).backgroundImage") == first_gradient
                 assert page.locator(".hoe-weather-display").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
                 assert page.locator(".forecast-grid").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length===3")
                 assert page.locator(".forecast-grid").evaluate("e=>e.scrollWidth<=e.clientWidth+1")

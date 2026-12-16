@@ -40,7 +40,7 @@ function forecastCard(days,place,data){
   button.addEventListener("click",()=>select(i));return button;
  });
  function select(i){
-  const day=days[i],[kind,state]=weatherSymbol(day);card.dataset.kind=kind;condition.replaceChildren(weatherIcon(kind),el("span",state));high.textContent=temp(day.max_c);range.textContent="Low / High "+temp(day.min_c)+" / "+temp(day.max_c)+" C";date.dateTime=day.date;date.textContent=fmt(day.date,{weekday:"short",day:"numeric",month:"short"});
+  const day=days[i],[kind,state]=weatherSymbol(day);card.dataset.kind=kind;card.dataset.day=String(i);condition.replaceChildren(weatherIcon(kind),el("span",state));high.textContent=temp(day.max_c);range.textContent="Low / High "+temp(day.min_c)+" / "+temp(day.max_c)+" C";date.dateTime=day.date;date.textContent=fmt(day.date,{weekday:"short",day:"numeric",month:"short"});
   if(Number.isFinite(day.snow_chance_percent))range.textContent+=" · Snow "+day.snow_chance_percent+"%";
   buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(j===i)));
  }
