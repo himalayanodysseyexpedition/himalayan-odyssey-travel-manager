@@ -1365,12 +1365,16 @@ html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-her
 html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-cta-secondary span{color:#fffaf2!important;-webkit-text-fill-color:#fffaf2!important}
 /* Full-width editorial collage; retain the artwork title above the live booking interface. */
 html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-scenery{object-fit:cover!important;object-position:center top!important;filter:none!important}
-/* Desktop only: move the embedded SPITI title and subtitle upward without exposing a bottom gap. */
+/* Preserve the whole 1672:941 collage on tablet/desktop. The title ends at ~17vw.
+   Reserve a clear band above the cards, then fade the image into navy if content is taller. */
 @media(min-width:761px){
-html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-scenery{--hoe-desktop-art-lift:clamp(36px,4vw,64px);top:calc(0px - var(--hoe-desktop-art-lift))!important;bottom:0!important;height:calc(100% + var(--hoe-desktop-art-lift))!important;object-position:center top!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero{min-height:56.28vw!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-scenery{inset:0 0 auto!important;width:100%!important;height:auto!important;aspect-ratio:1672/941;object-fit:contain!important;object-position:center top!important;transform:none!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-layout{padding-top:max(175px,calc(18.5vw + 20px))!important}
+html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-overlay{background:linear-gradient(180deg,transparent 0,rgba(8,25,42,.03) 18vw,rgba(8,25,42,.16) 36vw,rgba(20,40,62,.78) 52vw,#14283e 56.28vw)!important}
 }
 
-html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-overlay{background:radial-gradient(ellipse at 50% 33%,transparent 34%,rgba(5,19,35,.31) 100%),linear-gradient(180deg,rgba(6,22,37,.06) 0%,rgba(8,25,42,.08) 34%,rgba(8,25,42,.55) 76%,rgba(8,25,42,.91) 100%)!important}
+@media(max-width:760px){html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-overlay{background:radial-gradient(ellipse at 50% 33%,transparent 34%,rgba(5,19,35,.31) 100%),linear-gradient(180deg,rgba(6,22,37,.06) 0%,rgba(8,25,42,.08) 34%,rgba(8,25,42,.55) 76%,rgba(8,25,42,.91) 100%)!important}}
 #hoe-cinematic-hero .hoe-hero-layout{padding-top:clamp(175px,20vw,325px);gap:clamp(15px,3vw,44px);align-items:end;padding-bottom:58px}
 html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-copy{padding:clamp(18px,2.5vw,34px);border:1px solid rgba(255,250,239,.6);border-radius:28px;background:linear-gradient(145deg,rgba(14,35,56,.78),rgba(10,29,48,.87));box-shadow:0 16px 40px #07182755,inset 0 1px 1px #ffffff70,inset 0 -1px 1px #f28b454d;backdrop-filter:blur(16px) saturate(125%);-webkit-backdrop-filter:blur(16px) saturate(125%)}
 html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero .hoe-hero-glass{background:linear-gradient(145deg,rgba(18,42,65,.79),rgba(8,25,43,.9))!important;backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);box-shadow:0 18px 45px #07182760,inset 0 1px 1px #ffffff9c,inset 0 -1px 1px #f28b454d}
