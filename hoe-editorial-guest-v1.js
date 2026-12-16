@@ -626,3 +626,6 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
     if(dialog?.matches?.(dialogs)&&states.has(dialog)&&exit(dialog))event.preventDefault();
   },true);
 })();
+
+/* Shared dropdown loader for pages served without the Cloudflare build transform. */
+(()=>{if(window.HOEGlassSelectLoaded||document.querySelector('script[src*="/hoe-glass-select.js"]'))return;const script=document.createElement("script");script.src="/hoe-glass-select.js?v=20261216-v2";script.defer=true;document.head.append(script)})();
