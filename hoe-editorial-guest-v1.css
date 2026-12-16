@@ -1,7 +1,7 @@
 /* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/good-mouse-67
 MIT License, Copyright (c) adamgiebl (Adam Giebl) */
-@layer hoeNeuButtonPriority;
-@import url("/hoe-homepage-design-system.css?v=neu-20261216-v4");
+@layer hoeCardActionFinal, hoeNeuButtonPriority;
+@import url("/hoe-homepage-design-system.css?v=neu-20261216-v5");
 /* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/strong-zebra-87
 MIT License, Copyright (c) adamgiebl (Adam Giebl) */
 @layer hoeNeumorphicCards {
