@@ -9,7 +9,7 @@ const css=`
 :host{display:inline-block;vertical-align:middle;min-width:0;max-width:100%;font:inherit;color:#14283e;-webkit-text-fill-color:#14283e;letter-spacing:normal;text-transform:none}
 :host([hidden]){display:none!important}
 *,*::before,*::after{box-sizing:border-box}
-.trigger{width:100%;min-width:0;min-height:44px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #b9b6ad;border-radius:12px;background:linear-gradient(135deg,#ffffffbe,#f3ead97a);box-shadow:inset 0 1px 0 #fff,0 3px 10px #14283e0c;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#14283e;-webkit-text-fill-color:#14283e;font:inherit;font-size:16px;font-weight:650;cursor:pointer;text-align:left;line-height:1.3}
+.trigger{width:100%;min-width:0;min-height:var(--hoe-select-control-height,44px);height:var(--hoe-select-control-height,auto);padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #b9b6ad;border-radius:12px;background:linear-gradient(135deg,#ffffffbe,#f3ead97a);box-shadow:inset 0 1px 0 #fff,0 3px 10px #14283e0c;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#14283e;-webkit-text-fill-color:#14283e;font:inherit;font-size:16px;font-weight:650;cursor:pointer;text-align:left;line-height:1.3}
 .trigger .value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trigger svg{width:18px;height:18px;flex:none;transition:transform .18s ease;stroke:#14283e;fill:none}
 .trigger[aria-expanded=true] svg{transform:rotate(180deg)}
