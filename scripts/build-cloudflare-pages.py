@@ -560,6 +560,22 @@ def apply_uiverse_checkboxes(html, name):
     at = charset.end() if charset and charset.start() > head.end() and charset.start() - head.end() < 512 else head.end()
     return html[:at] + '\n' + style + html[at:]
 
+# All deployed documents use the same progressive select enhancement, including
+# first-paint shells and private tools; native controls remain in their forms.
+glass_select_script = '<script src="/hoe-glass-select.js?v=20261216-v1" defer></script>'
+glass_select_pages = set()
+def apply_glass_select(html, name):
+    if not re.search(r'<head\b', html, re.I) or not re.search(r'<body\b', html, re.I):
+        return html
+    if '/hoe-glass-select.js' not in html:
+        html, changed = re.subn(r'</head>', lambda m: glass_select_script + '\n' + m[0], html, count=1, flags=re.I)
+        if changed != 1:
+            raise SystemExit("Missing head for shared dropdown: " + name)
+    if html.count('/hoe-glass-select.js') != 1:
+        raise SystemExit("Duplicate shared dropdown script: " + name)
+    glass_select_pages.add(name)
+    return html
+
 count = 0
 for name in filter(None, tracked):
     if name in retired:
@@ -584,7 +600,7 @@ for name in filter(None, tracked):
             if changed != 1:
                 raise SystemExit(f"Missing head on themed page: {name}")
         rendered = apply_spiti_reference(correct_new_year_search(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name)), name)
-        target.write_text(apply_uiverse_checkboxes(apply_slider_menu(apply_apple_typography(rendered, name), name), name), encoding="utf-8")
+        target.write_text(apply_glass_select(apply_uiverse_checkboxes(apply_slider_menu(apply_apple_typography(rendered, name), name), name), name), encoding="utf-8")
     elif path.suffix.lower() == ".css":
         css = source.read_text(encoding="utf-8")
         # Do not recolor approved brand/contrast tokens in the shared stylesheet.
@@ -613,6 +629,14 @@ for name in slider_menu_applied:
     if output.count('<summary class="hoe-slider-menu-toggle"') != 1 or output.count('id="hoe-slider-menu-style"') != 1:
         raise SystemExit("Public slider menu missing or duplicated: " + name)
 print("Unified slider hamburger applied:", len(slider_menu_applied), "public pages")
+for page in dist.rglob("*.html"):
+    output = page.read_text(encoding="utf-8")
+    if re.search(r'<head\b', output, re.I) and re.search(r'<body\b', output, re.I):
+        if output.count('/hoe-glass-select.js') != 1:
+            raise SystemExit("Sitewide dropdown coverage incomplete: " + str(page))
+if not (dist / "hoe-glass-select.js").is_file():
+    raise SystemExit("Missing shared dropdown asset")
+print("Glass dropdown component applied:", len(glass_select_pages), "HTML pages")
 missing_type = spiti_design_applied - apple_type_applied
 if missing_type or "index.html" not in apple_type_applied:
     raise SystemExit("Public typography coverage incomplete: " + str(sorted(missing_type)))
