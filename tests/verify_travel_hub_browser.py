@@ -122,7 +122,7 @@ def run():
                 assert page.locator(".hoe-weather-display").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
                 assert page.locator(".forecast-grid").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length===3")
                 assert page.locator(".forecast-grid").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
-                picker = page.locator("hoe-weather-picker")
+                picker = page.locator("#weatherPlace + hoe-glass-select")
                 trigger = picker.locator(".trigger")
                 trigger.click()
                 expect(picker.locator(".menu")).to_be_visible()
@@ -153,6 +153,39 @@ def run():
                 expect(page.locator("#packing li")).to_have_count(6)
                 page.locator("#season").select_option("summer")
                 expect(page.locator("#packing li")).to_have_count(4)
+                # Native data, disabled/async options, validation, reset and dynamically added dialog selects.
+                assert page.locator("select:not([multiple]):not([size])").count() == page.locator("select[data-hoe-glass-native]:not([size])").count()
+                page.evaluate("""() => {
+                    const dialog=document.createElement('dialog');dialog.id='glass-fixture-dialog';
+                    dialog.innerHTML='<form id="glass-fixture-form"><label>Fixture destination<select id="glass-fixture-select" name="destination" required><option value="">Choose destination</option><option value="a">Alpha</option><option value="b" disabled>Beta</option></select></label></form>';
+                    document.body.append(dialog);dialog.showModal();
+                    const s=dialog.querySelector('select');window.glassFixtureChanges=0;s.addEventListener('change',()=>window.glassFixtureChanges++);
+                }""")
+                fixture = page.locator("#glass-fixture-select + hoe-glass-select")
+                expect(fixture.locator(".trigger")).to_be_visible()
+                assert not page.locator("#glass-fixture-form").evaluate("e=>e.checkValidity()")
+                expect(fixture.locator(".trigger")).to_have_attribute("aria-invalid","true")
+                fixture.locator(".trigger").click()
+                expect(fixture.get_by_role("option",name="Beta",exact=True)).to_have_attribute("aria-disabled","true")
+                fixture.get_by_role("option",name="Alpha",exact=True).click()
+                assert page.locator("#glass-fixture-form").evaluate("e=>new FormData(e).get('destination')") == "a"
+                assert page.evaluate("window.glassFixtureChanges") == 1
+                expect(fixture.locator(".trigger")).not_to_have_attribute("aria-invalid","true")
+                page.evaluate("""() => {
+                    const s=document.querySelector('#glass-fixture-select');s.add(new Option('Gamma','g'));s.value='g';
+                }""")
+                expect(fixture.locator(".trigger")).to_contain_text("Gamma")
+                page.evaluate("document.querySelector('#glass-fixture-select').disabled=true")
+                expect(fixture.locator(".trigger")).to_be_disabled()
+                page.evaluate("document.querySelector('#glass-fixture-select').disabled=false")
+                expect(fixture.locator(".trigger")).to_be_enabled()
+                page.evaluate("document.querySelector('#glass-fixture-form').reset()")
+                expect(fixture.locator(".trigger")).to_contain_text("Choose destination")
+                fixture.locator(".trigger").click()
+                page.keyboard.press("Escape")
+                expect(fixture.locator(".menu")).to_be_hidden()
+                expect(page.locator("#glass-fixture-dialog")).to_be_visible()
+                page.evaluate("document.querySelector('#glass-fixture-dialog').remove()")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),f"Horizontal overflow at {width}px"
                 assert not writes,writes
                 assert not errors,errors
