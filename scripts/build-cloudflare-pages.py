@@ -398,7 +398,7 @@ def apply_spiti_reference(html, name):
     html = re.sub(r'<html\b[^>]*>', root_class, html, count=1, flags=re.I)
     # Version the same asset everywhere; avoid another stylesheet download.
     css_url = "/hoe-editorial-guest-v1.css?v=spiti-reference-20261210-v1"
-    js_url = "/hoe-editorial-guest-v1.js?v=floating-whatsapp-uiverse-20261216"
+    js_url = "/hoe-editorial-guest-v1.js?v=footer-contact-dock-20261217-v3"
     css_pattern = r'/hoe-editorial-guest-v1\.css(?:\?[^"\']*)?'
     js_pattern = r'/hoe-editorial-guest-v1\.js(?:\?[^"\']*)?'
     if re.search(css_pattern, html):
@@ -604,7 +604,7 @@ for name in filter(None, tracked):
     elif path.suffix.lower() == ".css":
         css = source.read_text(encoding="utf-8")
         # Do not recolor approved brand/contrast tokens in the shared stylesheet.
-        target.write_text(css if name in {"hoe-editorial-guest-v1.css", "hoe-homepage-design-system.css", "cab-detail-20261210.css"} else recolor(css), encoding="utf-8")
+        target.write_text(css if name in {"hoe-editorial-guest-v1.css", "hoe-homepage-design-system.css", "cab-detail-20261210.css", "hoe-footer-ui-20261217.css"} else recolor(css), encoding="utf-8")
     elif path.suffix.lower() == ".js" and name != "service-worker.js":
         # Only explicit injected CSS template literals, never program logic.
         js = source.read_text(encoding="utf-8")
