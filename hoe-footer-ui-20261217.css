@@ -29,3 +29,7 @@ html body footer.hoe-footer-ui-v1 .hoe-footer-bottom{display:flex;flex-wrap:wrap
 html body footer.hoe-footer-ui-v1 .hoe-footer-bottom a{font-size:11px!important;text-decoration:underline!important}
 @media(max-width:900px){html body footer.hoe-footer-ui-v1 .hoe-footer-top{grid-template-columns:1fr 1fr;gap:26px}html body footer.hoe-footer-ui-v1 .hoe-footer-mail-col{grid-column:1/-1}html body footer.hoe-footer-ui-v1 .hoe-footer-emails{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){html body footer.hoe-footer-ui-v1 .hoe-footer-shell{padding:26px 16px 20px}html body footer.hoe-footer-ui-v1 .hoe-footer-top{grid-template-columns:minmax(0,1fr);gap:22px}html body footer.hoe-footer-ui-v1 .hoe-footer-mail-col{grid-column:auto}html body footer.hoe-footer-ui-v1 .hoe-footer-emails{grid-template-columns:minmax(0,1fr)}html body footer.hoe-footer-ui-v1 .hoe-footer-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html body footer.hoe-footer-ui-v1 .hoe-footer-email{min-height:54px}html body footer.hoe-footer-ui-v1 .hoe-footer-bottom{display:grid}}
+
+/* Prevent the previous cached footer script from displaying duplicate email links. */
+html body footer.hoe-footer-ui-v1 .hoe-business-emails{display:none!important;visibility:hidden!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-brand img{background:transparent!important;padding:0!important;border-radius:0!important;object-fit:contain!important;width:64px!important;height:64px!important}
