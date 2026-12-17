@@ -670,7 +670,6 @@ if(social){const row=document.createElement('div');row.className='hoe-footer-con
 const scenery=document.createElement('div');scenery.className='hoe-footer-mountains';scenery.setAttribute('aria-hidden','true');top.after(scenery);
 const trust=document.createElement('div');trust.className='hoe-footer-trust';['MSME Registered','Local Himalayan Experts','Fixed & Custom Tours','Reliable Cab Services'].forEach((t,i)=>{const d=document.createElement('div');d.innerHTML=svg(icons[[4,0,2,5][i]])+'<span>'+t+'</span>';trust.append(d)});scenery.after(trust);
 const existing=f.querySelector('.hoe-footer-existing');if(existing&&existing.textContent.trim()){const details=document.createElement('details');details.className='hoe-footer-more';details.innerHTML='<summary>More travel links</summary>';existing.before(details);details.append(existing)}
-const bottom=f.querySelector('.hoe-footer-bottom');if(bottom&&!bottom.querySelector('[href="/sitemap.xml"]')){const a=document.createElement('a');a.href='/sitemap.xml';a.textContent='Sitemap';bottom.append(a)}
 document.getElementById('hoe-udyam-registration')?.remove();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',compactFooter,{once:true});else compactFooter();
