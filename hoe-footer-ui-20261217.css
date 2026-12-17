@@ -81,3 +81,7 @@ html body footer.hoe-footer-ui-v1 .hoe-footer-social>a:active{transform:scale(.9
 html body footer.hoe-footer-ui-v1 .hoe-footer-social>a:focus-visible{outline:2px solid #f4e9d8!important;outline-offset:3px!important;}
 @media(prefers-reduced-motion:reduce){html body footer.hoe-footer-ui-v1 .hoe-footer-social>a{transition:none!important;}html body footer.hoe-footer-ui-v1 .hoe-footer-social>a:is(:hover,:active){transform:none!important;}}
 @media(forced-colors:active){html body footer.hoe-footer-ui-v1 .hoe-footer-social>a::before{background:ButtonFace!important;border:1px solid ButtonText!important;}html body footer.hoe-footer-ui-v1 .hoe-footer-social>a::after{background:ButtonText!important;}}
+
+/* Render actual SVG elements instead of relying on CSS masks. */
+html body footer.hoe-footer-ui-v1 .hoe-footer-social.hoe-dock-ready>a::after{content:none!important;display:none!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-social.hoe-dock-ready>a>svg.hoe-dock-svg{position:relative!important;display:block!important;flex:none!important;width:32px!important;height:32px!important;max-width:none!important;max-height:none!important;opacity:1!important;visibility:visible!important;pointer-events:none!important}
