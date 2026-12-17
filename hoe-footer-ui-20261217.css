@@ -1,0 +1,31 @@
+/* Himalayan Odyssey Expedition — accessible, responsive business footer. */
+html body footer.hoe-footer-ui-v1{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#14283e!important;background-image:none!important;color:#f4e9d8!important;-webkit-text-fill-color:#f4e9d8!important;border:0!important;border-top:2px solid #f28b45!important;border-radius:0!important;text-align:left!important;overflow:visible!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-shell{box-sizing:border-box;max-width:1240px;margin:0 auto;padding:44px 28px 24px}
+html body footer.hoe-footer-ui-v1 .hoe-footer-top{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.72fr) minmax(0,1.35fr);align-items:start;gap:32px;text-align:left}
+html body footer.hoe-footer-ui-v1 .hoe-footer-top>*{min-width:0;margin:0!important;padding:0!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-brand{display:flex;align-items:center;gap:12px;margin-bottom:16px;text-decoration:none!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-brand img{display:block!important;width:54px!important;height:54px!important;object-fit:contain;background:#f4e9d8;border-radius:9px;padding:5px;box-sizing:border-box;flex:none}
+html body footer.hoe-footer-ui-v1 .hoe-footer-brand strong{font-size:17px!important;font-weight:800!important;line-height:1.2!important;letter-spacing:.025em;max-width:180px}
+html body footer.hoe-footer-ui-v1 .hoe-footer-title{display:block!important;margin:0 0 15px!important;font-size:12px!important;font-weight:800!important;letter-spacing:.12em!important;text-transform:uppercase;color:#f5a467!important;-webkit-text-fill-color:#f5a467!important}
+html body footer.hoe-footer-ui-v1 :is(p,span,small,strong,a){font-family:inherit;color:#f4e9d8!important;-webkit-text-fill-color:#f4e9d8!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-copy{font-size:13px!important;line-height:1.65!important;margin:0 0 12px!important;opacity:.9}
+html body footer.hoe-footer-ui-v1 .hoe-footer-social{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+html body footer.hoe-footer-ui-v1 .hoe-footer-social a{display:inline-flex!important;align-items:center;min-height:40px;padding:0 12px;border:1px solid #536679;border-radius:8px;font-size:12px!important;text-decoration:none!important;background:transparent!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-nav{display:flex!important;flex-direction:column;align-items:flex-start;gap:10px;background:none!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-nav a{font-size:13px!important;line-height:1.45;text-decoration:none!important;padding:0!important;min-height:0!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-emails{display:grid;gap:8px}
+html body footer.hoe-footer-ui-v1 .hoe-footer-email{display:grid!important;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;box-sizing:border-box;min-height:53px;padding:8px 10px!important;border:1px solid #3d5266;border-radius:9px;background:#1d354b!important;text-decoration:none!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-icon{display:grid!important;place-items:center;width:30px;height:30px;border-radius:7px;background:#273e53;color:#f5a467!important;-webkit-text-fill-color:#f5a467!important;font-size:15px!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-email small{display:block;font-size:10px!important;line-height:1.4!important;text-transform:uppercase;letter-spacing:.065em;opacity:.82}
+html body footer.hoe-footer-ui-v1 .hoe-footer-email strong{display:block;font-size:12px!important;line-height:1.55!important;font-weight:600!important;overflow-wrap:anywhere;word-break:normal}
+html body footer.hoe-footer-ui-v1 a:hover,html body footer.hoe-footer-ui-v1 a:focus-visible{color:#ffad73!important;-webkit-text-fill-color:#ffad73!important;text-decoration:underline!important}
+html body footer.hoe-footer-ui-v1 a:focus-visible{outline:2px solid #f28b45!important;outline-offset:3px!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-email:hover{border-color:#f28b45}
+html body footer.hoe-footer-ui-v1 .hoe-footer-existing{margin-top:27px;padding-top:19px;border-top:1px solid #3d5266;text-align:left!important;font-size:12px!important;line-height:1.8!important;overflow-wrap:anywhere}
+html body footer.hoe-footer-ui-v1 .hoe-footer-existing :is(p,a,span,b,strong,nav){font-size:12px!important;line-height:1.8!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-existing nav{display:block!important;background:transparent!important;margin:0 0 12px!important;padding:0!important;box-shadow:none!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-existing a{text-decoration:underline!important;text-underline-offset:3px}
+html body footer.hoe-footer-ui-v1 .hoe-footer-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px;align-items:center;border-top:1px solid #3d5266;margin-top:18px;padding-top:16px;font-size:11px!important;line-height:1.5!important}
+html body footer.hoe-footer-ui-v1 .hoe-footer-bottom a{font-size:11px!important;text-decoration:underline!important}
+@media(max-width:900px){html body footer.hoe-footer-ui-v1 .hoe-footer-top{grid-template-columns:1fr 1fr;gap:26px}html body footer.hoe-footer-ui-v1 .hoe-footer-mail-col{grid-column:1/-1}html body footer.hoe-footer-ui-v1 .hoe-footer-emails{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){html body footer.hoe-footer-ui-v1 .hoe-footer-shell{padding:26px 16px 20px}html body footer.hoe-footer-ui-v1 .hoe-footer-top{grid-template-columns:minmax(0,1fr);gap:22px}html body footer.hoe-footer-ui-v1 .hoe-footer-mail-col{grid-column:auto}html body footer.hoe-footer-ui-v1 .hoe-footer-emails{grid-template-columns:minmax(0,1fr)}html body footer.hoe-footer-ui-v1 .hoe-footer-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html body footer.hoe-footer-ui-v1 .hoe-footer-email{min-height:54px}html body footer.hoe-footer-ui-v1 .hoe-footer-bottom{display:grid}}
