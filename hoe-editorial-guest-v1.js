@@ -7,6 +7,15 @@ const raw=location.pathname, path=raw.endsWith('/index.html')?raw.slice(0,-10):r
 if(!paths.has(path)&&!paths.has(path+'/')&&rootPageExcluded())return;
 function rootPageExcluded(){return /\/(?:admin[^/]*|calling-staff|staff-verify|research)(?:\.html)?\/?$/.test(path)||(!path.endsWith('/')&&!/\.html$/.test(path));}
 
+/* Public business contacts; static footer links take precedence. */
+function mountBusinessEmails(){
+ if(!(paths.has(path)||paths.has(path+'/')||/^\/cabs\//.test(path)))return;
+ const footer=document.querySelector('footer#siteFooter, footer.foot, footer.site-foot, body footer');
+ if(!footer||footer.querySelector('.hoe-business-emails'))return;
+ footer.insertAdjacentHTML('beforeend',"<div class=\"hoe-business-emails\" aria-label=\"Business email contacts\" style=\"margin:12px 0;line-height:1.65;font-size:inherit;color:inherit\"><strong>Contact by email</strong><br><span style=\"display:block;overflow-wrap:anywhere\">General enquiries: <a style=\"color:inherit;text-decoration:underline\" href=\"mailto:info@himalayanexpedition.co.in\">info@himalayanexpedition.co.in</a></span><span style=\"display:block;overflow-wrap:anywhere\">Tour bookings: <a style=\"color:inherit;text-decoration:underline\" href=\"mailto:bookings@himalayanexpedition.co.in\">bookings@himalayanexpedition.co.in</a></span><span style=\"display:block;overflow-wrap:anywhere\">Customer support: <a style=\"color:inherit;text-decoration:underline\" href=\"mailto:support@himalayanexpedition.co.in\">support@himalayanexpedition.co.in</a></span><span style=\"display:block;overflow-wrap:anywhere\">B2B partnerships: <a style=\"color:inherit;text-decoration:underline\" href=\"mailto:b2b@himalayanexpedition.co.in\">b2b@himalayanexpedition.co.in</a></span></div>");
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountBusinessEmails,{once:true});else mountBusinessEmails();
+
 function mountContact(){
  if(!document.body||document.getElementById('hoe-whatsapp-contact-v1'))return;
  const existing=document.querySelector('a.hoe-floating-whatsapp[href],.mobile-app-dock a[data-dock="whatsapp"],.desktop-app-dock a[data-dock="whatsapp"]');
