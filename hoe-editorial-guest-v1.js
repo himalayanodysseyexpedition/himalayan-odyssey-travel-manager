@@ -14,12 +14,12 @@ function mountBusinessEmails(){
  if(!footer)return;
  if(footer.classList.contains('hoe-footer-ui-v1')){
   const oldDock=footer.querySelector('.hoe-footer-social:not(.hoe-dock-ready)');if(oldDock){oldDock.outerHTML="<div class=\"hoe-footer-social hoe-dock-ready\" role=\"group\" aria-label=\"Contact us\"><a href=\"tel:+919816929669\" aria-label=\"Call us\" title=\"Call us\"><svg aria-hidden=\"true\" focusable=\"false\" class=\"hoe-dock-svg\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72l.75 3.29a2 2 0 0 1-.57 2.11L8.02 10.4a16 16 0 0 0 5.58 5.58l1.28-1.27a2 2 0 0 1 2.11-.57l3.29.75A2 2 0 0 1 22 16.92z\"/></svg></a><a href=\"https://wa.me/919816929669\" aria-label=\"WhatsApp\" title=\"WhatsApp\"><svg aria-hidden=\"true\" focusable=\"false\" class=\"hoe-dock-svg\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"white\"><path d=\"M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.49 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.27.49 1.7.63.72.23 1.38.2 1.9.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z\"/><path d=\"M12.04 2a9.94 9.94 0 0 0-8.6 14.93L2 22l5.19-1.36A9.99 9.99 0 1 0 12.04 2zm0 18.1a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.08.81.82-3-.2-.31a8.21 8.21 0 1 1 6.96 3.83z\"/></svg></a><a href=\"https://www.instagram.com/kxnwxrvineet/\" rel=\"noopener noreferrer\" aria-label=\"Instagram\" title=\"Instagram\"><svg aria-hidden=\"true\" focusable=\"false\" class=\"hoe-dock-svg\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"white\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17.5\" cy=\"6.5\" r=\".8\" fill=\"white\" stroke=\"none\"/></svg></a></div>";}
-  const dockCss=document.querySelector('link[href*="/hoe-footer-ui-20261217.css"]');if(dockCss){if(!dockCss.href.endsWith('?v=3'))dockCss.href='/hoe-footer-ui-20261217.css?v=3';}else{const css=document.createElement('link');css.rel='stylesheet';css.href='/hoe-footer-ui-20261217.css?v=3';document.head.append(css);}
+  const dockCss=document.querySelector('link[href*="/hoe-footer-ui-20261217.css"]');if(dockCss){if(!dockCss.href.endsWith('?v=compact-20261218'))dockCss.href='/hoe-footer-ui-20261217.css?v=compact-20261218';}else{const css=document.createElement('link');css.rel='stylesheet';css.href='/hoe-footer-ui-20261217.css?v=compact-20261218';document.head.append(css);}
   footer.querySelectorAll('.hoe-business-emails').forEach(el=>el.remove());
   const logo=footer.querySelector('.hoe-footer-brand img');if(logo)logo.setAttribute('src','/favicon.png');
   return;
  }
- if(!document.querySelector('link[href*="/hoe-footer-ui-20261217.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/hoe-footer-ui-20261217.css?v=3';document.head.append(css);}
+ if(!document.querySelector('link[href*="/hoe-footer-ui-20261217.css"]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/hoe-footer-ui-20261217.css?v=compact-20261218';document.head.append(css);}
  footer.querySelectorAll('.hoe-business-emails').forEach(el=>el.remove());
  const legacy=document.createElement('div');legacy.className='hoe-footer-existing';
  while(footer.firstChild)legacy.append(footer.firstChild);
@@ -323,7 +323,7 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
     if(document.getElementById(id))return;
     if(location.pathname.split('/').some(part=>/^(admin|calling|staff|b2b-sales-desk|research)/i.test(part)))return;
     const footer=document.querySelector('footer#siteFooter,body > footer,footer.site-footer,footer.foot,footer.bp-footer,footer');
-    if(!footer||!footer.parentNode)return;
+    if(!footer||!footer.parentNode||footer.classList.contains('hoe-compact-footer'))return;
     const style=document.createElement('style');style.id=id+'-style';style.textContent=css;
     if(!document.getElementById(style.id))document.head.append(style);
     const card=document.createElement('aside');card.id=id;card.setAttribute('aria-label','Business registration');
@@ -649,3 +649,30 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
 
 /* Shared dropdown loader for pages served without the Cloudflare build transform. */
 (()=>{if(window.HOEGlassSelectLoaded||document.querySelector('script[src*="/hoe-glass-select.js"]'))return;const script=document.createElement("script");script.src="/hoe-glass-select.js?v=20261216-v2";script.defer=true;document.head.append(script)})();
+
+
+/* Approved compact footer, using the existing favicon and contact SVGs. */
+(()=>{'use strict';
+function compactFooter(){
+const f=document.querySelector('footer.hoe-footer-ui-v1');if(!f||f.classList.contains('hoe-compact-footer'))return;
+const brand=f.querySelector('.hoe-footer-brand'),top=f.querySelector('.hoe-footer-top'),nav=f.querySelector('.hoe-footer-nav'),mail=f.querySelector('.hoe-footer-mail-col'),shell=f.querySelector('.hoe-footer-shell'),social=f.querySelector('.hoe-footer-social');if(!brand||!top||!nav||!mail||!shell)return;
+const css=document.querySelector('link[href*="/hoe-footer-ui-20261217.css"]');if(css)css.href='/hoe-footer-ui-20261217.css?v=compact-20261218';
+f.classList.add('hoe-compact-footer');
+brand.querySelector('img').src='/favicon.png';brand.querySelector('strong').innerHTML='HIMALAYAN ODYSSEY <em>EXPEDITION</em>';
+const icons=['<path d="m2 20 7-12 4 6 3-4 6 10H2Z"/>','<path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/>','<circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M8 5h8a4 4 0 0 1 0 8H8a3 3 0 0 0 0 6h8"/>','<path d="m12 2-6 8h3l-5 7h7v5h2v-5h7l-5-7h3L12 2Z"/>','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/>','<path d="m5 8 2-4h10l2 4 2 3v7h-3v-2H6v2H3v-7l2-3Zm0 0h14M3 12h3m12 0h3"/>','<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h4v7H5a2 2 0 0 1-2-2v-5Zm18 0h-4v7h2a2 2 0 0 0 2-2v-5Z"/>'];
+const svg=p=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+nav.querySelectorAll('a').forEach((a,i)=>{const label=a.textContent.trim();a.replaceChildren();a.insertAdjacentHTML('afterbegin',svg(icons[i]||icons[0]));const s=document.createElement('span');s.textContent=label;a.append(s);a.insertAdjacentHTML('beforeend',svg('<path d="m9 5 7 7-7 7"/>'));});
+const copy=f.querySelector('.hoe-footer-copy');if(copy)copy.innerHTML='<i>Your trusted travel partner in the Himalayas.</i><span class="hoe-footer-address">Narkanda, Shimla, Himachal Pradesh – 171213</span>';
+const reg=document.createElement('div');reg.className='hoe-footer-reg';reg.innerHTML='<a href="https://udyamregistration.gov.in/udyam_verify.aspx" target="_blank" rel="noopener noreferrer"><b>MSME · Udyam Registered</b><small>UDYAM-HP-09-0043133</small></a><a href="https://eservices.himachaltourism.gov.in/certificate-validation" target="_blank" rel="noopener noreferrer"><b>Himachal Tourism Approved</b><small>Verify registration ↗</small></a>';brand.parentNode.append(reg);
+const email=f.querySelector('.hoe-footer-emails');if(email){['bookings','b2b','info','support'].forEach(prefix=>{const a=email.querySelector('a[href^="mailto:'+prefix+'@"]');if(a)email.append(a)});email.querySelectorAll('.hoe-footer-icon').forEach(s=>s.innerHTML=svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'))}
+const title=mail.querySelector('.hoe-footer-title');if(title)title.remove();
+if(social){const row=document.createElement('div');row.className='hoe-footer-connect';row.innerHTML='<h2 class="hoe-footer-title">Stay connected</h2>';row.append(social);mail.append(row)}
+const scenery=document.createElement('div');scenery.className='hoe-footer-mountains';scenery.setAttribute('aria-hidden','true');top.after(scenery);
+const trust=document.createElement('div');trust.className='hoe-footer-trust';['MSME Registered','Local Himalayan Experts','Fixed & Custom Tours','Reliable Cab Services'].forEach((t,i)=>{const d=document.createElement('div');d.innerHTML=svg(icons[[4,0,2,5][i]])+'<span>'+t+'</span>';trust.append(d)});scenery.after(trust);
+const existing=f.querySelector('.hoe-footer-existing');if(existing&&existing.textContent.trim()){const details=document.createElement('details');details.className='hoe-footer-more';details.innerHTML='<summary>More travel links</summary>';existing.before(details);details.append(existing)}
+const bottom=f.querySelector('.hoe-footer-bottom');if(bottom&&!bottom.querySelector('[href="/sitemap.xml"]')){const a=document.createElement('a');a.href='/sitemap.xml';a.textContent='Sitemap';bottom.append(a)}
+document.getElementById('hoe-udyam-registration')?.remove();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',compactFooter,{once:true});else compactFooter();
+window.addEventListener('load',compactFooter,{once:true});
+})();
