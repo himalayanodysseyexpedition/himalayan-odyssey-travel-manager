@@ -313,7 +313,9 @@ test('homepage exposes one main landmark outside its header and footer',()=>{
  const mainClose=home.indexOf('</main>',mainOpen);
  assert.ok(mainOpen>home.indexOf('</header>'));
  assert.ok(mainClose>mainOpen);
- assert.ok(mainClose<home.indexOf('<footer id="siteFooter">'));
+ const footerOpen=home.search(/<footer\b[^>]*\bid="siteFooter"[^>]*>/i);
+ assert.ok(footerOpen>mainClose);
+ assert.equal((home.match(/<footer\b[^>]*\bid="siteFooter"[^>]*>/gi)||[]).length,1);
  assert.equal((home.match(/<main\b/g)||[]).length,1);
  assert.equal((home.match(/<\/main>/g)||[]).length,1);
 });
