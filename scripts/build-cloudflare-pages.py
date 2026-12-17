@@ -560,6 +560,23 @@ def apply_uiverse_checkboxes(html, name):
     at = charset.end() if charset and charset.start() > head.end() and charset.start() - head.end() < 512 else head.end()
     return html[:at] + '\n' + style + html[at:]
 
+# Remove text underlines from public button controls and linked cab names only.
+button_label_style = """<style id="hoe-button-labels-v1">
+@layer hoeButtonLabels {
+html body :is(button,input[type="button"],input[type="submit"],input[type="reset"],a[role="button"],a.btn,a.button,a.cta,a.primary,a.secondary,a.book-btn,a.enquiry-btn,a.cta-button,a.hoe-hero-cta,a.hoe-4x4-cta,a.wx-cta,a.hoe-destination-details,a.mobile-departure-cta,a.hoe-inventory-link,a[class^="btn-"],a[class*=" btn-"],a[class$="-btn"],a[class*="-btn "],a[class$="-cta"],a[class*="-cta "],.cta > a,.cta > p > a,.cta-box > a,.actions > a,.hoe-inventory-table td:first-child > a[href^="/cabs/"]){
+text-decoration:none!important;
+}
+}
+</style>"""
+def apply_button_labels(html, name):
+    if private_names.search(name) or not re.search(r'<head\b', html, re.I):
+        return html
+    head = re.search(r'<head\b[^>]*>', html, re.I)
+    charset = re.search(r'<meta\b[^>]*\bcharset\s*=[^>]+>', html, re.I)
+    at = charset.end() if charset and charset.start() > head.end() and charset.start() - head.end() < 512 else head.end()
+    return html[:at] + '\n' + button_label_style + '\n' + html[at:]
+
+
 # All deployed documents use the same progressive select enhancement, including
 # first-paint shells and private tools; native controls remain in their forms.
 glass_select_script = '<script src="/hoe-glass-select.js?v=20261216-v2" defer></script>'
@@ -600,7 +617,7 @@ for name in filter(None, tracked):
             if changed != 1:
                 raise SystemExit(f"Missing head on themed page: {name}")
         rendered = apply_spiti_reference(correct_new_year_search(extend_destination_navigation(sitewide_html(package_search_html(html, name), name), name)), name)
-        target.write_text(apply_glass_select(apply_uiverse_checkboxes(apply_slider_menu(apply_apple_typography(rendered, name), name), name), name), encoding="utf-8")
+        target.write_text(apply_button_labels(apply_glass_select(apply_uiverse_checkboxes(apply_slider_menu(apply_apple_typography(rendered, name), name), name), name), name), encoding="utf-8")
     elif path.suffix.lower() == ".css":
         css = source.read_text(encoding="utf-8")
         # Do not recolor approved brand/contrast tokens in the shared stylesheet.
