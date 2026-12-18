@@ -337,3 +337,74 @@ html.hoe-editorial-guest body main :is(.cta,.cta-box,.hoe-fixed-contact) a[href^
  html:root.hoe-editorial-guest body #winter-pilot-header#winter-pilot-header .wp-search-open,
  html:root.hoe-editorial-guest body #winter-pilot-header#winter-pilot-header .wp-search-open svg{transition:none!important;transform:none!important}
 }
+
+/* From Uiverse.io by Gaurang7717 - https://uiverse.io/Gaurang7717/wonderful-cougar-73
+MIT License, Copyright (c) Yaya12085 (Yaya Mohamed), Gaurang7717 (gaurang dumaniya) */
+html.hoe-contact-ready body :is(#hoe-mobile-dock-host,.mobile-app-dock,.desktop-app-dock,#dockMenuPopup,.dock-menu-popup,#footerContactBar,.footer-contact-bar,nav.quick-nav-bar,nav.quick-nav,.hoe-mobile-utility-nav,.hoe-floating-whatsapp,.floating-whatsapp){display:none!important;visibility:hidden!important;pointer-events:none!important}
+html.hoe-contact-ready body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+html.hoe-contact-ready{scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+html.hoe-contact-ready body>#hoe-whatsapp-contact-v1{position:fixed!important;inset:auto max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) auto!important;z-index:1700!important;width:45px!important;height:45px!important;max-width:calc(100vw - 24px)!important;margin:0!important;padding:0!important;box-sizing:border-box!important;display:block!important;background:transparent!important;border:0!important;border-radius:50%!important;box-shadow:none!important;transform:none!important;translate:none!important;animation:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;backdrop-filter:none!important;transition:width .3s,border-radius .3s!important}
+html.hoe-contact-ready body>#hoe-whatsapp-contact-v1>a{position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-height:44px!important;margin:0!important;padding:0!important;background:#00d757!important;background-image:none!important;border:0!important;border-radius:inherit!important;color:white!important;-webkit-text-fill-color:white!important;font:600 16px/1.2 system-ui,-apple-system,Arial,sans-serif!important;letter-spacing:0!important;text-decoration:none!important;white-space:nowrap!important;text-shadow:none!important;box-shadow:2px 2px 10px rgba(0,0,0,.199)!important;touch-action:manipulation!important;cursor:pointer!important;overflow:hidden!important;transition:transform .3s!important}
+html.hoe-contact-ready body>#hoe-whatsapp-contact-v1>a::before,html.hoe-contact-ready body>#hoe-whatsapp-contact-v1>a::after{content:none!important;display:none!important}
+html.hoe-contact-ready body>#hoe-whatsapp-contact-v1 .hoe-contact-icon{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;flex:0 0 auto!important;background:transparent!important;padding:0!important;box-sizing:border-box!important;transition:width .3s,padding .3s!important}
+html.hoe-contact-ready body>#hoe-whatsapp-contact-v1 svg{display:block!important;width:25px!important;height:25px!important;flex:none!important;fill:white!important;stroke:none!important;filter:none!important}
+html.hoe-contact-ready body>#hoe-whatsapp-contact-v1 svg path{fill:white!important;stroke:none!important}
+html.hoe-contact-ready body>#hoe-whatsapp-contact-v1 .hoe-contact-label{position:absolute!important;right:0!important;width:0!important;opacity:0!important;overflow:hidden!important;color:white!important;-webkit-text-fill-color:white!important;font-size:1.2em!important;font-weight:600!important;white-space:nowrap!important;padding:0!important;box-sizing:border-box!important;transition:width .3s,opacity .3s,padding .3s!important}
+html.hoe-contact-ready body>#hoe-whatsapp-contact-v1:has(>a:focus-visible){width:150px!important;border-radius:40px!important}
+html.hoe-contact-ready body>#hoe-whatsapp-contact-v1:has(>a:focus-visible) .hoe-contact-icon{width:30%!important;padding-left:10px!important}
+html.hoe-contact-ready body>#hoe-whatsapp-contact-v1:has(>a:focus-visible) .hoe-contact-label{opacity:1!important;width:70%!important;padding-right:10px!important}
+@media(hover:hover) and (pointer:fine){html.hoe-contact-ready body>#hoe-whatsapp-contact-v1:hover{width:150px!important;border-radius:40px!important}html.hoe-contact-ready body>#hoe-whatsapp-contact-v1:hover .hoe-contact-icon{width:30%!important;padding-left:10px!important}html.hoe-contact-ready body>#hoe-whatsapp-contact-v1:hover .hoe-contact-label{opacity:1!important;width:70%!important;padding-right:10px!important}}
+html.hoe-contact-ready body>#hoe-whatsapp-contact-v1>a:active{transform:translate(2px,2px)!important}
+html.hoe-contact-ready body>#hoe-whatsapp-contact-v1>a:focus-visible{outline:2px solid #14283e!important;outline-offset:3px!important}
+html.hoe-contact-ready body:has(dialog[open])>#hoe-whatsapp-contact-v1{visibility:hidden!important;pointer-events:none!important}
+@media(min-width:761px){html.hoe-contact-ready body>#hoe-whatsapp-contact-v1{inset:auto 18px 18px auto!important}}
+@media(max-width:760px){html.hoe-contact-ready body:has(.mobile-bar){padding-bottom:calc(141px + env(safe-area-inset-bottom,0px))!important}html.hoe-contact-ready body .mobile-bar{bottom:calc(69px + env(safe-area-inset-bottom,0px))!important}}
+@media(prefers-reduced-motion:reduce){html.hoe-contact-ready body>#hoe-whatsapp-contact-v1,html.hoe-contact-ready body>#hoe-whatsapp-contact-v1 *{transition:none!important}}
+@media print{html.hoe-contact-ready body>#hoe-whatsapp-contact-v1{display:none!important}}
+
+html body #winter-pilot-header#winter-pilot-header .wp-menu>summary.hoe-slider-menu-toggle{display:flex!important;align-items:center!important;justify-content:center!important;width:45px!important;height:45px!important;min-width:45px!important;min-height:45px!important;box-sizing:border-box!important;padding:0!important;border:1px solid #d8cbb5!important;border-radius:10px!important;background:#14283e!important;box-shadow:0 0 0 2px #f2ebdc!important;cursor:pointer!important;list-style:none!important;transition:transform .18s ease,box-shadow .2s ease!important;flex-shrink:0}
+html body #winter-pilot-header .wp-menu>summary.hoe-slider-menu-toggle::-webkit-details-marker{display:none!important}
+html body #winter-pilot-header .wp-menu>summary.hoe-slider-menu-toggle::marker{content:""}
+html body #winter-pilot-header .wp-menu>summary.hoe-slider-menu-toggle:focus-visible{outline:2px solid #f28b45!important;outline-offset:3px!important}
+html body #winter-pilot-header .wp-menu>summary.hoe-slider-menu-toggle:active{transform:scale(.94)!important}
+html body #winter-pilot-header#winter-pilot-header .hoe-menu-slider-icon{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:24px!important;height:24px!important;flex:none!important;pointer-events:none!important}
+html body #winter-pilot-header#winter-pilot-header .hoe-menu-slider-icon>.hoe-menu-slider-bar{display:block!important;position:relative!important;width:22px!important;height:2px!important;min-height:2px!important;flex:none!important;margin:0!important;padding:0!important;border-radius:2px!important;background:#f2ebdc!important;box-shadow:none!important}
+html body #winter-pilot-header#winter-pilot-header .hoe-menu-slider-bar::before{content:""!important;position:absolute!important;top:50%!important;left:calc(50% - 4px)!important;box-sizing:border-box!important;width:8px!important;height:8px!important;border-radius:50%!important;background:#f28b45!important;border:2px solid #fcf7ee!important;box-shadow:0 0 4px #f28b4560!important;transition:transform .3s ease!important}
+html body #winter-pilot-header .hoe-menu-slider-bar1::before{transform:translate(-4px,-50%)}
+html body #winter-pilot-header .hoe-menu-slider-bar2::before{transform:translate(4px,-50%)}
+html body #winter-pilot-header .wp-menu[open] .hoe-menu-slider-bar1::before,html body #winter-pilot-header summary.hoe-slider-menu-toggle:focus-visible .hoe-menu-slider-bar1::before{transform:translate(4px,-50%)}
+html body #winter-pilot-header .wp-menu[open] .hoe-menu-slider-bar2::before,html body #winter-pilot-header summary.hoe-slider-menu-toggle:focus-visible .hoe-menu-slider-bar2::before{transform:translate(-4px,-50%)}
+@media(hover:hover){html body #winter-pilot-header summary.hoe-slider-menu-toggle:hover .hoe-menu-slider-bar1::before{transform:translate(4px,-50%)}html body #winter-pilot-header summary.hoe-slider-menu-toggle:hover .hoe-menu-slider-bar2::before{transform:translate(-4px,-50%)}}
+
+html.hoe-editorial-guest:not(.hoe-card-keyboard-nav) body .hoe-card-press-active{outline:none!important;outline-offset:0!important}
+html.hoe-editorial-guest body .hoe-card-press-active{filter:brightness(.94)!important}
+html.hoe-editorial-guest body :is(.hoe-destination-rail,.packages-carousel,.featured-travel-carousel,#packageList,#heroPromoTrack):focus{outline:none!important;outline-offset:0!important}
+html.hoe-editorial-guest.hoe-card-keyboard-nav body :is(.hoe-destination-rail,.packages-carousel,.featured-travel-carousel,#packageList,#heroPromoTrack):focus-visible{outline:2px solid #9a4215!important;outline-offset:-3px!important}
+
+html.hoe-auto-scrollbars,html.hoe-auto-scrollbars body,html.hoe-auto-scrollbars .hoe-auto-scroll-host{scrollbar-width:none!important}
+html.hoe-auto-scrollbars::-webkit-scrollbar,html.hoe-auto-scrollbars body::-webkit-scrollbar,html.hoe-auto-scrollbars .hoe-auto-scroll-host::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html.hoe-auto-scrollbars .hoe-auto-scroll-track{box-sizing:border-box!important;position:relative;display:block;flex:0 0 auto;grid-column:1/-1;align-self:stretch;width:100%;max-width:100%;height:10px;margin:5px auto 1px;padding:0;border:0;border-radius:99px;background:transparent;opacity:0;visibility:visible;pointer-events:none;transition:opacity .22s ease;touch-action:pan-y;user-select:none;cursor:pointer}
+html.hoe-auto-scrollbars .hoe-auto-scroll-track::before{content:"";position:absolute;inset:3px 0;border-radius:99px;background:rgba(20,40,62,.14);pointer-events:none}
+html.hoe-auto-scrollbars .hoe-auto-scroll-track .hoe-auto-scroll-thumb{position:absolute;left:0;top:3px;height:4px;min-width:0;border-radius:99px;background:#14283e;box-shadow:0 0 0 1px rgba(255,255,255,.32);pointer-events:none}
+html.hoe-auto-scrollbars .hoe-auto-scroll-track.is-visible,html.hoe-auto-scrollbars .hoe-auto-scroll-track:focus-visible{opacity:1;pointer-events:auto}
+html.hoe-auto-scrollbars .hoe-auto-scroll-track:focus-visible{outline:2px solid #f28b45;outline-offset:2px}
+html.hoe-auto-scrollbars .hoe-auto-scroll-track[hidden]{display:none!important}
+html.hoe-auto-scrollbars .hoe-auto-page-scroll{position:fixed!important;z-index:9997;right:2px;top:10vh;bottom:10vh;width:10px;height:auto;max-width:none;margin:0;touch-action:none}
+html.hoe-auto-scrollbars .hoe-auto-page-scroll::before{inset:0 3px}
+html.hoe-auto-scrollbars .hoe-auto-page-scroll .hoe-auto-scroll-thumb{top:0;left:3px;width:4px;min-height:0;height:24px}
+html.hoe-auto-scrollbars .hoe-auto-scroll-track.is-dragging{touch-action:none}
+html.hoe-auto-scrollbars .hoe-auto-scroll-legacy{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html.hoe-auto-scrollbars #scrollProgress{opacity:0!important;transition:opacity .22s ease}
+html.hoe-auto-scrollbars.hoe-page-scrolling #scrollProgress{opacity:1!important}
+@media(max-width:760px){html.hoe-auto-scrollbars .hoe-auto-scroll-track{height:8px;margin:4px auto 1px}html.hoe-auto-scrollbars .hoe-auto-scroll-track::before{inset:2px 0}html.hoe-auto-scrollbars .hoe-auto-scroll-track .hoe-auto-scroll-thumb{top:2px;height:4px}html.hoe-auto-scrollbars .hoe-auto-page-scroll{right:1px;width:8px;height:auto;margin:0}html.hoe-auto-scrollbars .hoe-auto-page-scroll::before{inset:0 2px}html.hoe-auto-scrollbars .hoe-auto-page-scroll .hoe-auto-scroll-thumb{top:0;left:2px;width:4px}}
+
+html.hoe-editorial-guest body dialog[data-hoe-morph='opening'][open]{animation:hoeMorphFormIn .72s cubic-bezier(.22,.68,.22,1) both!important;clip-path:none}
+html.hoe-editorial-guest body dialog[data-hoe-morph='opening'][open]::backdrop{animation:hoeMorphBackdropIn .72s cubic-bezier(.22,.68,.22,1) both!important}
+html.hoe-editorial-guest body dialog[data-hoe-morph='ready'][open],html.hoe-editorial-guest body dialog[data-hoe-morph='ready'][open]::backdrop{animation:none!important;clip-path:none!important}
+html.hoe-editorial-guest body dialog[data-hoe-morph='closing'][open]{animation:hoeMorphFormOut .24s ease both!important}
+html.hoe-editorial-guest body dialog[data-hoe-morph='closing'][open]::backdrop{animation:hoeMorphBackdropOut .3s ease both!important}
+@keyframes hoeMorphBackdropIn{0%{clip-path:inset(var(--hoe-morph-pill) round 999px);background-color:rgba(20,40,62,.98)}28%{clip-path:inset(var(--hoe-morph-dot) round 999px);background-color:rgba(20,40,62,.98)}100%{clip-path:inset(-100% round 0)}}
+@keyframes hoeMorphBackdropOut{0%{clip-path:inset(-100% round 0)}72%{clip-path:inset(var(--hoe-morph-dot) round 999px)}100%{clip-path:inset(var(--hoe-morph-pill) round 999px);opacity:0}}
+@keyframes hoeMorphFormIn{0%{translate:var(--hoe-morph-x,0px) var(--hoe-morph-y,0px);scale:var(--hoe-morph-sx,.4) var(--hoe-morph-sy,.1);clip-path:inset(0 round 999px);opacity:.12}28%{translate:var(--hoe-morph-x,0px) var(--hoe-morph-y,0px);scale:var(--hoe-morph-dot-x,.12) var(--hoe-morph-dot-y,.12);clip-path:inset(0 round 999px);opacity:.24}100%{translate:0 0;scale:1;clip-path:inset(0 round 20px);opacity:1}}
+@keyframes hoeMorphFormOut{0%{opacity:1;clip-path:inset(0 round 20px)}100%{opacity:0;clip-path:inset(49% 49% round 50%)}}
+@media(prefers-reduced-motion:reduce){html body #winter-pilot-header .hoe-slider-menu-toggle,html body #winter-pilot-header .hoe-menu-slider-bar::before,html.hoe-auto-scrollbars .hoe-auto-scroll-track,html.hoe-auto-scrollbars #scrollProgress{transition:none!important}html.hoe-editorial-guest body .hoe-card-press-active{filter:none!important}html.hoe-editorial-guest body dialog[data-hoe-morph][open],html.hoe-editorial-guest body dialog[data-hoe-morph][open]::backdrop{animation:none!important;clip-path:none!important;opacity:1!important}}
