@@ -5,6 +5,10 @@ const paths=new Set(["/","/live-departures/","/privacy-policy/","/blog/","/blog/
 const raw=location.pathname, path=raw.endsWith('/index.html')?raw.slice(0,-10):raw;
 if(!paths.has(path)&&!paths.has(path+'/')&&rootPageExcluded())return;
 function rootPageExcluded(){return /\/(?:admin[^/]*|calling-staff|staff-verify|research)(?:\.html)?\/?$/.test(path)||(!path.endsWith('/')&&!/\.html$/.test(path));}
+if(path==='/'){
+ const stableHero=()=>{const hero=document.getElementById('heroPromoTrack'),wide=matchMedia('(min-width:761px)');if(!hero)return;const sync=()=>wide.matches?hero.style.setProperty('min-height','521px','important'):hero.style.removeProperty('min-height');sync();wide.addEventListener('change',sync)};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',stableHero,{once:true});else stableHero();
+}
 
 function mountBusinessEmails(){
  if(!(paths.has(path)||paths.has(path+'/')||/^\/cabs\//.test(path)))return;
