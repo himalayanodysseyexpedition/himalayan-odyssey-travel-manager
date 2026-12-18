@@ -425,3 +425,25 @@ test('catalogue reads have bounded deadlines and safe fallback without changing 
  assert.ok(fixed.includes('Live seat verification unavailable'));
  assert.ok(custom.includes('Live rate unavailable. You may still send a custom quote enquiry.'));
 });
+
+test('Smart Travel Hub structured data describes visible planning tools and canonical publisher',()=>{
+ const origin='https://himalayanexpedition.co.in',url=origin+'/smart-travel-hub/';
+ const h=read('smart-travel-hub/index.html'),home=read('index.html');
+ const scripts=[...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
+ const page=scripts.find(x=>x['@type']==='WebPage'&&x['@id']===url+'#webpage');
+ assert.ok(page);
+ assert.equal(page.url,url);
+ assert.equal(page.publisher['@id'],origin+'/#travelagency');
+ assert.equal(page.isPartOf['@id'],origin+'/#website');
+ assert.equal(page.description,h.match(/<meta name="description" content="([^"]+)"/)[1]);
+ assert.ok(home.includes('"@id":"'+page.publisher['@id']+'"'));
+ assert.ok(home.includes('"@id":"'+page.isPartOf['@id']+'"'));
+ assert.equal(new Set(page.hasPart.map(x=>x['@id'])).size,7);
+ for(const part of page.hasPart){
+  assert.equal(part['@type'],'WebPageElement');
+  assert.equal(part['@id'],part.url);
+  assert.ok(part.url.startsWith(url+'#'));
+  assert.ok(h.includes('id="'+part.url.slice((url+'#').length)+'"'));
+  assert.ok(h.includes(part.name.replaceAll('&','&amp;')));
+ }
+});
