@@ -1884,7 +1884,7 @@ sync();if(mq.addEventListener)mq.addEventListener("change",sync);else mq.addList
     if(!lower||!("IntersectionObserver" in window)){startFull();return}
     var observer=new IntersectionObserver(function(entries){
       if(entries.some(function(entry){return entry.isIntersecting})){observer.disconnect();startFull()}
-    },{rootMargin:"900px 0px"});
+    },{rootMargin:"0px"});
     observer.observe(lower);
   }
   function load(){
