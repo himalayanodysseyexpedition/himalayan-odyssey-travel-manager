@@ -226,7 +226,11 @@ html:root:is([data-hoe-theme="home"],[data-hoe-theme="page"],.hoe-editorial-gues
 /* Closed overlays must never paint while the full mobile CSS is deferred.
    Keep the existing open/close handlers and modal design unchanged. */
 html[data-hoe-theme="home"] #hotelDetailModal:not(.is-open),
-html[data-hoe-theme="home"] #hotelDetailModal[aria-hidden="true"] {
+html[data-hoe-theme="home"] #hotelDetailModal[aria-hidden="true"],
+html[data-hoe-theme="home"] #promo-itinerary-modal:not(.is-open),
+html[data-hoe-theme="home"] #promo-itinerary-modal[aria-hidden="true"],
+html[data-hoe-theme="home"] #guest-itinerary-popup:not(.is-open),
+html[data-hoe-theme="home"] #guest-itinerary-popup[aria-hidden="true"] {
   display:none!important;
   visibility:hidden!important;
   pointer-events:none!important;
