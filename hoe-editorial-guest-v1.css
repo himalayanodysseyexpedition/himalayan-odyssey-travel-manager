@@ -397,6 +397,7 @@ html.hoe-auto-scrollbars .hoe-auto-scroll-legacy{visibility:hidden!important;opa
 html.hoe-auto-scrollbars #scrollProgress{opacity:0!important;transition:opacity .22s ease}
 html.hoe-auto-scrollbars.hoe-page-scrolling #scrollProgress{opacity:1!important}
 @media(max-width:760px){html.hoe-auto-scrollbars .hoe-auto-scroll-track{height:8px;margin:4px auto 1px}html.hoe-auto-scrollbars .hoe-auto-scroll-track::before{inset:2px 0}html.hoe-auto-scrollbars .hoe-auto-scroll-track .hoe-auto-scroll-thumb{top:2px;height:4px}html.hoe-auto-scrollbars .hoe-auto-page-scroll{right:1px;width:8px;height:auto;margin:0}html.hoe-auto-scrollbars .hoe-auto-page-scroll::before{inset:0 2px}html.hoe-auto-scrollbars .hoe-auto-page-scroll .hoe-auto-scroll-thumb{top:0;left:2px;width:4px}}
+@media(min-width:761px){html[data-hoe-theme="home"] body #home.hero#home #heroPromoTrack.hero-promo-track{min-height:521px!important}}
 
 html.hoe-editorial-guest body dialog[data-hoe-morph='opening'][open]{animation:hoeMorphFormIn .72s cubic-bezier(.22,.68,.22,1) both!important;clip-path:none}
 html.hoe-editorial-guest body dialog[data-hoe-morph='opening'][open]::backdrop{animation:hoeMorphBackdropIn .72s cubic-bezier(.22,.68,.22,1) both!important}
