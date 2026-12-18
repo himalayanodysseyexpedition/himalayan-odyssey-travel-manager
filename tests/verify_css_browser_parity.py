@@ -50,6 +50,7 @@ with sync_playwright() as p:
             page.route("**/*",lambda route: route.continue_() if route.request.method=="GET" and route.request.url.startswith(base+"/") else route.abort())
             page.goto(base+"/",wait_until="domcontentloaded",timeout=30000)
             if width<=760:
+                page.evaluate("window.dispatchEvent(new Event('scroll'))")
                 page.wait_for_function("document.documentElement.dataset.hoeMobileCss==='full'",timeout=15000)
                 assert page.locator("#hoe-mobile-breakpoint-css").get_attribute("media")=="not all"
                 assert page.evaluate("document.querySelector('#hoe-mobile-full-css').sheet!==null")

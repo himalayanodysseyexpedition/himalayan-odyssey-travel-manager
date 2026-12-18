@@ -397,8 +397,8 @@ def apply_spiti_reference(html, name):
         return tag[:-1] + ' class="hoe-editorial-guest">'
     html = re.sub(r'<html\b[^>]*>', root_class, html, count=1, flags=re.I)
     # Version the same asset everywhere; avoid another stylesheet download.
-    css_url = "/hoe-editorial-guest-v1.css?v=spiti-reference-20261210-v1"
-    js_url = "/hoe-editorial-guest-v1.js?v=compact-footer-20261218-v3"
+    css_url = "/hoe-editorial-guest-v1.css?v=shared-runtime-css-20261218-v1"
+    js_url = "/hoe-editorial-guest-v1.js?v=shared-runtime-css-20261218-v1"
     css_pattern = r'/hoe-editorial-guest-v1\.css(?:\?[^"\']*)?'
     js_pattern = r'/hoe-editorial-guest-v1\.js(?:\?[^"\']*)?'
     if re.search(css_pattern, html):
