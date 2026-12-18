@@ -1085,20 +1085,23 @@ function render() {
     .filter(item => item.transaction_type === "Expense")
     .reduce((sum, item) => sum + Number(item.amount || 0), 0);
 
-  const pending = (D.bookings || []).filter(item=>item.status!=="Cancelled").reduce(
-    (sum, item) =>
-      sum + Math.max(
-        0,
-        Number(item.total_amount || 0) -
-        Number(item.amount_paid || 0)
-      ),
-    0
-  );
+  // Payment overview measures the same non-cancelled booking value on both bars.
+  // Keep unallocated receipts and excess payments in finance income, not booking progress.
+  const activeBookings = bookings.filter(item => item.status !== "Cancelled");
+  const bookingPaymentOverview = activeBookings.reduce((sum, item) => {
+    const total = Math.max(0, Number(item.total_amount) || 0);
+    const recorded = Math.max(0, Number(item.amount_paid) || 0,
+      paymentTransactionsByBooking[String(item.id)] || 0);
+    const applied = Math.min(total, recorded);
+    sum.received += applied;
+    sum.pending += total - applied;
+    return sum;
+  }, {received: 0, pending: 0});
 
   setText("nLeads", leads.length);
-  setText("nBookings", bookings.filter(item=>item.status!=="Cancelled").length);
-  setText("nPaid", cash(income));
-  setText("nPending", cash(pending));
+  setText("nBookings", activeBookings.length);
+  setText("nPaid", cash(bookingPaymentOverview.received));
+  setText("nPending", cash(bookingPaymentOverview.pending));
 
   // Read-only schedule from the same authorised booking snapshot.
   if ($("crmUpcomingTrips")) {
