@@ -306,7 +306,7 @@ window.HOEHeroDOMReady=new Promise(resolve=>{window.hoeResolveHeroDOM=resolve;})
  return {data,error:null};}).catch(()=>null).finally(()=>clearTimeout(timer));
 })();
 </script>
-<link rel="preload" as="image" fetchpriority="high" imagesrcset="/public-media/spiti-hero-collage-960.webp 960w, /public-media/spiti-hero-collage-1672.webp 1672w" imagesizes="100vw">
+<link rel="preload" as="image" fetchpriority="high" imagesrcset="/public-media/spiti-hero-collage-480.webp 480w, /public-media/spiti-hero-collage-960.webp 960w, /public-media/spiti-hero-collage-1672.webp 1672w" imagesizes="100vw">
 <script>(function(){var h=document.documentElement;h.classList.add("hoe-live-hero-pending","hoe-live-dest-pending");setTimeout(function(){if(h.classList.contains("hoe-live-hero-pending")||h.classList.contains("hoe-live-dest-pending"))h.classList.add("hoe-catalogue-delayed")},10000)})();</script>
 
 <style id="hoe-promo-section-heading-20261202">
@@ -1457,7 +1457,7 @@ html:root[data-hoe-theme="home"] body #main-content #hoe-cinematic-hero :is(.hoe
 <main id="main-content">
 <!-- Cinematic first fold: real destination photo, static content, existing search and booking links. -->
 <section id="hoe-cinematic-hero" aria-labelledby="hoe-hero-heading">
-  <img class="hoe-hero-scenery" src="/public-media/spiti-hero-collage-1672.webp" srcset="/public-media/spiti-hero-collage-960.webp 960w, /public-media/spiti-hero-collage-1672.webp 1672w" sizes="100vw" width="1672" height="941" alt="Spiti: Stories from the Cold Deserts — illustrative collage of Buddhist landmarks, snowy mountains, cliff roads and Tibetan prayer flags" loading="eager" fetchpriority="high" decoding="async">
+  <img class="hoe-hero-scenery" src="/public-media/spiti-hero-collage-1672.webp" srcset="/public-media/spiti-hero-collage-480.webp 480w, /public-media/spiti-hero-collage-960.webp 960w, /public-media/spiti-hero-collage-1672.webp 1672w" sizes="100vw" width="1672" height="941" alt="Spiti: Stories from the Cold Deserts — illustrative collage of Buddhist landmarks, snowy mountains, cliff roads and Tibetan prayer flags" loading="eager" fetchpriority="high" decoding="async">
   <div class="hoe-hero-overlay" aria-hidden="true"></div>
   <div class="hoe-hero-layout">
     <div class="hoe-hero-copy">
@@ -1875,25 +1875,17 @@ sync();if(mq.addEventListener)mq.addEventListener("change",sync);else mq.addList
     };
     full.href=fullURL;
   }
-  function afterHeroPaint(){
-    var photo=document.querySelector("#heroPromoTrack .hero-promo-slide:first-child .hoe-promo-thumb");
-    var decoded=photo&&photo.decode?photo.decode().catch(function(){}):Promise.resolve();
-    Promise.race([decoded,new Promise(function(resolve){setTimeout(resolve,900)})]).then(function(){
-      requestAnimationFrame(function(){requestAnimationFrame(startFull)});
-    });
-  }
   function schedule(){
     if(!mobile.matches)return;
-    // Do not let the below-fold stylesheet compete with the live first-card
-    // image during initial catalogue resolution. Interaction still loads it immediately.
-    var ready=window.heroPromotionsReady;
-    if(ready)Promise.resolve(ready).then(afterHeroPaint,afterHeroPaint);
-    else if(document.documentElement.classList.contains("hoe-live-hero-pending")){
-      var rail=document.getElementById("heroPromoTrack");
-      if(rail)rail.addEventListener("hoe:promotions-refreshed",afterHeroPaint,{once:true});
-      else afterHeroPaint();
-    }else afterHeroPaint();
-    setTimeout(startFull,2200);
+    // The complete stylesheet is for the booking rail and lower sections. Load it
+    // shortly before that content enters view so it cannot compete with the LCP image
+    // or restyle off-screen itinerary markup during the first paint.
+    var lower=document.getElementById("home");
+    if(!lower||!("IntersectionObserver" in window)){startFull();return}
+    var observer=new IntersectionObserver(function(entries){
+      if(entries.some(function(entry){return entry.isIntersecting})){observer.disconnect();startFull()}
+    },{rootMargin:"900px 0px"});
+    observer.observe(lower);
   }
   function load(){
     if(mobile.matches){

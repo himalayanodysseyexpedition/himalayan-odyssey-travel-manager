@@ -245,6 +245,7 @@ jobs:
                   if first=="desktop":
                       assert not any(full in url for url in requests), ("Full mobile CSS loaded on desktop", [url for url in requests if ".css" in url])
                   def verify_mobile():
+                      page.locator("#home").scroll_into_view_if_needed()
                       page.wait_for_function("document.documentElement.dataset.hoeMobileCss==='full'",timeout=12000)
                       assert page.evaluate("matchMedia(document.querySelector('#hoe-mobile-full-css').media).matches && document.querySelector('#hoe-mobile-full-css').sheet!==null")
                       assert page.locator("#hoe-mobile-breakpoint-css").get_attribute("media")=="not all"
