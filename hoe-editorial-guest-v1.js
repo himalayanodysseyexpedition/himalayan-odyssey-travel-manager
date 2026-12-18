@@ -6,7 +6,7 @@ const raw=location.pathname, path=raw.endsWith('/index.html')?raw.slice(0,-10):r
 if(!paths.has(path)&&!paths.has(path+'/')&&rootPageExcluded())return;
 function rootPageExcluded(){return /\/(?:admin[^/]*|calling-staff|staff-verify|research)(?:\.html)?\/?$/.test(path)||(!path.endsWith('/')&&!/\.html$/.test(path));}
 if(path==='/'){
- const stableHero=()=>{const hero=document.getElementById('heroPromoTrack'),wide=matchMedia('(min-width:761px)');if(!hero)return;const sync=()=>hero.style.setProperty('min-height',wide.matches?'521px':'491px','important');sync();wide.addEventListener('change',sync)};
+ const stableHero=()=>document.getElementById('heroPromoTrack')?.style.setProperty('min-height','clamp(491px,calc(479.86px + 2.86vw),521px)','important');
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',stableHero,{once:true});else stableHero();
 }
 
