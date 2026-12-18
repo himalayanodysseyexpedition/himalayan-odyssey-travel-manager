@@ -389,8 +389,6 @@ html.hoe-auto-scrollbars .hoe-auto-scroll-track .hoe-auto-scroll-thumb{position:
 html.hoe-auto-scrollbars .hoe-auto-scroll-track.is-visible,html.hoe-auto-scrollbars .hoe-auto-scroll-track:focus-visible{opacity:1;pointer-events:auto}
 html.hoe-auto-scrollbars .hoe-auto-scroll-track:focus-visible{outline:2px solid #f28b45;outline-offset:2px}
 html.hoe-auto-scrollbars .hoe-auto-scroll-track[hidden]{display:none!important}
-html.hoe-auto-scrollbars body #heroPromoCarousel:has(>#heroPromoTrack){position:relative!important}
-html.hoe-auto-scrollbars body #heroPromoCarousel>#heroPromoTrack+.hoe-auto-scroll-track{position:absolute!important;left:5px!important;right:5px!important;bottom:2px!important;width:auto!important;max-width:none!important;margin:0!important;z-index:4}
 html.hoe-auto-scrollbars .hoe-auto-page-scroll{position:fixed!important;z-index:9997;right:2px;top:10vh;bottom:10vh;width:10px;height:auto;max-width:none;margin:0;touch-action:none}
 html.hoe-auto-scrollbars .hoe-auto-page-scroll::before{inset:0 3px}
 html.hoe-auto-scrollbars .hoe-auto-page-scroll .hoe-auto-scroll-thumb{top:0;left:3px;width:4px;min-height:0;height:24px}
