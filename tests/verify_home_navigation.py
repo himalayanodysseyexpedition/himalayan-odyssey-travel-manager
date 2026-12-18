@@ -46,7 +46,7 @@ def setup(browser, width, ios):
     expect(page.locator("#winter-pilot-header .wp-dest-nav")).to_be_visible()
     page.wait_for_function("!document.documentElement.classList.contains('hoe-live-hero-pending') && !document.documentElement.classList.contains('hoe-live-dest-pending')")
     if width<761:
-        page.locator("#home").scroll_into_view_if_needed()
+        page.evaluate("window.dispatchEvent(new Event('scroll'))")
         page.wait_for_function("document.documentElement.dataset.hoeMobileCss==='full'",timeout=12000)
     assert page.evaluate("document.documentElement.classList.contains('hoe-ios26-scroll-shell')")==ios
     return page
