@@ -311,7 +311,7 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
   function mount(){
     if (!document.body) return;
     const root=document.documentElement;
-    const selector="#heroPromoTrack,.hoe-destination-rail,#cabList,#galleryList,#featuredTravelTrack,#itineraryList,#packageList,#destinationsCarousel,.packages-carousel,.guides-carousel,.destinations-carousel,.hoe-odyssey-ribbon,.odyssey-place-grid,.odyssey-experiences,.hoe-card-rail,.card-carousel,.cards-carousel,.hoe-gallery-rail,.hoe-horizontal-rail";
+    const selector=".hoe-destination-rail,#cabList,#galleryList,#featuredTravelTrack,#itineraryList,#packageList,#destinationsCarousel,.packages-carousel,.guides-carousel,.destinations-carousel,.hoe-odyssey-ribbon,.odyssey-place-grid,.odyssey-experiences,.hoe-card-rail,.card-carousel,.cards-carousel,.hoe-gallery-rail,.hoe-horizontal-rail";
     root.classList.add("hoe-auto-scrollbars");
     const records=new Map();
     let scanFrame=0, pageFrame=0, count=0;
