@@ -370,3 +370,26 @@ test('4x4 expedition lead view identifies campaign without counting general Spit
  assert.ok(html.includes("mode==='spiti4x4'?leads.filter(spiti4x4Lead)"));
  assert.ok(html.includes('id="spiti4x4Shortcut"'));
 });
+
+test('admin daily website lead graph counts unique website enquiries in IST without new data access',()=>{
+ const html=fs.readFileSync(new URL('../calling-staff.html',import.meta.url),'utf8');
+ const a=html.indexOf('function dailyWebsiteSeries('),b=html.indexOf('function clearDailyWebsiteLeads(',a);
+ assert.ok(a>=0&&b>a);
+ const followupDay=value=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
+ const series=vm.runInNewContext(html.slice(a,b)+'\ndailyWebsiteSeries',{followupDay,Date,Map,Set,String});
+ const rows=series([
+  {id:'web-today',source:'website',created_at:'2026-12-18T20:00:00Z'},
+  {id:'web-today',source:'website',created_at:'2026-12-18T20:00:00Z'},
+  {id:'web-yesterday',source:'Website',created_at:'2026-12-18T10:00:00Z'},
+  {id:'manual',source:'manual',created_at:'2026-12-18T20:00:00Z'},
+  {id:'old',source:'website',created_at:'2026-12-01T10:00:00Z'}
+ ],Date.parse('2026-12-19T06:30:00Z'),7);
+ assert.equal(rows.length,7);
+ assert.equal(JSON.stringify(rows.slice(-2)),JSON.stringify([
+  {date:'2026-12-18',count:1},
+  {date:'2026-12-19',count:1}
+ ]));
+ assert.match(html,/if\(!user\|\|!admin\)\{clearDailyWebsiteLeads\(\);return;\}/);
+ assert.match(html,/dailyWebsiteSeries\(\[\.\.\.leads,\.\.\.archivedLeads\]/);
+ assert.match(html,/Uses the already-authorised admin lead snapshot; no extra database reads or writes\./);
+});

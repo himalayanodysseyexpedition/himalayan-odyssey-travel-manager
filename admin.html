@@ -636,15 +636,15 @@ html body #app:not([hidden]) :is(button,a,select,input,textarea):focus-visible{o
   <div class="stats">
     <div class="stat">Total Leads<strong id="nLeads">0</strong></div>
     <div class="stat">Bookings<strong id="nBookings">0</strong></div>
-    <div class="stat">Received<strong id="nPaid">₹0</strong></div>
+    <div class="stat">Booking received<strong id="nPaid">₹0</strong></div>
     <div class="stat">Pending<strong id="nPending">₹0</strong></div>
   </div>
   <div class="crm-overview-grid">
     <section class="card crm-payment-chart" aria-label="Recorded payments overview">
       <h3>Payment overview</h3>
-      <div class="crm-chart-row"><span>Received</span><strong id="crmReceivedValue">—</strong><meter id="crmReceivedBar" min="0" max="1" value="0" aria-label="Received amount relative to largest displayed amount"></meter></div>
-      <div class="crm-chart-row"><span>Pending</span><strong id="crmPendingValue">—</strong><meter class="crm-pending" id="crmPendingBar" min="0" max="1" value="0" aria-label="Pending amount relative to largest displayed amount"></meter></div>
-      <p class="muted">Current recorded totals, shown on a shared scale.</p>
+      <div class="crm-chart-row"><span>Received</span><strong id="crmReceivedValue">—</strong><meter id="crmReceivedBar" min="0" max="1" value="0" aria-label="Received percentage of total booking value"></meter></div>
+      <div class="crm-chart-row"><span>Pending</span><strong id="crmPendingValue">—</strong><meter class="crm-pending" id="crmPendingBar" min="0" max="1" value="0" aria-label="Pending percentage of total booking value"></meter></div>
+      <p class="muted" id="crmPaymentTotal" aria-live="polite">Total booking value</p>
     </section>
     <section class="card crm-schedule" aria-label="Upcoming confirmed trips"><div class="crm-section-heading"><h3>Upcoming departures</h3><span class="crm-caption">Next 30 days · IST</span></div><div id="crmUpcomingTrips" aria-live="polite"><p class="muted">Waiting for booking data…</p></div></section>
   </div>
@@ -1117,7 +1117,7 @@ Publish this cab on the guest website
 </form>
 </dialog>
 
-<script src="app.js?v=20261215-crm-overview"></script>
+<script src="app.js?v=20261218-payment-overview"></script>
 <script src="admin-room-management.js?v=2"></script>
 <script src="admin-ai-control-centre.js?v=10-lead-growth"></script>
 <script src="admin-automation-centre.js?v=5-layout"></script>
@@ -1164,7 +1164,19 @@ html body:has(>main>:is(#app,#auth):not([hidden])){font-family:system-ui,-apple-
 (function(){
  const paid=document.getElementById('nPaid'),pending=document.getElementById('nPending');
  const nodes=[paid,pending],labels=['crmReceivedValue','crmPendingValue'],bars=['crmReceivedBar','crmPendingBar'];
- function draw(){const raw=nodes.map(n=>n.textContent.trim()),values=raw.map(v=>Number(v.replace(/[₹,\s]/g,'')));if(values.some(v=>!Number.isFinite(v)||v<0))return;const max=Math.max(1,...values);for(let i=0;i<2;i++){document.getElementById(labels[i]).textContent=raw[i];const bar=document.getElementById(bars[i]);bar.max=max;bar.value=values[i];}}
+ function draw(){
+  const raw=nodes.map(n=>n.textContent.trim()),values=raw.map(v=>Number(v.replace(/[₹,\s]/g,'')));
+  if(values.some(v=>!Number.isFinite(v)||v<0))return;
+  const total=values[0]+values[1];
+  for(let i=0;i<2;i++){
+   const percent=total>0?values[i]/total*100:0;
+   const shown=percent.toFixed(2)+'%';
+   document.getElementById(labels[i]).textContent=raw[i]+' · '+shown;
+   const bar=document.getElementById(bars[i]);
+   bar.max=100;bar.value=percent;bar.setAttribute('aria-valuetext',raw[i]+' ('+shown+' of total booking value)');
+  }
+  document.getElementById('crmPaymentTotal').textContent=total>0?'Total booking value: ₹'+total.toLocaleString('en-IN')+' · Excludes cancelled bookings.':'No recorded booking value.';
+ }
  const observer=new MutationObserver(draw);for(const n of nodes)observer.observe(n,{childList:true,characterData:true,subtree:true});draw();
 })();
 </script>

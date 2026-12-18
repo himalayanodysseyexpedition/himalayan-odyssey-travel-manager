@@ -174,6 +174,7 @@ def measure_home_catalogue_layout(browser, base, width, height):
             state = "populated" if populated else "empty"
             print(f"HOME_LAYOUT {width}x{height} {state}: {before} -> {after}", flush=True)
             if width <= 760:
+                page.evaluate("window.dispatchEvent(new Event('scroll'))")
                 page.wait_for_function("document.documentElement.dataset.hoeMobileCss === 'full'")
                 # Compare the same DOM with each shipped mobile stylesheet active.
                 full_layout = page.evaluate(measure)

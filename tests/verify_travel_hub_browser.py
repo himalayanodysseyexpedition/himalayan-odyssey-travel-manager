@@ -92,6 +92,32 @@ def run():
                 expect(dialog.locator('[name="startCity"]')).to_have_value("Delhi")
                 expect(dialog.locator('[name="travelDate"]')).to_have_value(date)
                 assert dialog.locator('[name="consent"]').evaluate("e=>e.required&&!e.checked")
+                # The scrollable modal does not composite a nested full-surface blur.
+                assert dialog.evaluate("e=>getComputedStyle(e).backdropFilter") == "none"
+                if width<=760:
+                    assert dialog.evaluate("e=>getComputedStyle(e,'::backdrop').backdropFilter") == "none"
+                expect(dialog.locator('[name="service"] + hoe-glass-select .trigger')).to_be_visible()
+                assert dialog.locator('[name="service"] + hoe-glass-select .trigger').evaluate("e=>getComputedStyle(e).backdropFilter") == "none"
+                name_field=dialog.locator('[name="name"]')
+                progress=dialog.locator(".hoe-enquiry-track")
+                name_field.fill("Fixture")
+                page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+                completed=progress.get_attribute("aria-valuenow")
+                assert int(completed)>0
+                dialog.evaluate("""e=>{
+                    window.hoeProgressWrites=0;
+                    const bar=e.querySelector(".hoe-enquiry-track");
+                    new MutationObserver(rs=>window.hoeProgressWrites+=rs.length).observe(bar,{subtree:true,attributes:true});
+                }""")
+                name_field.press_sequentially(" Traveller")
+                page.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+                expect(progress).to_have_attribute("aria-valuenow",completed)
+                assert page.evaluate("window.hoeProgressWrites")==0
+                dialog.locator('[name="service"] + hoe-glass-select .trigger').click()
+                dialog.locator('[name="service"] + hoe-glass-select').get_by_role("option",name="Hotel / homestay",exact=True).click()
+                expect(dialog.locator('[name="service"]')).to_have_value("Hotel / homestay")
+                expect(dialog.locator('[name="name"]')).to_have_value("Fixture Traveller")
+                print(f"PASS: lightweight enquiry modal, no redundant progress writes, glass selection at {width}px",flush=True)
                 dialog.get_by_role("button",name="Close enquiry").click()
                 expect(dialog).to_be_hidden()
                 page.locator("#hotelSearch .actions > button").click()
@@ -176,7 +202,7 @@ def run():
                 assert page.locator("select:not([multiple]):not([size])").count() == page.locator("select[data-hoe-glass-native]:not([size])").count()
                 page.evaluate("""() => {
                     const dialog=document.createElement('dialog');dialog.id='glass-fixture-dialog';
-                    dialog.innerHTML='<form id="glass-fixture-form"><label>Fixture destination<select id="glass-fixture-select" name="destination" required><option value="">Choose destination</option><option value="a">Alpha</option><option value="b" disabled>Beta</option></select></label></form>';
+                    dialog.innerHTML='<form id="glass-fixture-form"><label>Fixture destination<select id="glass-fixture-select" name="destination" required><option value="">Choose destination</option><optgroup label="Featured group tours"><option value="a">Alpha</option></optgroup><optgroup label="Fixed group departures"><option value="b" disabled>Beta</option></optgroup><optgroup label="Kinnaur packages"><option value="k">Kinnaur tour</option></optgroup></select></label></form>';
                     document.body.append(dialog);dialog.showModal();
                     const s=dialog.querySelector('select');window.glassFixtureChanges=0;s.addEventListener('change',()=>window.glassFixtureChanges++);
                 }""")
@@ -185,6 +211,13 @@ def run():
                 assert not page.locator("#glass-fixture-form").evaluate("e=>e.checkValidity()")
                 expect(fixture.locator(".trigger")).to_have_attribute("aria-invalid","true")
                 fixture.locator(".trigger").click()
+                expect(fixture.locator(".group-section")).to_have_count(3)
+                expect(fixture.get_by_role("group",name="Featured group tours")).to_contain_text("Alpha")
+                expect(fixture.get_by_role("group",name="Fixed group departures")).to_contain_text("Beta")
+                expect(fixture.get_by_role("group",name="Kinnaur packages")).to_contain_text("Kinnaur tour")
+                colors=fixture.locator(".group-section .group").evaluate_all("els=>els.map(e=>getComputedStyle(e).backgroundColor)")
+                assert len(set(colors))==3, colors
+                assert fixture.locator(".group-section").evaluate_all("els=>els.every(e=>parseFloat(getComputedStyle(e).borderLeftWidth)>=3&&parseFloat(getComputedStyle(e).marginTop)>=8)")
                 expect(fixture.get_by_role("option",name="Beta",exact=True)).to_have_attribute("aria-disabled","true")
                 fixture.get_by_role("option",name="Alpha",exact=True).click()
                 assert page.locator("#glass-fixture-form").evaluate("e=>new FormData(e).get('destination')") == "a"
