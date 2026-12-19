@@ -79,28 +79,32 @@ function categoryTheme(label){
 }
 function closeOpened(restore=false){if(opened)opened.close(restore)}
 function schedulePosition(){if(!opened||frame)return;frame=requestAnimationFrame(()=>{frame=0;opened?.position()})}
-function enhance(s){
+function readLayout(s){
+ const name=accessibleName(s),computed=getComputedStyle(s),parent=s.parentElement,originalStyle=s.getAttribute("style")||"";
+ let fill=parent?.matches("label")||computed.display==="block"||/width\s*:\s*100%/.test(originalStyle);
+ if(!fill&&parent)fill=computed.width===getComputedStyle(parent).width;
+ return {name,width:s.style.width||(fill?"100%":"auto"),flex:computed.flex,alignSelf:computed.alignSelf,gridArea:computed.gridArea,margin:computed.margin,hidden:s.hidden||computed.display==="none"||computed.visibility==="hidden"};
+}
+function readHidden(s){const nativeStyle=getComputedStyle(s);return s.hidden||nativeStyle.display==="none"||nativeStyle.visibility==="hidden"}
+function enhance(s,layout=readLayout(s)){
  if(controls.has(s)||!eligible(s)||!s.isConnected)return;
- const name=accessibleName(s),computed=getComputedStyle(s),parent=s.parentElement;
+ const {name}=layout;
  const host=make("hoe-glass-select"),root=host.attachShadow({mode:"open"});
  root.innerHTML='<style>'+css+'</style><button class="trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu"><span class="value"></span><svg aria-hidden="true" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div id="menu" class="menu" role="listbox" popover="manual" hidden></div><span class="error" id="error" aria-live="polite" hidden></span>';
  const trigger=root.querySelector(".trigger"),menu=root.querySelector(".menu"),value=root.querySelector(".value"),error=root.querySelector(".error");
  menu.setAttribute("aria-label",name);
  const originalTab=s.getAttribute("tabindex"),originalAria=s.getAttribute("aria-hidden");
- const originalStyle=s.getAttribute("style")||"";
- const fill=parent?.matches("label")||computed.display==="block"||computed.width===getComputedStyle(parent).width||/width\s*:\s*100%/.test(originalStyle);
- host.style.width=s.style.width||(fill?"100%":"auto");
- host.style.flex=computed.flex;host.style.alignSelf=computed.alignSelf;host.style.gridArea=computed.gridArea;host.style.margin=computed.margin;
+ host.style.width=layout.width;
+ host.style.flex=layout.flex;host.style.alignSelf=layout.alignSelf;host.style.gridArea=layout.gridArea;host.style.margin=layout.margin;
  let options=[],active=-1,open=false,lastText=null,lastDisabled=null,optionSignature="",portal=null,usingPopover=false;
  if(!hasPopover)menu.removeAttribute("popover");
  const disabled=o=>o.disabled||o.parentElement?.matches("optgroup:disabled");
- function sync(valueOnly=false){
+ function sync(valueOnly=false,measuredHidden){
   if(!s.isConnected)return;
   if(!eligible(s)){destroy();return}
   if(host.previousElementSibling!==s)s.after(host);
   const text=s.options[s.selectedIndex]?.label||"Select option",off=s.matches(":disabled");
-  const nativeStyle=valueOnly===true?null:getComputedStyle(s);
-  const hidden=s.hidden||(nativeStyle?(nativeStyle.display==="none"||nativeStyle.visibility==="hidden"):host.hidden);
+  const hidden=valueOnly===true?host.hidden:(measuredHidden===undefined?readHidden(s):measuredHidden);
   if(host.hidden!==hidden)host.hidden=hidden;
   if(text!==lastText){value.textContent=text;trigger.setAttribute("aria-label",name+": "+text);lastText=text}
   if(off!==lastDisabled){trigger.disabled=off;lastDisabled=off}
@@ -188,23 +192,39 @@ function enhance(s){
  });
  menu.addEventListener("toggle",e=>{if(e.newState==="closed"&&open)close()});
  s.addEventListener("focus",onFocus);s.addEventListener("invalid",onInvalid);s.addEventListener("input",sync);s.addEventListener("change",sync);
- s.after(host);controls.set(s,state);s.setAttribute("data-hoe-glass-native","");s.tabIndex=-1;s.setAttribute("aria-hidden","true");sync();
+ s.after(host);controls.set(s,state);s.setAttribute("data-hoe-glass-native","");s.tabIndex=-1;s.setAttribute("aria-hidden","true");sync(false,layout.hidden);
 }
-function scan(n){if(n instanceof HTMLSelectElement)enhance(n);if(n instanceof Element||n instanceof Document)n.querySelectorAll("select").forEach(enhance)}
-function update(valueOnly=false){const modal=valueOnly===true?document.querySelector("#hoeWhatsAppLeadDialog[open]"):null;for(const [s,state] of controls){if(!s.isConnected)state.destroy();else if(!modal||modal.contains(s))state.sync(valueOnly)}}
+function enhanceBatch(items){
+ const candidates=[...new Set(items)].filter(s=>!controls.has(s)&&eligible(s)&&s.isConnected);
+ const prepared=candidates.map(s=>[s,readLayout(s)]);
+ prepared.forEach(([s,layout])=>enhance(s,layout));
+}
+function scan(n){
+ const items=[];if(n instanceof HTMLSelectElement)items.push(n);
+ if(n instanceof Element||n instanceof Document)items.push(...n.querySelectorAll("select"));
+ enhanceBatch(items);
+}
+function update(valueOnly=false){
+ const modal=valueOnly===true?document.querySelector("#hoeWhatsAppLeadDialog[open]"):null,dead=[],live=[];
+ for(const [s,state] of controls){if(!s.isConnected)dead.push(state);else if(!modal||modal.contains(s))live.push([s,state])}
+ const prepared=valueOnly===true?live:live.map(([s,state])=>[s,state,readHidden(s)]);
+ dead.forEach(state=>state.destroy());
+ prepared.forEach(([,state,hidden])=>state.sync(valueOnly,hidden));
+}
 let pending=false;function schedule(){if(pending)return;pending=true;queueMicrotask(()=>{pending=false;update()})}
 function start(){
  scan(document);
  document.documentElement.dataset.hoeGlassSelect="v2";
  const observer=new MutationObserver(records=>{
-  let relevant=false;
+  let relevant=false;const added=new Set();
   for(const r of records){
    if(r.type==="childList"){
     if(r.target instanceof HTMLSelectElement||r.target.parentElement?.closest("select"))relevant=true;
-    for(const n of r.addedNodes)if(n instanceof Element&&(n.matches("select")||n.querySelector("select"))){scan(n);relevant=true}
+    for(const n of r.addedNodes)if(n instanceof Element){if(n.matches("select"))added.add(n);n.querySelectorAll("select").forEach(s=>added.add(s));if(added.size)relevant=true}
     for(const n of r.removedNodes)if(n instanceof Element&&(n.matches("select")||n.querySelector("select"))){relevant=true;break}
-   }else if(r.target instanceof HTMLSelectElement||r.target instanceof HTMLOptionElement||r.target instanceof HTMLOptGroupElement||r.target instanceof HTMLFieldSetElement){if(r.target instanceof HTMLSelectElement)enhance(r.target);relevant=true}
+   }else if(r.target instanceof HTMLSelectElement||r.target instanceof HTMLOptionElement||r.target instanceof HTMLOptGroupElement||r.target instanceof HTMLFieldSetElement){if(r.target instanceof HTMLSelectElement)added.add(r.target);relevant=true}
   }
+  if(added.size)enhanceBatch(added);
   if(relevant)schedule();
  });
  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","selected","label","value","hidden","style","class","multiple","size","required"]});
