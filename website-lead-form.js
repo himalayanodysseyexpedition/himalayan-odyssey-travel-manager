@@ -1003,8 +1003,26 @@ html:root body .hoe-lead-form :is(button,a[role="button"]):focus:not(:focus-visi
     if(!a||a.dataset.hoeDirect||event.defaultPrevented)return;
     if(openEnquiry(a.href,{trigger:a,context:a.textContent||"",homeCity:a.dataset.hoeHomeCity,persons:a.dataset.hoePersons,service:a.dataset.hoeService,startCity:a.dataset.hoePickup})){event.preventDefault();event.stopImmediatePropagation();}
   },true);
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once:true });
-  else mount();
+  function scheduleInlineMount() {
+    const home = location.pathname === "/" || location.pathname === "/index.html";
+    if (!home) { mount(); return; }
+    const contact = document.getElementById("contact");
+    if (!contact || location.hash === "#contact" || typeof IntersectionObserver !== "function") { mount(); return; }
+    let observer;
+    const activate = () => {
+      observer?.disconnect();
+      window.removeEventListener("hashchange", onHashChange);
+      mount();
+    };
+    const onHashChange = () => { if (location.hash === "#contact") activate(); };
+    observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) activate();
+    }, { rootMargin:"600px 0px" });
+    observer.observe(contact);
+    window.addEventListener("hashchange", onHashChange);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scheduleInlineMount, { once:true });
+  else scheduleInlineMount();
 })();
 
 /* Shared dropdown loader for pages served without the Cloudflare build transform. */
