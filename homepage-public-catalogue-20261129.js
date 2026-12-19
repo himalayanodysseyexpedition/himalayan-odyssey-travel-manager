@@ -979,11 +979,12 @@ if (quickMenuToggle && quickNavMenu) {
 const progressBar = document.getElementById("scrollProgress");
 if (progressBar) {
   const desktopProgress = matchMedia("(min-width:761px)");
-  let scrollable = 0, progressFrame = 0;
+  let scrollable = 0, progressFrame = 0, measureFrame = 0;
+  const progressRoot = () => document.documentElement.classList.contains('hoe-ios26-scroll-shell') ? document.body : (document.scrollingElement || document.documentElement);
   const updateScrollProgress = () => {
     progressFrame = 0;
     const max = scrollable;
-    const fraction = max > 0 ? Math.min(1, Math.max(0, (document.documentElement.classList.contains('hoe-ios26-scroll-shell')?document.body:(document.scrollingElement||document.documentElement)).scrollTop / max)) : 0;
+    const fraction = max > 0 ? Math.min(1, Math.max(0, progressRoot().scrollTop / max)) : 0;
     progressBar.style.width = "100%";
     progressBar.style.transformOrigin = "left center";
     progressBar.style.transform = "scaleX(" + fraction + ")";
@@ -992,8 +993,13 @@ if (progressBar) {
     if (!progressFrame) progressFrame = requestAnimationFrame(updateScrollProgress);
   };
   const measureProgress = () => {
-    scrollable = Math.max(0, (document.documentElement.classList.contains('hoe-ios26-scroll-shell')?document.body:(document.scrollingElement||document.documentElement)).scrollHeight - (document.documentElement.classList.contains('hoe-ios26-scroll-shell')?document.body:(document.scrollingElement||document.documentElement)).clientHeight);
-    scheduleProgress();
+    if (measureFrame) return;
+    measureFrame = requestAnimationFrame(() => {
+      measureFrame = 0;
+      const scroller = progressRoot();
+      scrollable = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      scheduleProgress();
+    });
   };
   window.addEventListener("scroll", scheduleProgress, { passive: true });
   window.addEventListener("resize", measureProgress, { passive: true });
