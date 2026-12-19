@@ -318,8 +318,8 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
     const selector=".hoe-destination-rail,#cabList,#galleryList,#featuredTravelTrack,#itineraryList,#packageList,#destinationsCarousel,.packages-carousel,.guides-carousel,.destinations-carousel,.hoe-odyssey-ribbon,.odyssey-place-grid,.odyssey-experiences,.hoe-card-rail,.card-carousel,.cards-carousel,.hoe-gallery-rail,.hoe-horizontal-rail";
     root.classList.add("hoe-auto-scrollbars");
     const records=new Map();
-    let scanFrame=0, measureFrame=0, measureIdle=0, pageFrame=0, count=0, initialMeasurement=true;
-    const homePath=location.pathname==="/"||location.pathname==="/index.html";
+    let scanFrame=0, measureFrame=0, idle=0, pageFrame=0, count=0, firstMeasure=true;
+    const isHome=location.pathname==="/"||location.pathname==="/index.html";
     const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
     const pageRoot=()=>root.classList.contains("hoe-ios26-scroll-shell")?document.body:(document.scrollingElement||root);
     function makeBar(vertical, host){
@@ -404,22 +404,22 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
       el.addEventListener("focusin",()=>{rec.measure();rec.reveal();});
       resize?.observe(el);
     }
-    const runMeasurements=()=>{
+    const measureAll=()=>{
       measureFrame=0;
       for(const rec of records.values())rec.measure();
       page.measure();
     };
-    const queueMeasurements=()=>{if(!measureFrame)measureFrame=requestAnimationFrame(runMeasurements);};
+    const queueMeasure=()=>{if(!measureFrame)measureFrame=requestAnimationFrame(measureAll);};
     const scheduleMeasurements=()=>{
-      if(measureFrame||measureIdle)return;
-      if(initialMeasurement){
-        initialMeasurement=false;
-        if(homePath&&typeof requestIdleCallback==="function"){
-          measureIdle=requestIdleCallback(()=>{measureIdle=0;queueMeasurements();},{timeout:1200});
+      if(measureFrame||idle)return;
+      if(firstMeasure){
+        firstMeasure=false;
+        if(isHome&&typeof requestIdleCallback==="function"){
+          idle=requestIdleCallback(()=>{idle=0;queueMeasure();},{timeout:1200});
           return;
         }
       }
-      queueMeasurements();
+      queueMeasure();
     };
     function scan(){
       scanFrame=0;
