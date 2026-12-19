@@ -129,6 +129,20 @@ test('homepage uses full catalogue quote; existing modal and save-first WhatsApp
  assert.match(source,/submit-website-enquiry/);
 });
 
+test('homepage defers the heavy inline quote until contact is near while direct enquiry capture stays ready',()=>{
+ let callback,observed,formLookups=0;
+ const contact={querySelector(){return null;}};
+ class Observer { constructor(fn,options){callback=fn;this.options=options;} observe(node){observed=node;} disconnect(){} }
+ const document={readyState:'complete',head:null,querySelector(){return null;},addEventListener(){},
+  getElementById(id){if(id==='contact')return contact;if(id==='hoeWebsiteLeadForm')formLookups++;return null;}};
+ const window={addEventListener(){},removeEventListener(){}};
+ const location=new URL('https://example.invalid/');
+ vm.runInNewContext(source,{window,document,location,URL,URLSearchParams,IntersectionObserver:Observer});
+ assert.equal(observed,contact);assert.equal(formLookups,0);assert.equal(typeof window.HOELeadCapture.open,'function');
+ callback([{isIntersecting:false}]);assert.equal(formLookups,0);
+ callback([{isIntersecting:true}]);assert.equal(formLookups,1);
+});
+
 test('free shared departure qualification is saved in notes and WhatsApp but not analytics',async()=>{const h=harness({preferences:{groupSharing:'Yes',groupFlex:'3',groupBudget:'16000'}});await h.submit();const n=h.requests[0].body.notes;assert.match(n,/Group sharing: Yes\nDate flexibility days: 3\nGroup budget per person: 16000/);assert.match(decodeURIComponent(h.location.href),/Group sharing: Yes/);assert.ok(!JSON.stringify(h.events).includes('16000'));});
 test('private preference does not advertise date flexibility and invalid values are ignored',async()=>{const h=harness({preferences:{groupSharing:'No',groupFlex:'7',groupBudget:'1000001'}});await h.submit();assert.match(h.requests[0].body.notes,/Group sharing: No/);assert.doesNotMatch(h.requests[0].body.notes,/Date flexibility days:|Group budget per person:/);});
 
