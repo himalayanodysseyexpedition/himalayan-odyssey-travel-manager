@@ -3364,6 +3364,19 @@ window.addEventListener("load",refresh,{once:true});
 if(document.fonts?.ready)document.fonts.ready.then(refresh);
 if(location.hash)sync();
 })();</script>
+<script id="hoe-callback-focus-return-v1">(()=>{"use strict";
+let returnFocus=null;
+document.addEventListener("click",event=>{
+ const trigger=event.target?.closest?.("#heroPromoTrack .hoe-contact-row button");
+ if(trigger)returnFocus=trigger;
+},true);
+document.addEventListener("close",event=>{
+ if(event.target?.id!=="hoeCallbackDialog")return;
+ const target=returnFocus;
+ returnFocus=null;
+ if(target?.isConnected)requestAnimationFrame(()=>target.focus({preventScroll:true}));
+},true);
+})();</script>
 
 <script id="hoe-destination-whole-card-open">(()=>{"use strict";
 let tap=null;const cardOf=e=>e.target?.closest?.(".hoe-destination-card");
