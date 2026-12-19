@@ -106,6 +106,20 @@ test('homepage links with shared visible copy expose destination-specific access
  for(const script of ['hero-promotions.js','homepage-destination-promotions.js','tour-reference-cards.js'])assert.ok(home.split('/'+script+'?v=').slice(1).some(part=>/^[a-zA-Z0-9._-]+["']/.test(part)),script);
 });
 
+test('homepage promotional callback restores keyboard focus after the modal closes',()=>{
+ const home=read('index.html');
+ assert.ok(home.includes('id="hoe-callback-focus-return-v1"'));
+ const source=home.match(/<script id="hoe-callback-focus-return-v1">([\s\S]*?)<\/script>/)?.[1];
+ assert.ok(source);
+ const listeners={};
+ const document={addEventListener:(type,handler)=>listeners[type]=handler};
+ const trigger={isConnected:true,focused:false,closest:selector=>selector==='#heroPromoTrack .hoe-contact-row button'?trigger:null,focus(options){this.focused=options?.preventScroll===true;}};
+ vm.runInNewContext(source,{document,requestAnimationFrame:callback=>callback()});
+ listeners.click({target:trigger});
+ listeners.close({target:{id:'hoeCallbackDialog'}});
+ assert.equal(trigger.focused,true);
+});
+
 test('Winter Spiti booking controls retain explicit high-contrast text and background',()=>{
  const h=read('winter-spiti-tours/index.html');
  assert.ok(h.includes('body #booking-quote#booking-quote a{background:#fff!important;color:#0b0b0b!important;-webkit-text-fill-color:#0b0b0b!important;border-color:#fff!important}'));
