@@ -59,4 +59,4 @@
 })();
 
 /* Shared dropdown loader for pages served without the Cloudflare build transform. */
-(()=>{if(window.HOEGlassSelectLoaded||document.querySelector('script[src*="/hoe-glass-select.js"]'))return;const script=document.createElement("script");script.src="/hoe-glass-select.js?v=20261216-v2";script.defer=true;document.head.append(script)})();
+(()=>{if(window.HOEGlassSelectLoaded||document.querySelector('script[src*="/hoe-glass-select.js"]'))return;const script=document.createElement("script");script.src="/hoe-glass-select.js?v=20261219-v4";script.defer=true;document.head.append(script)})();

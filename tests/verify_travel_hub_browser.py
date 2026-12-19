@@ -245,10 +245,20 @@ def run():
                 page.close()
             # Older Android WebView: Shadow DOM works but native Popover API is missing.
             fallback = browser.new_page(viewport={"width":390,"height":844})
-            fallback.set_content('<form id="f"><label>Destination<select name="dest"><option>Kaza</option><option>Tabo</option></select></label></form>')
+            fallback.set_content('<form id="f"><label>Destination<select name="dest"><option>Kaza</option><option>Tabo</option></select></label><label>Pickup<select><option>Chandigarh</option></select></label><label>Guests<select><option>Two</option></select></label></form>')
             fallback.evaluate("Object.defineProperty(HTMLElement.prototype,'showPopover',{value:undefined,configurable:true})")
+            fallback.evaluate("""() => {
+                window.glassLayoutTrace=[];
+                const nativeStyle=window.getComputedStyle;
+                window.getComputedStyle=(...args)=>{window.glassLayoutTrace.push('read');return nativeStyle(...args)};
+                const nativeAfter=Element.prototype.after;
+                Element.prototype.after=function(...args){if(args.some(node=>node?.tagName==='HOE-GLASS-SELECT'))window.glassLayoutTrace.push('write');return nativeAfter.apply(this,args)};
+            }""")
             fallback.add_script_tag(path=str(ROOT / "hoe-glass-select.js"))
-            picker = fallback.locator("hoe-glass-select")
+            expect(fallback.locator("hoe-glass-select")).to_have_count(3)
+            trace=fallback.evaluate("window.glassLayoutTrace")
+            assert trace.index("write") > max(i for i,event in enumerate(trace) if event=="read"),trace
+            picker = fallback.locator("hoe-glass-select").first
             expect(picker.locator(".trigger")).to_be_visible()
             picker.locator(".trigger").click()
             popup = fallback.locator("hoe-glass-popup")
