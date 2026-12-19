@@ -1,13 +1,15 @@
 /* From Uiverse.io by Gaurang7717 - https://uiverse.io/Gaurang7717/wonderful-cougar-73
 MIT License, Copyright (c) Yaya12085 (Yaya Mohamed), Gaurang7717 (gaurang dumaniya) */
-/* Shared public header and editorial theme; exclude private/admin pages and the reference. */
 (()=>{'use strict';
 const paths=new Set(["/","/live-departures/","/privacy-policy/","/blog/","/blog/winter-spiti-tour-2027/","/blog/is-spiti-open-in-winter-2027/","/blog/spiti-from-delhi-2027/","/blog/winter-vs-summer-spiti-2027/","/blog/spiti-valley-tour-cost-2027-guide/","/blog/spiti-8-day-itinerary-2027/","/spiti-valley-tours/","/winter-spiti-tours/","/kinnaur-tours/","/spiti-tour-from-chandigarh/","/narkanda-tours/","/blog/kinnaur-5-day-itinerary-2027/","/blog/best-time-visit-kinnaur-2027/","/blog/narkanda-winter-travel-guide-2027/","/blog/spiti-from-chandigarh-2027-road-trip/","/himachal-b2b-tour-operator/","/about-us/","/spiti-tour-from-across-india/","/spiti-valley-taxi-service/","/chandigarh-to-spiti-valley-taxi/","/delhi-to-spiti-valley-taxi/","/kaza-sightseeing-taxi/","/spiti-valley-hotels-homestays/","/kaza-hotels-homestays/","/tabo-hotels-homestays/","/kinnaur-hotels-homestays/","/spiti-valley-places-to-visit/","/kaza-places-to-visit/","/pin-valley-tour/","/chandratal-lake-trip/","/spiti-valley-private-tour/","/spiti-valley-family-tour/","/spiti-valley-couple-tour/","/spiti-valley-solo-trip/","/spiti-valley-budget-trip/","/summer-spiti-tour/","/best-time-to-visit-spiti-valley/","/sangla-holi-spiti-trip/","/spiti-tour-from-across-india/hi/","/spiti-tour-from-across-india/gu/","/spiti-tour-from-across-india/mr/","/spiti-tour-from-across-india/bn/","/spiti-tour-from-across-india/kn/","/spiti-tour-from-across-india/pa/","/spiti-tour-from-across-india/ta/","/spiti-tour-from-across-india/te/","/blog/spiti-group-tour-booking-checklist-2027/","/blog/winter-spiti-stay-checklist-2027/","/kinnaur-spiti-group-tour-december-2026/","/winter-spiti-expedition-december-2026/","/new-year-winter-spiti-group-tour-2026-2027/","/shimla-kinnaur-valley-5-day-tour/","/shimla-narkanda-jibhi-5-day-tour/","/spiti-kinnaur-valley-7-day-tour/","/winter-spiti-valley-8-day-tour/","/winter-spiti-valley-group-tour-12-dec-2026/","/january-winter-spiti-expedition-2-jan-2027/","/spiti-snow-season-tour-9-jan-2027/","/winter-spiti-valley-road-trip-16-jan-2027/","/kinnaur-spiti-winter-group-tour-23-jan-2027/","/spiti-valley-winter-expedition-30-jan-2027/","/spiti-tour-from-delhi/","/blog/kinnaur-to-spiti-nako-tabo-route/","/blog/spiti-valley-food-guide/","/blog/winter-spiti-packing-checklist/","/smart-travel-hub/","/tour-detail.html","/tour-detail","/itinerary.html","/itinerary","/packages/","/destinations/","/itineraries/","/cabs/","/hotels/","/gallery/","/contact/","/404.html"]);
 const raw=location.pathname, path=raw.endsWith('/index.html')?raw.slice(0,-10):raw;
 if(!paths.has(path)&&!paths.has(path+'/')&&rootPageExcluded())return;
 function rootPageExcluded(){return /\/(?:admin[^/]*|calling-staff|staff-verify|research)(?:\.html)?\/?$/.test(path)||(!path.endsWith('/')&&!/\.html$/.test(path));}
+if(path==='/'){
+ const stableHero=()=>document.getElementById('heroPromoTrack')?.style.setProperty('min-height','clamp(491px,calc(479.86px + 2.86vw),521px)','important');
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',stableHero,{once:true});else stableHero();
+}
 
-/* Public footer; preserve legacy navigation and disclaimers, avoid duplicate mounting. */
 function mountBusinessEmails(){
  if(!(paths.has(path)||paths.has(path+'/')||/^\/cabs\//.test(path)))return;
  const footer=document.querySelector('footer#siteFooter, footer.foot, footer.site-foot, body footer');
@@ -32,7 +34,6 @@ function mountContact(){
  const existing=document.querySelector('a.hoe-floating-whatsapp[href],.mobile-app-dock a[data-dock="whatsapp"],.desktop-app-dock a[data-dock="whatsapp"]');
  let url='https://wa.me/919816929669?text='+encodeURIComponent('Hello Himalayan Odyssey Expedition, I would like to plan a Himalayan trip.');
  if(existing){try{const u=new URL(existing.href);if(u.protocol==='https:'&&u.hostname==='wa.me'&&u.pathname==='/919816929669')url=u.href}catch(_){}}
- const style=document.createElement('style');style.id='hoe-whatsapp-contact-style-v1';style.textContent="/* From Uiverse.io by Gaurang7717 - https://uiverse.io/Gaurang7717/wonderful-cougar-73\nMIT License, Copyright (c) Yaya12085 (Yaya Mohamed), Gaurang7717 (gaurang dumaniya) */\n/* A single accessible contact action; no other bottom navigation. */\nhtml.hoe-contact-ready body :is(#hoe-mobile-dock-host,.mobile-app-dock,.desktop-app-dock,#dockMenuPopup,.dock-menu-popup,#footerContactBar,.footer-contact-bar,nav.quick-nav-bar,nav.quick-nav,.hoe-mobile-utility-nav,.hoe-floating-whatsapp,.floating-whatsapp){display:none!important;visibility:hidden!important;pointer-events:none!important}\nhtml.hoe-contact-ready body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important;scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}\nhtml.hoe-contact-ready{scroll-padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1{position:fixed!important;inset:auto max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) auto!important;z-index:1700!important;width:45px!important;height:45px!important;max-width:calc(100vw - 24px)!important;margin:0!important;padding:0!important;box-sizing:border-box!important;display:block!important;background:transparent!important;border:0!important;border-radius:50%!important;box-shadow:none!important;transform:none!important;translate:none!important;animation:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;backdrop-filter:none!important;transition:width .3s,border-radius .3s!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1>a{position:relative!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-height:44px!important;margin:0!important;padding:0!important;background:#00d757!important;background-image:none!important;border:0!important;border-radius:inherit!important;color:white!important;-webkit-text-fill-color:white!important;font:600 16px/1.2 system-ui,-apple-system,Arial,sans-serif!important;letter-spacing:0!important;text-decoration:none!important;white-space:nowrap!important;text-shadow:none!important;box-shadow:2px 2px 10px rgba(0,0,0,.199)!important;touch-action:manipulation!important;cursor:pointer!important;overflow:hidden!important;transition:transform .3s!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1>a::before,html.hoe-contact-ready body>#hoe-whatsapp-contact-v1>a::after{content:none!important;display:none!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1 .hoe-contact-icon{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;flex:0 0 auto!important;background:transparent!important;padding:0!important;box-sizing:border-box!important;transition:width .3s,padding .3s!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1 svg{display:block!important;width:25px!important;height:25px!important;flex:none!important;fill:white!important;stroke:none!important;filter:none!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1 svg path{fill:white!important;stroke:none!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1 .hoe-contact-label{position:absolute!important;right:0!important;width:0!important;opacity:0!important;overflow:hidden!important;color:white!important;-webkit-text-fill-color:white!important;font-size:1.2em!important;font-weight:600!important;white-space:nowrap!important;padding:0!important;box-sizing:border-box!important;transition:width .3s,opacity .3s,padding .3s!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1:has(>a:focus-visible){width:150px!important;border-radius:40px!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1:has(>a:focus-visible) .hoe-contact-icon{width:30%!important;padding-left:10px!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1:has(>a:focus-visible) .hoe-contact-label{opacity:1!important;width:70%!important;padding-right:10px!important}\n@media(hover:hover) and (pointer:fine){\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1:hover{width:150px!important;border-radius:40px!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1:hover .hoe-contact-icon{width:30%!important;padding-left:10px!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1:hover .hoe-contact-label{opacity:1!important;width:70%!important;padding-right:10px!important}\n}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1>a:active{transform:translate(2px,2px)!important}\nhtml.hoe-contact-ready body>#hoe-whatsapp-contact-v1>a:focus-visible{outline:2px solid #14283e!important;outline-offset:3px!important}\n@media(min-width:761px){html.hoe-contact-ready body>#hoe-whatsapp-contact-v1{inset:auto 18px 18px auto!important}}\n@media(max-width:760px){html.hoe-contact-ready body:has(.mobile-bar){padding-bottom:calc(141px + env(safe-area-inset-bottom,0px))!important}html.hoe-contact-ready body .mobile-bar{bottom:calc(69px + env(safe-area-inset-bottom,0px))!important}}\nhtml.hoe-contact-ready body:has(dialog[open])>#hoe-whatsapp-contact-v1{visibility:hidden!important;pointer-events:none!important}\n@media(prefers-reduced-motion:reduce){html.hoe-contact-ready body>#hoe-whatsapp-contact-v1,html.hoe-contact-ready body>#hoe-whatsapp-contact-v1 *{transition:none!important}}\n@media print{html.hoe-contact-ready body>#hoe-whatsapp-contact-v1{display:none!important}}\n";document.head.appendChild(style);
  const wrap=document.createElement('aside');wrap.id='hoe-whatsapp-contact-v1';wrap.setAttribute('aria-label','Travel contact');
  const link=document.createElement('a');link.href=url;link.setAttribute('aria-label','Contact Himalayan Odyssey Expedition on WhatsApp');
  link.innerHTML="<span class=\"hoe-contact-icon\" aria-hidden=\"true\"><svg viewBox=\"0 0 16 16\" focusable=\"false\"><path d=\"M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z\"></path></svg></span><span class=\"hoe-contact-label\" aria-hidden=\"true\">WhatsApp</span>";
@@ -43,8 +44,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 if(path!=='/'){
  const html=document.documentElement;html.classList.add('hoe-compact-inner-search');
- if(!html.hasAttribute('data-hoe-first-render')&&!document.getElementById('hoe-compact-inner-search-v2')){
- const compact=document.createElement('style');compact.id='hoe-compact-inner-search-v2';compact.textContent="@layer hoeCompactInnerSearch{\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-top{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,240px) auto!important;align-items:center!important;gap:10px!important;padding:7px 18px!important}\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-search-open{box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;max-width:240px!important;min-width:0!important;height:40px!important;min-height:40px!important;max-height:40px!important;padding:0 10px!important;margin:0!important;border:1px solid #d8cbb5!important;border-radius:7px!important;background:#f2ebdc!important;background-image:none!important;color:#14283e!important;box-shadow:none!important;text-shadow:none!important;font:500 13px/1.25 system-ui,sans-serif!important}\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-search-open span{font:600 12px/1.25 system-ui,sans-serif!important;color:#354759!important;-webkit-text-fill-color:#354759!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-search-open svg{width:17px!important;height:17px!important;flex:0 0 17px!important;stroke:#9a4215!important}\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-search-open::before,html.hoe-compact-inner-search body #winter-pilot-header .wp-search-open::after{content:none!important;display:none!important}\n@media(max-width:760px){\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-top{grid-template-columns:minmax(0,1fr) minmax(0,100px) auto!important;grid-template-rows:auto!important;gap:6px!important;padding:6px 10px!important}\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-wordmark{grid-column:1!important;grid-row:1!important;min-width:0!important;max-width:100%!important;width:auto!important;font-size:clamp(14px,4.45vw,21px)!important;letter-spacing:-.6px!important;line-height:1.05!important;white-space:normal!important}\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-wordmark small{font-size:8px!important;letter-spacing:.17em!important;margin-top:3px!important}\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-search-open{grid-column:2!important;grid-row:1!important;width:100%!important;max-width:100px!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:0 8px!important;gap:5px!important}\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-actions{grid-column:3!important;grid-row:1!important;gap:0!important}\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-contact{display:none!important}\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-menu summary{box-sizing:border-box!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:6px!important}\nhtml.hoe-compact-inner-search body #winter-pilot-header .wp-dest-nav{padding-block:3px 5px!important}\n}\n@media(max-width:350px){html.hoe-compact-inner-search body #winter-pilot-header .wp-top{grid-template-columns:minmax(0,1fr) 84px 44px!important;gap:5px!important;padding-inline:8px!important}}\n}";document.head.prepend(compact);}
  const compactLabel=()=>{const button=document.querySelector('#winter-pilot-header .wp-search-open');if(!button)return false;const label=button.querySelector('span');if(label)label.textContent='Search';button.setAttribute('aria-label','Search destinations and trips');return true;};
  const watchCompact=()=>{if(compactLabel()||!document.body)return;const watcher=new MutationObserver(()=>{if(compactLabel())watcher.disconnect();});watcher.observe(document.body,{childList:true,subtree:true});setTimeout(()=>watcher.disconnect(),10000);};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watchCompact,{once:true});else watchCompact();
@@ -64,26 +63,6 @@ function syncSliderMenuButton(header){
    toggle.replaceChildren(icon);
  }
  toggle.classList.add("hoe-slider-menu-toggle");
- for(const [key,value] of Object.entries({display:"flex","align-items":"center","justify-content":"center",width:"45px",height:"45px","min-width":"45px","min-height":"45px","box-sizing":"border-box",padding:"0","border-radius":"10px",background:"#14283e",border:"1px solid #d8cbb5","box-shadow":"0 0 0 2px #f2ebdc",cursor:"pointer"}))toggle.style.setProperty(key,value,"important");
- if(document.getElementById("hoe-slider-menu-style"))return;
- const style=document.createElement("style");style.id="hoe-slider-menu-style";
- style.textContent=`
- html body #winter-pilot-header#winter-pilot-header .wp-menu > summary.hoe-slider-menu-toggle{list-style:none!important;transition:transform .18s ease,box-shadow .2s ease!important;flex-shrink:0}
- html body #winter-pilot-header .wp-menu > summary.hoe-slider-menu-toggle::-webkit-details-marker{display:none!important}
- html body #winter-pilot-header .wp-menu > summary.hoe-slider-menu-toggle::marker{content:""}
- html body #winter-pilot-header .wp-menu > summary.hoe-slider-menu-toggle:focus-visible{outline:2px solid #f28b45!important;outline-offset:3px!important}
- html body #winter-pilot-header .wp-menu > summary.hoe-slider-menu-toggle:active{transform:scale(.94)!important}
- html body #winter-pilot-header#winter-pilot-header .hoe-menu-slider-icon{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:24px!important;height:24px!important;flex:none!important;pointer-events:none!important}
- html body #winter-pilot-header#winter-pilot-header .hoe-menu-slider-icon > .hoe-menu-slider-bar{display:block!important;position:relative!important;width:22px!important;height:2px!important;min-height:2px!important;flex:none!important;margin:0!important;padding:0!important;border-radius:2px!important;background:#f2ebdc!important;box-shadow:none!important}
- html body #winter-pilot-header#winter-pilot-header .hoe-menu-slider-bar::before{content:""!important;position:absolute!important;top:50%!important;left:calc(50% - 4px)!important;box-sizing:border-box!important;width:8px!important;height:8px!important;border-radius:50%!important;background:#f28b45!important;border:2px solid #fcf7ee!important;box-shadow:0 0 4px #f28b4560!important;transition:transform .3s ease!important}
- html body #winter-pilot-header .hoe-menu-slider-bar1::before{transform:translate(-4px,-50%)}
- html body #winter-pilot-header .hoe-menu-slider-bar2::before{transform:translate(4px,-50%)}
- html body #winter-pilot-header .wp-menu[open] .hoe-menu-slider-bar1::before,html body #winter-pilot-header summary.hoe-slider-menu-toggle:focus-visible .hoe-menu-slider-bar1::before{transform:translate(4px,-50%)}
- html body #winter-pilot-header .wp-menu[open] .hoe-menu-slider-bar2::before,html body #winter-pilot-header summary.hoe-slider-menu-toggle:focus-visible .hoe-menu-slider-bar2::before{transform:translate(-4px,-50%)}
- @media(hover:hover){html body #winter-pilot-header summary.hoe-slider-menu-toggle:hover .hoe-menu-slider-bar1::before{transform:translate(4px,-50%)}html body #winter-pilot-header summary.hoe-slider-menu-toggle:hover .hoe-menu-slider-bar2::before{transform:translate(-4px,-50%)}}
- @media(prefers-reduced-motion:reduce){html body #winter-pilot-header .hoe-slider-menu-toggle,html body #winter-pilot-header .hoe-menu-slider-bar::before{transition:none!important}}
- `;
- document.head.append(style);
 }
 function syncMenuIcons(header){if(!header)return;syncSliderMenuButton(header);const nav=header.querySelector(".wp-menu nav");if(!nav)return;const icons={"/":"<path d=\"m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z\"/>","/#packages":"<rect x=\"4\" y=\"7\" width=\"16\" height=\"14\" rx=\"2\"/><path d=\"M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16m-11-2v4m6-4v4\"/>","/blog/":"<path d=\"M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1zm0 0v15\"/>","/#cabs":"<path d=\"m5 10 2-5h10l2 5M5 17H3v-5l2-2h14l2 2v5h-2m-14 0h14M5 17v3m14-3v3M7 13h1m8 0h1\"/>","/#gallery":"<path d=\"M3 5v15m18-8v8M3 17h18M3 12h18v5M7 12V8h5v4m0 0V8h5a4 4 0 0 1 4 4\"/>","/smart-travel-hub/":"<rect x=\"4\" y=\"5\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"M8 3v4m8-4v4M4 10h16m-12 5 2 2 5-5\"/>","/about-us/":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5m0-8h.01\"/>","https://wa.me/919816929669":"<path d=\"M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.4-4.7A8.5 8.5 0 1 1 20.5 11.6Z\"/><path d=\"M8.6 8c-.6.5-.8 1.2-.3 2.2 1 2.1 2.5 3.6 4.6 4.6.9.4 1.7.3 2.2-.3l.6-.9-2.2-1.2-.8.8c-1.3-.6-2.2-1.5-2.8-2.8l.8-.8L9.5 7.4Z\"/>"};for(const a of nav.querySelectorAll("a[href]")){const drawing=icons[a.getAttribute("href")];if(!drawing||a.querySelector(".wp-menu-icon"))continue;const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");for(const [k,v] of Object.entries({"class":"wp-menu-icon","aria-hidden":"true","focusable":"false","viewBox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2.25","stroke-linecap":"round","stroke-linejoin":"round"}))icon.setAttribute(k,v);icon.innerHTML=drawing;a.prepend(icon);}if(!document.getElementById("hoe-menu-icon-style")){const s=document.createElement("style");s.id="hoe-menu-icon-style";s.textContent="/* Shared hamburger menu icons: compact, accessible, and consistent with destination navigation. */\nhtml body #winter-pilot-header .wp-menu nav a{display:flex!important;align-items:center!important;gap:11px!important;min-height:44px;box-sizing:border-box;line-height:1.35}\nhtml body #winter-pilot-header .wp-menu nav a>.wp-menu-icon{display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;color:#14283e!important;stroke:currentColor!important;fill:none!important;pointer-events:none}\nhtml body #winter-pilot-header .wp-menu nav{min-width:min(218px,calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:calc(100dvh - 100px);overflow-y:auto}\n";document.head.appendChild(s);}}
 function syncDestinationLinks(header){if(!header)return;syncMenuIcons(header);const nav=header.querySelector("nav.wp-dest-nav");if(nav&&!Array.from(nav.querySelectorAll("a")).some(a=>a.querySelector("span")?.textContent.trim()==="Live Departures")){const a=document.createElement("a");a.href="/live-departures/";a.setAttribute("aria-label","Live Departures");a.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18m-13 4h2m4 0h2"/></svg><span>Live Departures</span>';const fixed=Array.from(nav.querySelectorAll("a")).find(n=>n.querySelector("span")?.textContent.trim()==="Fixed Group Departures"||n.querySelector("span")?.textContent.trim()==="Winter Spiti");if(fixed)fixed.after(a);else nav.append(a);} for(const a of header.querySelectorAll("nav.wp-dest-nav > a")){const label=a.querySelector("span");if(label?.textContent.trim()==="Winter Spiti"){label.textContent="Fixed Group Departures";a.querySelector("path")?.setAttribute("d","M3 5h18v16H3z M7 2v6 M17 2v6 M3 11h18");}const name=label?.textContent.trim();if(Object.hasOwn(destinationRoutes,name))a.setAttribute("href",destinationRoutes[name]);if(name==="Live Departures"&&path==="/live-departures/")a.setAttribute("aria-current","page");if(name==="Fixed Group Departures"){a.setAttribute("aria-label","Fixed Group Departures");if(location.pathname==="/group-departures/")a.setAttribute("aria-current","page");}}}
@@ -97,12 +76,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 if(!document.querySelector('script[src*="hoe-navigation-swipe-controls.js"]')){const controls=document.createElement('script');controls.src='/hoe-navigation-swipe-controls.js?v=4';controls.defer=true;document.head.appendChild(controls);}
 
 
-/* Universal guest-card touch feedback, without changing navigation or swipe behaviour. */
 function mountCardPress(){
- if(!document.body||document.getElementById("hoe-card-press-style-v1"))return;
- const style=document.createElement("style");style.id="hoe-card-press-style-v1";
- style.textContent='html.hoe-editorial-guest:not(.hoe-card-keyboard-nav) body .hoe-card-press-active{outline:none!important;outline-offset:0!important;} html.hoe-editorial-guest body .hoe-card-press-active{filter:brightness(.94)!important;} html.hoe-editorial-guest body :is(.hoe-destination-rail,.packages-carousel,.featured-travel-carousel,#packageList,#heroPromoTrack):focus{outline:none!important;outline-offset:0!important;} html.hoe-editorial-guest.hoe-card-keyboard-nav body :is(.hoe-destination-rail,.packages-carousel,.featured-travel-carousel,#packageList,#heroPromoTrack):focus-visible{outline:2px solid #9a4215!important;outline-offset:-3px!important;} @media(prefers-reduced-motion:reduce){html.hoe-editorial-guest body .hoe-card-press-active{filter:none!important}}';
- document.head.append(style);
+ if(!document.body)return;
  const focusRoot=document.documentElement;
  focusRoot.classList.add("hoe-card-keyboard-nav");
  document.addEventListener("pointerdown",()=>focusRoot.classList.remove("hoe-card-keyboard-nav"),{capture:true,passive:true});
@@ -123,7 +98,6 @@ function mountCardPress(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountCardPress,{once:true});else mountCardPress();
 })();
-/* HOE public motion v1: decorate existing content, never alter routing, prices or submission. */
 (()=>{
 "use strict";
 function mountPublicMotion(){
@@ -302,7 +276,6 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
 })();
 
 
-/* Public Udyam registration disclosure: lightweight, responsive, no official emblem. */
 (()=>{'use strict';
   const id='hoe-udyam-registration';
   const css=`
@@ -335,7 +308,6 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
 })();
 
 
-/* Public auto-hide scrollbars — page and horizontal card rails. */
 (()=>{
   "use strict";
   if (window.hoeAutoScrollbars || location.pathname.split("/").some(part=>/^(admin|calling|staff|b2b-sales-desk|research)/i.test(part))) return;
@@ -343,29 +315,7 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
   function mount(){
     if (!document.body) return;
     const root=document.documentElement;
-    const selector="#heroPromoTrack,.hoe-destination-rail,#cabList,#galleryList,#featuredTravelTrack,#itineraryList,#packageList,#destinationsCarousel,.packages-carousel,.guides-carousel,.destinations-carousel,.hoe-odyssey-ribbon,.odyssey-place-grid,.odyssey-experiences,.hoe-card-rail,.card-carousel,.cards-carousel,.hoe-gallery-rail,.hoe-horizontal-rail";
-    const style=document.createElement("style");
-    style.id="hoe-public-auto-scrollbars";
-    style.textContent=`
-      html.hoe-auto-scrollbars,html.hoe-auto-scrollbars body,html.hoe-auto-scrollbars .hoe-auto-scroll-host{scrollbar-width:none!important}
-      html.hoe-auto-scrollbars::-webkit-scrollbar,html.hoe-auto-scrollbars body::-webkit-scrollbar,html.hoe-auto-scrollbars .hoe-auto-scroll-host::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
-      html.hoe-auto-scrollbars .hoe-auto-scroll-track{box-sizing:border-box!important;position:relative;display:block;flex:0 0 auto;grid-column:1/-1;align-self:stretch;width:100%;max-width:100%;height:10px;margin:5px auto 1px;padding:0;border:0;border-radius:99px;background:transparent;opacity:0;visibility:visible;pointer-events:none;transition:opacity .22s ease;touch-action:pan-y;user-select:none;cursor:pointer}
-      html.hoe-auto-scrollbars .hoe-auto-scroll-track::before{content:"";position:absolute;inset:3px 0;border-radius:99px;background:rgba(20,40,62,.14);pointer-events:none}
-      html.hoe-auto-scrollbars .hoe-auto-scroll-track .hoe-auto-scroll-thumb{position:absolute;left:0;top:3px;height:4px;min-width:0;border-radius:99px;background:#14283e;box-shadow:0 0 0 1px rgba(255,255,255,.32);pointer-events:none}
-      html.hoe-auto-scrollbars .hoe-auto-scroll-track.is-visible,html.hoe-auto-scrollbars .hoe-auto-scroll-track:focus-visible{opacity:1;pointer-events:auto}
-      html.hoe-auto-scrollbars .hoe-auto-scroll-track:focus-visible{outline:2px solid #f28b45;outline-offset:2px}
-      html.hoe-auto-scrollbars .hoe-auto-scroll-track[hidden]{display:none!important}
-      html.hoe-auto-scrollbars .hoe-auto-page-scroll{position:fixed!important;z-index:9997;right:2px;top:10vh;bottom:10vh;width:10px;height:auto;max-width:none;margin:0;touch-action:none}
-      html.hoe-auto-scrollbars .hoe-auto-page-scroll::before{inset:0 3px}
-      html.hoe-auto-scrollbars .hoe-auto-page-scroll .hoe-auto-scroll-thumb{top:0;left:3px;width:4px;min-height:0;height:24px}
-      html.hoe-auto-scrollbars .hoe-auto-scroll-track.is-dragging{touch-action:none}
-      html.hoe-auto-scrollbars .hoe-auto-scroll-legacy{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-      html.hoe-auto-scrollbars #scrollProgress{opacity:0!important;transition:opacity .22s ease}
-      html.hoe-auto-scrollbars.hoe-page-scrolling #scrollProgress{opacity:1!important}
-      @media(max-width:760px){html.hoe-auto-scrollbars .hoe-auto-scroll-track{height:8px;margin:4px auto 1px}html.hoe-auto-scrollbars .hoe-auto-scroll-track::before{inset:2px 0}html.hoe-auto-scrollbars .hoe-auto-scroll-track .hoe-auto-scroll-thumb{top:2px;height:4px}html.hoe-auto-scrollbars .hoe-auto-page-scroll{right:1px;width:8px;height:auto;margin:0}html.hoe-auto-scrollbars .hoe-auto-page-scroll::before{inset:0 2px}html.hoe-auto-scrollbars .hoe-auto-page-scroll .hoe-auto-scroll-thumb{top:0;left:2px;width:4px}}
-      @media(prefers-reduced-motion:reduce){html.hoe-auto-scrollbars .hoe-auto-scroll-track,html.hoe-auto-scrollbars #scrollProgress{transition:none!important}}
-    `;
-    document.head.append(style);
+    const selector=".hoe-destination-rail,#cabList,#galleryList,#featuredTravelTrack,#itineraryList,#packageList,#destinationsCarousel,.packages-carousel,.guides-carousel,.destinations-carousel,.hoe-odyssey-ribbon,.odyssey-place-grid,.odyssey-experiences,.hoe-card-rail,.card-carousel,.cards-carousel,.hoe-gallery-rail,.hoe-horizontal-rail";
     root.classList.add("hoe-auto-scrollbars");
     const records=new Map();
     let scanFrame=0, pageFrame=0, count=0;
@@ -481,7 +431,6 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
 })();
 
 
-/* HOE GSAP public motion: progressive enhancement, no first-paint or workspace changes. */
 (()=>{
   "use strict";
   const root=document.documentElement, reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -559,28 +508,12 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
 })();
 
 
-/* Button-to-modal interaction inspired by George Martsoukos / Tuts+:
-   https://codepen.io/tutsplus/pen/wBwPgZV
-   Independent implementation for native HOE dialogs; no changes to enquiry submission. */
 (()=>{
   "use strict";
   const root=document.documentElement, reduce=matchMedia("(prefers-reduced-motion: reduce)");
   const dialogs="dialog#hoeCallbackDialog,dialog#hoeDestinationCallback,dialog#hoeWhatsAppLeadDialog";
-  const style=document.createElement("style");
-  style.id="hoe-callback-morph-v1";
-  style.textContent=
-    "html.hoe-editorial-guest body dialog[data-hoe-morph='opening'][open]{animation:hoeMorphFormIn .72s cubic-bezier(.22,.68,.22,1) both!important;clip-path:none;}" +
-    "html.hoe-editorial-guest body dialog[data-hoe-morph='opening'][open]::backdrop{animation:hoeMorphBackdropIn .72s cubic-bezier(.22,.68,.22,1) both!important;}" +
-    "html.hoe-editorial-guest body dialog[data-hoe-morph='ready'][open],html.hoe-editorial-guest body dialog[data-hoe-morph='ready'][open]::backdrop{animation:none!important;clip-path:none!important;}" +
-    "html.hoe-editorial-guest body dialog[data-hoe-morph='closing'][open]{animation:hoeMorphFormOut .24s ease both!important;}" +
-    "html.hoe-editorial-guest body dialog[data-hoe-morph='closing'][open]::backdrop{animation:hoeMorphBackdropOut .30s ease both!important;}" +
-    "@keyframes hoeMorphBackdropIn{0%{clip-path:inset(var(--hoe-morph-pill) round 999px);background-color:rgba(20,40,62,.98)}28%{clip-path:inset(var(--hoe-morph-dot) round 999px);background-color:rgba(20,40,62,.98)}100%{clip-path:inset(-100% round 0);}}" +
-    "@keyframes hoeMorphBackdropOut{0%{clip-path:inset(-100% round 0)}72%{clip-path:inset(var(--hoe-morph-dot) round 999px)}100%{clip-path:inset(var(--hoe-morph-pill) round 999px);opacity:0}}" +
-    "@keyframes hoeMorphFormIn{0%{translate:var(--hoe-morph-x,0px) var(--hoe-morph-y,0px);scale:var(--hoe-morph-sx,.4) var(--hoe-morph-sy,.1);clip-path:inset(0 round 999px);opacity:.12}28%{translate:var(--hoe-morph-x,0px) var(--hoe-morph-y,0px);scale:var(--hoe-morph-dot-x,.12) var(--hoe-morph-dot-y,.12);clip-path:inset(0 round 999px);opacity:.24}100%{translate:0px 0px;scale:1;clip-path:inset(0 round 20px);opacity:1}}" +
-    "@keyframes hoeMorphFormOut{0%{opacity:1;clip-path:inset(0 round 20px)}100%{opacity:0;clip-path:inset(49% 49% round 50%)}}" +
-    "@media(prefers-reduced-motion:reduce){html.hoe-editorial-guest body dialog[data-hoe-morph][open],html.hoe-editorial-guest body dialog[data-hoe-morph][open]::backdrop{animation:none!important;clip-path:none!important;opacity:1!important}}";
   const geometry=document.createElement("style");geometry.id="hoe-callback-morph-geometry";
-  document.head.append(style,geometry);
+  document.head.append(geometry);
   const states=new WeakMap();
   function enabled(){return root.classList.contains("hoe-editorial-guest")&&!document.body?.classList.contains("hoe-workspace")&&!reduce.matches&&!/(?:admin|calling|staff|dashboard|sales-desk|login)/i.test(location.pathname);}
   function triggerOf(target){
@@ -647,11 +580,9 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
   },true);
 })();
 
-/* Shared dropdown loader for pages served without the Cloudflare build transform. */
 (()=>{if(window.HOEGlassSelectLoaded||document.querySelector('script[src*="/hoe-glass-select.js"]'))return;const script=document.createElement("script");script.src="/hoe-glass-select.js?v=20261216-v2";script.defer=true;document.head.append(script)})();
 
 
-/* Approved compact footer, using the existing favicon and contact SVGs. */
 (()=>{'use strict';
 function compactFooter(){
 const f=document.querySelector('footer.hoe-footer-ui-v1');if(!f||f.classList.contains('hoe-compact-footer'))return;

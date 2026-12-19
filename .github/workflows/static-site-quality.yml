@@ -64,6 +64,10 @@ jobs:
         run: python3 -m unittest discover -s tests -p test_plugin_recovery.py -v
       - name: Test website lead event semantics
         run: node --test tests/website-lead-events.test.mjs
+      - name: Test website enquiry API validation and atomic save
+        run: node --experimental-strip-types --test tests/submit-website-enquiry.test.mjs
+      - name: Test cab detail footer and contact links
+        run: node --test tests/cab-detail-footer.test.mjs
       - name: Test booking attribution and conversion safeguards
         run: node --test tests/booking-attribution.test.mjs
       - name: Rehearse booking transaction in disposable PostgreSQL
@@ -241,10 +245,11 @@ jobs:
                   desktop="homepage-desktop-clean-20261202.css"
                   files={"mobile":critical,"desktop":desktop}
                   assert any(files[first] in url for url in requests)
-                  assert not any(files[second] in url for url in requests), "Inactive breakpoint CSS downloaded"
+                  assert not any(files[second] in url for url in requests), ("Inactive breakpoint CSS downloaded", [url for url in requests if ".css" in url])
                   if first=="desktop":
-                      assert not any(full in url for url in requests), "Full mobile CSS loaded on desktop"
+                      assert not any(full in url for url in requests), ("Full mobile CSS loaded on desktop", [url for url in requests if ".css" in url])
                   def verify_mobile():
+                      page.evaluate("window.dispatchEvent(new Event('scroll'))")
                       page.wait_for_function("document.documentElement.dataset.hoeMobileCss==='full'",timeout=12000)
                       assert page.evaluate("matchMedia(document.querySelector('#hoe-mobile-full-css').media).matches && document.querySelector('#hoe-mobile-full-css').sheet!==null")
                       assert page.locator("#hoe-mobile-breakpoint-css").get_attribute("media")=="not all"

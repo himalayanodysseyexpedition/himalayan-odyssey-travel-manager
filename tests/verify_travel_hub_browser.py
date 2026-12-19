@@ -202,7 +202,7 @@ def run():
                 assert page.locator("select:not([multiple]):not([size])").count() == page.locator("select[data-hoe-glass-native]:not([size])").count()
                 page.evaluate("""() => {
                     const dialog=document.createElement('dialog');dialog.id='glass-fixture-dialog';
-                    dialog.innerHTML='<form id="glass-fixture-form"><label>Fixture destination<select id="glass-fixture-select" name="destination" required><option value="">Choose destination</option><option value="a">Alpha</option><option value="b" disabled>Beta</option></select></label></form>';
+                    dialog.innerHTML='<form id="glass-fixture-form"><label>Fixture destination<select id="glass-fixture-select" name="destination" required><option value="">Choose destination</option><optgroup label="Featured group tours"><option value="a">Alpha</option></optgroup><optgroup label="Fixed group departures"><option value="b" disabled>Beta</option></optgroup><optgroup label="Kinnaur packages"><option value="k">Kinnaur tour</option></optgroup></select></label></form>';
                     document.body.append(dialog);dialog.showModal();
                     const s=dialog.querySelector('select');window.glassFixtureChanges=0;s.addEventListener('change',()=>window.glassFixtureChanges++);
                 }""")
@@ -211,6 +211,13 @@ def run():
                 assert not page.locator("#glass-fixture-form").evaluate("e=>e.checkValidity()")
                 expect(fixture.locator(".trigger")).to_have_attribute("aria-invalid","true")
                 fixture.locator(".trigger").click()
+                expect(fixture.locator(".group-section")).to_have_count(3)
+                expect(fixture.get_by_role("group",name="Featured group tours")).to_contain_text("Alpha")
+                expect(fixture.get_by_role("group",name="Fixed group departures")).to_contain_text("Beta")
+                expect(fixture.get_by_role("group",name="Kinnaur packages")).to_contain_text("Kinnaur tour")
+                colors=fixture.locator(".group-section .group").evaluate_all("els=>els.map(e=>getComputedStyle(e).backgroundColor)")
+                assert len(set(colors))==3, colors
+                assert fixture.locator(".group-section").evaluate_all("els=>els.every(e=>parseFloat(getComputedStyle(e).borderLeftWidth)>=3&&parseFloat(getComputedStyle(e).marginTop)>=8)")
                 expect(fixture.get_by_role("option",name="Beta",exact=True)).to_have_attribute("aria-disabled","true")
                 fixture.get_by_role("option",name="Alpha",exact=True).click()
                 assert page.locator("#glass-fixture-form").evaluate("e=>new FormData(e).get('destination')") == "a"
