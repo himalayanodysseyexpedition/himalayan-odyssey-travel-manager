@@ -438,15 +438,54 @@ test('custom package quote uses one inline form and redirects only after CRM con
  assert.match(js,/submit\.disabled=false;a\.textContent="Open WhatsApp without confirmed save"/);
 });
 
-test('homepage scroll progress avoids an initial synchronous scroll-position read',()=>{
+test('homepage scroll progress defers page geometry reads until the first real scroll',()=>{
  const js=read('homepage-public-catalogue-20261129.js');
- assert.match(js,/let scrollable = 0, scrollPosition = 0, progressFrame = 0, measureFrame = 0;/);
- assert.match(js,/const fraction = max > 0 \? Math\.min\(1, Math\.max\(0, scrollPosition \/ max\)\) : 0;/);
- assert.match(js,/const captureScrollProgress = \(\) => \{\s*scrollPosition = progressRoot\(\)\.scrollTop;\s*scheduleProgress\(\);\s*\};/);
- assert.match(js,/window\.addEventListener\("scroll", captureScrollProgress, \{ passive: true \}\);/);
- const updateBlock=js.match(/const updateScrollProgress = \(\) => \{([\s\S]*?)\n  \};/);
- assert.ok(updateBlock,"expected the scroll progress paint callback");
- assert.doesNotMatch(updateBlock[1],/progressRoot\(\)\.scrollTop/);
+ const start=js.indexOf('/* SCROLL PROGRESS */');
+ const end=js.indexOf('/* LOAD WEBSITE SECTIONS */',start);
+ assert.ok(start>=0&&end>start,'expected the scroll progress block');
+ const listeners={},frames=[];let geometryReads=0,positionReads=0,observeCalls=0;
+ const scroller={
+  get scrollTop(){positionReads++;return 300;},
+  get scrollHeight(){geometryReads++;return 1600;},
+  get clientHeight(){geometryReads++;return 400;}
+ };
+ const progressBar={style:{}};
+ const document={
+  getElementById:id=>id==='scrollProgress'?progressBar:null,
+  documentElement:{classList:{contains:()=>false}},
+  scrollingElement:scroller,
+  body:{},
+  addEventListener:()=>{}
+ };
+ const media={addEventListener:()=>{}};
+ class ResizeObserver {
+  constructor(callback){this.callback=callback;}
+  observe(){observeCalls++;}
+ }
+ const window={
+  ResizeObserver,
+  addEventListener:(event,callback)=>{listeners[event]=callback;}
+ };
+ vm.runInNewContext(js.slice(start,end),{
+  document,window,ResizeObserver,
+  matchMedia:()=>media,
+  requestAnimationFrame:callback=>(frames.push(callback),frames.length)
+ });
+ assert.equal(geometryReads,0);
+ assert.equal(positionReads,0);
+ assert.equal(observeCalls,0);
+ assert.equal(listeners.resize,undefined);
+ assert.equal(typeof listeners.scroll,'function');
+ listeners.scroll();
+ assert.equal(positionReads,1);
+ assert.equal(geometryReads,0);
+ assert.equal(observeCalls,1);
+ assert.equal(typeof listeners.resize,'function');
+ frames.shift()();
+ assert.equal(geometryReads,2);
+ frames.shift()();
+ assert.equal(progressBar.style.transform,'scaleX(0.25)');
+ assert.doesNotMatch(js.slice(start,end),/addEventListener\("load", measureProgress/);
 });
 
 test('catalogue hero keeps the optimized copy, falls back if broken and refreshes when identity changes',()=>{
