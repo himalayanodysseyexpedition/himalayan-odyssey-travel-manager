@@ -35,12 +35,24 @@ function mount(){
  function step(dir){
   nav.scrollBy({left:dir*Math.max(80,Math.floor(nav.clientWidth*.65)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  }
+ let activated=false,observer=null;
+ function activate(){
+  if(activated){scheduleRefresh();return;}
+  activated=true;
+  // Geometry is only needed once a visitor approaches, focuses or swipes the rail.
+  // This keeps the initial page-load path free of synchronous layout reads.
+  if(typeof ResizeObserver==='function'){
+   observer=new ResizeObserver(scheduleRefresh);
+   observer.observe(nav);Array.from(nav.children).forEach(el=>observer.observe(el));
+  }
+  scheduleRefresh();
+ }
  left.addEventListener('click',()=>step(-1));right.addEventListener('click',()=>step(1));
- nav.addEventListener('scroll',scheduleRefresh,{passive:true});
- window.addEventListener('resize',scheduleRefresh,{passive:true});
- if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(scheduleRefresh);observer.observe(nav);Array.from(nav.children).forEach(el=>observer.observe(el));}
- if(document.fonts&&document.fonts.ready)document.fonts.ready.then(scheduleRefresh);
- scheduleRefresh();
+ nav.addEventListener('scroll',activate,{passive:true});
+ nav.addEventListener('pointerenter',activate,{passive:true,once:true});
+ nav.addEventListener('touchstart',activate,{passive:true,once:true});
+ nav.addEventListener('focusin',activate,{once:true});
+ window.addEventListener('resize',()=>{if(activated)scheduleRefresh();},{passive:true});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 window.addEventListener('pageshow',mount);
