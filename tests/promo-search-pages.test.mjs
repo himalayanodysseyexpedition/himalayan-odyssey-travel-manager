@@ -438,6 +438,17 @@ test('custom package quote uses one inline form and redirects only after CRM con
  assert.match(js,/submit\.disabled=false;a\.textContent="Open WhatsApp without confirmed save"/);
 });
 
+test('homepage scroll progress avoids an initial synchronous scroll-position read',()=>{
+ const js=read('homepage-public-catalogue-20261129.js');
+ assert.match(js,/let scrollable = 0, scrollPosition = 0, progressFrame = 0, measureFrame = 0;/);
+ assert.match(js,/const fraction = max > 0 \? Math\.min\(1, Math\.max\(0, scrollPosition \/ max\)\) : 0;/);
+ assert.match(js,/const captureScrollProgress = \(\) => \{\s*scrollPosition = progressRoot\(\)\.scrollTop;\s*scheduleProgress\(\);\s*\};/);
+ assert.match(js,/window\.addEventListener\("scroll", captureScrollProgress, \{ passive: true \}\);/);
+ const updateBlock=js.match(/const updateScrollProgress = \(\) => \{([\s\S]*?)\n  \};/);
+ assert.ok(updateBlock,"expected the scroll progress paint callback");
+ assert.doesNotMatch(updateBlock[1],/progressRoot\(\)\.scrollTop/);
+});
+
 test('catalogue hero keeps the optimized copy, falls back if broken and refreshes when identity changes',()=>{
  const js=read('destination-package-parity.js');
  const start=js.indexOf('function syncCatalogueHero('),end=js.indexOf('async function load(){',start);
