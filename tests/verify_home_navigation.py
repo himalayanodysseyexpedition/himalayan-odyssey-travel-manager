@@ -81,6 +81,9 @@ try:
             if width<761:
                 right=page.locator(".hoe-nav-swipe-button[data-direction=right]")
                 left=page.locator(".hoe-nav-swipe-button[data-direction=left]")
+                # Controls stay inert on the initial load path; native swipe remains available.
+                expect(right).to_be_disabled()
+                nav.dispatch_event("touchstart")
                 expect(right).to_be_enabled()
                 right.click()
                 page.wait_for_function("document.querySelector('.wp-dest-nav').scrollLeft>20")
