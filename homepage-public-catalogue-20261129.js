@@ -979,7 +979,7 @@ if (quickMenuToggle && quickNavMenu) {
 const progressBar = document.getElementById("scrollProgress");
 if (progressBar) {
   const desktopProgress = matchMedia("(min-width:761px)");
-  let scrollable = 0, scrollPosition = 0, progressFrame = 0, measureFrame = 0;
+  let scrollable = 0, scrollPosition = 0, progressFrame = 0, measureFrame = 0, progressActive = false;
   const progressRoot = () => document.documentElement.classList.contains('hoe-ios26-scroll-shell') ? document.body : (document.scrollingElement || document.documentElement);
   const updateScrollProgress = () => {
     progressFrame = 0;
@@ -992,10 +992,6 @@ if (progressBar) {
   const scheduleProgress = () => {
     if (!progressFrame) progressFrame = requestAnimationFrame(updateScrollProgress);
   };
-  const captureScrollProgress = () => {
-    scrollPosition = progressRoot().scrollTop;
-    scheduleProgress();
-  };
   const measureProgress = () => {
     if (measureFrame) return;
     measureFrame = requestAnimationFrame(() => {
@@ -1005,13 +1001,21 @@ if (progressBar) {
       scheduleProgress();
     });
   };
+  const activateScrollProgress = () => {
+    if (progressActive) return;
+    progressActive = true;
+    window.addEventListener("resize", measureProgress, { passive: true });
+    desktopProgress.addEventListener("change", measureProgress);
+    if ("ResizeObserver" in window) new ResizeObserver(measureProgress).observe(document.body);
+    else document.addEventListener("scroll", measureProgress, { passive: true });
+    measureProgress();
+  };
+  const captureScrollProgress = () => {
+    scrollPosition = progressRoot().scrollTop;
+    if (!progressActive) activateScrollProgress();
+    else scheduleProgress();
+  };
   window.addEventListener("scroll", captureScrollProgress, { passive: true });
-  window.addEventListener("resize", measureProgress, { passive: true });
-  desktopProgress.addEventListener("change", measureProgress);
-  if ("ResizeObserver" in window) new ResizeObserver(measureProgress).observe(document.body);
-  else document.addEventListener("scroll", measureProgress, {passive:true});
-  window.addEventListener("load", measureProgress, {once:true});
-  measureProgress();
 }
 
 /* LOAD WEBSITE SECTIONS */
