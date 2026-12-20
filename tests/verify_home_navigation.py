@@ -75,8 +75,8 @@ try:
         for width,ios in [(390,False),(390,True),(1440,False)]:
             page=setup(browser,width,ios)
             nav=rail(page)
-            assert nav.locator("a").count()==9
-            assert nav.locator("a span").all_text_contents()==["Explore","Fixed Group Departures","Spiti Valley","Kinnaur","Shimla","Manali","Narkanda","New Year Trips","Travel Journal"]
+            assert nav.locator("a").count()==10
+            assert nav.locator("a span").all_text_contents()==["Explore","Fixed Group Departures","Live Departures","Spiti Valley","Kinnaur","Shimla","Manali","Narkanda","New Year Trips","Travel Journal"]
             assert page.locator("#group-departures").count()==0
             if width<761:
                 right=page.locator(".hoe-nav-swipe-button[data-direction=right]")
