@@ -207,8 +207,18 @@ test('package overnight route preserves consecutive nights at the same base',()=
 test('hydrated package CTAs load CRM lead capture before WhatsApp handoff',()=>{
  const js=read('tour-detail.js');
  assert.match(js,/lead\.src=fixedPromo\?[^;]+:id\?"\/website-lead-form\.js\?v=package-parity-[^"]+"/);
- assert.match(js,/if\(promo\|\|id\)document\.body\.append\(lead\)/);
+ assert.match(js,/function ensureLeadCapture\(\)\{if\(document\.querySelector\('script\[src\*="\/website-lead-form\.js"\]'\)\)return;/);
+ assert.match(js,/if\(fixedPackage\)ensureLeadCapture\(\)/);
+ assert.match(js,/if\(promo\|\|id\)ensureLeadCapture\(\)/);
  assert.doesNotMatch(js,/if\(promo\)document\.body\.append\(lead\)/);
+});
+
+test('static package fallback keeps a CRM enquiry action when catalogue hydration fails',()=>{
+ const js=read('tour-detail.js');
+ assert.match(js,/root\.dataset\.staticPackage==="true"&&!root\.querySelector\("a\.enquiry"\)/);
+ assert.match(js,/enquiry\.className="btn enquiry";enquiry\.textContent="Send Enquiry"/);
+ assert.match(js,/enquiry\.dataset\.hoePackage=title/);
+ assert.match(js,/enquiry\.dataset\.hoeDirectQuote="true"/);
 });
 
 test('every sitemap entry resolves to unique indexable HTML with a self canonical and mobile viewport',()=>{
