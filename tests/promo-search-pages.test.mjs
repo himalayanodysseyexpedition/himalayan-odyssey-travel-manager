@@ -187,6 +187,23 @@ test('optional package tracking preserves enquiry continuation',()=>{
  assert.doesNotThrow(()=>track({HOEAnalytics:{track(){throw Error('tracking unavailable');}}})('generate_lead',payload));
 });
 
+test('package overnight route preserves consecutive nights at the same base',()=>{
+ const js=read('tour-detail.js');
+ const start=js.indexOf('const overnightRoute=');
+ const end=js.indexOf(';',start);
+ assert.ok(start>=0 && end>start);
+ const route=Function(js.slice(start,end+1)+';return overnightRoute;')();
+ assert.deepEqual(route([
+  {overnight_location:'Narkanda'},
+  {overnight_location:'Kaza'},
+  {overnight_location:' Kaza '},
+  {overnight_location:''},
+  {overnight_location:'Kalpa'}
+ ]),['Narkanda','Kaza','Kaza','Kalpa']);
+ assert.match(js,/const route=overnightRoute\(days\)/);
+ assert.doesNotMatch(js,/const route=days\.map\(x=>x\.overnight_location\).*x!==a\[i-1\]/);
+});
+
 test('every sitemap entry resolves to unique indexable HTML with a self canonical and mobile viewport',()=>{
  const origin='https://himalayanexpedition.co.in';
  const sitemap=read('sitemap.xml');
