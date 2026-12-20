@@ -204,6 +204,13 @@ test('package overnight route preserves consecutive nights at the same base',()=
  assert.doesNotMatch(js,/const route=days\.map\(x=>x\.overnight_location\).*x!==a\[i-1\]/);
 });
 
+test('hydrated package CTAs load CRM lead capture before WhatsApp handoff',()=>{
+ const js=read('tour-detail.js');
+ assert.match(js,/lead\.src=fixedPromo\?[^;]+:id\?"\/website-lead-form\.js\?v=package-parity-[^"]+"/);
+ assert.match(js,/if\(promo\|\|id\)document\.body\.append\(lead\)/);
+ assert.doesNotMatch(js,/if\(promo\)document\.body\.append\(lead\)/);
+});
+
 test('every sitemap entry resolves to unique indexable HTML with a self canonical and mobile viewport',()=>{
  const origin='https://himalayanexpedition.co.in';
  const sitemap=read('sitemap.xml');

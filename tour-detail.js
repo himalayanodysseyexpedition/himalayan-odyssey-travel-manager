@@ -415,7 +415,7 @@ if(promo){
   if(location.hash==="#options"||location.hash==="#trip-dates")requestAnimationFrame(()=>root.querySelector(location.hash)?.scrollIntoView({block:"start",behavior:"auto"}));
 }
 
-const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=all-promo-enquiry-20261201-v6":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";if(promo)document.body.append(lead);
+const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=all-promo-enquiry-20261201-v6":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";if(promo||id)document.body.append(lead);
 }catch(e){console.error("Tour detail",e);fail()}finally{document.documentElement.classList.remove("hoe-live-tour-pending");}
 })();
 })();
