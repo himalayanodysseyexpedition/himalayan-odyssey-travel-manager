@@ -75,12 +75,15 @@ try:
         for width,ios in [(390,False),(390,True),(1440,False)]:
             page=setup(browser,width,ios)
             nav=rail(page)
-            assert nav.locator("a").count()==9
-            assert nav.locator("a span").all_text_contents()==["Explore","Fixed Group Departures","Spiti Valley","Kinnaur","Shimla","Manali","Narkanda","New Year Trips","Travel Journal"]
+            assert nav.locator("a").count()==10
+            assert nav.locator("a span").all_text_contents()==["Explore","Fixed Group Departures","Live Departures","Spiti Valley","Kinnaur","Shimla","Manali","Narkanda","New Year Trips","Travel Journal"]
             assert page.locator("#group-departures").count()==0
             if width<761:
                 right=page.locator(".hoe-nav-swipe-button[data-direction=right]")
                 left=page.locator(".hoe-nav-swipe-button[data-direction=left]")
+                # Controls stay inert on the initial load path; native swipe remains available.
+                expect(right).to_be_disabled()
+                nav.dispatch_event("touchstart")
                 expect(right).to_be_enabled()
                 right.click()
                 page.wait_for_function("document.querySelector('.wp-dest-nav').scrollLeft>20")
