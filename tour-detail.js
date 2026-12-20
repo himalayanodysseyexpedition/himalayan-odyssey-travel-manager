@@ -6,6 +6,7 @@ if(root){document.documentElement.classList.add("hoe-tour-sand");if(!document.ge
 
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arr=v=>Array.isArray(v)?v:v?[v]:[], str=v=>Array.isArray(v)?v.join(" · "):String(v??"");
+const overnightRoute=days=>days.map(x=>String(x?.overnight_location||"").trim()).filter(Boolean);
 const money=v=>v!=null&&v!==""&&Number.isFinite(Number(v))&&Number(v)>0?"₹"+Number(v).toLocaleString("en-IN"):"Price on request";
 const img=v=>{try{const u=new URL(typeof v==="string"?v:v?.url,location.origin);return u.protocol==="https:"&&v?u.href:""}catch{return ""}};
 const fallback=v=>/kinnaur|sangla|kalpa/i.test(v)?"/kinnaur.jpg":/narkanda/i.test(v)?"/narkanda.jpg":/manali/i.test(v)?"/manali.jpg":"/spiti.jpg";
@@ -168,7 +169,9 @@ function promoStayGraphic(days,link=false){
   const nights=stops.reduce((sum,s)=>sum+s.nights,0);
   return '<div class="hoe-stay-route" aria-label="Overnight route"><div class="hoe-stay-head">Overnight route <span>'+nights+'N / '+(nights+1)+'D</span></div><ol class="hoe-stay-grid">'+stops.map(s=>'<li><span class="hoe-stay-name">'+esc(s.name)+'</span><span class="hoe-stay-nights" aria-label="'+s.nights+' '+(s.nights===1?'night':'nights')+'">'+s.nights+'N</span></li>').join("")+'</ol>'+(link?'<a class="hoe-stay-link" href="#itinerary">View day-wise itinerary</a>':'')+'</div>';
 }
-const route=days.map(x=>x.overnight_location).filter(Boolean).filter((x,i,a)=>i===0||x!==a[i-1]);
+// Consecutive nights at the same base are separate itinerary nights. Keep both
+// so a two-night Kaza stay is not rendered as a one-night route.
+const route=overnightRoute(days);
 const attractions=days.map(x=>x.title).filter(Boolean).map(x=>String(x).replace(/^day\s*\d+\s*[-–—:·]?\s*/i,""));
 const guide=profile?'<p>Read our <a href="'+esc(profile.guide)+'">'+esc(profile.guideLabel)+'</a> for more trip-planning information.</p>':"";
 const overview=plain(profile?.intro||p?.description||it?.summary,"Explore the available itinerary and contact our local team for a personalised quote.");
