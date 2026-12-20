@@ -109,7 +109,9 @@ function setupPromoScrollSpy(){
   const headerWatch=new MutationObserver(schedule);headerWatch.observe(document.body,{childList:true});
   schedule();
 }
-function fail(){if(root.dataset.staticPromo==="true"||root.dataset.staticPackage==="true"){const status=document.getElementById("tour-live-status");if(status)status.textContent="Live tour information is temporarily unavailable. Check current departures before making a booking.";setupPromoScrollSpy();return;}root.innerHTML='<div class="error"><h1>Tour details unavailable</h1><p>We could not verify this package. Please return to the current tour catalogue.</p><a class="btn" href="/#packages">Explore available tours</a></div>'}
+function ensureLeadCapture(){if(document.querySelector('script[src*="/website-lead-form.js"]'))return;const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=all-promo-enquiry-20261201-v6":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";document.body.append(lead)}
+if(fixedPackage)ensureLeadCapture();
+function fail(){if(root.dataset.staticPromo==="true"||root.dataset.staticPackage==="true"){const status=document.getElementById("tour-live-status");if(status)status.textContent="Live tour information is temporarily unavailable. Check current departures before making a booking.";if(root.dataset.staticPackage==="true"&&!root.querySelector("a.enquiry")){const aside=root.querySelector("aside"),title=root.querySelector("h1")?.textContent?.trim()||"Himalayan tour";if(aside){const enquiry=document.createElement("a");enquiry.className="btn enquiry";enquiry.textContent="Send Enquiry";enquiry.href="https://wa.me/919816929669?text="+encodeURIComponent("Hello, I would like to enquire about "+title+". Please confirm current price and availability.");enquiry.dataset.hoePackage=title;enquiry.dataset.hoeService="Private / custom tour";enquiry.dataset.hoeDirectQuote="true";aside.append(enquiry)}}setupPromoScrollSpy();return;}root.innerHTML='<div class="error"><h1>Tour details unavailable</h1><p>We could not verify this package. Please return to the current tour catalogue.</p><a class="btn" href="/#packages">Explore available tours</a></div>'}
 (async()=>{
 try{
 if(!window.supabase||(!promo&&!id&&!itinerary))return fail();
@@ -415,7 +417,7 @@ if(promo){
   if(location.hash==="#options"||location.hash==="#trip-dates")requestAnimationFrame(()=>root.querySelector(location.hash)?.scrollIntoView({block:"start",behavior:"auto"}));
 }
 
-const lead=document.createElement("script");lead.src=fixedPromo?"/website-lead-form.js?v=all-promo-enquiry-20261201-v6":id?"/website-lead-form.js?v=package-parity-20261201-v6":"/website-lead-form.js?v=promo-funnel-20261201";if(promo||id)document.body.append(lead);
+if(promo||id)ensureLeadCapture();
 }catch(e){console.error("Tour detail",e);fail()}finally{document.documentElement.classList.remove("hoe-live-tour-pending");}
 })();
 })();
