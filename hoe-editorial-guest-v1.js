@@ -424,8 +424,8 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
       for(const el of document.querySelectorAll(selector)){
         if(!(el instanceof HTMLElement)||!el.parentElement)continue;
         if(records.has(el)||el.matches(".hoe-destination-rail"))continue;
-        const overflow=getComputedStyle(el).overflowX;
-        if((overflow==="auto"||overflow==="scroll")&&el.clientWidth>0&&el.scrollWidth>el.clientWidth+2)attachable.push(el);
+        const width=el.clientWidth;
+        if(width>0&&el.scrollWidth>width+2)attachable.push(el);
       }
       for(const el of attachable)attach(el);
       for(const [el,rec] of records){if(!el.isConnected){resize?.unobserve(el);clearTimeout(rec.timer);rec.track.remove();records.delete(el);}}
