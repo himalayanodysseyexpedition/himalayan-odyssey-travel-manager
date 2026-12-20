@@ -318,13 +318,14 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
     const selector=".hoe-destination-rail,#cabList,#galleryList,#featuredTravelTrack,#itineraryList,#packageList,#destinationsCarousel,.packages-carousel,.guides-carousel,.destinations-carousel,.hoe-odyssey-ribbon,.odyssey-place-grid,.odyssey-experiences,.hoe-card-rail,.card-carousel,.cards-carousel,.hoe-gallery-rail,.hoe-horizontal-rail";
     root.classList.add("hoe-auto-scrollbars");
     const records=new Map();
-    let scanFrame=0, measureFrame=0, idle=0, pageFrame=0, count=0, firstMeasure=1;
+    let scanFrame=0, measureFrame=0, pageFrame=0, count=0;
     const isHome=location.pathname==="/"||location.pathname==="/index.html";
     const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
     const pageRoot=()=>root.classList.contains("hoe-ios26-scroll-shell")?document.body:(document.scrollingElement||root);
     function makeBar(vertical, host){
       const track=document.createElement("div"),thumb=document.createElement("span");
       track.className="hoe-auto-scroll-track"+(vertical?" hoe-auto-page-scroll":"");
+      track.hidden=true;
       thumb.className="hoe-auto-scroll-thumb";
       track.append(thumb);
       track.setAttribute("role","scrollbar");
@@ -409,21 +410,14 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
       for(const rec of records.values())rec.measure();
       page.measure();
     });};
-    const scheduleMeasurements=()=>{
-      if(measureFrame||idle)return;
-      if(firstMeasure&&isHome&&"requestIdleCallback" in window){
-        firstMeasure=0;
-        idle=requestIdleCallback(()=>{idle=0;queueMeasure();},{timeout:1200});
-        return;
-      }
-      firstMeasure=0;queueMeasure();
-    };
+    const scheduleMeasurements=()=>{if(!isHome)queueMeasure();};
     function scan(){
       scanFrame=0;
       const attachable=[];
       for(const el of document.querySelectorAll(selector)){
         if(!(el instanceof HTMLElement)||!el.parentElement)continue;
         if(records.has(el)||el.matches(".hoe-destination-rail"))continue;
+        if(isHome){attachable.push(el);continue;}
         const overflow=getComputedStyle(el).overflowX;
         if((overflow==="auto"||overflow==="scroll")&&el.clientWidth>0&&el.scrollWidth>el.clientWidth+2)attachable.push(el);
       }
