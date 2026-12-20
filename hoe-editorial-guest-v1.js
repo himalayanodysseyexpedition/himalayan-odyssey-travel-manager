@@ -325,6 +325,7 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
     function makeBar(vertical, host){
       const track=document.createElement("div"),thumb=document.createElement("span");
       track.className="hoe-auto-scroll-track"+(vertical?" hoe-auto-page-scroll":"");
+      track.hidden=true;
       thumb.className="hoe-auto-scroll-thumb";
       track.append(thumb);
       track.setAttribute("role","scrollbar");
@@ -410,7 +411,7 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
       page.measure();
     });};
     const scheduleMeasurements=()=>{
-      if(measureFrame||idle)return;
+      if(isHome||measureFrame||idle)return;
       if(firstMeasure&&isHome&&"requestIdleCallback" in window){
         firstMeasure=0;
         idle=requestIdleCallback(()=>{idle=0;queueMeasure();},{timeout:1200});
@@ -424,8 +425,9 @@ html body :is(#hoe-itinerary-priority,.hoe-itinerary-paper):is(#hoe-itinerary-pr
       for(const el of document.querySelectorAll(selector)){
         if(!(el instanceof HTMLElement)||!el.parentElement)continue;
         if(records.has(el)||el.matches(".hoe-destination-rail"))continue;
-        const width=el.clientWidth;
-        if(width>0&&el.scrollWidth>width+2)attachable.push(el);
+        if(isHome){attachable.push(el);continue;}
+        const overflow=getComputedStyle(el).overflowX;
+        if((overflow==="auto"||overflow==="scroll")&&el.clientWidth>0&&el.scrollWidth>el.clientWidth+2)attachable.push(el);
       }
       for(const el of attachable)attach(el);
       for(const [el,rec] of records){if(!el.isConnected){resize?.unobserve(el);clearTimeout(rec.timer);rec.track.remove();records.delete(el);}}
