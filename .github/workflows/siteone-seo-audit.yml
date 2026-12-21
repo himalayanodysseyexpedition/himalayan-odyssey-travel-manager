@@ -32,8 +32,9 @@ jobs:
           set -euo pipefail
           mkdir -p seo-audit
           curl --fail --silent --show-error --location --max-time 30 -o /dev/null https://himalayanexpedition.co.in/
-          private_path_regex='(admin(-[a-z0-9-]+)?|api|auth|login|calling-desk|calling-staff|b2b-sales-desk|research|staff|staff-verify|dashboard|account|checkout)(/|[.]html|$)'
-          for private_path in \
+          excluded_path_regex='(cdn-cgi|admin(-[a-z0-9-]+)?|api|auth|login|calling-desk|calling-staff|b2b-sales-desk|research|staff|staff-verify|dashboard|account|checkout)(/|[.]html|$)'
+          for excluded_path in \
+            /cdn-cgi/l/email-protection \
             /admin.html \
             /admin-hero-promotions.html \
             /admin-marketplace.html \
@@ -42,18 +43,18 @@ jobs:
             /b2b-sales-desk.html \
             /research.html \
             /staff-verify.html; do
-            [[ "$private_path" =~ $private_path_regex ]] || {
-              echo "Private SiteOne path is not excluded: $private_path" >&2
+            [[ "$excluded_path" =~ $excluded_path_regex ]] || {
+              echo "SiteOne path is not excluded: $excluded_path" >&2
               exit 1
             }
           done
           for public_path in / /spiti-valley-tours/ /itineraries/; do
-            [[ ! "$public_path" =~ $private_path_regex ]] || {
+            [[ ! "$public_path" =~ $excluded_path_regex ]] || {
               echo "Public SiteOne path is excluded unexpectedly: $public_path" >&2
               exit 1
             }
           done
-          siteone-crawler --url=https://himalayanexpedition.co.in/ --workers=2 --max-reqs-per-sec=2 --max-visited-urls=300 --remove-query-params --no-cache --no-color --hide-progress-bar "--ignore-regex=/$private_path_regex/i" --output-html-report=seo-audit/report.html --output-json-file=seo-audit/report.json --output-text-file=seo-audit/report.txt
+          siteone-crawler --url=https://himalayanexpedition.co.in/ --workers=2 --max-reqs-per-sec=2 --max-visited-urls=300 --remove-query-params --no-cache --no-color --hide-progress-bar "--ignore-regex=/$excluded_path_regex/i" --output-html-report=seo-audit/report.html --output-json-file=seo-audit/report.json --output-text-file=seo-audit/report.txt
           test -s seo-audit/report.html
           test -s seo-audit/report.txt
           python3 -m json.tool seo-audit/report.json > /dev/null
