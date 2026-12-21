@@ -368,6 +368,17 @@ test('homepage exposes one main landmark outside its header and footer',()=>{
  assert.equal((home.match(/<\/main>/g)||[]).length,1);
 });
 
+test('itinerary fallbacks keep a main landmark and sequential route headings',()=>{
+ const redirect=read('itineraries/index.html');
+ assert.match(redirect,/<body><main><p>The itinerary directory has moved\./);
+ assert.match(redirect,/<\/main><\/body>/);
+ const itinerary=read('itinerary.html');
+ assert.equal((itinerary.match(/<h3>/g)||[]).length,0);
+ assert.ok(itinerary.includes('.day-content h2{'));
+ assert.ok(itinerary.includes('<div class="day-content"><h2>Spiti Valley — 8-day route</h2>'));
+ assert.ok(itinerary.includes('<div class="day-content"><h2>\'+safe(x.title||"Explore the journey")+\'</h2>'));
+});
+
 
 test('New Year custom tour search uses its seven-day route, not fixed batch facts',()=>{
  for(const path of ['index.html','blog/winter-spiti-tour-2027/index.html']){
