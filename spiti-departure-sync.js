@@ -68,6 +68,11 @@
       script.textContent=JSON.stringify(data);
     } catch(_) { /* Keep valid static structured data on unexpected markup. */ }
   }
+  function showFixedCalendar(notice) {
+    const link=el("a","","Check current dates and seat availability");
+    link.href="/group-departures/";
+    notice.replaceChildren(document.createTextNode("No upcoming dates in this promotion list. "),link,document.createTextNode(" in the fixed group calendar."));
+  }
   async function sync() {
     const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),5000);
     try {
@@ -81,7 +86,8 @@
         const grid=main.querySelector(".spiti-book-grid"), heading=main.querySelector("h2"), notice=main.querySelector("p");
         if(grid&&heading&&notice){
           heading.textContent="Spiti Valley group tour packages: upcoming departures";
-          notice.textContent=items.length?"Current advertised departures from our booking team. Confirm final prices, seats, pickup, itinerary and inclusions before booking.":"No dated upcoming group departures are currently listed. Enquire about a future group or private tour.";
+          if(items.length) notice.textContent="Current advertised departures from our booking team. Confirm final prices, seats, pickup, itinerary and inclusions before booking.";
+          else showFixedCalendar(notice);
           grid.replaceChildren(...items.map(card));
           const end=main.querySelector("[data-spiti-departure-note]");if(end){const link=el("a","","private Spiti tour quotation");link.href="/spiti-valley-private-tour/";end.replaceChildren(document.createTextNode("For other dates, request a fresh group or "),link,document.createTextNode("."));}
           syncSchema(items);
@@ -92,7 +98,8 @@
         const heading=winter.querySelector("h3"), notice=winter.querySelector("p"), list=winter.querySelector("ul");
         if(heading&&notice&&list){
           heading.textContent="Upcoming Winter Spiti group departure prices and dates";
-          notice.textContent=matches.length?"Current advertised winter group rates. Confirm availability, pickup, return, inclusions and final quotation.":"No dated upcoming winter group departures are currently listed. Ask for a fresh quotation.";
+          if(matches.length) notice.textContent="Current advertised winter group rates. Confirm availability, pickup, return, inclusions and final quotation.";
+          else showFixedCalendar(notice);
           list.replaceChildren(...matches.map(item=>{const li=el("li");li.append(el("strong","",item.name+" — "+item.dates+": "),document.createTextNode(priceLabel(item.price)+" per person. "+item.facts.join("; ")+" · "+seatLabel(item)));return li;}));
           const note=winter.querySelector("[data-spiti-winter-note]");if(note){const link=el("a","","request a fresh quotation");link.href="#booking-quote";note.replaceChildren(document.createTextNode("For other dates, "),link,document.createTextNode(". Road and weather conditions may change the itinerary."));}
         }
