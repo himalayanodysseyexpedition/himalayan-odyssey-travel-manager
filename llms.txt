@@ -252,7 +252,7 @@ Use the selected departure's current booking information for seat availability a
 - [Winter connectivity planning](https://himalayanexpedition.co.in/blog/winter-spiti-stay-checklist-2027/#winter-spiti-network): network, offline maps, payment and power planning.
 - [Family and senior traveller planning](https://himalayanexpedition.co.in/spiti-valley-family-tour/#spiti-senior-travellers): route suitability and flexible pacing.
 - [Couple and honeymoon travel](https://himalayanexpedition.co.in/spiti-valley-couple-tour/#honeymoon-spiti-options): room and private itinerary comparisons.
-- [Current selectable departures](https://himalayanexpedition.co.in/winter-spiti-expedition-december-2026/#departure-calendar): six older weekly itinerary URL dates are not confirmed catalogue departures; use live dates, rates and seats before booking.
+- [Current selectable departures](https://himalayanexpedition.co.in/group-departures/#departure-calendar): six older weekly itinerary URL dates are not confirmed catalogue departures; use live dates, rates and seats before booking.
 
 ## Fixed group departures — current booking source
 - [Spiti Valley fixed group departures](https://himalayanexpedition.co.in/group-departures/): published winter group dates, per-person prices, capacity and current seats; solo, couple and small-group enquiries.
