@@ -282,6 +282,7 @@ test('GEO reference files resolve key answer anchors and refer to current catalo
 });
 
 test('GEO seasonal enquiry answers never revive conflicting fixed-departure claims',()=>{
+ assert.match(read('group-departures/index.html'), /\bid="departure-calendar"/, 'fixed calendar anchor');
  const slugs=['winter-spiti-valley-group-tour-12-dec-2026','january-winter-spiti-expedition-2-jan-2027','spiti-snow-season-tour-9-jan-2027','winter-spiti-valley-road-trip-16-jan-2027','kinnaur-spiti-winter-group-tour-23-jan-2027','spiti-valley-winter-expedition-30-jan-2027'];
  for(const slug of slugs){
   const h=read(slug+'/index.html');
@@ -291,7 +292,7 @@ test('GEO seasonal enquiry answers never revive conflicting fixed-departure clai
   const services=h.match(/<section\b[^>]*id="hoe-origin-route-services"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(services,slug);
   assert.match(services,/not a confirmed group departure/i,slug);
-  assert.ok(services.includes('/winter-spiti-expedition-december-2026/#departure-calendar'),slug);
+  assert.ok(services.includes('/group-departures/#departure-calendar'),slug);
   assert.doesNotMatch(services,/This fixed 7-night\/8-day group tour/i,slug);
  }
 });
