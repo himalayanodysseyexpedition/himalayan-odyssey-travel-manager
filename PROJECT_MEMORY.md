@@ -823,3 +823,7 @@ A narrowly phrased user command authorizes a narrowly scoped change:
 
 ## 2026-12-15 — Admin header company wordmark (review candidate)
 - Restored the full Himalayan Odyssey Expedition text wordmark in Admin header, including the missing EXPEDITION line, using Calling Desk's Nunito typography and navy/tangerine/sand contrast. Real markup replaces incomplete pseudo-element text; existing homepage link and image assets retained, with no change to navigation, auth, data or public pages. Scoped header rules only; authenticated and sign-in states covered. Source anchor comparison passed; CI and live device rendering separate. Commit `410f67c6fd5950bbd3041c54abac701f2f8f0eed`.
+
+
+## 2026-12-29 — Himachal snowfall and road advisory refresh (review candidate)
+- Refresh the existing snowfall report, 9 destination forecasts and observed snow reporting (Narkanda, Shimla/Kufri, Sangla, Chitkul, Kalpa, Nako, Tabo, Kaza and Spiti). Separate forecasts from measured reports; district bulletin dated 26 December provides a historical closure record, not today's clearance. Article, visible FAQs, metadata, source citations, homepage/blog discovery, relevant winter destination and route-page links, llms.txt and sitemap lastmod aligned. No changes to bookings, pricing, CRM, authentication, hosting or deployment configuration. Branch `seo/himachal-snowfall-road-update-20261229`; PR/CI/production verification separate.
