@@ -233,13 +233,12 @@ For a trip-specific response, a traveller should share travel dates, starting ci
 ## Sitemap
 - https://himalayanexpedition.co.in/sitemap.xml
 
-## Historical seasonal package pages and current enquiries
+## Current winter departures and seasonal itinerary references
 
-The following URLs retain seasonal names for discovery and itinerary context. Their historical titles are not evidence of a current fixed departure, group/private classification, duration, seat availability or price. Confirm the selected package using the live catalogue.
-
-- [New Year Spiti tour](https://himalayanexpedition.co.in/new-year-winter-spiti-group-tour-2026-2027/)
-- [Kinnaur and Spiti group tour](https://himalayanexpedition.co.in/kinnaur-spiti-group-tour-december-2026/)
-- [Winter Spiti Expedition](https://himalayanexpedition.co.in/winter-spiti-expedition-december-2026/)
+- [Current fixed Spiti group departures](https://himalayanexpedition.co.in/group-departures/#departure-calendar): Check published shared-trip dates and seats. Confirm pickup, inclusions and the final quote before booking.
+- [Private 7-day Spiti New Year itinerary](https://himalayanexpedition.co.in/new-year-winter-spiti-group-tour-2026-2027/): A separate request-date private package. Confirm travel dates and any celebration arrangements.
+- [Christmas 19–26 December 2026 itinerary](https://himalayanexpedition.co.in/christmas-spiti-group-departure-19-dec-2026/) and [New Year 26 December 2026–2 January 2027 itinerary](https://himalayanexpedition.co.in/new-year-spiti-group-departure-26-dec-2026/): These dated group batches are closed to new bookings. Their prices and routes are historical.
+- [Kinnaur–Spiti itinerary](https://himalayanexpedition.co.in/kinnaur-spiti-group-tour-december-2026/) and [Winter Spiti expedition itinerary](https://himalayanexpedition.co.in/winter-spiti-expedition-december-2026/): Use these to review route options. Check the current calendar for published departures or enquire for a custom trip.
 
 ## Recurring Spiti Valley group departures: January–March 2027
 
