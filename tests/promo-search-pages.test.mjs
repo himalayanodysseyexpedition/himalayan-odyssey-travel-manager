@@ -557,3 +557,12 @@ test('Smart Travel Hub structured data describes visible planning tools and cano
   assert.ok(h.includes(part.name.replaceAll('&','&amp;')));
  }
 });
+
+
+test('Winter Spiti hub distinguishes published fixed departures from the request-date 4x4 convoy',()=>{
+ const h=read('winter-spiti-tours/index.html');
+ assert.ok(h.includes('Published January–March 2027 Spiti group departures are listed in the'));
+ assert.ok(h.includes('href="/group-departures/"'));
+ assert.ok(h.includes('The separate Winter Spiti 4×4 convoy remains a planned late-January/early-February enquiry with its exact date pending.'));
+ assert.ok(!h.includes('No January or February group date is guaranteed.'));
+});
