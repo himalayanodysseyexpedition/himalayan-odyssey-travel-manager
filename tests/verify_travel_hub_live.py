@@ -34,7 +34,15 @@ checks=[
 ("road","/api/v1/road-status",lambda c,d,b:c==200 and d.get("status") in ("official_notice_found","on_request") and "source_url" in d),
 ("advisory","/api/v1/travel-advisory",lambda c,d,b:c==200 and d.get("status")=="source_links_only"),
 ("packing","/api/v1/packing-list?season=winter",lambda c,d,b:c==200 and len(d.get("items",[]))==6),
-("weather","/api/v1/weather?place=Kaza",lambda c,d,b:(c==503 and d.get("error") in ("weather_not_configured","weather_temporarily_unavailable")) or (c==200 and bool(d.get("forecast_days")))),
+("weather_invalid","/api/v1/weather?place=invalid",lambda c,d,b:c==400 and d.get("error")=="invalid_place"),
+("weather_Kaza","/api/v1/weather?place=Kaza",lambda c,d,b:c==200 and d.get("provider")=="MET Norway" and d.get("place")=="Kaza" and len(d.get("forecast_days",[]))==3 and bool(d.get("cache_expires_at")) and bool(d.get("license_url")) and all(x.get("snow_chance_percent") is None for x in d["forecast_days"])),
+("weather_Tabo","/api/v1/weather?place=Tabo",lambda c,d,b:c==200 and d.get("provider")=="MET Norway" and d.get("place")=="Tabo" and len(d.get("forecast_days",[]))==3 and bool(d.get("cache_expires_at")) and bool(d.get("license_url")) and all(x.get("snow_chance_percent") is None for x in d["forecast_days"])),
+("weather_Kalpa","/api/v1/weather?place=Kalpa",lambda c,d,b:c==200 and d.get("provider")=="MET Norway" and d.get("place")=="Kalpa" and len(d.get("forecast_days",[]))==3 and bool(d.get("cache_expires_at")) and bool(d.get("license_url")) and all(x.get("snow_chance_percent") is None for x in d["forecast_days"])),
+("weather_Chitkul","/api/v1/weather?place=Chitkul",lambda c,d,b:c==200 and d.get("provider")=="MET Norway" and d.get("place")=="Chitkul" and len(d.get("forecast_days",[]))==3 and bool(d.get("cache_expires_at")) and bool(d.get("license_url")) and all(x.get("snow_chance_percent") is None for x in d["forecast_days"])),
+("weather_Narkanda","/api/v1/weather?place=Narkanda",lambda c,d,b:c==200 and d.get("provider")=="MET Norway" and d.get("place")=="Narkanda" and len(d.get("forecast_days",[]))==3 and bool(d.get("cache_expires_at")) and bool(d.get("license_url")) and all(x.get("snow_chance_percent") is None for x in d["forecast_days"])),
+("weather_Shimla","/api/v1/weather?place=Shimla",lambda c,d,b:c==200 and d.get("provider")=="MET Norway" and d.get("place")=="Shimla" and len(d.get("forecast_days",[]))==3 and bool(d.get("cache_expires_at")) and bool(d.get("license_url")) and all(x.get("snow_chance_percent") is None for x in d["forecast_days"])),
+("weather_Manali","/api/v1/weather?place=Manali",lambda c,d,b:c==200 and d.get("provider")=="MET Norway" and d.get("place")=="Manali" and len(d.get("forecast_days",[]))==3 and bool(d.get("cache_expires_at")) and bool(d.get("license_url")) and all(x.get("snow_chance_percent") is None for x in d["forecast_days"])),
+("weather_Sangla","/api/v1/weather?place=Sangla",lambda c,d,b:c==200 and d.get("provider")=="MET Norway" and d.get("place")=="Sangla" and len(d.get("forecast_days",[]))==3 and bool(d.get("cache_expires_at")) and bool(d.get("license_url")) and all(x.get("snow_chance_percent") is None for x in d["forecast_days"])),
 ("invalid","/api/v1/trip-planner?travellers=0",lambda c,d,b:c==400 and d.get("error")=="invalid_filters"),
 ("existing_packages","/api/v1/packages?destination=spiti",lambda c,d,b:c==200 and isinstance(d.get("data"),list)),
 ("existing_mcp","/mcp/health",lambda c,d,b:c==200 and d.get("status")=="pass")
@@ -52,4 +60,15 @@ def check(item):
 with ThreadPoolExecutor(max_workers=4) as pool:
     results=list(pool.map(check,checks))
 print(f"PUBLIC HTTP SMOKE: {sum(results)}/{len(results)} passed")
-if not all(results):raise SystemExit(1)
+# Read-only MCP tool call; no guest records or messages.
+try:
+    req=Request(BASE+"/mcp",data=json.dumps({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_weather_forecast","arguments":{"place":"Kaza"}}}).encode(),headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream","User-Agent":"HOE read-only release check"},method="POST")
+    with urlopen(req,timeout=20) as res: rpc=json.loads(res.read())
+    result=rpc.get("result",{})
+    serialized=json.dumps(result)
+    plugin_pass=not result.get("isError") and "MET Norway" in serialized and "forecast_days" in serialized
+    print(json.dumps({"check":"mcp_weather","pass":plugin_pass}),flush=True)
+except Exception as e:
+    plugin_pass=False
+    print(json.dumps({"check":"mcp_weather","pass":False,"error":str(e)[:200]}),flush=True)
+if not all(results) or not plugin_pass:raise SystemExit(1)
