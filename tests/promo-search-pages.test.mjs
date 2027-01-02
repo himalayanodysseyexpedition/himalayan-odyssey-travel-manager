@@ -570,4 +570,25 @@ test('Winter Spiti hub distinguishes published fixed departures from the request
 test('winter Spiti advisory uses the latest verified 1 January district road bulletin',()=>{ const h=read('winter-spiti-tours/index.html'); assert.ok(h.includes('Latest verified district bulletin (1 January 2027, 08:30 AM)')); assert.ok(h.includes('Sumdo–Losar (NH-505) is listed open only for 4x4 vehicles fitted with snow chains')); assert.ok(h.includes('Losar–Batal and Gramphu–Batal are officially closed')); assert.ok(h.includes('does not certify the full Shimla–Kaza route or local village roads')); assert.ok(!h.includes('26 December district bulletin listed Sumdo–Losar closed')); });
 
 
-test('2 January 2027 snowfall and road updates use the dated official district bulletin without claiming Narkanda snowfall',()=>{\n const report=read('blog/himachal-snowfall-update/index.html');\n const spiti=read('spiti-valley-tours/index.html');\n const narkanda=read('narkanda-snow-tour/index.html');\n const official='https://cdn.s3waas.gov.in/s37647966b7343c29048673252e490f736/uploads/2027/01/17988672174939.pdf';\n assert.ok(report.includes('Last reviewed: <time datetime="2027-01-02">2 January 2027'));\n assert.ok(report.includes('2 January 2027, 08:30 AM'));\n assert.ok(report.includes('77% / 71%'));\n assert.ok(report.includes('80% / 45%'));\n assert.ok(report.includes('Sumdo–Losar'));\n assert.ok(report.includes(official));\n assert.ok(spiti.includes('id="spiti-snowfall-update"'));\n assert.ok(spiti.includes('2 January 2027 (08:30 AM)'));\n assert.ok(spiti.includes('Sumdo–Losar (NH-505):</strong> Listed open only for 4x4 vehicles fitted with snow chains'));\n assert.ok(spiti.includes('Losar–Batal'));\n assert.ok(spiti.includes('Darcha–Shinkula'));\n assert.ok(spiti.includes(official));\n assert.ok(narkanda.includes('id="narkanda-snowfall-update"'));\n assert.ok(narkanda.includes('2 January 2027 (IST)'));\n assert.ok(narkanda.includes('no fresh snowfall or measured snow depth in Narkanda town'));\n assert.ok(narkanda.includes('does not specifically confirm snowfall in Narkanda'));\n});\n
+test('2 January 2027 snowfall and road updates use the dated official district bulletin without claiming Narkanda snowfall',()=>{
+ const report=read('blog/himachal-snowfall-update/index.html');
+ const spiti=read('spiti-valley-tours/index.html');
+ const narkanda=read('narkanda-snow-tour/index.html');
+ const official='https://cdn.s3waas.gov.in/s37647966b7343c29048673252e490f736/uploads/2027/01/17988672174939.pdf';
+ assert.ok(report.includes('Last reviewed: <time datetime="2027-01-02">2 January 2027'));
+ assert.ok(report.includes('2 January 2027, 08:30 AM'));
+ assert.ok(report.includes('77% / 71%'));
+ assert.ok(report.includes('80% / 45%'));
+ assert.ok(report.includes('Sumdo–Losar'));
+ assert.ok(report.includes(official));
+ assert.ok(spiti.includes('id="spiti-snowfall-update"'));
+ assert.ok(spiti.includes('2 January 2027 (08:30 AM)'));
+ assert.ok(spiti.includes('Sumdo–Losar (NH-505):</strong> Listed open only for 4x4 vehicles fitted with snow chains'));
+ assert.ok(spiti.includes('Losar–Batal'));
+ assert.ok(spiti.includes('Darcha–Shinkula'));
+ assert.ok(spiti.includes(official));
+ assert.ok(narkanda.includes('id="narkanda-snowfall-update"'));
+ assert.ok(narkanda.includes('2 January 2027 (IST)'));
+ assert.ok(narkanda.includes('no fresh snowfall or measured snow depth in Narkanda town'));
+ assert.ok(narkanda.includes('does not specifically confirm snowfall in Narkanda'));
+});
