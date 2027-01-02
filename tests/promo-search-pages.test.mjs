@@ -567,7 +567,7 @@ test('Winter Spiti hub distinguishes published fixed departures from the request
  assert.ok(!h.includes('No January or February group date is guaranteed.'));
 });
 
-test('winter Spiti advisory uses the latest verified 1 January district road bulletin',()=>{ const h=read('winter-spiti-tours/index.html'); assert.ok(h.includes('Latest verified district bulletin (1 January 2027, 08:30 AM)')); assert.ok(h.includes('Sumdo–Losar (NH-505) is listed open only for 4x4 vehicles fitted with snow chains')); assert.ok(h.includes('Losar–Batal and Gramphu–Batal are officially closed')); assert.ok(h.includes('does not certify the full Shimla–Kaza route or local village roads')); assert.ok(!h.includes('26 December district bulletin listed Sumdo–Losar closed')); });
+test('winter Spiti advisory uses the latest verified 2 January district road bulletin',()=>{ const h=read('winter-spiti-tours/index.html'); assert.ok(h.includes('Latest verified district bulletin (2 January 2027, 08:30 AM)')); assert.ok(h.includes('Sumdo–Losar (NH-505) is listed open only for 4x4 vehicles fitted with snow chains')); assert.ok(h.includes('Losar–Batal and Gramphu–Batal are closed')); assert.ok(h.includes('ATR North Portal–Jispa is open only for 4x4 vehicles with chains on a single lane')); assert.ok(h.includes('does not certify the full Shimla–Kaza route or local village roads')); assert.ok(!h.includes('Latest verified district bulletin (1 January 2027, 08:30 AM)')); });
 
 
 test('2 January 2027 snowfall and road updates use the dated official district bulletin without claiming Narkanda snowfall',()=>{
