@@ -17,6 +17,32 @@ def normalize(data):
 def digest(data):
     return hashlib.sha256(normalize(data)).hexdigest()
 
+def difference_summary(source, live):
+    """Locate the normalized difference without logging response contents."""
+    source, live = normalize(source), normalize(live)
+    common_length = min(len(source), len(live))
+    start = 0
+    while start < common_length and source[start] == live[start]:
+        start += 1
+
+    suffix = 0
+    while suffix < common_length - start and source[-1 - suffix] == live[-1 - suffix]:
+        suffix += 1
+
+    source_end = len(source) - suffix
+    live_end = len(live) - suffix
+    live_span = live[start:live_end]
+    markers = [
+        label for marker, label in (
+            (b"data-cfemail", "cf-email"),
+            (b"/cdn-cgi/", "cdn-cgi"),
+            (b"static.cloudflareinsights.com", "cf-insights"),
+        ) if marker in live_span
+    ]
+    line = source.count(b"\n", 0, start) + 1
+    return (f"source_line={line} source_span=[{start},{source_end}) "
+            f"live_span=[{start},{live_end}) live_span_markers={','.join(markers) or 'none'}")
+
 def script_refs(html):
     return {name: re.search(rb'<script\s+[^>]*src=["\'](/?' + re.escape(name.encode()) + rb'\?v=[^"\']+)["\']', html, re.I) for name in ASSETS}
 
@@ -48,8 +74,13 @@ def verify(fetch=retrieve, root=ROOT):
         if kind!="text/html" or b'id="aiControlCentre"' not in live or b'id="app" hidden' not in live:
             add("Admin HTML","FAIL","Unexpected login shell or content type")
             return results
-        add("Admin HTML","PASS","Public login shell and control centre present")
-        expected=script_refs((root/"admin.html").read_bytes())
+        source_html = (root / "admin.html").read_bytes()
+        if digest(live) == digest(source_html):
+            add("Admin HTML", "PASS", "Normalized SHA-256 matches source")
+        else:
+            add("Admin HTML", "MISMATCH",
+                f"{difference_summary(source_html, live)} Normalized SHA-256 live={digest(live)} expected={digest(source_html)}")
+        expected=script_refs(source_html)
         actual=script_refs(live)
         for name in ASSETS:
             if not expected[name] or not actual[name]:

@@ -41,7 +41,7 @@ jobs:
         run: python3 -m unittest discover -s tests -p test_verify_plugin_release.py
       - name: Compare live plugin assets (read-only diagnostic)
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-live-verification-')
-        continue-on-error: true
+        continue-on-error: ${{ !startsWith(github.head_ref, 'plugin-live-verification-admin-shell-') }}
         run: python3 tests/verify_plugin_release.py
       - name: Live private summary authorization diagnostic
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'plugin-live-verification-auth-')
